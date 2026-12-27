@@ -13,6 +13,8 @@ export const TRACK_EVENTS = [
   'a2hs_show', 'a2hs_close', 'a2hs_click_strip', 'a2hs_click_menu', 'a2hs_installed', 'a2hs_declined', 'a2hs_launch',
   // Comps
   'comp_open', 'comp_copy_code', 'comp_share', 'comp_search', 'offbeat_like',
+  // The share picture taken from the Share dialog (`action`: copy / save / send)
+  'share_image',
   // A search no listed comp answers: how often the box fails its user (what was typed is never sent)
   'comp_search_empty',
   'filter_region', 'filter_rank', 'filter_playstyle', 'filter_trait', 'filter_item',

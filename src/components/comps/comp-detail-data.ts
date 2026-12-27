@@ -19,7 +19,7 @@ import type {
 } from '../../types/tft';
 import { parseLevelPlan, rerollPlanTo, rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { ITEM_DELTA_MIN_GAMES } from './comp-item-signals';
-import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
+import { unitsNamedInTitle } from './comp-lineup';
 import { orderTraits } from '../../lib/trait-order';
 import {
   capAdditionsFromLevelBoards,
@@ -28,9 +28,6 @@ import {
   type LevelStep,
   type LevelStepTemplate,
 } from '../../lib/comp-guide-facts';
-import type { LevelBoardVariant } from '../../lib/clustering/level-boards';
-import { UNIT_MIN_BOARDS } from '../../lib/clustering/comp-signals';
-import { sameUnits } from '../../lib/clustering/real-board';
 
 /** Drawer / full-screen comp view data: level timings, item holders, level-up add-ons. */
 
@@ -252,32 +249,6 @@ export function sortUnitsCarryFirst(units: BoardUnit[], primaryCarryId: string |
   });
 }
 
-/** Whole-word, case-insensitive match of a champion name inside a comp title ("Vi" must not hit "Vladimir"). */
-function titleNamesChampion(title: string, champName: string | undefined): boolean {
-  if (!title || !champName) return false;
-  const escaped = champName.toLocaleLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(^|[^\\p{L}\\p{N}'])${escaped}($|[^\\p{L}\\p{N}'])`, 'u').test(title.toLocaleLowerCase());
-}
-
-/** Units the comp is named after ("Cổ Điển Jhin Vladimir" → Jhin, Vladimir), in either language's title. */
-function unitsNamedInTitle(comp: MetaComp, units: BoardUnit[]): Set<string> {
-  const titles = [comp.name, comp.nameEn ?? ''];
-  const named = new Set<string>();
-  for (const u of units) {
-    const champ = champById.get(u.champId);
-    if (titles.some((t) => titleNamesChampion(t, champ?.name) || titleNamesChampion(t, champ?.nameEn))) named.add(u.champId);
-  }
-  return named;
-}
-
-/**
- * The comp's title units among its lineup, for `sameCompVariants(stat.variants, compNamedUnits(comp))`:
- * the level boards then take the most played board that has them as the reference (audit P2-5).
- */
-export function compNamedUnits(comp: MetaComp): string[] {
-  return [...unitsNamedInTitle(comp, comp.units)];
-}
-
 /**
  * Blitz groups the lineup into Core and Flex units. Observed first: a unit on 80%+ of the comp's ranked
  * boards is core, whatever the template board holds; otherwise item holders, 3-stars, carry and tank.
@@ -308,30 +279,6 @@ export function splitCoreFlexUnits(
   return core.length === 0 ? { coreUnits: sortedUnits, flexUnits: [] } : { coreUnits: core, flexUnits: flex };
 }
 
-/**
- * An observed lineup on the board: units the comp's own lineup has keep their hex and items, the rest
- * go to a free hex next to it. Stars come from the boards.
- */
-export function placeVariant(comp: MetaComp, v: LevelBoardVariant): BoardUnit[] {
-  const board: BoardUnit[] = [];
-  const extra: Array<{ champId: string; stars: 1 | 2 | 3 }> = [];
-  // Stars of a lineup seen on a handful of boards are chance (Qiyana Cấp 9: Ekko 3★ on 14 boards, 2★ on 66% of the
-  // comp's): the comp's own stars then. Same on the tab that is the row's own lineup: one lineup, one set of stars
-  // (owner 23/12/2026: "sao list trên và dưới khác nhau?").
-  const ownStars = v.games < UNIT_MIN_BOARDS || sameUnits(comp.units, v.units);
-  v.units.forEach((champId, i) => {
-    const own = comp.units.find((u) => u.champId === champId);
-    if (own) board.push({ ...own, stars: ownStars ? own.stars : v.stars[i] ?? own.stars });
-    else extra.push({ champId, stars: v.stars[i] ?? 2 });
-  });
-  for (const e of extra) {
-    const champ = champById.get(e.champId);
-    const placed = champ ? placeExtraUnit(board, champ) : null;
-    if (placed) board.push({ ...placed, stars: e.stars });
-  }
-  return keepLoneUnitsApart(board);
-}
-
 /** "5 K/DA · 2 Dũng Sĩ · 2 Vệ Sĩ" — the traits a lineup turns on, biggest first */
 export function traitLine(units: BoardUnit[], en: boolean, compName: string): string {
   return orderTraits(calculateSynergies(units), compName)
@@ -339,17 +286,4 @@ export function traitLine(units: BoardUnit[], en: boolean, compName: string): st
     .slice(0, 4)
     .map((s) => `${s.count} ${en ? s.trait.nameEn || s.trait.name : s.trait.name}`)
     .join(' · ');
-}
-
-
-/** Find a free hex for a cap unit: backline for ranged, frontline for melee. */
-export function placeExtraUnit(board: BoardUnit[], champ: Champion): BoardUnit | null {
-  const taken = new Set(board.map((u) => `${u.row}:${u.col}`));
-  const preferredRows = (champ.stats.range ?? 1) >= 3 ? [3, 2, 1, 0] : [0, 1, 2, 3];
-  for (const row of preferredRows) {
-    for (const col of [3, 2, 4, 1, 5, 0, 6]) {
-      if (!taken.has(`${row}:${col}`)) return { champId: champ.apiName, row, col, stars: 2, items: [] };
-    }
-  }
-  return null;
 }

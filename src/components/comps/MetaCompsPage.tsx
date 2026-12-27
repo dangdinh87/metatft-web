@@ -63,14 +63,13 @@ import { isRealPatchTrend } from '../../lib/clustering/comp-signals';
 import { CompPeekTrigger } from './comp-peek-card';
 import { ProgressiveRows } from './progressive-rows';
 import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
-import { copyText } from '../../lib/ui/copy-text';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import {
   CheckIcon,
   ChevronIcon,
   CloseIcon,
   FilterIcon,
-  LinkIcon,
+  ShareIcon,
   PinIcon,
 } from '../common/ui-icons';
 import { ChampionTooltipTrigger, HintTooltip as ExplainTooltip } from '../common/TftTooltip';
@@ -112,6 +111,7 @@ import { captureListLayout, playListFlip, type ListLayoutSnapshot } from '../../
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { defaultBoardUnits } from './comp-default-board';
+import { useCompShare } from './use-comp-share';
 import { track } from '../../lib/track';
 import { orderTraits } from '../../lib/trait-order';
 
@@ -338,7 +338,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     // The URL already belongs to the new page: its ?comp= when Back returns to an open row, else nothing
     setExpandedId(getInitialExpandedCompId());
   }
-  const [copiedShareId, setCopiedShareId] = useState<string | null>(null);
+  const { copiedId: copiedShareId, openShare, shareDialog } = useCompShare({ region, lang, place: 'list' });
   // Pinned comps stay at the top of the list; kept in localStorage so they survive reloads
   const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
     try {
@@ -871,9 +871,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   );
   const overlayLocalized = useMemo(() => (overlayComp ? getCompText(overlayComp, lang) : null), [overlayComp, lang]);
 
+  /** The row's share button: the link is copied at once and the dialog offers the picture */
   const handleShareCompLink = useCallback(
-    async (comp: MetaComp) => {
-      if (typeof window === 'undefined') return;
+    (comp: MetaComp) => {
       const url = new URL(window.location.href);
       url.searchParams.set('tab', 'comps');
       url.searchParams.set('comp', comp.id);
@@ -892,15 +892,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       // (JP1, NA1…) must not swap in another server's numbers (audit 10/12/2026 P2-31)
       const shared = new URL(url);
       shared.searchParams.set('region', regionParam ?? region);
-      const shareUrl = shared.toString();
-      if (!(await copyText(shareUrl))) return;
-      track('comp_share', { place: 'list', item: comp.id });
-      setCopiedShareId(comp.id);
-      window.setTimeout(() => {
-        setCopiedShareId((prev) => (prev === comp.id ? null : prev));
-      }, 2000);
+      openShare(comp, shared.toString());
     },
-    [region, lang]
+    [region, lang, openShare]
   );
 
   const openBuilderRef = React.useRef(onOpenInBuilder);
@@ -1122,6 +1116,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           </div>
         )}
         {overlayPortal}
+        {shareDialog}
         {returnPillPortal}
       </div>
     );
@@ -1745,6 +1740,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
       {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
       {overlayPortal}
+      {shareDialog}
       {returnPillPortal}
     </div>
   );
@@ -2314,16 +2310,16 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             {!generated && (
             <span className="max-sm:hidden contents">
             <HintTooltip
-              label={isShareCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}
-              description={tx('A link straight to this comp, to share with friends.', 'Link mở thẳng đội hình này, để gửi cho bạn bè.')}
+              label={isShareCopied ? tx('Link copied', 'Đã chép link') : tx('Share', 'Chia sẻ')}
+              description={tx("This comp's image and link, to send to friends.", 'Ảnh và link đội hình này, để gửi cho bạn bè.')}
             >
               <button
                 type="button"
                 onClick={() => onShareLink(comp)}
-                aria-label={tx('Copy link', 'Chép link')}
+                aria-label={tx('Share', 'Chia sẻ')}
                 className={`${squareBtn} ${isShareCopied ? 'text-[#10B981]' : squareIdle}`}
               >
-                {isShareCopied ? <CheckIcon className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}
+                {isShareCopied ? <CheckIcon className="w-4 h-4" /> : <ShareIcon className="w-4 h-4" />}
               </button>
             </HintTooltip>
             {!offbeat && onTogglePin && (

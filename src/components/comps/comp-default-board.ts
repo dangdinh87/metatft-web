@@ -9,7 +9,7 @@ import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import type { BoardUnit, MetaComp } from '../../types/tft';
 import { champById } from '../../data/gameData';
-import { compNamedUnits, placeVariant } from './comp-detail-data';
+import { compNamedUnits, placeVariant } from './comp-lineup';
 import { observedLevels, openingLevel } from './level-tab-stats';
 
 /** Highest level (and most units) a reroll comp opens on */

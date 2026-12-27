@@ -1,9 +1,9 @@
 import { ChampionImage } from '../common/ChampionImage';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
+import { ShareCardDialog } from '../common/share-card-dialog';
 import { orderTraits } from '../../lib/trait-order';
 import { UnitCostTag } from '../common/UnitCostTag';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ButtonSpinner } from '../primitives/loading-states';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   baseComponents,
@@ -53,7 +53,6 @@ import { openEntityDetail } from '../details/detailTypes';
 import { TftGoldCoinIcon } from '../common/TftIcons';
 import {
   BookmarkIcon,
-  CheckIcon,
   CloseIcon,
   ImportIcon,
   MirrorIcon,
@@ -64,6 +63,7 @@ import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { EASE_OUT, SPRING, SwapIcon, Tick, TraitRow, dropIn, fadeSwap, riseIn } from './builder-motion';
 import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
 import { track } from '../../lib/track';
+import { copyText } from '../../lib/ui/copy-text';
 
 export interface TeamBuilderPageProps {
   units: BoardUnit[];
@@ -176,8 +176,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
   // Shareable Link & Dynamic 1200x630 OG Preview Modal state
   const [showShareModal, setShowShareModal] = useState(false);
-  const [downloadingOg, setDownloadingOg] = useState(false);
-  const [ogLoaded, setOgLoaded] = useState(false);
+  const closeShareModal = useCallback(() => setShowShareModal(false), []);
 
   // All 10 base components including Spatula & Frying Pan
   const matrixComponents = useMemo(() => baseComponents.slice(0, 10), []);
@@ -469,19 +468,10 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         build: encodedBuild,
         region,
         tier: diagnostics.grade,
+        lang,
       }),
-    [effectiveTitle, encodedBuild, region, diagnostics.grade]
+    [effectiveTitle, encodedBuild, region, diagnostics.grade, lang]
   );
-
-  // Escape closes the share dialog (it only closed the inline confirms before)
-  useEffect(() => {
-    if (!showShareModal) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowShareModal(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [showShareModal]);
 
   // Keep the board in the URL while editing, so a reload or a back/forward restores the latest board
   // (?build= used to be written only on Share, so a reload brought back an older snapshot)
@@ -509,7 +499,6 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   }, [encodedBuild, effectiveTitle, units.length]);
 
   const openShareModal = () => {
-    setOgLoaded(false);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.set('tab', 'builder');
@@ -537,70 +526,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
       );
     }
     track('builder_share');
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-    } catch {
-      // ignore clipboard errors
-    }
+    if (!(await copyText(shareUrl))) return;
     setCopiedToast('link');
     setTimeout(() => setCopiedToast(null), 2200);
-  };
-
-  const handleDownloadOgCard = async () => {
-    if (downloadingOg) return;
-    setDownloadingOg(true);
-    try {
-      const res = await fetch(ogImageUrl);
-      const blob = await res.blob();
-      const safeSlug =
-        effectiveTitle
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/gi, '-')
-          .replace(/^-|-$/g, '') || `metatft-set${tftData.setNumber}`;
-
-      if (blob.type.includes('svg') && typeof document !== 'undefined') {
-        const svgUrl = URL.createObjectURL(blob);
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        await new Promise<void>((resolve, reject) => {
-          img.onload = () => resolve();
-          img.onerror = () => reject(new Error('Image decode error'));
-          img.src = svgUrl;
-        });
-        const canvas = document.createElement('canvas');
-        canvas.width = 1200;
-        canvas.height = 630;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.fillStyle = '#111318';
-          ctx.fillRect(0, 0, 1200, 630);
-          ctx.drawImage(img, 0, 0, 1200, 630);
-        }
-        URL.revokeObjectURL(svgUrl);
-        const pngUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.href = pngUrl;
-        link.download = `${safeSlug}-1200x630.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      } else {
-        const dlUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = dlUrl;
-        link.download = `${safeSlug}-1200x630.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(dlUrl);
-      }
-    } catch {
-      if (typeof window !== 'undefined') {
-        window.open(ogImageUrl, '_blank', 'noopener,noreferrer');
-      }
-    } finally {
-      setDownloadingOg(false);
-    }
   };
 
   const handleImportRiotCode = (e: React.FormEvent) => {
@@ -1766,124 +1694,29 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
       )}
       </AnimatePresence>
 
-      {/* Share modal */}
       <AnimatePresence>
         {showShareModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.12 }}
-            onClick={() => setShowShareModal(false)}
-            className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"
+          <ShareCardDialog
+            title={effectiveTitle}
+            units={units}
+            imageUrl={ogImageUrl}
+            fileName={`metatft-set${tftData.setNumber}.png`}
+            linkUrl={shareUrl}
+            linkCopied={copiedToast === 'link'}
+            onCopyLink={() => void handleCopyShareUrl()}
+            onClose={closeShareModal}
+            place="builder"
           >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={tx('Share this comp', 'Chia sẻ đội hình')}
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.12 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto bg-[#181B22] rounded-[10px]"
-            >
-              <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-[14px] font-semibold text-[#F3F4F6]">
-                    {tx('Share this comp', 'Chia sẻ đội hình')}
-                  </h3>
-                  <p className="text-[11px] text-[#9CA3AF] mt-0.5">
-                    {tx(
-                      'Paste the link into Discord, Facebook or X to show this 1200×630 card.',
-                      'Dán đường dẫn vào Discord hoặc Facebook để hiển thị thẻ đội hình 1200×630.'
-                    )}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowShareModal(false)}
-                  aria-label={tx('Close', 'Đóng')}
-                  title={tx('Close', 'Đóng')}
-                  className="w-8 h-8 inline-flex items-center justify-center rounded-[8px] text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-white/[0.06] cursor-pointer shrink-0"
-                >
-                  <CloseIcon className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="px-4 pb-4 space-y-3">
-                <div className="relative w-full aspect-[1200/630] rounded-[8px] overflow-hidden bg-[#111318]">
-                  {!ogLoaded && (
-                    <div className="absolute inset-0 flex items-center justify-center text-[12px] text-[#9CA3AF]">
-                      {tx('Rendering preview...', 'Đang tạo ảnh chia sẻ...')}
-                    </div>
-                  )}
-                  <img
-                    src={ogImageUrl}
-                    alt={effectiveTitle}
-                    onLoad={() => setOgLoaded(true)}
-                    className={`w-full h-full object-cover transition-opacity duration-150 ${
-                      ogLoaded ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="block text-[11px] text-[#9CA3AF]">
-                    {tx('Share link', 'Đường dẫn chia sẻ')}
-                  </label>
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      readOnly
-                      value={shareUrl}
-                      onFocus={(e) => e.currentTarget.select()}
-                      className="flex-1 min-w-0 h-9 rounded-[8px] bg-[#181B22] focus:border-white/55 px-3 text-[12px] font-mono-num text-[#D1D5DB] outline-none transition-colors duration-150"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleCopyShareUrl}
-                      className="btn-primary h-9 px-3.5 text-[12px] shrink-0"
-                    >
-                      {copiedToast === 'link' && <CheckIcon className="w-3.5 h-3.5" />}
-                      <span>
-                        {copiedToast === 'link'
-                          ? t('comps.action.copied')
-                          : tx('Copy link', 'Chép link')}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-3 flex flex-wrap items-center gap-2">
-                  <CopyTeamCodeButton
-                    units={units}
-                    place="builder"
-                    onCopied={countBuilderCopy}
-                    disabled={units.length === 0}
-                    showIcon={false}
-                    className={ghostBtn}
-                    iconClassName="w-3.5 h-3.5"
-                  />
-
-                  <button
-                    type="button"
-                    onClick={handleDownloadOgCard}
-                    disabled={downloadingOg}
-                    aria-busy={downloadingOg}
-                    className={ghostBtn}
-                  >
-                    {downloadingOg && <ButtonSpinner className="w-3.5 h-3.5" />}
-                    <span>
-                      {downloadingOg
-                        ? tx('Creating image', 'Đang tạo ảnh')
-                        : t('builder.exportPoster')}
-                    </span>
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+            <CopyTeamCodeButton
+              units={units}
+              place="builder"
+              onCopied={countBuilderCopy}
+              disabled={units.length === 0}
+              showIcon={false}
+              className={ghostBtn}
+              iconClassName="w-3.5 h-3.5"
+            />
+          </ShareCardDialog>
         )}
       </AnimatePresence>
     </div>

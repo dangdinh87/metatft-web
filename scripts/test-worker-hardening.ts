@@ -6,6 +6,8 @@
 //   npm run test:worker-hardening
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../worker/index';
@@ -19,6 +21,7 @@ import { clientIpKey } from '../src/lib/net/client-ip-key';
 import { setOffbeatLike } from '../src/lib/offbeat/offbeat-likes';
 import offbeatSet19 from '../src/data/offbeat-comps-set19.json';
 import { injectDynamicOgMeta, normalizeOgShareParams, OG_TITLE_MAX, resolveOgCardModel } from '../src/lib/og/renderOgCard';
+import { buildCardPath, compCardPath } from '../src/lib/og/share-card-url';
 import { META_COMPS, OFFBEAT_COMPS } from '../src/data/metaComps';
 import { tftData } from '../src/data/gameData';
 import { encodeBoardState } from '../src/utils/boardCodec';
@@ -361,6 +364,44 @@ test('/api/og: an error is never stamped with the day-long cache header; renders
   const refused = await call(db, '/api/og?format=svg&compId=other', { env: { RIOT_RATE_LIMITER: fakeLimiter(false) } });
   assert.equal(refused.status, 429);
   assert.equal(refused.headers.get('cache-control'), 'no-store');
+});
+
+test('/og/*: a shared link always gets a picture, its own card or the site image', async () => {
+  edge.store.clear();
+  const siteImage = (res: Response, why: string) => {
+    assert.equal(res.status, 302, why);
+    assert.equal(res.headers.get('location'), '/brand/og-default.jpg', why);
+    assert.equal(res.headers.get('cache-control'), 'no-store', why);
+  };
+  const files = {
+    ASSETS: {
+      fetch: async (req: Request) => {
+        const file = join(process.cwd(), 'public', new URL(req.url).pathname);
+        return existsSync(file) ? new Response(new Uint8Array(readFileSync(file))) : new Response('Not found', { status: 404 });
+      },
+    },
+  };
+  const db = sqliteD1();
+  const card = buildCardPath(validBuild, undefined, 'vi');
+  await withFetch({}, async () => {
+    siteImage(await call(db, compCardPath('no-such-comp', 'VN2', 'vi'), { env: files }), 'unknown comp');
+    siteImage(await call(db, buildCardPath('zzzz', undefined, 'vi'), { env: files }), 'unreadable board');
+    siteImage(await call(deadD1(), compCardPath('no-such-comp', 'VN2', 'vi'), { env: files }), 'database down');
+    siteImage(await call(db, card, { env: { ...files, RIOT_RATE_LIMITER: fakeLimiter(false) } }), 'over the limit');
+    // The default asset stub has no fonts: no half-drawn card, and nothing kept for a day
+    siteImage(await call(db, card), 'fonts missing');
+    assert.deepEqual(storedKeys(), []);
+
+    const limiter = fakeLimiter(true);
+    const env = { ...files, RIOT_RATE_LIMITER: limiter };
+    const drawn = await call(db, card, { env });
+    assert.equal(drawn.status, 200);
+    assert.equal(drawn.headers.get('content-type'), 'image/png');
+    assert.equal(drawn.headers.get('cache-control'), 'public, max-age=86400');
+    const again = await call(db, `${card}?fbclid=abc`, { env });
+    assert.equal(again.status, 200);
+    assert.equal(limiter.keys.length, 1, 'a tracking parameter does not draw the card again');
+  });
 });
 
 test('profile icons are cached under the icon id alone', async () => {

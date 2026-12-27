@@ -1254,7 +1254,6 @@ export function metatftApiPlugin(): Plugin {
           const build = urlObj.searchParams.get('build') || undefined;
           const title = urlObj.searchParams.get('title') || undefined;
           const tier = urlObj.searchParams.get('tier') || undefined;
-          const patch = urlObj.searchParams.get('patch') || DEFAULT_PATCH;
           const format = urlObj.searchParams.get('format') === 'svg' ? 'svg' : 'png';
 
           const { comps } = await getClusteredMetaComps(db, { region });
@@ -1264,7 +1263,6 @@ export function metatftApiPlugin(): Plugin {
             title,
             tier,
             region,
-            patch,
             lang,
             format,
             compsPool: comps,

@@ -31,7 +31,7 @@ import {
   CheckIcon,
   ExternalLinkIcon,
   GuideIcon,
-  LinkIcon,
+  ShareIcon,
 } from '../common/ui-icons';
 import {
   compCoreRoles,
@@ -224,9 +224,8 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
           </EntityLink>
           )}
 
-          {/* Inline drawer: no "Chép link" (owner 17/12/2026: "bỏ action này vì dư"), the row's own link button copies
-              it. The full-screen view has no row above it, so it keeps this one. */}
-          {variant === 'fullscreen' && (
+          {/* The share picture and the link: in the drawer too, desktop included (owner 27/12/2026: "mobile thấy có mà
+              desktop chưa thấy"). A plain "Chép link" was dropped here on 17/12 as a repeat of the row's button. */}
           <button
             type="button"
             onClick={() => onShareLink(comp)}
@@ -235,13 +234,10 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
             {isShareCopied ? (
               <CheckIcon className="w-3 h-3 text-[#10B981] shrink-0" />
             ) : (
-              <LinkIcon className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
+              <ShareIcon className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
             )}
-            <span className="max-sm:sr-only">
-              {isShareCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}
-            </span>
+            <span className="max-sm:sr-only">{tx('Share', 'Chia sẻ')}</span>
           </button>
-          )}
           <button
             type="button"
             onClick={() => onOpenInBuilder(displayedBoard, localized.name)}

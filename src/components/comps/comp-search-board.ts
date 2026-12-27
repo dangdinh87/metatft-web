@@ -9,7 +9,7 @@ import type { LevelBoardVariant } from '../../lib/clustering/level-boards';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
 import type { BoardUnit, MetaComp } from '../../types/tft';
 import { defaultBoardUnits } from './comp-default-board';
-import { compNamedUnits, placeVariant } from './comp-detail-data';
+import { compNamedUnits, placeVariant } from './comp-lineup';
 import type { CompMatch, UnitPlace } from './comp-query';
 import { buildLevelTabs, type LevelTab } from './comp-stage-boards';
 

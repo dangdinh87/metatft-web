@@ -5,7 +5,7 @@ import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import type { BoardUnit, Champion, MetaComp } from '../../types/tft';
 import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
-import { compNamedUnits, placeExtraUnit, placeVariant } from './comp-detail-data';
+import { compNamedUnits, placeExtraUnit, placeVariant } from './comp-lineup';
 import { compCoreRoles } from './ItemBagOptimizer';
 import { observedLevels } from './level-tab-stats';
 

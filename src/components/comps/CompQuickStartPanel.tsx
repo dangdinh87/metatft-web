@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
-import { compNamedUnits, placeVariant } from './comp-detail-data';
+import { compNamedUnits, placeVariant } from './comp-lineup';
 import { champById } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
 import { useLanguage } from '../../lib/i18n/LanguageContext';

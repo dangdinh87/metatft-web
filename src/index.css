@@ -1234,6 +1234,30 @@ html[data-nav-pending] #main-content {
   }
 }
 
+/* Share dialog, while the picture is drawn (common/share-card-preview.tsx): a wave over the empty hexes and a slow
+   pulse where text will be; once it is there, one band of light crosses the card. */
+@keyframes share-card-wave {
+  0%, 60%, 100% { opacity: 1; }
+  25% { opacity: 0.45; }
+}
+@keyframes share-card-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes share-card-sheen {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to { transform: translateX(420%) skewX(-18deg); }
+}
+.share-card-wave { animation: share-card-wave 1.8s linear infinite; }
+.share-card-pulse { animation: share-card-pulse 1.6s ease-in-out infinite; }
+.share-card-sheen {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16) 50%, transparent);
+  animation: share-card-sheen 900ms cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .share-card-wave, .share-card-pulse { animation: none; }
+}
+
 /* Pinning a comp: the tack drops in once (it mounts with the class). None under reduced motion. */
 @keyframes pin-drop {
   from {

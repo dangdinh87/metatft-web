@@ -49,7 +49,15 @@ import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-
 import { readUnitItems } from '../src/lib/stats/insights-store';
 import { countAiAnswersSince, insertAssistantChat, readAssistantChats } from '../src/lib/assistant/assistant-chat-log';
 import { DEFAULT_RANK_BRACKET } from '../src/lib/rank-brackets';
-import { acceptedOgTier, injectDynamicOgMeta, normalizeOgShareParams, renderOgCard } from '../src/lib/og/renderOgCard';
+import {
+  acceptedOgTier,
+  findShareComp,
+  injectDynamicOgMeta,
+  normalizeOgShareParams,
+  renderOgCard,
+  type OgCardParams,
+} from '../src/lib/og/renderOgCard';
+import { parseShareCardUrl, SHARE_CARD_PREFIX, SHARE_CARD_VERSION } from '../src/lib/og/share-card-url';
 import { bearerMatches, visitorHashSalt } from './admin-auth';
 import { canonicalApiUrl, canonicalPageUrl } from './edge-cache-key';
 import { alertCronProblems, cronProblem, rebuildProblem, RIOT_KEY_REPEAT_MS, riotKeyRejectedProblem, type CronProblem } from './cron-alerts';
@@ -103,7 +111,7 @@ import {
   sanitizeRiotKey,
   SUPPORTED_REGIONS,
 } from '../src/lib/riot/client';
-import { regionFromUrlParam, toServerRegion } from '../src/types/tft';
+import { regionFromUrlParam } from '../src/types/tft';
 import type {
   LeaderboardEntry,
   MetaComp,
@@ -118,7 +126,6 @@ import type {
 } from '../src/types/tft';
 
 /** Default patch number derived from the active dataset instead of a hardcoded value. */
-const DEFAULT_PATCH = tftData.patchLabel.match(/\d+\.\d+/)?.[0] ?? `${tftData.setNumber}.1`;
 
 /**
  * Sync status as served to the public: data-volume counts the UI never shows (ladder size,
@@ -1349,13 +1356,30 @@ app.post('/api/emblem-lab/ai-build', async (c) => {
   );
 });
 
-// In-app share cards (comp / team builder "download image"). Page HTML no longer points og:image
-// here — every page uses /brand/og-default.jpg. Rendering costs ~1 s of resvg CPU, so params are
-// normalized into an edge-cache key (an unknown tier, a build that is not a board, a title without a valid
-// build are dropped: renderOgCard.ts normalizeOgShareParams) and identical cards render once per day. A
-// render (cache miss) counts against the per-client limit; cached cards don't.
+// Share cards. A render costs ~1-2 s of resvg CPU, so identical cards are drawn once a day per edge location:
+// params are normalized into the cache key (an unknown tier, a build that is not a board, a title without a valid
+// build are dropped: renderOgCard.ts normalizeOgShareParams), and a miss counts against the per-client limit.
 const OG_CARD_CACHE_SECONDS = 86_400;
 
+/** Draws a card with this Worker's own files; the PNG or SVG response is cacheable for a day. */
+async function shareCardResponse(env: WorkerEnv, reqUrl: string, params: OgCardParams, statsRegion: StatsRegion, comps: MetaComp[]) {
+  const card = await renderOgCard(
+    { ...params, region: statsRegion, compsPool: comps },
+    {
+      wasmSource: resvgWasm,
+      readFile: async (path) => {
+        const res = await env.ASSETS.fetch(new Request(new URL(path, reqUrl).toString(), { method: 'GET' }));
+        return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+      },
+    }
+  );
+  return new Response(new Uint8Array(card.body), {
+    status: 200,
+    headers: { 'Content-Type': card.contentType, 'Cache-Control': `public, max-age=${OG_CARD_CACHE_SECONDS}` },
+  });
+}
+
+/** The card the Share dialog shows, copies and downloads (comp page, tier list, team builder). */
 app.get('/api/og', async (c) => {
   const q = (k: string) => c.req.query(k);
   const statsRegion = parseStatsRegion(q('region')) || 'GLOBAL';
@@ -1365,12 +1389,12 @@ app.get('/api/og', async (c) => {
     build: share.build,
     title: share.title,
     tier: acceptedOgTier(q('tier')),
-    patch: /^\d{1,2}\.\d{1,2}$/.test(q('patch') || '') ? (q('patch') as string) : DEFAULT_PATCH,
     lang: q('lang') === 'en' ? ('en' as const) : ('vi' as const),
     format: q('format') === 'svg' ? ('svg' as const) : ('png' as const),
   };
 
   const keyUrl = new URL('/api/og', c.req.url);
+  keyUrl.searchParams.set('v', SHARE_CARD_VERSION);
   keyUrl.searchParams.set('region', statsRegion);
   for (const [k, v] of Object.entries(params)) if (v !== undefined) keyUrl.searchParams.set(k, String(v));
   const cache = getEdgeCache();
@@ -1382,22 +1406,44 @@ app.get('/api/og', async (c) => {
     return c.json({ error: 'Bạn tạo ảnh quá nhanh, thử lại sau ít phút.' }, 429, { 'Retry-After': '60', 'Cache-Control': 'no-store' });
   }
 
-  const db = createD1Adapter(c.env.DB);
-  const { comps } = await getClusteredMetaComps(db, { region: statsRegion });
-  const rendered = await renderOgCard(
-    { ...params, region: toServerRegion(statsRegion), compsPool: comps },
-    { wasmSource: resvgWasm }
-  );
-  const payload = rendered.body.buffer.slice(
-    rendered.body.byteOffset,
-    rendered.body.byteOffset + rendered.body.byteLength
-  ) as ArrayBuffer;
-  const res = new Response(payload, {
-    status: 200,
-    headers: { 'Content-Type': rendered.contentType, 'Cache-Control': `public, max-age=${OG_CARD_CACHE_SECONDS}` },
-  });
+  const { comps } = await getClusteredMetaComps(createD1Adapter(c.env.DB), { region: statsRegion });
+  const res = await shareCardResponse(c.env, c.req.url, params, statsRegion, comps);
   if (cache) c.executionCtx.waitUntil(cache.put(cacheKey, res.clone()));
   return res;
+});
+
+/**
+ * The picture of a shared link's preview (og:image, share-card-url.ts). Whatever goes wrong, the preview still gets
+ * a picture: an unknown comp or board, a refused or a failed render answers with a redirect to the site's image.
+ */
+app.get(`${SHARE_CARD_PREFIX}*`, async (c) => {
+  const siteImage = () =>
+    new Response(null, { status: 302, headers: { Location: '/brand/og-default.jpg', 'Cache-Control': 'no-store' } });
+  const card = parseShareCardUrl(new URL(c.req.url));
+  if (!card) return siteImage();
+  const share = normalizeOgShareParams(card.kind === 'comp' ? { compId: card.compId } : { build: card.build, title: card.title });
+  if (!share.compId && !share.build) return siteImage();
+
+  // Only what is drawn: a query string added on the way (fbclid…) must not draw the card again
+  const keyUrl = new URL(new URL(c.req.url).pathname, c.req.url);
+  keyUrl.searchParams.set('v', SHARE_CARD_VERSION);
+  if (share.title) keyUrl.searchParams.set('title', share.title);
+  const cache = getEdgeCache();
+  const cacheKey = new Request(keyUrl.toString(), { method: 'GET' });
+  const hit = cache ? await cache.match(cacheKey) : undefined;
+  if (hit) return hit;
+  try {
+    const region = card.kind === 'comp' ? card.region : SSR_STATS_REGION;
+    const comps = card.kind === 'comp' ? (await getClusteredMetaComps(createD1Adapter(c.env.DB), { region })).comps : [];
+    if (card.kind === 'comp' && !findShareComp(card.compId, comps)) return siteImage();
+    if (await overLimit(c.env.RIOT_RATE_LIMITER, `og:${clientIpKey(workerClientIp(c.req.raw))}`)) return siteImage();
+    const res = await shareCardResponse(c.env, c.req.url, { ...share, lang: card.lang }, region, comps);
+    if (cache) c.executionCtx.waitUntil(cache.put(cacheKey, res.clone()));
+    return res;
+  } catch (err) {
+    console.error('[worker] share card', err instanceof Error ? err.message : String(err));
+    return siteImage();
+  }
 });
 
 app.get('/robots.txt', (c) => {
@@ -1686,7 +1732,12 @@ async function renderSeoMiss(
     reqUrl.searchParams.has('compId') ||
     reqUrl.searchParams.has('build');
   if (hasShareParams) {
-    html = injectDynamicOgMeta(html, reqUrl.toString(), comps);
+    // The link names a server: its own numbers, the ones its card shows (they were always SSR_STATS_REGION's, under
+    // the other server's name)
+    const shared = regionFromUrlParam(reqUrl.searchParams.get('region')) ?? SSR_STATS_REGION;
+    const pool =
+      shared === SSR_STATS_REGION ? comps : (await getClusteredMetaComps(createD1Adapter(env.DB), { region: shared })).comps;
+    html = injectDynamicOgMeta(html, reqUrl.toString(), pool);
   }
 
   const response = new Response(request.method === 'HEAD' ? null : html, {

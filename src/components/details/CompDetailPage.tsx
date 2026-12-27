@@ -1,6 +1,6 @@
+import { AnimatePresence } from 'framer-motion';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { compCoachingLines } from '../comps/comp-coaching-lines';
-import { createPortal } from 'react-dom';
 import { copyText } from '../../lib/ui/copy-text';
 import { ChampionImage } from '../common/ChampionImage';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
@@ -10,7 +10,6 @@ import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } 
 import {
   calculateSynergies,
   mirrorBoardUnits,
-  tftData,
 } from '../../data/gameData';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -24,8 +23,9 @@ import { encodeBoardState } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { HexBoard } from '../common/HexBoard';
+import { ShareCardDialog } from '../common/share-card-dialog';
 import { TftGoldCoinIcon, TftStatIcon } from '../common/TftIcons';
-import { CheckIcon, ChevronIcon, CloseIcon, CopyIcon, ImportIcon } from '../common/ui-icons';
+import { ChevronIcon } from '../common/ui-icons';
 import { HintTooltip } from '../common/TftTooltip';
 import { TraitBadge } from '../common/TraitBadge';
 import { compCoreRoles } from '../comps/ItemBagOptimizer';
@@ -46,6 +46,7 @@ import { isGeneratedGuideLine } from '../../lib/comp-guide-facts';
 import { CompAugmentList, CompGamePlan, CompStarTable } from './comp-guide-sections';
 import { CompLevelBoardsSection } from './comp-level-boards-section';
 import { defaultBoardUnits } from '../comps/comp-default-board';
+import { compNamedUnits } from '../comps/comp-lineup';
 import { buildThreeStageBoards } from '../comps/comp-stage-boards';
 import { CompLobbySection, hasContestSection } from './comp-lobby-section';
 import { CompUnlockNeeds } from '../comps/comp-play-notes';
@@ -97,67 +98,6 @@ const MonoNums: React.FC<{ text: string }> = ({ text }) => (
     )}
   </>
 );
-
-/** Share image preview, opened from the Share action so it stays out of the page flow. */
-const ShareImageDialog: React.FC<{
-  imageUrl: string;
-  alt: string;
-  fileName: string;
-  linkCopied: boolean;
-  onCopyLink: () => void;
-  onClose: () => void;
-}> = ({ imageUrl, alt, fileName, linkCopied, onCopyLink, onClose }) => {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  // Portaled to <body>: an animated ancestor would otherwise become the containing block of `fixed`
-  return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={tx('Share image', 'Ảnh chia sẻ')}
-        className="w-full max-w-[640px] rounded-[10px] bg-[#181B22] p-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between gap-3">
-          <h2 className={SECTION_TITLE}>{tx('Share image', 'Ảnh chia sẻ')}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={tx('Close', 'Đóng')}
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[#9CA3AF] hover:bg-white/[0.06] hover:text-white"
-          >
-            <CloseIcon className="h-4 w-4" />
-          </button>
-        </div>
-        <div className={`${WELL} mt-3 overflow-hidden`}>
-          <img src={imageUrl} alt={alt} className="block aspect-[1200/630] h-auto w-full object-contain" />
-        </div>
-        <div className="mt-3 flex flex-wrap justify-end gap-1.5">
-          <button type="button" onClick={onCopyLink} className={BTN}>
-            {linkCopied ? (
-              <CheckIcon className="h-3.5 w-3.5 text-[#10B981]" />
-            ) : (
-              <CopyIcon className="h-3.5 w-3.5 text-[#9CA3AF]" />
-            )}
-            <span>{linkCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}</span>
-          </button>
-          <a href={imageUrl} download={fileName} target="_blank" rel="noreferrer" className={BTN}>
-            <ImportIcon className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
-            <span>{tx('Download PNG', 'Tải PNG')}</span>
-          </a>
-        </div>
-      </div>
-    </div>,
-    document.body
-  );
-};
 
 const VI_DIACRITIC_RE =
   /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
@@ -341,19 +281,23 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
 
   const comp = useMemo(() => findCompOrMergeHome(comps, id), [comps, id]);
 
-  const handleCopyShareUrl = useCallback(async () => {
-    if (!comp || typeof window === 'undefined') return;
+  const shareUrl = useCallback(() => {
     const url = new URL(window.location.href);
     // The path already names the comp: a ?comp= copy only made the link twice as long
     url.searchParams.delete('comp');
     // The shared link always names its server, VN2 included: opened abroad, the visitor's IP default
     // (JP1, NA1…) must not swap in another server's numbers (audit 10/12/2026 P2-31)
     url.searchParams.set('region', regionToUrlParam(region) ?? region);
-    if (!(await copyText(url.toString()))) return;
+    return url.toString();
+  }, [region]);
+
+  const handleCopyShareUrl = useCallback(async () => {
+    if (!comp || !(await copyText(shareUrl()))) return;
     track('comp_share', { place: 'comp_page', item: comp.id });
     setLinkCopied(true);
     window.setTimeout(() => setLinkCopied(false), 2000);
-  }, [comp, region]);
+  }, [comp, shareUrl]);
+  const closeShare = useCallback(() => setShareOpen(false), []);
 
   const heroAug = useMemo(() => (comp ? compHeroAugment(comp.units) : null), [comp]);
   const localized = useMemo(
@@ -445,14 +389,14 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
       comp
         ? buildOgImageUrl({
             compId: comp.id,
-            build: encodeBoardState(comp.units),
+            build: encodeBoardState(defaultBoardUnits(comp)),
             title: localized.name,
             tier: comp.tier,
             region,
-            patch: `${tftData.setNumber}.1`,
+            lang,
           })
         : '',
-    [comp, localized.name, region]
+    [comp, localized.name, region, lang]
   );
 
   const placeBuckets = useMemo(
@@ -914,16 +858,22 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
         ]}
       />
 
-      {shareOpen && (
-        <ShareImageDialog
-          imageUrl={ogCardUrl}
-          alt={localized.name}
-          fileName={`${comp.id}-metatft-1200x630.png`}
-          linkCopied={linkCopied}
-          onCopyLink={handleCopyShareUrl}
-          onClose={() => setShareOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {shareOpen && comp && (
+          <ShareCardDialog
+            title={localized.name}
+            units={defaultBoardUnits(comp)}
+            carryId={compNamedUnits(comp)[0]}
+            imageUrl={ogCardUrl}
+            fileName={`metatft-${comp.id}.png`}
+            linkUrl={shareUrl()}
+            linkCopied={linkCopied}
+            onCopyLink={() => void handleCopyShareUrl()}
+            onClose={closeShare}
+            place="comp_page"
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };

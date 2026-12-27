@@ -5,8 +5,8 @@
  * product. 230+ components set `title`; rather than touch each one, one document listener takes them over:
  *
  * - mouse enters an element with a title → the title moves to `data-hint-title` (so the browser stays quiet)
- *   and, after the hint delay (none while another hint is showing: same delay group as HintTooltip), the
- *   bubble opens against that element;
+ *   and, after the hint delay (same rules as HintTooltip: 2 s on buttons and links, none elsewhere while another
+ *   hint is showing), the bubble opens against that element;
  * - keyboard focus (:focus-visible) opens it at once; leave / blur / Escape / scroll / press closes it and
  *   puts the title back, so assistive tech and copy-paste of the DOM keep it;
  * - text: a first line + more lines = bold label + sentence; a single short line = label; a single long line
@@ -17,7 +17,7 @@
  * `data-native-title="off"` on an element (or an ancestor) leaves its title to the browser.
  */
 import { hintStore } from './hint-tooltip-store';
-import { TOOLTIP_OPEN_DELAY_MS } from './tooltip-timing';
+import { BUTTON_HINT_DELAY_MS, isPressTarget, TOOLTIP_OPEN_DELAY_MS } from './tooltip-timing';
 
 const STASH = 'data-hint-title';
 const LONG_LABEL = 42;
@@ -101,8 +101,9 @@ function begin(el: HTMLElement, immediate: boolean, silent = false) {
     if (!el.hasAttribute('aria-describedby')) el.setAttribute('aria-describedby', id);
     hintStore.show({ id, ...split(text), rect });
   };
-  if (immediate || hintStore.warm()) show();
-  else openTimer = window.setTimeout(show, TOOLTIP_OPEN_DELAY_MS);
+  const press = isPressTarget(el);
+  if (immediate || (!press && hintStore.warm())) show();
+  else openTimer = window.setTimeout(show, press ? BUTTON_HINT_DELAY_MS : TOOLTIP_OPEN_DELAY_MS);
 }
 
 function install() {

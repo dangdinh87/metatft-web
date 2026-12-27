@@ -183,7 +183,7 @@ test('item page copy grades an item against the items\' own mean, not 4.5 (P2-4)
   assert.match(entityPageGuide('en')!.itemVsAverage(4.15, 4.2), /close to the average placement of all items \(4\.20\)/);
 });
 
-import { compNamedUnits } from '../src/components/comps/comp-detail-data';
+import { compNamedUnits } from '../src/components/comps/comp-lineup';
 
 test('compNamedUnits: the lineup units the comp title names', () => {
   const [c1, c2] = tftData.champions.filter((c) => !c.isSummon && c.name.length > 3);

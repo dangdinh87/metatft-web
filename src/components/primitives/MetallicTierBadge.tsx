@@ -1,5 +1,6 @@
 import React from 'react';
 import { tx } from '../../lib/i18n/tx';
+import { TIER_FILL } from '../../lib/ui/tier-fill';
 import type { TierRank } from '../../types/tft';
 
 /**
@@ -22,15 +23,7 @@ const SIZE_MAP: Record<'sm' | 'md' | 'lg' | 'xl', string> = {
   xl: 'w-10 h-10 text-[20px] rounded-[8px] font-bold',
 };
 
-export const TIER_FILL: Record<string, string> = {
-  // S+ = an owner-picked comp, styled as a diamond (see DIAMOND_TIER_BG); this is its flat fallback
-  'S+': '#9AD8F5',
-  S: '#FF7A6E',
-  A: '#FFB26B',
-  B: '#FFD86B',
-  C: '#D4E26B',
-  D: '#9CA3AF',
-};
+export { TIER_FILL };
 
 /**
  * S+ face: an icy diamond cut into facets. Hard colour stops (not soft blends) draw the facet planes:

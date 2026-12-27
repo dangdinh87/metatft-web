@@ -20,6 +20,9 @@ let current: HintState | null = null;
 /** When the bubble last went away: a hint asked for soon after opens at once (the user is scanning a row) */
 let lastHiddenAt = -Infinity;
 const SKIP_DELAY_MS = 400;
+/** No hint opens before this moment (see hush) */
+let hushedUntil = -Infinity;
+const HUSH_MS = 150;
 const listeners = new Set<() => void>();
 let mounted = false;
 let mountLayer: (() => void) | null = null;
@@ -32,11 +35,16 @@ export const hintStore = {
   cool() {
     lastHiddenAt = -Infinity;
   },
+  /** Called right before focus is put back on a button by code (a dialog closing): nobody asked for its hint */
+  hush() {
+    hushedUntil = performance.now() + HUSH_MS;
+  },
   subscribe(fn: () => void) {
     listeners.add(fn);
     return () => listeners.delete(fn);
   },
   show(next: HintState) {
+    if (performance.now() < hushedUntil) return;
     if (!mounted && mountLayer) {
       mounted = true;
       mountLayer();

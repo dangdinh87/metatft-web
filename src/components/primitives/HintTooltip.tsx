@@ -7,13 +7,14 @@
  * - One bubble for the whole page (hint-tooltip-layer.tsx, Motion springs): moving from one hint to the next
  *   glides that bubble over instead of closing one and opening another (owner 12/12/2026: "giật giật rất tệ,
  *   giống các web cổ" → "tìm thư viện làm mượt hơn, ý tôi animation"). Like Radix / Floating UI delay
- *   groups, a hint opened while another is showing (or just closed) skips the open delay.
+ *   groups, a hint opened while another is showing (or just closed) skips the open delay. Not on buttons and links:
+ *   those always wait BUTTON_HINT_DELAY_MS.
  * - The description is linked to the trigger via aria-describedby.
  * - Touch devices never hover, so they keep the trigger's aria-label only.
  */
 import React, { cloneElement, useCallback, useEffect, useId, useRef } from 'react';
 import { hintStore } from './hint-tooltip-store';
-import { TOOLTIP_OPEN_DELAY_MS } from './tooltip-timing';
+import { BUTTON_HINT_DELAY_MS, isPressTarget, TOOLTIP_OPEN_DELAY_MS } from './tooltip-timing';
 import './hint-tooltip-layer';
 
 interface HintTooltipProps {
@@ -39,11 +40,12 @@ export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, ch
   }, [id, label, description]);
 
   const show = useCallback(
-    (delay: number) => {
+    (now: boolean) => {
       window.clearTimeout(openTimer.current);
       window.clearTimeout(leaveTimer.current);
-      if (hintStore.warm() || delay === 0) open();
-      else openTimer.current = window.setTimeout(open, delay);
+      const press = isPressTarget(wrapRef.current);
+      if (now || (!press && hintStore.warm())) open();
+      else openTimer.current = window.setTimeout(open, press ? BUTTON_HINT_DELAY_MS : TOOLTIP_OPEN_DELAY_MS);
     },
     [open]
   );
@@ -91,7 +93,7 @@ export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, ch
     'aria-describedby': description ? id : undefined,
     onFocus: (e: React.FocusEvent<HTMLElement>) => {
       children.props.onFocus?.(e);
-      if (e.currentTarget.matches(':focus-visible')) show(0);
+      if (e.currentTarget.matches(':focus-visible')) show(true);
     },
     onBlur: (e: React.FocusEvent<HTMLElement>) => {
       children.props.onBlur?.(e);
@@ -103,7 +105,7 @@ export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, ch
     <span
       ref={wrapRef}
       className="inline-flex"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && show(TOOLTIP_OPEN_DELAY_MS)}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && show(false)}
       onPointerLeave={() => hide()}
       onPointerDown={() => {
         hide(true);

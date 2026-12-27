@@ -10,6 +10,16 @@
  */
 export const TOOLTIP_OPEN_DELAY_MS = 500;
 /**
+ * A hint on something that is clicked (button, link): 2 s, and never sooner because a neighbour's hint is open. The
+ * pointer is there to press; the bubble lay over the numbers above the row's buttons at every click (owner
+ * 27/12/2026: "hover 2s … nếu user chỉ muốn click").
+ */
+export const BUTTON_HINT_DELAY_MS = 2000;
+
+/** The hint sits on, inside or around a button or a link */
+export const isPressTarget = (el: Element | null): boolean =>
+  el != null && (el.closest('button, a[href]') != null || el.firstElementChild?.matches('button, a[href]') === true);
+/**
  * `data-tooltip-cards="off"` on an ancestor: no champion / item / trait card opens inside it, on hover or focus. The
  * team builder has it (owner 27/12/2026): the pointer works there, and even a card that waited lay over the board.
  */

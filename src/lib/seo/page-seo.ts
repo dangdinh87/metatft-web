@@ -24,7 +24,7 @@ import {
 } from '../../data/gameData';
 import type { DetailRoute } from '../../components/details/detailTypes';
 import type { PageTab } from '../../components/Navbar';
-import type { EntityStatRow, MetaComp } from '../../types/tft';
+import { DEFAULT_URL_REGION, type EntityStatRow, type MetaComp } from '../../types/tft';
 import type { EntityLocaleTable } from '../i18n/entity-locale';
 import { buildNameSwaps, swapNames, type NameSwaps } from '../i18n/localize-comp-name';
 import { listCanonicalEntityIds } from './entity-slugs';
@@ -54,6 +54,7 @@ import { buildBands, buildUnlockables, countUnits } from '../set19/set19-data';
 import type { PlayerSeoData } from './player-seo-data';
 import { augmentCategoryKey, entityPageGuide, type AugmentStage } from './entity-page-guides';
 import { findCompOrMergeHome } from '../comp-merge-home';
+import { compCardPath, SHARE_CARD_PREFIX } from '../og/share-card-url';
 import {
   BRAND_NAME,
   SITE_ALTERNATE_NAMES,
@@ -2238,8 +2239,12 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
         : null;
   const crumbs = breadcrumbs(lang, route, leafName);
 
-  // One branded static image for every page except articles, which share their cover
-  const ogImage = parts.ogImage ? absoluteCover(parts.ogImage, origin) : `${origin}/brand/og-default.jpg`;
+  // Articles share their cover, comps their own card (worker /og/comp/…), every other page the branded image
+  const ogImage = parts.ogImage
+    ? absoluteCover(parts.ogImage, origin)
+    : route.detail?.kind === 'comp'
+      ? `${origin}${compCardPath(route.detail.id, input.sync?.region ?? DEFAULT_URL_REGION, lang === 'vi' ? 'vi' : 'en')}`
+      : `${origin}/brand/og-default.jpg`;
 
   // One @graph: site entity + organization on every page, page-specific nodes after them
   const jsonLd: Record<string, unknown>[] = [
@@ -2357,8 +2362,8 @@ export function renderSeoHead(seo: PageSeo, origin: string): string {
     `<meta property="og:title" content="${t}" />`,
     `<meta property="og:description" content="${d}" />`,
     `<meta property="og:image" content="${img}" />`,
-    // Only the branded card has known dimensions; article covers vary
-    ...(seo.ogImage.endsWith('/brand/og-default.jpg')
+    // Our own images have known dimensions; article covers vary
+    ...(seo.ogImage.endsWith('/brand/og-default.jpg') || seo.ogImage.startsWith(`${origin}${SHARE_CARD_PREFIX}`)
       ? [`<meta property="og:image:width" content="1200" />`, `<meta property="og:image:height" content="630" />`]
       : []),
     `<meta name="twitter:card" content="summary_large_image" />`,

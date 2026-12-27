@@ -465,9 +465,10 @@ export function buildOgImageUrl(params: {
   title?: string;
   tier?: string;
   region?: string;
-  patch?: string;
   build?: string;
   compId?: string;
+  /** The card is drawn in Vietnamese or English; every other language gets the English one */
+  lang?: 'vi' | 'en';
 }): string {
   const qs = new URLSearchParams();
   if (params.compId) qs.set('compId', params.compId);
@@ -475,7 +476,7 @@ export function buildOgImageUrl(params: {
   if (params.title) qs.set('title', params.title);
   if (params.tier && params.tier.toUpperCase() !== 'AUTO') qs.set('tier', params.tier);
   if (params.region) qs.set('region', params.region);
-  if (params.patch) qs.set('patch', params.patch);
+  if (params.lang && params.lang !== 'vi') qs.set('lang', 'en');
   const query = qs.toString();
   return query ? `/api/og?${query}` : '/api/og';
 }

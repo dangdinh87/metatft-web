@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { alignLineupWithPresence } from '../src/lib/clustering/lineup-presence-align';
 import { pickRealBoard, toBoard } from '../src/lib/clustering/real-board';
-import { placeVariant } from '../src/components/comps/comp-detail-data';
+import { placeVariant } from '../src/components/comps/comp-lineup';
 import { observedLevels, openingLevel } from '../src/components/comps/level-tab-stats';
 import { namesAbsentUnit } from '../src/lib/clustering/stale-seed-identity';
 import type { LevelBoardStat, LevelBoardVariant } from '../src/lib/clustering/level-boards';
