@@ -1,6 +1,6 @@
 import { META_COMPS } from '../data/metaComps';
 import { rankQuery } from '../lib/rank-set';
-import { fetchWithTimeout, READ_TIMEOUT_MS } from './fetch-with-timeout';
+import { fetchReadWithRetry, fetchWithTimeout, READ_TIMEOUT_MS } from './fetch-with-timeout';
 import { tftData } from '../data/gameData';
 import { ACTIVE_SET_NUMBER, LIVE_SET_NUMBER } from '../data/set-registry';
 import { tx } from '../lib/i18n/tx';
@@ -233,7 +233,7 @@ export async function fetchMetaComps(params?: MetaCompsParams): Promise<MetaComp
       const rq = rankQuery(tier);
       const qs = new URLSearchParams({ region, tier: rq.tier, lang });
       if (rq.ranks) qs.set('ranks', rq.ranks);
-      const res = await fetchWithTimeout(`/api/tft/comps?${qs.toString()}`, READ_TIMEOUT_MS);
+      const res = await fetchReadWithRetry(`/api/tft/comps?${qs.toString()}`, READ_TIMEOUT_MS);
       const data = await safeParseJson<{ comps?: MetaComp[]; sync?: MetaSyncStatus }>(res);
       if (res.ok && data && Array.isArray(data.comps)) {
         const payload = {
@@ -303,7 +303,7 @@ export async function fetchEntityStats(params: {
       const statsTier = rankQuery(tier).tier;
       if (statsTier !== 'AUTO') qs.set('tier', statsTier);
 
-      const res = await fetchWithTimeout(`/api/tft/stats?${qs.toString()}`, READ_TIMEOUT_MS);
+      const res = await fetchReadWithRetry(`/api/tft/stats?${qs.toString()}`, READ_TIMEOUT_MS);
       // 400 (a with* filter the live set does not know) and 429 (too many filtered misses) are load
       // failures with their own kind, never "not enough games"
       if (!res.ok) return { rows: [], sync: makeBootstrapSyncStatus(region), failure: failureOfStatus(res.status) };

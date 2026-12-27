@@ -22,3 +22,19 @@ function timeoutSignal(ms: number): AbortSignal | undefined {
 export function fetchWithTimeout(url: string, ms = READ_TIMEOUT_MS, init?: RequestInit): Promise<Response> {
   return fetch(url, { ...init, signal: timeoutSignal(ms) });
 }
+
+const RETRY_STATUS = new Set([500, 502, 503, 504]);
+const RETRY_DELAY_MS = 500;
+
+/**
+ * A GET of our own read API, asked once more when the server answers 5xx. Those come in short bursts (28/12/2026:
+ * 118 of /api/tft/insights in 5 days, the same URLs answering 200 right after), and callers hide a block whose
+ * numbers did not load, so one blip took it off the page. A timeout or a dropped connection is not retried here:
+ * the reader has waited the whole deadline already, and the pages ask again when the device is back online.
+ */
+export async function fetchReadWithRetry(url: string, ms = READ_TIMEOUT_MS): Promise<Response> {
+  const res = await fetchWithTimeout(url, ms);
+  if (!RETRY_STATUS.has(res.status)) return res;
+  await new Promise((done) => setTimeout(done, RETRY_DELAY_MS + Math.random() * RETRY_DELAY_MS));
+  return fetchWithTimeout(url, ms).catch(() => res);
+}

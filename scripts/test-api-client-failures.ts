@@ -15,6 +15,7 @@ import {
   getPendingDataRequests,
   retryWhenOnline,
 } from '../src/utils/apiClient';
+import { fetchReadWithRetry } from '../src/utils/fetch-with-timeout';
 
 const realFetch = globalThis.fetch;
 const realTimeout = AbortSignal.timeout;
@@ -183,6 +184,40 @@ test('a failed player lookup is asked again on the next call', async () => {
   await fetchTftPlayer('VN2', 'Again#VN2', 'vi');
   await fetchTftPlayer('VN2', 'Again#VN2', 'vi');
   assert.equal(calls.length, 2);
+});
+
+test('a read is asked once more on a server error, and only then', async () => {
+  // 5xx blip, then the answer
+  let answers = [json({}, 500), json({ ok: true })];
+  let calls = stubFetch(async () => answers.shift()!);
+  assert.equal((await fetchReadWithRetry('/api/tft/insights?a=1')).status, 200);
+  assert.equal(calls.length, 2);
+
+  // Still failing: two requests, the failure is handed on
+  answers = [json({}, 503), json({}, 503), json({ ok: true })];
+  calls = stubFetch(async () => answers.shift()!);
+  assert.equal((await fetchReadWithRetry('/api/tft/insights?a=2')).status, 503);
+  assert.equal(calls.length, 2);
+
+  // The retry itself drops: the first answer stands, nothing throws
+  let n = 0;
+  calls = stubFetch(async () => {
+    if (n++ === 0) return json({}, 502);
+    throw new TypeError('Failed to fetch');
+  });
+  assert.equal((await fetchReadWithRetry('/api/tft/insights?a=3')).status, 502);
+
+  // Missing, too many requests, offline: one request
+  for (const status of [404, 400, 429]) {
+    calls = stubFetch(async () => json({}, status));
+    assert.equal((await fetchReadWithRetry('/api/tft/stats?a=4')).status, status);
+    assert.equal(calls.length, 1, `${status} is not retried`);
+  }
+  calls = stubFetch(async () => {
+    throw new TypeError('Failed to fetch');
+  });
+  await assert.rejects(fetchReadWithRetry('/api/tft/stats?a=5'));
+  assert.equal(calls.length, 1);
 });
 
 test('retryWhenOnline fires once, and not after cleanup', () => {

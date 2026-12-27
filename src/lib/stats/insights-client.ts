@@ -5,7 +5,7 @@
  */
 import { rankQuery } from '../rank-set';
 import { ACTIVE_SET_NUMBER, LIVE_SET_NUMBER } from '../../data/set-registry';
-import { fetchWithTimeout } from '../../utils/apiClient';
+import { fetchReadWithRetry } from '../../utils/fetch-with-timeout';
 import type { StatsRegion } from '../../types/tft';
 import type {
   AugmentStageInsight,
@@ -34,7 +34,7 @@ function request<T>(params: Record<string, string>, region?: StatsRegion, tier?:
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value as Promise<T | null>;
 
   // With a deadline: a hung request sat in the cache below, and every remount within the TTL waited on it
-  const value = fetchWithTimeout(`/api/tft/insights?${key}`)
+  const value = fetchReadWithRetry(`/api/tft/insights?${key}`)
     .then(async (res) => {
       if (!res.ok) return null;
       const body = (await res.json()) as { data?: T | null };

@@ -438,8 +438,10 @@ test('a failed auto list keeps what was loaded and lets the next caller retry', 
     assert.ok(before?.length);
     assert.equal(await loadAutoArticles(true), before);
     assert.equal(autoArticlesSnapshot(), before);
-    await loadAutoArticles();
+    // One load is two requests on a server error: the first and its retry (fetchReadWithRetry)
     assert.equal(calls, 2);
+    await loadAutoArticles();
+    assert.equal(calls, 4, 'the next caller asks again');
   } finally {
     globalThis.fetch = realFetch;
     Date.now = realNow;

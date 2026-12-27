@@ -17,7 +17,7 @@ import { langFromPathname, type SiteLang } from '../../lib/seo/site-config';
 import { applyClientSeoLazy, registerLocalizedArticleMetaLazy } from '../../lib/seo/apply-client-seo-lazy';
 import { parseSitePath } from '../../lib/seo/site-routes';
 import { articlesInLang, type MidPatchAddendum } from '../../lib/articles/midpatch-addendum-merge';
-import { fetchWithTimeout } from '../../utils/fetch-with-timeout';
+import { fetchReadWithRetry } from '../../utils/fetch-with-timeout';
 
 /** The page's language (fixed per page load; switching languages reloads). */
 function pageLang(): SiteLang {
@@ -58,7 +58,7 @@ export function loadAutoArticles(recheck = false): Promise<ArticleMeta[]> {
   const lang = pageLang();
   if (recheck && autoFetchedAt && Date.now() - autoFetchedAt > 30 * 60 * 1000) autoPromise = null;
   if (!autoPromise) autoFetchedAt = Date.now();
-  autoPromise ??= fetchWithTimeout(lang === 'vi' ? '/api/news/articles' : `/api/news/articles?lang=${lang}`)
+  autoPromise ??= fetchReadWithRetry(lang === 'vi' ? '/api/news/articles' : `/api/news/articles?lang=${lang}`)
     .then((r) => {
       if (!r.ok) throw new Error(`articles ${r.status}`);
       return r.json() as Promise<{ items?: ArticleMeta[] }>;
@@ -129,7 +129,7 @@ export function useAllArticles(): { articles: readonly ArticleMeta[]; ready: boo
  */
 export async function fetchMidPatchAddenda(slug: string, lang: SiteLang): Promise<MidPatchAddendum[]> {
   try {
-    const res = await fetchWithTimeout(`/api/news/midpatch/${encodeURIComponent(slug)}?lang=${lang}`);
+    const res = await fetchReadWithRetry(`/api/news/midpatch/${encodeURIComponent(slug)}?lang=${lang}`);
     if (!res.ok) return [];
     const data = (await res.json()) as { items?: MidPatchAddendum[] };
     return Array.isArray(data.items) ? data.items : [];
@@ -144,7 +144,7 @@ export async function fetchAutoArticle(
   lang: SiteLang = 'vi'
 ): Promise<{ meta: ArticleMeta; body: string; translated: boolean } | null> {
   const q = lang === 'vi' ? '' : `?lang=${lang}`;
-  const res = await fetchWithTimeout(`/api/news/articles/${encodeURIComponent(slug)}${q}`);
+  const res = await fetchReadWithRetry(`/api/news/articles/${encodeURIComponent(slug)}${q}`);
   // Only a 404 means "no such article"; a server or network error must not read as one (the page would
   // say "article not found" to a crawler that could not load it)
   if (res.status === 404) return null;
