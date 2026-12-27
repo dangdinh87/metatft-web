@@ -50,3 +50,16 @@ test('keepRangedHeroesBack: a board already right comes back unchanged', () => {
   assert.equal(out[0], board[0]);
   assert.equal(out[1], board[1]);
 });
+
+test('applyReferenceBoard: an Academy guide placing Olaf as a front-row tank still leaves the marksman Olaf in the back row', async () => {
+  const { applyReferenceBoard } = await import('../src/lib/consensus/reference-board');
+  const { championToken } = await import('../src/lib/consensus/external-tier-sources');
+  const units = [
+    { ...OLAF_CARRY, row: 3, col: 6, stars: 3 as const },
+    { champId: 'DA_Braum19', row: 0, col: 1, stars: 2 as const, items: [] },
+  ];
+  // Guide: Olaf on the front row, col 0 (index 0)
+  const out = applyReferenceBoard(units, { [championToken('DA_Olaf19')]: 0, [championToken('DA_Braum19')]: 1 });
+  const olaf = out.find((u) => u.champId === 'DA_Olaf19')!;
+  assert.equal(olaf.row, BACK_ROW);
+});

@@ -1855,7 +1855,10 @@ export function finishTierListReadPass(
 export function prepareStoredComp(parsed: MetaComp): MetaComp | undefined {
   if (HIDDEN_COMP_IDS.has(parsed.id)) return undefined; // stored before the owner hid it
   const { nameEn, subtitleEn } = localizeCompEnglishFields(parsed);
-  const aligned = carriesAtTwoStars(alignLineupWithPresence(withCuratedDefinition({ ...parsed, nameEn, subtitleEn })));
+  const alignedRaw = carriesAtTwoStars(alignLineupWithPresence(withCuratedDefinition({ ...parsed, nameEn, subtitleEn })));
+  // Olaf's Hero Augment marksman in the back row, also on payloads stored before ranged-hero-positioning.ts
+  const heroBack = keepRangedHeroesBack(alignedRaw.units, isDamageItem);
+  const aligned = heroBack.every((u, i) => u === alignedRaw.units[i]) ? alignedRaw : { ...alignedRaw, units: keepLoneUnitsApart(heroBack) };
   // Payloads built before level-boards' own-lineup rule can list another comp's lineup under a level
   const levelBoards = dropForeignLevelLineups(aligned.levelBoards, aligned.units);
   return levelBoards === aligned.levelBoards ? aligned : { ...aligned, levelBoards };

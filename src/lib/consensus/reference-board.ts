@@ -4,11 +4,14 @@
  * (Evelynn, Pyke, Akali) stood in the middle rows instead of the back corners they jump from. A comp whose
  * lineup matches an Academy guide (same rule as the S+ vote mapping: ≥ 5 shared champions and ≥ 60% of
  * the smaller lineup) takes the hex of every champion that guide places; its other units keep their hex
- * when it is free, else move to the nearest free one. Lone-unit rules (Emo) run after, as everywhere.
+ * when it is free, else move to the nearest free one. Lone-unit rules (Emo) and ranged heroes (Olaf's Hero Augment
+ * marksman, ranged-hero-positioning.ts) run after, as everywhere.
  * Only positions are taken from the guide: never its text, tiers, items or augments.
  */
 import type { BoardUnit, MetaComp } from '../../types/tft';
 import { keepLoneUnitsApart } from '../lone-unit-positioning';
+import { isDamageItem } from '../hero-augment';
+import { keepRangedHeroesBack } from '../ranged-hero-positioning';
 import type { ArchetypeFrame } from './archetype-merge';
 import { compTokens, lineupOverlap } from './consensus-splus-scoring';
 import { championToken } from './external-tier-sources';
@@ -61,7 +64,8 @@ export function applyReferenceBoard<T extends BoardUnit>(units: readonly T[], bo
     taken.add(`${pos.row}:${pos.col}`);
     return { ...u, ...pos };
   });
-  return keepLoneUnitsApart(out);
+  // A guide built around the base kit puts Olaf in front as a tank; on his Hero Augment he is a ranged marksman
+  return keepLoneUnitsApart(keepRangedHeroesBack(out, isDamageItem));
 }
 
 /** Comps laid out on their matching Academy board; curated comps keep their hand-set board */
