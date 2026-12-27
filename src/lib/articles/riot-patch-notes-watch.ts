@@ -12,6 +12,8 @@
 import type { DbAdapter } from '../db/adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
 import { fetchNextData, htmlToText } from '../assistant/riot-official-news';
+import type { SiteLang } from '../seo/site-config';
+import { patchOutline, type OutlineNode } from './patch-outline';
 import { RIOT_NEWS_LOCALE } from './riot-news-locale';
 
 export const PATCH_WATCH_STATE_KEY = 'riot-patch-notes-watch';
@@ -19,9 +21,9 @@ const RIOT_ORIGIN = 'https://teamfighttactics.leagueoflegends.com';
 const LIST_URL = (locale: string) =>
   `https://content.publishing.riotgames.com/publishing-content/v2.0/public/channel/teamfight_tactics_website/list/tft_news?locale=${locale}&from=0&limit=25`;
 /** en-us first: it is the source of our mid-patch sections. "vi-vn" → list API locale "vi_VN". */
-export const WATCHED_LOCALES = Object.values(RIOT_NEWS_LOCALE)
-  .sort((a, b) => Number(b === 'en-us') - Number(a === 'en-us'))
-  .map((path) => ({ path, api: path.replace(/-(\w+)$/, (_, r: string) => `_${r.toUpperCase()}`) }));
+export const WATCHED_LOCALES = (Object.entries(RIOT_NEWS_LOCALE) as Array<[SiteLang, string]>)
+  .sort(([, a], [, b]) => Number(b === 'en-us') - Number(a === 'en-us'))
+  .map(([lang, path]) => ({ lang, path, api: path.replace(/-(\w+)$/, (_, r: string) => `_${r.toUpperCase()}`) }));
 const PATCH_KEY = /^teamfight-tactics-patch-\d+-\d+[a-z]?$/;
 const MIDPATCH = /mid[- ]?patch|giữa phiên bản/i;
 /** Headings that open one B/C patch inside the mid-patch section ("DECEMBER 2ND", "NGÀY 2/12"). */
@@ -266,6 +268,8 @@ export interface PatchWatchRun {
   errors: string[];
   /** __NEXT_DATA__ of the newest en-us patch notes page, when it could be read (disabled-augment scan) */
   latestEn?: { article: PatchArticle; nextData: unknown };
+  /** Line outline of each language's newest patch notes page that could be read (patch-entity-changes.ts) */
+  outlines: Partial<Record<SiteLang, { key: string; nodes: OutlineNode[] }>>;
 }
 
 /**
@@ -280,6 +284,7 @@ export async function runPatchNotesWatch(db: DbAdapter, now = Date.now()): Promi
   const errors: string[] = [];
   const observed: LocaleObservation[] = [];
   let latestEn: PatchWatchRun['latestEn'];
+  const outlines: PatchWatchRun['outlines'] = {};
 
   for (const loc of WATCHED_LOCALES) {
     let articles: PatchArticle[];
@@ -295,6 +300,8 @@ export async function runPatchNotesWatch(db: DbAdapter, now = Date.now()): Promi
         const nextData = await fetchNextData(a.path);
         if (loc.path === 'en-us' && a === articles[0]) latestEn = { article: a, nextData };
         midpatch.set(a.key, groupByDate(extractMidPatchEntries(nextData)));
+        // Last: a page shape it cannot read must not cost this language its mid-patch detection
+        if (a === articles[0]) outlines[loc.lang] = { key: a.key, nodes: patchOutline(nextData) };
       } catch (err) {
         errors.push(`${loc.path}/${a.key}: ${err instanceof Error ? err.message : String(err)}`);
       }
@@ -304,5 +311,5 @@ export async function runPatchNotesWatch(db: DbAdapter, now = Date.now()): Promi
 
   const events = diffPatchWatch(state, observed, { nowIso: new Date(now).toISOString() });
   if (observed.length) await writeApiSnapshot(db, PATCH_WATCH_STATE_KEY, state);
-  return { events, observed, errors, latestEn };
+  return { events, observed, errors, latestEn, outlines };
 }

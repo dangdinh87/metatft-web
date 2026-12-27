@@ -68,6 +68,7 @@ const API_PARAMS: Record<string, Record<string, Normalize>> = {
   '/api/riot/leaderboard': { region: serverRegion },
   '/api/tft/server-status': { lang: siteLang, region: serverRegion },
   '/api/tft/disabled-augments': {},
+  '/api/tft/patch-changes': { lang: siteLang },
   '/api/tft/tier-changes': { region: statsRegion },
   '/api/tft/offbeat-likes': {},
 };

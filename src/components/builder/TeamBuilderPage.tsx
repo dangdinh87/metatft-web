@@ -23,7 +23,7 @@ import {
 } from '../../data/gameData';
 import { SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
 import { supportsEmblemLab } from '../../data/set19-verified-rules';
-import type { BoardUnit, RegionCode, SavedComp, TftItem } from '../../types/tft';
+import type { BoardUnit, MetaComp, RegionCode, SavedComp, TftItem } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { LOCALES } from '../../lib/seo/site-config';
 import { EMBLEM_LAB_NAV_LABEL } from '../../lib/seo/emblem-lab-link';
@@ -62,6 +62,7 @@ import {
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { EASE_OUT, SPRING, SwapIcon, Tick, TraitRow, dropIn, fadeSwap, riseIn } from './builder-motion';
 import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
+import { NearestCompsPanel } from './nearest-comps-panel';
 import { track } from '../../lib/track';
 import { copyText } from '../../lib/ui/copy-text';
 
@@ -161,7 +162,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   // Two-step confirms for destructive actions, plus a short undo after clearing the board.
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [undoSnapshot, setUndoSnapshot] = useState<{ units: BoardUnit[]; title: string } | null>(
+  const [undoSnapshot, setUndoSnapshot] = useState<{ units: BoardUnit[]; title: string; level: number; done: string } | null>(
     null
   );
   const clearConfirmRef = useRef<HTMLDivElement>(null);
@@ -553,8 +554,17 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     setSelectedHex(null);
   };
 
+  /** A suggested comp's lineup on the board; the board it replaces is one "Hoàn tác" away */
+  const handleLoadComp = (comp: MetaComp, name: string) => {
+    setUndoSnapshot({ units, title: compTitle, level: targetLevel, done: tx('{name} is on the board', 'Đã xếp {name}', { name }) });
+    onChangeUnits(comp.units.map((u) => ({ ...u, items: [...u.items] })));
+    onChangeTitle(name);
+    setTargetLevel(Math.min(10, Math.max(8, countBoardSlots(comp.units))));
+    setSelectedHex(null);
+  };
+
   const handleClearBoard = () => {
-    setUndoSnapshot({ units, title: compTitle });
+    setUndoSnapshot({ units, title: compTitle, level: targetLevel, done: tx('Board cleared', 'Đã xóa bàn cờ') });
     onChangeUnits([]);
     setSelectedHex(null);
     setConfirmClear(false);
@@ -564,6 +574,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     if (!undoSnapshot) return;
     onChangeUnits(undoSnapshot.units);
     if (undoSnapshot.title !== compTitle) onChangeTitle(undoSnapshot.title);
+    setTargetLevel(undoSnapshot.level);
     setUndoSnapshot(null);
   };
 
@@ -948,9 +959,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         {/* One column below lg (board first, then the picker, then traits) so a phone opens on the board.
             Three columns from lg: Windows laptops at 125% scaling are ~1090px wide and should get the
             side-by-side workbench too. */}
-        <div className="grid grid-cols-1 lg:grid-cols-[184px_minmax(0,1fr)_272px] xl:grid-cols-[192px_minmax(0,1fr)_340px]">
+        <div className="grid grid-cols-1 lg:grid-rows-[auto_1fr] lg:grid-cols-[184px_minmax(0,1fr)_272px] xl:grid-cols-[192px_minmax(0,1fr)_340px]">
           {/* LEFT: active traits + board check */}
-          <div className="flex flex-col order-last lg:order-none">
+          <div className="flex flex-col order-last lg:order-none lg:row-span-2">
             <div className="p-3 flex-1 flex flex-col">
               <div className="flex flex-wrap items-baseline justify-between gap-x-2 mb-2">
                 <h3 className={`${smallTitle} whitespace-nowrap`}>{tx('Traits', 'Tộc/hệ')}</h3>
@@ -1021,6 +1032,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 ))}
               </div>
             </div>
+
           </div>
 
           {/* CENTER: shop odds, board, selected unit */}
@@ -1296,7 +1308,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
           </div>
 
           {/* RIGHT: picker */}
-          <div className="flex flex-col min-w-0">
+          <div className="flex flex-col min-w-0 lg:row-span-2">
             <div className="p-3 pb-0">
               <TftSegmented<BuilderPickerMode>
                 fullWidth
@@ -1671,10 +1683,19 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               </motion.div>
             )}
           </div>
+
+          {/* Under the board on a computer (nothing above it moves), last on a phone */}
+          <NearestCompsPanel
+            units={units}
+            region={region}
+            titleClass={smallTitle}
+            onLoad={handleLoadComp}
+            className="order-last lg:order-none lg:col-start-2 lg:row-start-2 min-w-0"
+          />
         </div>
       </div>
 
-      {/* Undo toast after clearing the board */}
+      {/* Undo toast after clearing the board or loading a suggested comp */}
       <AnimatePresence>
       {undoSnapshot && (
         <motion.div
@@ -1682,7 +1703,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
           role="status"
           className="fixed bottom-[calc(1rem+var(--bottom-nav-h,0px))] left-1/2 -translate-x-1/2 z-40 px-3 py-2 rounded-[8px] bg-[#1F222B] shadow-lg flex items-center gap-3 text-[12px] text-[#E5E7EB]"
         >
-          <span>{tx('Board cleared', 'Đã xóa bàn cờ')}</span>
+          <span>{undoSnapshot.done}</span>
           <button
             type="button"
             onClick={handleUndoClear}

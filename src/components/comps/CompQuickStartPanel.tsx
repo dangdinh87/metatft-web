@@ -12,6 +12,7 @@ import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { HexBoard } from '../common/HexBoard';
 import { CompCarouselPriority } from './comp-carousel-priority';
 import { DrawerSectionTitle } from './comp-list-ui';
+import { CompPatchChanges } from './comp-patch-changes';
 import { CompContestNote, CompUnlockNeeds } from './comp-play-notes';
 import { sameUnits } from '../../lib/clustering/real-board';
 import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
@@ -29,7 +30,7 @@ import { buildLevelTabs } from './comp-stage-boards';
  *    stage: Cấp N = the lineups players end on, without an avg place (15/12/2026: the boards of a level are the players
  *    who went out there; a fast-8 comp's level-8 lineup read "5.58").
  *  - Right: the picked board, the leveling path on one line, how to unlock its locked units, the carousel order and
- *    what being contested costs (comp-play-notes.tsx).
+ *    what being contested costs (comp-play-notes.tsx), then what the patch changed on the comp (comp-patch-changes.tsx).
  * Gone from this tab: the Đầu game / Cấp độ / Linh hoạt switch, "Ưu tiên trang bị" (8 components ×5…×1),
  * "Tướng chủ lực" (the board already shows who holds items), "Điều kiện thắng" (S/A/B grades with no data
  * behind them) and the core/flex block (now in the "Tướng" tab).
@@ -165,7 +166,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
     rows[0];
 
   return (
-    <div className="p-4 grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-x-8 gap-y-6">
+    <div className="p-4 grid grid-cols-1 lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-x-8 gap-y-6">
       {/* LEFT: stage tabs + the boards of that stage */}
       <div className="min-w-0 space-y-3">
         <div
@@ -326,7 +327,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
       </div>
 
       {/* RIGHT: board, leveling path, carousel */}
-      <div className="min-w-0 space-y-5">
+      <div className="min-w-0 space-y-5 lg:row-span-2">
         <div className="w-full max-w-[560px] mx-auto">
           <HexBoard units={active?.units ?? comp.units} compact animateUnits />
         </div>
@@ -353,6 +354,9 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
         <CompCarouselPriority comp={comp} title={t('comps.drawer.carousel')} />
         <CompContestNote comp={comp} />
       </div>
+
+      {/* Under the boards on a computer, last on a phone: it arrives a moment after the panel and pushes nothing */}
+      <CompPatchChanges comp={comp} className="min-w-0 lg:col-start-1 lg:row-start-2" />
     </div>
   );
 };

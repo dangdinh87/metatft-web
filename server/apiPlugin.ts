@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { readDisabledAugments } from '../src/lib/articles/disabled-augments';
+import { patchChangesFor, readPatchChanges } from '../src/lib/articles/patch-entity-changes';
 import { readOffbeatLikeCounts, setOffbeatLike } from '../src/lib/offbeat/offbeat-likes';
 import { readTierChangeLog } from '../src/lib/stats/tier-history';
 import { loadSetBundles } from '../src/data/set-datasets';
@@ -1121,6 +1122,12 @@ export function metatftApiPlugin(): Plugin {
         if (req.method === 'GET' && urlObj.pathname === '/tft/tier-changes') {
           const region = parseStatsRegion(urlObj.searchParams.get('region'));
           sendJson(res, region ? 200 : 400, { days: region ? await readTierChangeLog(db, region) : [] });
+          return;
+        }
+
+        if (req.method === 'GET' && urlObj.pathname === '/tft/patch-changes') {
+          const lang = urlObj.searchParams.get('lang');
+          sendJson(res, 200, patchChangesFor(await readPatchChanges(db), isSiteLang(lang) ? lang : 'vi'));
           return;
         }
 

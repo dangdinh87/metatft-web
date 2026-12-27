@@ -11,6 +11,7 @@ import {
 import { runAutoTranslationStep } from '../src/lib/articles/auto-article-translation-step';
 import { runAutoNewsPipeline, type AutoNewsResult } from '../src/lib/articles/auto-news-pipeline';
 import { readDisabledAugments } from '../src/lib/articles/disabled-augments';
+import { patchChangesFor, readPatchChanges } from '../src/lib/articles/patch-entity-changes';
 import { runPatchNotesCron } from '../src/lib/articles/patch-notes-cron';
 import type { ArticleLlmConfig } from '../src/lib/articles/article-llm';
 import { loadMidPatchAddenda } from '../src/lib/articles/midpatch-addendum-store';
@@ -530,14 +531,15 @@ app.use('*', async (c, next) => {
 // browser (1 min, then served stale for 5 min while revalidating).
 const SERVER_STATUS_PATH = '/api/tft/server-status';
 const DISABLED_AUGMENTS_PATH = '/api/tft/disabled-augments';
+const PATCH_CHANGES_PATH = '/api/tft/patch-changes';
 const TIER_CHANGES_PATH = '/api/tft/tier-changes';
 const OFFBEAT_LIKES_PATH = '/api/tft/offbeat-likes';
-const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH, DISABLED_AUGMENTS_PATH, TIER_CHANGES_PATH, OFFBEAT_LIKES_PATH]);
+const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH, DISABLED_AUGMENTS_PATH, PATCH_CHANGES_PATH, TIER_CHANGES_PATH, OFFBEAT_LIKES_PATH]);
 const EDGE_API_TTL_SECONDS = 600;
 /** The Challenger ladder costs up to ~30 Riot calls per build and moves slowly: 10 min at the edge, so
  *  ladder views can't drain the shared (dev-key) budget the cron and profile lookups need. */
 // Ladder: the answer is the D1 snapshot (cheap), so a short edge TTL keeps "updated N min ago" honest
-const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 120, [SERVER_STATUS_PATH]: 300, [DISABLED_AUGMENTS_PATH]: 600, [TIER_CHANGES_PATH]: 600, [OFFBEAT_LIKES_PATH]: 30 };
+const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 120, [SERVER_STATUS_PATH]: 300, [DISABLED_AUGMENTS_PATH]: 600, [PATCH_CHANGES_PATH]: 600, [TIER_CHANGES_PATH]: 600, [OFFBEAT_LIKES_PATH]: 30 };
 /** Set by a handler whose 200 answer must not be cached (e.g. a partially filled ladder). */
 const NO_EDGE_CACHE_HEADER = 'X-No-Edge-Cache';
 /**
@@ -637,6 +639,7 @@ app.use(INSIGHTS_PATH, edgeCachedApi);
 app.use('/api/riot/leaderboard', edgeCachedApi);
 app.use(SERVER_STATUS_PATH, edgeCachedApi);
 app.use(DISABLED_AUGMENTS_PATH, edgeCachedApi);
+app.use(PATCH_CHANGES_PATH, edgeCachedApi);
 app.use(TIER_CHANGES_PATH, edgeCachedApi);
 
 // Tier list change log (daily snapshots in tier-history.ts): one api_snapshots read, 10 min at the edge
@@ -670,6 +673,17 @@ app.post(OFFBEAT_LIKES_PATH, async (c) => {
 app.get(DISABLED_AUGMENTS_PATH, async (c) => {
   const snap = await readDisabledAugments(createD1Adapter(c.env.DB));
   return c.json(snap ?? { patch: '', ids: [], sourceUrl: '' });
+});
+
+// What the current patch changed per unit, trait, item and augment, in the reader's language (written by the
+// same cron). One api_snapshots row, 10 min at the edge.
+app.get(PATCH_CHANGES_PATH, async (c) => {
+  const lang = c.req.query('lang');
+  const snap = await readPatchChanges(createD1Adapter(c.env.DB)).catch(() => {
+    c.header(NO_EDGE_CACHE_HEADER, '1');
+    return null;
+  });
+  return c.json(patchChangesFor(snap, isSiteLang(lang) ? lang : 'vi'));
 });
 
 // Maintenance / incident banner. One Riot call per region + language per 5 min (edge cache). When

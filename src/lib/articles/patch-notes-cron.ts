@@ -10,7 +10,9 @@ import type { DbAdapter } from '../db/adapter';
 import type { ArticleLlmConfig } from './article-llm';
 import { runMidPatchAddendumStep, dayMonthOf, patchOfRiotKey, type AddendumStepResult } from './midpatch-addendum-step';
 import { readApiSnapshot } from '../db/api-snapshots';
-import { PATCH_WATCH_STATE_KEY, runPatchNotesWatch, type PatchWatchEvent, type PatchWatchState } from './riot-patch-notes-watch';
+import { PATCH_WATCH_STATE_KEY, runPatchNotesWatch, type PatchWatchEvent, type PatchWatchRun, type PatchWatchState } from './riot-patch-notes-watch';
+import { entityNames } from './patch-entity-names';
+import { buildPatchRows, readPatchChanges, storePatchChanges } from './patch-entity-changes';
 import { findDisabledAugments, nextDataText, storeDisabledAugments } from './disabled-augments';
 import { augmentById, tftData } from '../../data/gameData';
 
@@ -77,6 +79,19 @@ export function formatDisabledAugmentsMessage(patch: string, added: string[], re
   return `<b>Lõi nâng cấp bản ${esc(patch)}</b>\n${lines.join('\n')}\nWeb đã gắn nhãn "Đang tắt" cho các lõi này.\n${url}`;
 }
 
+/** What the patch changed per unit, trait, item and augment, for the open comps (patch-entity-changes.ts) */
+async function storePatchRows(db: DbAdapter, run: PatchWatchRun): Promise<void> {
+  const article = run.latestEn?.article;
+  if (!article) return;
+  // A language still on last patch's page has nothing to say about this one
+  const outlines = Object.fromEntries(Object.entries(run.outlines).flatMap(([lang, o]) => (o.key === article.key ? [[lang, o.nodes]] : [])));
+  const named = [...tftData.champions, ...tftData.traits];
+  const en = { keep: named.map((x) => x.nameEn ?? x.name) };
+  const known = (await readPatchChanges(db))?.labels;
+  const built = buildPatchRows(outlines, entityNames(tftData), { vi: { keep: named.map((x) => x.name) }, en, es: en, id: en, 'pt-br': en }, known);
+  await storePatchChanges(db, { patch: patchOfRiotKey(article.key), sourceUrl: article.url, ...built });
+}
+
 export async function runPatchNotesCron(
   db: DbAdapter,
   opts: { llm: ArticleLlmConfig; notify: (html: string) => Promise<unknown>; siteOrigin: string; now?: number }
@@ -92,6 +107,7 @@ export async function runPatchNotesCron(
     const html = formatDisabledAugmentsMessage(patchOfRiotKey(article.key), diff.added, diff.removed, article.url);
     if (html) await opts.notify(html).catch(() => undefined);
   }
+  await storePatchRows(db, run).catch((err) => run.errors.push(`patch rows: ${err instanceof Error ? err.message : String(err)}`));
   const addenda = await runMidPatchAddendumStep(db, run, opts);
   return { events: run.events.length, errors: run.errors, addenda };
 }

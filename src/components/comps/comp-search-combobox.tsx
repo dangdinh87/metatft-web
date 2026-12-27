@@ -26,8 +26,8 @@ import {
  * only that name's words out of the box. Picking a unit or item turns it into an exact chip in the box
  * (icon only, so the box stays narrow); picking a trait adds it to the Tộc/Hệ filter.
  *
- * Before anything is typed the menu offers the most played units, or with chips picked the units that most
- * often go with them; the part of each name the words match is bolded.
+ * Before anything is typed the menu offers the comps viewed last (28/12/2026), then the most played units, or with
+ * chips picked the units that most often go with them; the part of each name the words match is bolded.
  *
  * Keys: "/" anywhere on the page jumps into the box; ↑/↓ move, Enter picks, Tab picks the highlighted one
  * while typing, Backspace on an empty box removes the last chip, Escape closes the menu then clears.
@@ -48,7 +48,17 @@ export interface CompSearchComboboxProps {
   /** Trait apiNames already in the Tộc/Hệ filter: not suggested again */
   pickedTraits: ReadonlyArray<string>;
   onPickTrait: (apiName: string) => void;
+  /** Comps opened or copied before, newest first: the empty box offers them above the units */
+  recent?: ReadonlyArray<RecentComp>;
+  onPickRecent?: (id: string) => void;
   className?: string;
+}
+
+export interface RecentComp {
+  id: string;
+  name: string;
+  /** Champion whose portrait stands for the comp */
+  face?: string;
 }
 
 /** One row of the menu, and what stays in the box once it is picked */
@@ -60,6 +70,7 @@ interface Suggestion {
 
 const MAX_CHIPS = 4;
 const MAX_ROWS = 7;
+const NO_RECENT: ReadonlyArray<RecentComp> = [];
 const MENU_WIDTH = 300;
 
 /** Fixed spot of the menu under the box, right edges aligned, kept on screen (it lives in a portal). */
@@ -149,6 +160,8 @@ export function CompSearchCombobox({
   onEngage,
   pickedTraits,
   onPickTrait,
+  recent = NO_RECENT,
+  onPickRecent,
   className = '',
 }: CompSearchComboboxProps) {
   const { locName } = useLanguage();
@@ -190,7 +203,9 @@ export function CompSearchCombobox({
     return rows.slice(0, MAX_ROWS);
   }, [entities, popular, lexicon, query, exclude, chips.length, browsing]);
   // Suggestions only: the old last row "Tìm theo chữ …" repeated what typing already does (owner 15/12/2026: "dư")
-  const rowCount = suggestions.length;
+  // Rows 0…recentRows-1 are comps (empty box only), the suggestions follow
+  const recentRows = browsing && chips.length === 0 && onPickRecent ? recent : NO_RECENT;
+  const rowCount = recentRows.length + suggestions.length;
   const open = focused && !dismissed && rowCount > 0;
   const activeIndex = active >= 0 ? Math.min(active, rowCount - 1) : browsing ? -1 : 0;
 
@@ -242,6 +257,16 @@ export function CompSearchCombobox({
     inputRef.current?.focus();
   };
 
+  const pickRow = (index: number) => {
+    if (index >= recentRows.length) {
+      pick(suggestions[index - recentRows.length]);
+      return;
+    }
+    setDismissed(true);
+    inputRef.current?.blur();
+    onPickRecent?.(recentRows[index].id);
+  };
+
   const removeChip = (index: number) => {
     onChipsChange(chips.filter((_, i) => i !== index));
     inputRef.current?.focus();
@@ -263,9 +288,9 @@ export function CompSearchCombobox({
       setActive(activeIndex < 0 ? (step > 0 ? 0 : rowCount - 1) : (activeIndex + step + rowCount) % rowCount);
       return;
     }
-    if (open && activeIndex >= 0 && (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey && !browsing && activeIndex < suggestions.length))) {
+    if (open && activeIndex >= 0 && (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey && !browsing))) {
       e.preventDefault();
-      pick(suggestions[activeIndex]);
+      pickRow(activeIndex);
       return;
     }
     if (e.key === 'Backspace' && query === '' && chips.length > 0) {
@@ -381,12 +406,32 @@ export function CompSearchCombobox({
           style={{ position: 'fixed', top: menuPos.top, left: menuPos.left, width: menuPos.width }}
           className="z-[200] p-1 rounded-[10px] bg-[#13151B] border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
         >
-          {browsing && (
+          {recentRows.length > 0 && (
+            <li role="presentation" className="px-2 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#848B98]">
+              {tx('Viewed lately', 'Vừa xem')}
+            </li>
+          )}
+          {recentRows.map((comp, i) => (
+            <li
+              key={comp.id}
+              id={optionId(i)}
+              role="option"
+              aria-selected={i === activeIndex}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => pickRow(i)}
+              className={`flex items-center gap-2.5 px-2 py-1.5 rounded-[6px] cursor-pointer ${i === activeIndex ? 'bg-[#232733]' : ''}`}
+            >
+              {comp.face && <EntityIcon kind="unit" id={comp.face} size={26} label="" />}
+              <span className="min-w-0 truncate text-[13px] font-semibold text-[#F3F4F6]">{comp.name}</span>
+            </li>
+          ))}
+          {browsing && suggestions.length > 0 && (
             <li role="presentation" className="px-2 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#848B98]">
               {chips.length ? tx('Often played with', 'Hay đi cùng') : tx('Most played units', 'Tướng hay dùng nhất')}
             </li>
           )}
-          {suggestions.map((row, i) => {
+          {suggestions.map((row, at) => {
+            const i = recentRows.length + at;
             const s = row.entity;
             const name = locName(s);
             const cost = s.kind === 'unit' ? champById.get(s.id)?.cost : undefined;

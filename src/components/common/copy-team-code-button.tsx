@@ -15,6 +15,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { tx } from '../../lib/i18n/tx';
+import { rememberComp } from '../../lib/comps/recent-comps';
 import { track } from '../../lib/track';
 import { announce, prepareAnnouncer } from '../../lib/ui/announce';
 import { COPIED_MS, copyText } from '../../lib/ui/copy-text';
@@ -64,6 +65,7 @@ export const CopyTeamCodeButton = React.forwardRef<HTMLButtonElement, CopyTeamCo
       if (!(await copyText(encodeRiotTeamCode([...units])))) return;
       if (onCopied) onCopied();
       else track('comp_copy_code', { place, ...(compId ? { item: compId } : {}) });
+      rememberComp(compId);
       setCopied(true);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setCopied(false), COPIED_MS);

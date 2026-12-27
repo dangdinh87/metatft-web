@@ -15,11 +15,16 @@ export const TRACK_EVENTS = [
   'comp_open', 'comp_copy_code', 'comp_share', 'comp_search', 'offbeat_like',
   // The share picture taken from the Share dialog (`action`: copy / save / send)
   'share_image',
+  // From an open comp to the full patch notes; a comp pinned to the top or unpinned (`action`)
+  'comp_patch_notes', 'comp_pin',
+  // A comp picked from "Vừa xem" in the empty search box
+  'comp_recent_open',
   // A search no listed comp answers: how often the box fails its user (what was typed is never sent)
   'comp_search_empty',
   'filter_region', 'filter_rank', 'filter_playstyle', 'filter_trait', 'filter_item',
   // Tools
-  'builder_copy_code', 'builder_share', 'emblem_share', 'roll_start', 'player_search', 'player_compare_share',
+  // `builder_near_*`: a comp suggested by the units on the board, opened or put on the board
+  'builder_copy_code', 'builder_share', 'builder_near_open', 'builder_near_load', 'emblem_share', 'roll_start', 'player_search', 'player_compare_share',
   // Choncc
   'choncc_open', 'choncc_ask',
   // Account shop (Vietnamese site)

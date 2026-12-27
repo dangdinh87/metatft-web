@@ -104,6 +104,8 @@ import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { defaultBoardUnits } from './comp-default-board';
 import { useCompShare } from './use-comp-share';
+import { usePinnedComps } from './use-pinned-comps';
+import { rememberComp, useRecentComps } from '../../lib/comps/recent-comps';
 import { track } from '../../lib/track';
 
 const NO_CHIPS: readonly SearchChip[] = [];
@@ -330,27 +332,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     setExpandedId(getInitialExpandedCompId());
   }
   const { copiedId: copiedShareId, openShare, shareDialog } = useCompShare({ region, lang, place: 'list' });
-  // Pinned comps stay at the top of the list; kept in localStorage so they survive reloads
-  const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
-    try {
-      const raw = typeof window !== 'undefined' ? window.localStorage.getItem('metatft:pinned-comps') : null;
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
-    } catch {
-      return [];
-    }
-  });
-  const togglePin = useCallback((id: string) => {
-    setPinnedIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [id, ...prev];
-      try {
-        window.localStorage.setItem('metatft:pinned-comps', JSON.stringify(next));
-      } catch {
-        // storage unavailable (private mode): pins last for this visit only
-      }
-      return next;
-    });
-  }, []);
+  // Pinned comps stay at the top of the list, across the daily rebuild too (use-pinned-comps.ts). The scope is the live
+  // key without its language: "VN2:AUTO"
+  const { isPinned, togglePin, noteOf: pinNoteOf } = usePinnedComps(comps, liveKey?.replace(/:[^:]*$/, '') ?? null);
 
   // Instant 0ms render with META_COMPS, seamlessly upgrading with live SQLite clustered metrics
   useEffect(() => {
@@ -639,9 +623,20 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     // ranked tiers). A search still finds them, and pinned or deep-linked ones stay where the user put them.
     // Only against live numbers: every bundled guide is lowSample, so without them nothing would show
     const hiddenThin = (comp: MetaComp) =>
-      hasLive && isThinComp(comp) && !pinnedIds.includes(comp.id) && comp.id !== deepLinkedCompId;
+      hasLive && isThinComp(comp) && !isPinned(comp.id) && comp.id !== deepLinkedCompId;
     return (comp: MetaComp): boolean => styled.has(comp.id) && (searchActive ? searchMatches.has(comp.id) : !hiddenThin(comp));
-  }, [styleComps, searchActive, searchMatches, pinnedIds, deepLinkedCompId, hasLive]);
+  }, [styleComps, searchActive, searchMatches, isPinned, deepLinkedCompId, hasLive]);
+
+  // The empty search box offers the comps opened or copied last, the ones still listed
+  const recentIds = useRecentComps();
+  const recentComps = useMemo(
+    () =>
+      recentIds
+        .flatMap((id) => comps.find((c) => c.id === id) ?? [])
+        .slice(0, 3)
+        .map((c) => ({ id: c.id, name: locName(c), face: compCoreRoles(c).primaryCarry?.champId ?? c.units[0]?.champId })),
+    [recentIds, comps, locName]
+  );
 
   const needsLabel = useNeedsLabel();
   const searchFoundNothing = searchActive && searchMatches.size === 0;
@@ -724,7 +719,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       (deferredItemPicks.length === 0 || itemFitById.has(comp.id));
     // "Bài dị" filter: the tier list empties and the bài dị cards (below it) are all that shows
     const ordered = [...(archetype === 'OFFBEAT' ? [] : comps)].sort((a, b) => {
-        const pinDiff = (pinnedIds.includes(b.id) ? 1 : 0) - (pinnedIds.includes(a.id) ? 1 : 0);
+        const pinDiff = (isPinned(b.id) ? 1 : 0) - (isPinned(a.id) ? 1 : 0);
         if (pinDiff !== 0) return pinDiff;
         // Ranking by picked traits: how many of them a comp plays outranks the S+ pick (a 1/2 S+ comp
         // must not sit above 2/2 comps). The direction toggle flips it like any column.
@@ -777,7 +772,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         return sortReversed ? -byColumn() : byColumn();
       });
     return { orderedComps: ordered, visibleIds: new Set(ordered.filter(matches).map((c) => c.id)) };
-  }, [comps, searchMatches, archetype, matchesOtherFilters, deferredTraitFilter, traitFitById, deferredItemPicks, itemFitById, effectiveSort, sortReversed, pinnedIds]);
+  }, [comps, searchMatches, archetype, matchesOtherFilters, deferredTraitFilter, traitFitById, deferredItemPicks, itemFitById, effectiveSort, sortReversed, isPinned]);
   const filteredComps = useMemo(() => orderedComps.filter((c) => visibleIds.has(c.id)), [orderedComps, visibleIds]);
   // Placeholder rows until the first live list (a ?comp= deep link shows the guides at once, so its row is there)
   const showListSkeleton = !hasLive && liveLoading && !deepLinkedCompId;
@@ -817,7 +812,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const expandedIdRef = useRef(expandedId);
   expandedIdRef.current = expandedId;
   const toggleExpand = useCallback((id: string) => {
-    if (expandedIdRef.current !== id) track('comp_open', { item: id });
+    if (expandedIdRef.current !== id) {
+      track('comp_open', { item: id });
+      rememberComp(id);
+    }
     setExpandedId((prev) => {
       const next = prev === id ? null : id;
       writeCompParam(next);
@@ -1524,6 +1522,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               onPickTrait={(id) => {
                 if (!traitFilter.includes(id)) changeTraitFilter([...traitFilter, id]);
               }}
+              recent={recentComps}
+              onPickRecent={(id) => {
+                track('comp_recent_open', { item: id });
+                openEntityDetail('comp', id);
+              }}
               className="flex-1 min-w-[96px] sm:max-w-[240px]"
             />
           </div>
@@ -1683,7 +1686,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   isShareCopied={copiedShareId === comp.id}
                   onToggle={toggleExpand}
                   onShareLink={handleShareCompLink}
-                  isPinned={pinnedIds.includes(comp.id)}
+                  isPinned={isPinned(comp.id)}
+                  pinNote={pinNoteOf(comp.id)}
                   onTogglePin={togglePin}
                   onOpenInBuilder={stableOpenInBuilder}
                 />
@@ -1761,6 +1765,8 @@ interface CompLedgerRowProps {
   isPinned: boolean;
   /** Absent: no pin button (Emblem Lab lists comps it does not pin) */
   onTogglePin?: (id: string) => void;
+  /** Pinned rows: what moved since the last visit, or which pinned comp this one stands in for */
+  pinNote?: string;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
   /** Emblem Lab: the lineup shown in the header and counted for its crests (the board with the picked emblems on
    *  their holders); the drawer keeps the comp's own units */
@@ -1816,6 +1822,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   onShareLink,
   isPinned,
   onTogglePin,
+  pinNote,
   onOpenInBuilder,
   copyPlace = 'list',
   likeCount = 0,
@@ -1921,6 +1928,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           traitMarks={traitMarks}
           generatedStrip={generatedStrip}
           copyPlace={copyPlace}
+          isPinned={isPinned}
+          pinNote={pinNote}
           likeCount={likeCount}
           liked={liked}
           onToggleLike={onToggleLike}
@@ -2039,6 +2048,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               ready={expanded}
               isShareCopied={isShareCopied}
               onShareLink={onShareLink}
+              isPinned={isPinned}
+              onTogglePin={offbeat ? undefined : onTogglePin}
               onOpenInBuilder={onOpenInBuilder}
               openAt={found?.openAt}
             />

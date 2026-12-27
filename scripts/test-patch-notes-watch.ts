@@ -65,7 +65,7 @@ const DEC2 = [
 
 test('every site language is watched, en-us first, list API locale codes', () => {
   assert.equal(WATCHED_LOCALES.length, 9);
-  assert.deepEqual(WATCHED_LOCALES[0], { path: 'en-us', api: 'en_US' });
+  assert.deepEqual(WATCHED_LOCALES[0], { lang: 'en', path: 'en-us', api: 'en_US' });
   assert.ok(WATCHED_LOCALES.some((l) => l.path === 'es-mx' && l.api === 'es_MX'));
   assert.ok(WATCHED_LOCALES.some((l) => l.path === 'zh-tw' && l.api === 'zh_TW'));
 });

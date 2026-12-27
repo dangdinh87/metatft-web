@@ -31,6 +31,7 @@ import {
   CheckIcon,
   ExternalLinkIcon,
   GuideIcon,
+  PinIcon,
   ShareIcon,
 } from '../common/ui-icons';
 import {
@@ -58,6 +59,9 @@ export interface CompDetailTabsProps {
   ready: boolean;
   isShareCopied: boolean;
   onShareLink: (comp: MetaComp) => void;
+  isPinned?: boolean;
+  /** Phones pin from here: a closed row has no room for the button. Absent: nothing to pin */
+  onTogglePin?: (id: string) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
   /** 'fullscreen' prefixes ids so the same comp can be open inline and full screen at once. */
   variant?: 'drawer' | 'fullscreen';
@@ -74,6 +78,8 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
   ready: expanded,
   isShareCopied,
   onShareLink,
+  isPinned = false,
+  onTogglePin,
   onOpenInBuilder,
   variant = 'drawer',
   openAt,
@@ -238,6 +244,19 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
             )}
             <span className="max-sm:sr-only">{tx('Share', 'Chia sẻ')}</span>
           </button>
+          {onTogglePin && (
+            <button
+              type="button"
+              aria-pressed={isPinned}
+              aria-label={isPinned ? tx('Unpin', 'Bỏ ghim') : tx('Pin to top', 'Ghim lên đầu')}
+              onClick={() => onTogglePin(comp.id)}
+              className={`h-7 px-2.5 rounded-[6px] shrink-0 inline-flex items-center justify-center cursor-pointer transition-colors sm:hidden ${
+                isPinned ? 'bg-[#F5A623]/[0.14] text-[#F5A623]' : 'bg-[#1F222B] text-[#9CA3AF]'
+              }`}
+            >
+              <PinIcon className="w-3.5 h-3.5" filled={isPinned} />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onOpenInBuilder(displayedBoard, localized.name)}

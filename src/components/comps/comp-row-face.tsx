@@ -20,6 +20,7 @@ import { EntityLink } from '../common/EntityLink';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import { TraitBadge } from '../common/TraitBadge';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
+import { PinIcon } from '../common/ui-icons';
 import { CuratedBadge, DifficultyBadge, HeroAugmentChip, PlaystyleBadge } from './comp-badges';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { ItemFitChip, TraitFitChip } from './comp-fit-chips';
@@ -51,6 +52,9 @@ export interface CompRowFaceProps {
   traitMarks?: ReadonlyMap<string, { icon: string; name: string }>;
   generatedStrip?: React.ReactNode;
   copyPlace: string;
+  isPinned?: boolean;
+  /** Pinned rows: what moved since the last visit, or which pinned comp this one stands in for */
+  pinNote?: string;
   likeCount: number;
   liked: boolean;
   onToggleLike?: (id: string) => void;
@@ -70,6 +74,8 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
   traitMarks,
   generatedStrip,
   copyPlace,
+  isPinned = false,
+  pinNote,
   likeCount,
   liked,
   onToggleLike,
@@ -233,6 +239,12 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
             )}
           />
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1.5 text-[11px] text-[#8B919C] min-w-0">
+            {/* Phones have no pin button on a closed row: the pin says why the comp sits on top */}
+            {isPhone && isPinned && (
+              <span role="img" aria-label={tx('Pinned', 'Đã ghim')} className="text-[#F5A623]">
+                <PinIcon className="h-3.5 w-3.5" filled />
+              </span>
+            )}
             {/* Playstyle + difficulty badges (solid fill, no outline); hover explains each */}
             {curated && <CuratedBadge />}
             <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
@@ -248,6 +260,7 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
             {itemFit && <ItemFitChip fit={itemFit} />}
             {searchMatch && <SearchMatchChips match={searchMatch} row={found} />}
           </div>
+          {pinNote && <p className="mt-1 text-[12px] leading-snug text-[#C9CDD4]">{pinNote}</p>}
         </div>
         {/* Phones: "copy game code" beside the name, always there (the other buttons wait for the open row;
             owner 14/12/2026: "sao mất hết copy") */}
