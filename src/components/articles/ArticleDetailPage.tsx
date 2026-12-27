@@ -26,6 +26,7 @@ import { articleEntityIcon } from '../../lib/articles/article-entity-icon';
 import { ArticleHero } from './ArticleHero';
 import { ArticleCard, ArticleMetaLine, formatArticleDate, onInAppClick, useArticleHref } from './article-ui';
 import { Mascot } from '../common/mascot';
+import { DelayedReveal, LoadingStatus, SkeletonLine } from '../primitives/loading-states';
 
 /** Swaps a lite YouTube figure (thumbnail link) for the privacy-enhanced player, which starts playing. */
 function mountYoutubeEmbed(figure: HTMLElement): void {
@@ -100,6 +101,22 @@ function TableOfContents({ items }: { items: { id: string; text: string }[] }) {
         })}
       </ul>
     </nav>
+  );
+}
+
+/** Placeholder lines for the article's text. */
+function TextSkeleton() {
+  return (
+    <div className="max-w-[760px]">
+      <LoadingStatus label={tx('Loading page', 'Đang tải trang')} />
+      <DelayedReveal>
+        <div className="space-y-3" aria-hidden>
+          {['w-11/12', 'w-full', 'w-10/12', 'w-[96%]', 'w-8/12'].map((w) => (
+            <SkeletonLine key={w} className={w} />
+          ))}
+        </div>
+      </DelayedReveal>
+    </div>
   );
 }
 
@@ -207,16 +224,22 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
     const same = meta ? others.filter((a) => a.category === meta.category) : [];
     return [...same, ...others.filter((a) => !same.includes(a))].slice(0, 3);
   }, [articles, slug, meta]);
+  // What follows the text waits for it
+  const settled = Boolean(rendered || failure);
   const toc = rendered?.headings.filter((h) => h.level === 2) ?? [];
   // Riot links in the reader's Riot locale, English titles instead of Vietnamese ones off /vi
   const sources = useMemo(() => localizeArticleSources(meta?.sources, locale), [meta?.sources, locale]);
 
+  // Same frame as the article below (breadcrumb line, cover, text) and at least a screen tall, so the footer
+  // stays out of sight until the text is in: it used to flash up and jump away (CLS p75 0.42, 28/12/2026)
   if (!meta && !failure) {
     return (
-      <div className="py-10 space-y-3" aria-busy="true">
-        {[60, 92, 100, 84].map((w, i) => (
-          <div key={i} className="h-3.5 rounded bg-[#181B22]" style={{ width: `${w}%` }} />
-        ))}
+      <div className="mx-auto min-h-svh max-w-[1060px] py-2" aria-busy="true">
+        <div className="mb-3 h-[18px]" />
+        <div className="aspect-video rounded-[10px] bg-[#181B22] sm:aspect-[21/9]" />
+        <div className="mt-10">
+          <TextSkeleton />
+        </div>
       </div>
     );
   }
@@ -290,16 +313,14 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
           ) : rendered ? (
             <div className="article-prose" onClick={onProseClick} dangerouslySetInnerHTML={{ __html: rendered.html }} />
           ) : (
-            <div className="space-y-3" aria-busy="true">
-              {[92, 100, 84, 96, 70].map((w, i) => (
-                <div key={i} className="h-3.5 rounded bg-[#181B22]" style={{ width: `${w}%` }} />
-              ))}
+            <div className="min-h-svh" aria-busy="true">
+              <TextSkeleton />
             </div>
           )}
 
-          {meta.patch ? <PatchImpactBlock patch={meta.patch} /> : null}
+          {settled && meta.patch ? <PatchImpactBlock patch={meta.patch} /> : null}
 
-          {sources.length ? (
+          {settled && sources.length ? (
             <section className="mt-10 pt-5">
               <h2 className="text-[13px] font-semibold text-[#E4E7EC]">{tx('Official sources', 'Nguồn chính thức')}</h2>
               <ul className="mt-2 space-y-1 text-[13px]">
@@ -329,7 +350,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
         )}
       </div>
 
-      {related.length > 0 && (
+      {settled && related.length > 0 && (
         <section className="mt-12 pt-8" aria-labelledby="related-articles">
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="related-articles" className="text-[17px] font-semibold text-[#F3F4F6]">

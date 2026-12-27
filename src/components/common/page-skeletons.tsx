@@ -9,9 +9,12 @@ import { Skeleton, SkeletonLine } from '../primitives/loading-states';
 // Varied widths so placeholder text reads as text, not as stripes
 const NAME_WIDTHS = ['w-40', 'w-32', 'w-44', 'w-28', 'w-36', 'w-24', 'w-40', 'w-32', 'w-36', 'w-28', 'w-44', 'w-32'];
 
-/** Generic tab skeleton (lazy route fallback): page heading, toolbar, then a list frame. */
+/**
+ * Generic tab skeleton (lazy route fallback): page heading, toolbar, then a list frame. At least one screen tall:
+ * a shorter one showed the footer, which then jumped away when the page arrived (CLS 0.64 on articles, 28/12/2026).
+ */
 export const PageSkeleton: React.FC = () => (
-  <div aria-hidden="true" className="space-y-3">
+  <div aria-hidden="true" className="min-h-svh space-y-3">
     <div className="space-y-2 pt-1">
       <Skeleton className="h-6 w-64 rounded-[6px]" />
       <SkeletonLine className="w-80 max-w-full" />

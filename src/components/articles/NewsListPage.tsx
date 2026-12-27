@@ -12,6 +12,7 @@ import { tx } from '../../lib/i18n/tx';
 import { riotNewsIndexUrl } from '../../lib/articles/riot-news-locale';
 import type { SiteLang } from '../../lib/seo/site-config';
 import { TftSegmented } from '../primitives/TftSegmented';
+import { DelayedReveal, LoadingStatus, Skeleton, SkeletonLine } from '../primitives/loading-states';
 import { ArticleCover } from './ArticleCover';
 import { useAllArticles } from './use-all-articles';
 import { orderDate } from '../../content/articles/articles-index';
@@ -30,6 +31,35 @@ interface OfficialNewsItem {
 }
 
 type Filter = 'all' | ArticleCategory;
+
+const LIST_WAIT_MS = 2500;
+
+/** The lead story and the first cards, at their real sizes and at least a screen tall. */
+function ListSkeleton() {
+  return (
+    <div className="mt-6 min-h-svh" aria-busy="true">
+      <LoadingStatus label={tx('Loading page', 'Đang tải trang')} />
+      <DelayedReveal>
+      <div className="grid gap-5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-center" aria-hidden>
+        <Skeleton className="aspect-video rounded-[10px]" />
+        <div className="space-y-3">
+          {['w-1/3', 'w-full', 'w-11/12', 'w-2/3'].map((w) => (
+            <SkeletonLine key={w} className={w} />
+          ))}
+        </div>
+      </div>
+      <div className="mt-8 grid gap-x-5 gap-y-8 pt-8 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <div key={i}>
+            <Skeleton className="aspect-video rounded-[10px]" />
+            <SkeletonLine className="mt-3 w-2/3" />
+          </div>
+        ))}
+      </div>
+      </DelayedReveal>
+    </div>
+  );
+}
 
 function useOfficialNews(lang: SiteLang) {
   const [items, setItems] = useState<OfficialNewsItem[] | null>(null);
@@ -54,7 +84,15 @@ export default function NewsListPage() {
   const [searchInput, setSearch] = useState('');
   const search = foldSearch(useDebouncedSearch(searchInput));
   const official = useOfficialNews(locale);
-  const { articles: ARTICLES } = useAllArticles();
+  const { articles: ARTICLES, ready } = useAllArticles();
+  // Until the auto-written articles are in, the list would open on an older lead story and swap it for the newest one
+  // under the reader (CLS 0.20, 28/12/2026). A slow answer does not hold the page: the bundled list shows after 2.5 s.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setWaited(true), LIST_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, []);
+  const showList = ready || waited;
 
   // Only categories that have at least one article get a filter pill
   const filters = useMemo(() => {
@@ -106,11 +144,13 @@ export default function NewsListPage() {
         </div>
       </header>
 
-      {search && list.length === 0 && (
+      {!showList && <ListSkeleton />}
+
+      {showList && search && list.length === 0 && (
         <p className="mt-8 text-[13px] text-[#9CA3AF]">{tx('No article matches.', 'Không có bài viết nào khớp.')}</p>
       )}
 
-      {hero && (
+      {showList && hero && (
         <a
           href={href(hero.slug)}
           onClick={onInAppClick}
@@ -128,7 +168,7 @@ export default function NewsListPage() {
         </a>
       )}
 
-      {rest.length > 0 && (
+      {showList && rest.length > 0 && (
         <div className={`grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 ${hero ? 'mt-8 pt-8' : 'mt-6'}`}>
           {rest.map((a) => (
             <ArticleCard key={a.slug} meta={a} showExcerpt headingLevel={2} />

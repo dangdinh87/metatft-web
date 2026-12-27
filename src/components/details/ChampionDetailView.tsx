@@ -67,7 +67,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
       <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
         <aside className="contents lg:flex lg:flex-col lg:gap-2.5">
           <div className="order-1 lg:order-none anim-rise">
-            <ChampionIdentityCard champ={champ} liveItems={liveItems} />
+            <ChampionIdentityCard champ={champ} liveItems={liveItems} settled={liveItemsSettled} />
           </div>
           <div className="order-6 lg:order-none flex flex-col gap-2.5">
             <ChampionSpreadPanel stars={liveItems?.stars} />

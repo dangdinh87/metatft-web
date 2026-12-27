@@ -98,6 +98,7 @@ Use these instead of raw elements. All live in `src/components/primitives/`.
 
 - All comps sit in one bordered container, rows split by hairlines. One header row names the columns; the stat headers (TB, TL chọn, Hạng 1, Top 4) sort the list. Rows never repeat these labels on desktop.
 - Collapsed row: about 90px. Solid `xl` tier tile (user decision: tier is the most important signal, so no `soft`/tinted tone and no outline here), white name, trait crests with counts, playstyle and gold cost on the left. Core units, a hairline, then flex units in the middle. Four right-aligned KPIs and the action cluster on the right: one line of quiet 32px icon buttons (like where the row has one, copy, link, pin, open).
+- Taps answer fast because a row draws only what changed (28/12/2026, bài dị open 208 → 128 ms, close 296 → 88 ms at 4x CPU, old and new build measured in turns): the row shell (`CompLedgerRow`) holds the open state, `CompRowFace` and `CompRowStats` are memoized and get plain values or stable functions, never an object or arrow made in the render. A row builds the phone or the wide lineup (`useBelowSm`), not both with one hidden in CSS.
 - The comp's NAME links to `/comps/<id>`; the rest of the row opens the drawer. A bài dị has no page, so its name opens the row (owner 27/12/2026).
 - Pin: an upright pushpin, outline at rest; pinned = solid amber on a 14% amber tile. No tilt, no glow.
 - `/bai-di` shows no stats on a row (too few games to mean anything), only the like count on wider screens. Phones: the heart without its number beside the copy button, and every video link the comp has. `/` and `/bai-di` never share an open row: `expandedId` resets with the view and `?comp=` is dropped, or the other page comes up dimmed.
@@ -143,6 +144,8 @@ One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-s
 - Skeleton blocks are a light overlay (`white/5`) with a faint light sweep, never darker than the card. Vary text-line widths.
 - Never a lone spinner in the middle of a page, never "No data" while still loading, never fade old data while reloading.
 - Each skeleton has an `sr-only` `LoadingStatus` line.
+- A page or article skeleton is at least one screen tall (`min-h-svh`), and what follows the loading part (sources, related articles) waits for it. A shorter one shows the footer, which then jumps away: layout shift was 0.64 on articles, 0.001 after (28/12/2026). A block that fills in later keeps its place while it loads (champion page, "Đồ hay lên").
+- A list that opens on bundled data and is then replaced from the API must not swap its first entry under the reader: hold a skeleton, for 2.5 s at most (`NewsListPage`).
 
 ## Data honesty
 

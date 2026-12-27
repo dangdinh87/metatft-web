@@ -14,12 +14,18 @@ import { EntityLink } from '../../common/EntityLink';
 import { TftGoldStackIcon } from '../../common/TftIcons';
 import { TraitTooltipTrigger } from '../../common/TftTooltip';
 import { UnlockBadge } from '../../common/UnlockBadge';
+import { Skeleton } from '../../primitives/loading-states';
 import { GameItemSlot, GameTraitHex } from '../detail-game/game-primitives';
 import { traitTopStyle } from './champion-hero-banner';
 
 const TOP_ITEMS = 6;
 
-export const ChampionIdentityCard: React.FC<{ champ: Champion; liveItems: UnitItemInsight | null }> = ({ champ, liveItems }) => {
+export const ChampionIdentityCard: React.FC<{
+  champ: Champion;
+  liveItems: UnitItemInsight | null;
+  /** The items request has answered (or failed) */
+  settled: boolean;
+}> = ({ champ, liveItems, settled }) => {
   const { lang, locName, locRole } = useLanguage();
   const traits = champ.traits.map((n) => traitByName.get(n)).filter((t): t is Trait => Boolean(t));
   const unlock = champ.unlockCondition ? (lang === 'vi' ? champ.unlockCondition : champ.unlockConditionEn || champ.unlockCondition) : '';
@@ -88,13 +94,14 @@ export const ChampionIdentityCard: React.FC<{ champ: Champion; liveItems: UnitIt
             <span>{unlock}</span>
           </p>
         )}
-        {topItems.length > 0 && (
+        {/* The row's place is kept while its numbers load: on phones it pushed the whole page down 58px (CLS 0.30) */}
+        {(topItems.length > 0 || !settled) && (
           <div>
             <h2 className="mb-1.5 text-[12px] font-semibold text-[#9CA3AF]">{tx('Top items', 'Đồ hay lên')}</h2>
             <div className="flex flex-wrap gap-1.5">
-              {topItems.map((i) => (
-                <GameItemSlot key={i.id} itemId={i.id} size={34} />
-              ))}
+              {topItems.length > 0
+                ? topItems.map((i) => <GameItemSlot key={i.id} itemId={i.id} size={34} />)
+                : Array.from({ length: TOP_ITEMS }, (_, i) => <Skeleton key={i} className="h-[34px] w-[34px] rounded-[4px]" />)}
             </div>
           </div>
         )}
