@@ -297,7 +297,7 @@
   },
   "DA_BaronNashor19_UniqueTrait": {
    "name": "원 몬스터 밴드",
-   "desc": "내셔 남작은 2개의 팀 슬롯을 차지하며 저지 불가 상태입니다. 첫 번째 스킬 사용 후 모든 적으로부터 공격력, 주문력, 공격 속도, 치명타 확률을 훔칩니다.\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
+   "desc": "내셔 남작은 2개의 팀 슬롯을 차지하며 저지 불가 상태입니다. 첫 번째 스킬 사용 후 모든 적으로부터 공격력, 주문력, 공격 속도, 치명타 확률을 훔칩니다.\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5%/30%/30% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
   },
   "DA_DemonVision19": {
    "name": "락",
@@ -305,7 +305,7 @@
   },
   "DA_DrMundo19_UniqueTrait": {
    "name": "음반계 거물",
-   "desc": "즉시 및 주기적으로 음반 계약을 얻습니다. 계약한 챔피언은 피해 증폭을 얻고, 적을 처치할 때마다 문도 박사에게 영구히 체력을 부여합니다.\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
+   "desc": "즉시 및 주기적으로 음반 계약을 얻습니다. 계약한 챔피언은 피해 증폭을 얻고, 적을 처치할 때마다 문도 박사에게 영구히 체력을 부여합니다.\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
   },
   "DA_EDM19": {
    "name": "EDM",
@@ -337,11 +337,11 @@
   },
   "DA_Jazz19": {
    "name": "재즈",
-   "desc": "활성화된 특성 (고유 특성 제외) 하나당 아군이 추가 체력 및 피해 증폭을 얻습니다.\n\n(2) 1.5% (Health), 1% (Damage Amp)\n(3) 2.5% (Health), 1.5% (Damage Amp)\n(4) 3% (Health), 2% (Damage Amp)"
+   "desc": "활성화된 특성 (고유 특성 제외) 하나당 아군이 추가 체력 및 피해 증폭을 얻습니다.\n\n(2) 1% (Health), 1% (Damage Amp)\n(3) 1.5% (Health), 1.5% (Damage Amp)\n(4) Jazz champions gain 50% more from this bonus."
   },
   "DA_KDA19": {
    "name": "K/DA",
-   "desc": "K/DA 챔피언은 별 레벨 총합에 따라 신곡을 발표합니다. 전투 시작 시 및 전투 중에 보유한 노래마다 위력을 얻습니다.\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "K/DA 챔피언은 별 레벨 총합에 따라 신곡을 발표합니다. 전투 시작 시 및 전투 중에 보유한 노래마다 위력을 얻습니다.\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 25%.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 8% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Malzahar19_UniqueTrait": {
    "name": "작곡가",
@@ -369,7 +369,7 @@
   },
   "DA_Rakan19_UniqueTrait": {
    "name": "보이 밴드",
-   "desc": "라칸은 전장에 놓을 수 있는 분신과 함께 등장합니다. 분신은 라칸의 체력 및 피해량 일부를 지니며, 라칸이 장착한 완성 아이템과 찬란한 아이템을 복제합니다.\n\n(1) Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
+   "desc": "라칸은 전장에 놓을 수 있는 분신과 함께 등장합니다. 분신은 라칸의 체력 및 피해량 일부를 지니며, 라칸이 장착한 완성 아이템과 찬란한 아이템을 복제합니다.\n\n(1) Rakan is accompanied by 2/2/9 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
   },
   "DA_RnB19": {
    "name": "R&B",
@@ -384,7 +384,7 @@
   },
   "DA_TrueDamage19": {
    "name": "True Damage",
-   "desc": "A면에서 승리 시 블링을 얻거나 B면에서 패배 시 블링을 얻습니다. 주기적으로 블링 이익 실현 또는 계속 모으기 중 하나를 선택합니다. 각 면에 따라 다른 추가 효과를 제공합니다.\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\n(5) 30% true damage. 4 Bling on kill + 20 if you win combat."
+   "desc": "A면에서 승리 시 블링을 얻거나 B면에서 패배 시 블링을 얻습니다. 주기적으로 블링 이익 실현 또는 계속 모으기 중 하나를 선택합니다. 각 면에 따라 다른 추가 효과를 제공합니다.\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\nB-Side: Lose\nAfter losing, gain 22 Bling + 4 per consecutive loss. If you win, lose 10% of your Bling.\n(5) 30% true damage.\nA-Side: 4 Bling on kill + 20 if you win combat.\nB-Side: after each combat, heal 2 player Health and gain 2 XP."
   },
   "DA_TwistedFate19_UniqueTrait": {
    "name": "탱고",
@@ -1490,6 +1490,21 @@
   },
   "DA_19_VirtuososCirclet": {
    "name": "클래식 머리띠"
+  },
+  "DA_19_HundredPercentChanceOfSlay": {
+   "name": "무대를 장악할 확률 100%"
+  },
+  "DA_PandorasBox": {
+   "name": "초대격변"
+  },
+  "DA_19_IonicSparkPrismaticTour": {
+   "name": "Ionic Spark 프리즘 투어"
+  },
+  "DA_19_KDAPrismaticTour": {
+   "name": "K/DA 프리즘 투어"
+  },
+  "DA_19_PentakillPrismaticTour": {
+   "name": "펜타킬 프리즘 투어"
   }
  }
 }

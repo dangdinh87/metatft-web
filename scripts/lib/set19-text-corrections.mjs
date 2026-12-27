@@ -4,6 +4,8 @@
 //
 // - scripts/data/set19-midpatch-corrections.json: Riot's 19.1 mid-patch balance changes (2/12, 8/12).
 // - scripts/data/set19-patch-19-2-corrections.json: patch 19.2 (16/12) and its 18/12 mid-patch update.
+// - scripts/data/set19-client-audit-corrections.json: 28/12 audit against the 19.2 live client: PBE numbers the
+//   notes never listed, numbers that change with star level, and augments the snapshot lacks (`addedAugments`).
 // - scripts/data/set19-placeholder-fixes.json: PBE text with a lone "?" where the client fills a value
 //   at run time; reworded without inventing a number.
 // - `aliasOf` in scripts/data/set19-riot-ddragon-corrections.json: the PBE snapshot named some augments
@@ -18,6 +20,7 @@ import path from 'node:path';
 export const TEXT_CORRECTION_FILES = [
   'scripts/data/set19-midpatch-corrections.json',
   'scripts/data/set19-patch-19-2-corrections.json',
+  'scripts/data/set19-client-audit-corrections.json',
   'scripts/data/set19-placeholder-fixes.json',
 ];
 
@@ -93,6 +96,21 @@ export function applySet19TextCorrections(dataset, docs) {
         }
       }
     }
+  }
+  return counts;
+}
+
+/**
+ * Inserts augments a later patch added (docs[].addedAugments: { after, augment }), once. Run before
+ * applySet19RiotCorrections, which writes Riot's name and text onto the new entry. Returns { added }.
+ */
+export function addSet19Augments(dataset, docs) {
+  const counts = { added: 0 };
+  for (const { after, augment } of (docs || []).flatMap((doc) => doc.addedAugments || [])) {
+    if (dataset.augments.some((a) => a.apiName === augment.apiName)) continue;
+    const at = dataset.augments.findIndex((a) => a.apiName === after);
+    dataset.augments.splice(at < 0 ? dataset.augments.length : at + 1, 0, structuredClone(augment));
+    counts.added++;
   }
   return counts;
 }

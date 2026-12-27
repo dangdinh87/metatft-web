@@ -1,54 +1,9 @@
 {
   "source": "Riot: Teamfight Tactics patch 19.2 notes (16/12/2026) with the 18/12 mid-patch update",
   "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
-  "note": "Applied after set19-midpatch-corrections.json (19.1). Data Dragon has no ability, trait or item text, so every number here is read from the notes. Augments come from Data Dragon 16.24.1 (set19-riot-ddragon-corrections.json).",
+  "note": "Applied after set19-midpatch-corrections.json (19.1). Data Dragon has no ability, trait or item text, so every number here is read from the notes. Augments come from Data Dragon 16.24.1 (set19-riot-ddragon-corrections.json). Computed tooltip values these notes changed were filled on 28/12/2026 from the client (set19-client-audit-corrections.json).",
   "checkedAt": "2026-12-23",
   "notApplied": [
-    {
-      "entity": "Camille",
-      "riot": "Ability Damage: 180/270/450 AD → 195/290/475",
-      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
-    },
-    {
-      "entity": "Gragas",
-      "riot": "Heal: 60/66/74 AP → 55/60/65",
-      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
-    },
-    {
-      "entity": "Tristana",
-      "riot": "Ability Damage: 135/205/310 AD → 140/210/315",
-      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
-    },
-    {
-      "entity": "Jinx",
-      "riot": "Damage Per Missile: 43/65 AD → 45/68",
-      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
-    },
-    {
-      "entity": "Dr. Mundo",
-      "riot": "Upfront heal 30% → 40%; HP ratio 10% → 12%; AP ratio 425/475 → 450/550",
-      "reason": "shown value is computed (several stats added up), so it does not state the changed number; Armor and Magic Resist are applied"
-    },
-    {
-      "entity": "Garen / Yorick / Zac / Shyvana",
-      "riot": "3-star heal and Dragon health cuts",
-      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
-    },
-    {
-      "entity": "Aphelios",
-      "riot": "3-star Ability Damage: 3000 → 8000",
-      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
-    },
-    {
-      "entity": "Vi",
-      "riot": "3-star Ability Damage: 1500 → 8000",
-      "reason": "dataset states a per-slam 1000; the unit of the note is unclear"
-    },
-    {
-      "entity": "Pyke",
-      "riot": "3-star Dash 800 → 1000, Splash 1600 → 2000",
-      "reason": "dataset has one 800 for \"all other enemies\"; which of the two it is, is unclear"
-    },
     {
       "entity": "Ashe / Graves",
       "riot": "On-hit effectiveness",
@@ -65,14 +20,9 @@
       "reason": "tooltip only says Royale Mystery Box"
     },
     {
-      "entity": "Illbeats / True Damage",
-      "riot": "gold chance and B-side penalty",
+      "entity": "Illbeats",
+      "riot": "gold chance on kill",
       "reason": "not stated in the tooltip"
-    },
-    {
-      "entity": "Jazz",
-      "riot": "(4) reworked: Jazz champions gain 50% more",
-      "reason": "the notes do not give the new base values"
     },
     {
       "entity": "Nashor's Tooth / Steadfast Heart / Rapid Firecannon / Seeker's Armguard / Lich Bane",

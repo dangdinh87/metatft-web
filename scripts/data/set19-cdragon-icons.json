@@ -557,17 +557,16 @@
         "similarity": 0.686
       },
       "DA_GroupHugI": {
-        "icon": "/art/set19-icons/augments/grouphugi-9043bd87.webp",
-        "source": "tft/plugins/gamefeatures/augment_shared/content/grouphug/grouphugii/t_augmenticon_grouphug_gold.png",
+        "icon": "/art/set19-icons/augments/grouphugi-62b90f76.webp",
+        "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_GroupHugI.png",
         "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
-        "sourceSha256": "eb2bcf4e21afb7f6a65c73d3d1f501aa98fc4e0ebf4f0dcb66d7084aeafe77a2",
-        "sha256": "9043bd872fe740645931958547aeb45b37d9ff60868e9f0fd499826afe26e537",
+        "sourceSha256": "d1320147eee3381d24b73dbd0ba6ed0437846f841fda38265571a57d82a5927d",
+        "sha256": "62b90f76b05954484534d5a93aa73eee70a9c7cef57d53a9c7110eb005ca2ac8",
         "material": {
           "tier": 1,
           "version": 1
         },
-        "restyle": true,
-        "similarity": 0.827
+        "override": true
       },
       "DA_HealingOrbsI": {
         "icon": "/art/set19-icons/augments/healingorbsi-8e6bc241.webp",
@@ -1488,30 +1487,28 @@
         "similarity": 0.808
       },
       "DA_BoosterPackPlus": {
-        "icon": "/art/set19-icons/augments/boosterpackplus-86960315.webp",
-        "source": "tft/plugins/gamefeatures/augment_shared/content/boosterpack/boosterpack/t_augmenticon_boosterpack1.png",
+        "icon": "/art/set19-icons/augments/boosterpackplus-14ba21a3.webp",
+        "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_BoosterPackPlus.png",
         "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
-        "sourceSha256": "cec7fd5b4068adf8db77444187b3b2b3aa35556aefec305e1883988ca8a5ebb9",
-        "sha256": "8696031517b8c9890d53cce3cd967acc4bb0634e4b4fbff48de63ca4c78441a0",
+        "sourceSha256": "1fb04e52ea43bc8623d555895f78e227a29369459acfa65e863f3bac89a7ecde",
+        "sha256": "14ba21a3a873427cd3e9f10a33b95e5f31909b3de94072c3923726bec041916f",
         "material": {
           "tier": 2,
           "version": 1
         },
-        "restyle": true,
-        "similarity": 0.808
+        "override": true
       },
       "DA_BoosterPackPlusPlus": {
-        "icon": "/art/set19-icons/augments/boosterpackplusplus-86960315.webp",
-        "source": "tft/plugins/gamefeatures/augment_shared/content/boosterpack/boosterpack/t_augmenticon_boosterpack1.png",
+        "icon": "/art/set19-icons/augments/boosterpackplusplus-952ff16e.webp",
+        "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_BoosterPackPlusPlus.png",
         "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
-        "sourceSha256": "cec7fd5b4068adf8db77444187b3b2b3aa35556aefec305e1883988ca8a5ebb9",
-        "sha256": "8696031517b8c9890d53cce3cd967acc4bb0634e4b4fbff48de63ca4c78441a0",
+        "sourceSha256": "97b058d8242517f04592e6e37da5d0da03f09f8715971f88ba93871520ed33cb",
+        "sha256": "952ff16e1d3a4527a9db39c606836eb0ff6f59b447e7b8d9af5577a3f9bc2cce",
         "material": {
           "tier": 2,
           "version": 1
         },
-        "restyle": true,
-        "similarity": 0.808
+        "override": true
       },
       "DA_BronzeForLifeI": {
         "icon": "/art/set19-icons/augments/bronzeforlifei-d35d722f.webp",
@@ -1949,17 +1946,18 @@
         "similarity": 0.586
       },
       "DA_GainGold": {
-        "icon": "/art/set19-icons/augments/gaingold-f7ca207d.webp",
-        "source": "tft/plugins/gamefeatures/augment_shared/content/gaingold/t_augmenticon_gaingold.png",
+        "icon": "/art/set19-icons/augments/gaingold-3a3c8f64.webp",
+        "source": "tft/plugins/gamefeatures/augment_shared/content/knowledgedownload/t_augmenticon_knowledgedownload.png",
         "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
-        "sourceSha256": "d585b53c24e3da476d9543652d5408108abe4f7b8ac266e4e27dcb61078dad40",
-        "sha256": "f7ca207d5bbcad45b83068e600be22ae2d9e0faedbf9c59b9a4e6840bf6a98b8",
+        "sourceSha256": "581a7e5a09b8b95a8dedc3658f6265110d64bcf161dff7bd2c2132602cdda9a1",
+        "sha256": "3a3c8f646f492b6031c0a8c309682612c5d60a899ce2d5d04b126bfb2a08dc60",
         "material": {
           "tier": 2,
           "version": 1
         },
         "restyle": true,
-        "similarity": 0.536
+        "similarity": 0.741,
+        "override": true
       },
       "DA_GainGoldPlus": {
         "icon": "/art/set19-icons/augments/gaingoldplus-f7ca207d.webp",
@@ -2370,17 +2368,16 @@
         "similarity": 0.681
       },
       "DA_MoneyHungryPlus": {
-        "icon": "/art/set19-icons/augments/moneyhungryplus-bd316dc2.webp",
-        "source": "tft/plugins/gamefeatures/augment_shared/content/moneyhungry/moneyhungry/t_augmenticon_money-hungry-1.png",
+        "icon": "/art/set19-icons/augments/moneyhungryplus-4fa69fce.webp",
+        "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_MoneyHungryPlus.png",
         "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
-        "sourceSha256": "a3b8bc36f3fd7e39e8c9e07a38780ad9e2a6d21407209ec6c55396fbbe7c9cdd",
-        "sha256": "bd316dc2f32daa7d84c066a2c3318ca6fc02ed6ed136534cb5762a4f61e4b87f",
+        "sourceSha256": "1c4346937831cc1ae4c2c4a74da647398d531fe755284d7740fb44ba31d7c47a",
+        "sha256": "4fa69fceff410c86d09e5204414a2bcfc33a5233ad3ce32474a57dbeedfe0015",
         "material": {
           "tier": 2,
           "version": 1
         },
-        "restyle": true,
-        "similarity": 0.612
+        "override": true
       },
       "DA_MoneyHungry_NotBroken": {
         "icon": "/art/set19-icons/augments/moneyhungry-notbroken-bd316dc2.webp",
@@ -4474,6 +4471,78 @@
         },
         "restyle": true,
         "similarity": 0.784
+      },
+      "DA_19_HundredPercentChanceOfSlay": {
+        "icon": "/art/set19-icons/augments/19-hundredpercentchanceofslay-9afb0955.webp",
+        "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_19_HundredPercentChanceOfSlay.png",
+        "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
+        "sourceSha256": "7730e05e3c7b5947a246dc52403330e74524e80baeea843debe09104da1f41c1",
+        "sha256": "9afb095535b562df7e21b56e2b62ce76d95e18fdcfe2e53a8a25a3d4d2783c94",
+        "material": {
+          "tier": 2,
+          "version": 1
+        },
+        "override": true
+      },
+      "DA_VIPAccessPlus": {
+        "icon": "/art/set19-icons/augments/vipaccessplus-a3c92dc6.webp",
+        "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_VIPAccessPlus.png",
+        "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
+        "sourceSha256": "d74e1e66fcec98aa09d2b72aa7cbf4c498ee36f5014afd8fe5851f64c1b3f616",
+        "sha256": "a3c92dc6bdb04ed900082da872fe46afbaae34017ff237924b5bad91e7462d9b",
+        "material": {
+          "tier": 1,
+          "version": 1
+        },
+        "override": true
+      },
+      "DA_VIPAccessPlusPlus": {
+        "icon": "/art/set19-icons/augments/vipaccessplusplus-a3c92dc6.webp",
+        "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_VIPAccessPlusPlus.png",
+        "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
+        "sourceSha256": "d74e1e66fcec98aa09d2b72aa7cbf4c498ee36f5014afd8fe5851f64c1b3f616",
+        "sha256": "a3c92dc6bdb04ed900082da872fe46afbaae34017ff237924b5bad91e7462d9b",
+        "material": {
+          "tier": 1,
+          "version": 1
+        },
+        "override": true
+      },
+      "DA_VIPAccessII": {
+        "icon": "/art/set19-icons/augments/vipaccessii-4e9b9a0b.webp",
+        "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_VIPAccessII.png",
+        "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
+        "sourceSha256": "aa5e5798816eb7ff549cb4b62ef7cd73435bdf3401ca41022436bbd2418dc0a2",
+        "sha256": "4e9b9a0bcdb5e617f74955a803cba179bc8d146c63fd7b625af5e4a2bbf3c488",
+        "material": {
+          "tier": 2,
+          "version": 1
+        },
+        "override": true
+      },
+      "DA_VIPAccessIIPlus": {
+        "icon": "/art/set19-icons/augments/vipaccessiiplus-4e9b9a0b.webp",
+        "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_VIPAccessIIPlus.png",
+        "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
+        "sourceSha256": "aa5e5798816eb7ff549cb4b62ef7cd73435bdf3401ca41022436bbd2418dc0a2",
+        "sha256": "4e9b9a0bcdb5e617f74955a803cba179bc8d146c63fd7b625af5e4a2bbf3c488",
+        "material": {
+          "tier": 2,
+          "version": 1
+        },
+        "override": true
+      },
+      "DA_MoneyMonsoon": {
+        "icon": "/art/set19-icons/augments/moneymonsoon-3cc45e25.webp",
+        "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_MoneyMonsoon.png",
+        "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
+        "sourceSha256": "644bb6fe4fa457eacf96829c8c085d3137ff78a712bf31f7815a6eafbff03c88",
+        "sha256": "3cc45e25eb277caed623dbf64fe02dac234baad58ad09a6cce28dd6e3a604426",
+        "material": {
+          "tier": 3,
+          "version": 1
+        },
+        "override": true
       }
     },
     "abilities": {

@@ -4,9 +4,6 @@
   "note": "Every `riot` line is copied from the English patch notes (the vi-vn page has no mid-patch section on 10/12/2026). A change is listed only when the dataset text states the number Riot changed. `from` must match the dataset exactly once; apply fails loudly when neither `from` nor `to` is found (the source text drifted and needs review). Values Riot does not state (3-star values of 4/5-costs) are kept.",
   "checkedAt": "2026-12-10",
   "notApplied": [
-    { "entity": "Kai'Sa", "riot": "Kai'Sa Ability Damage: 33/50/80 AD → 35/53/85", "reason": "dataset tooltip shows (AD + AP) 39/59/95, a computed value; no line states 33/50/80" },
-    { "entity": "Wukong", "riot": "Wukong Heal: 375/450 AP → 400/500 AP", "reason": "dataset tooltip shows (Health + AP) 483/644/2350, a computed value; no line states 375/450" },
-    { "entity": "Lee Sin", "riot": "Ability Base Damage: 175/280 AD → 200/320 AD; 3rd Strike Damage: 250% of Base → 225% of Base", "reason": "dataset tooltip shows per-move computed damage (190/300, 256.5/405, 475/750); only the Health change is applied" },
     { "entity": "Sona", "riot": "Sona KDA Mana Regen Per 3: 30 → 22", "reason": "dataset passive says 31/31/101 Mana every 3 seconds; does not state 30" },
     { "entity": "Yone", "riot": "Yone % Strikes on Primary Target: 50% → 60%", "reason": "dataset text does not state the share of strikes on the primary target" },
     { "entity": "Twisted Fate", "riot": "4-of-a-kind Cashouts: 2x 4-costs → 1x 4-cost + 1x 3-cost; 8 gold → 6 gold", "reason": "dataset text says only 'Mystery Box' for 4 of a Kind" },

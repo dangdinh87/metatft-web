@@ -1,0 +1,1940 @@
+{
+  "source": "TFT 19.2 live client: ability, trait and item tooltips and base stats (global server, read 28/12/2026)",
+  "note": "Full audit of the dataset. The PBE snapshot it was built from had pre-release numbers, and gave only the 1-star value of numbers that change with star level (\"30 feathers\" is 30/30/60). Each number was accepted only when at least two independent readings of the 19.2 client agree, and against Riot's patch notes where they state it. Health-scaled values are the sum at each star level (base Health x 1.8 per star). Kept on purpose: Annie and Jax (18/12 mid-patch, newer than the 19.2 client file), Kayle's 4.5 s and Crownguard's 20% (Riot's notes).",
+  "checkedAt": "2026-12-28",
+  "addedAugments": [
+    {
+      "after": "DA_Jazz19_DigOnThis",
+      "reason": "New in 19.2 (Riot's notes: New Augments). Name and text come from Data Dragon (set19-riot-ddragon-corrections.json).",
+      "augment": {
+        "apiName": "DA_19_HundredPercentChanceOfSlay",
+        "name": "100% Chance of Slay",
+        "nameEn": "100% Chance of Slay",
+        "desc": "",
+        "descEn": "",
+        "icon": "/tft/augment-unknown.svg",
+        "tierLevel": 2,
+        "tierRank": "B",
+        "category": "Giao tranh",
+        "categoryEn": "Combat",
+        "stages": [
+          "3-2"
+        ],
+        "avgPlace": 4.5,
+        "top4Rate": 0,
+        "winRate": 0,
+        "pickRate": 0
+      }
+    }
+  ],
+  "changes": [
+    {
+      "kind": "champion",
+      "apiName": "DA_Ahri19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "gain 2 after",
+          "to": "gain 2/2/4 after"
+        },
+        {
+          "field": "ability.desc",
+          "from": "nhận 2 ngọn lửa",
+          "to": "nhận 2/2/4 ngọn lửa"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Akali_TrueDamage19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "gain 1 Player Health. (0/4)",
+          "to": "gain 1/1/10 Player Health."
+        },
+        {
+          "field": "ability.desc",
+          "from": "nhận 1 Máu Người Chơi. (0/4)",
+          "to": "nhận 1/1/10 Máu Người Chơi."
+        },
+        {
+          "field": "ability.descEn",
+          "from": "within 2 hexes",
+          "to": "within 2/2/8 hexes"
+        },
+        {
+          "field": "ability.desc",
+          "from": "phạm vi 2 ô",
+          "to": "phạm vi 2/2/8 ô"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Alistar19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "for 1.5 seconds",
+          "to": "for 1.5/1.75/8 seconds"
+        },
+        {
+          "field": "ability.desc",
+          "from": "trong 1,5 giây",
+          "to": "trong 1,5/1,75/8 giây"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Alune19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "30/45/72",
+          "to": "35/52/72"
+        },
+        {
+          "field": "ability.desc",
+          "from": "30/45/72",
+          "to": "35/52/72"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Amumu19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "for 1.25 seconds",
+          "to": "for 1.25/1.5/1.75 seconds"
+        },
+        {
+          "field": "ability.desc",
+          "from": "trong 1,25 giây",
+          "to": "trong 1,25/1,5/1,75 giây"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Aphelios19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "gain 30% Attack Damage",
+          "to": "gain 30%/30%/500% Attack Damage"
+        },
+        {
+          "field": "ability.desc",
+          "from": "nhận 30% Sức Mạnh",
+          "to": "nhận 30%/30%/500% Sức Mạnh"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "375/565/3300",
+          "to": "375/565/8300"
+        },
+        {
+          "field": "ability.desc",
+          "from": "375/565/3300",
+          "to": "375/565/8300"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "56.25/84.75/3300",
+          "to": "56.25/84.75/8300"
+        },
+        {
+          "field": "ability.desc",
+          "from": "56,25/84,75/3300",
+          "to": "56,25/84,75/8300"
+        }
+      ],
+      "client": [
+        "3-star Aphelios Ability Damage: 3000 AD → 8000 AD"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Bard19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "265/400/650",
+          "to": "265/400/690"
+        },
+        {
+          "field": "ability.desc",
+          "from": "265/400/650",
+          "to": "265/400/690"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "minimum 30%",
+          "to": "minimum 25%"
+        },
+        {
+          "field": "ability.desc",
+          "from": "tối thiểu 30%",
+          "to": "tối thiểu 25%"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Braum19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "for 1.5 seconds",
+          "to": "for 1 second"
+        },
+        {
+          "field": "ability.desc",
+          "from": "trong 1,5 giây",
+          "to": "trong 1 giây"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Camille19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "240/360/585",
+          "to": "255/380/610"
+        },
+        {
+          "field": "ability.desc",
+          "from": "240/360/585",
+          "to": "255/380/610"
+        }
+      ],
+      "client": [
+        "Camille Ability Damage: 180/270/450 AD → 195/290/475 AD"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_DrMundo19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "gaining 25% max",
+          "to": "gaining 25%/25%/300% max"
+        },
+        {
+          "field": "ability.desc",
+          "from": "nhận 25% Máu",
+          "to": "nhận 25%/25%/300% Máu"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "555/709/7212",
+          "to": "606/831/7212"
+        },
+        {
+          "field": "ability.desc",
+          "from": "555/709/7212",
+          "to": "606/831/7212"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "over 5 seconds",
+          "to": "over 5/5/3.5 seconds"
+        },
+        {
+          "field": "ability.desc",
+          "from": "trong 5 giây",
+          "to": "trong 5/5/3,5 giây"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "within 2 hexes",
+          "to": "within 2/2/5 hexes"
+        },
+        {
+          "field": "ability.desc",
+          "from": "phạm vi 2 ô",
+          "to": "phạm vi 2/2/5 ô"
+        }
+      ],
+      "client": [
+        "Dr. Mundo Healing Ratio (HP): 10% → 12%",
+        "Dr. Mundo Healing Ratio (AP): 425/475 → 450/550"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Ezreal19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "220/330/510",
+          "to": "230/345/530"
+        },
+        {
+          "field": "ability.desc",
+          "from": "220/330/510",
+          "to": "230/345/530"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "72.6/108.9/168.3",
+          "to": "75.9/113.85/174.9"
+        },
+        {
+          "field": "ability.desc",
+          "from": "72,6/108,9/168,3",
+          "to": "75,9/113,85/174,9"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Galio19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "435/598/906",
+          "to": "410/548/906"
+        },
+        {
+          "field": "ability.desc",
+          "from": "435/598/906",
+          "to": "410/548/906"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Garen19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "506/681/2905",
+          "to": "531/716/2005"
+        },
+        {
+          "field": "ability.desc",
+          "from": "506/681/2905",
+          "to": "531/716/2005"
+        }
+      ],
+      "client": [
+        "3-star Garen Heal: 2400 AP → 1500 AP"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Gragas19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "79/100/136",
+          "to": "74/94/127"
+        },
+        {
+          "field": "ability.desc",
+          "from": "79/100/136",
+          "to": "74/94/127"
+        }
+      ],
+      "client": [
+        "Gragas Heal: 60/66/74 AP → 55/60/65 AP"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Gwen19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "refund 50 Mana",
+          "to": "refund 50/50/200 Mana"
+        },
+        {
+          "field": "ability.desc",
+          "from": "hoàn lại 50 Năng",
+          "to": "hoàn lại 50/50/200 Năng"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Illaoi19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": " on cast instead.\n\n(Current Fame: 0/175)Illaoi has gone Platinum! (Gold Generated: 0)",
+          "to": " on cast instead."
+        },
+        {
+          "field": "ability.desc",
+          "from": " khi thi triển.\n\n(Danh Vọng hiện tại: 0/175)Illaoi đã trở thành Ngôi Sao Bạch Kim! (Vàng Đã Tạo: 0)",
+          "to": " khi thi triển."
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Janna19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "After 4 casts",
+          "to": "After 4/4/1 casts"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Sau 4 lần",
+          "to": "Sau 4/4/1 lần"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Jinx19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "49/74/380",
+          "to": "51/77/380"
+        },
+        {
+          "field": "ability.desc",
+          "from": "49/74/380",
+          "to": "51/77/380"
+        }
+      ],
+      "client": [
+        "Jinx Damage Per Missile: 43/65 AD → 45/68 AD"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Kaisa19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "39/59/95",
+          "to": "41/62/100"
+        },
+        {
+          "field": "ability.desc",
+          "from": "39/59/95",
+          "to": "41/62/100"
+        }
+      ],
+      "client": [
+        "Kai'Sa Ability Damage: 33/50/80 AD → 35/53/85 AD (19.1 mid-patch)"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Kayle19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "40/60/500",
+          "to": "45/67/500"
+        },
+        {
+          "field": "ability.desc",
+          "from": "40/60/500",
+          "to": "45/67/500"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Kobuko19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "Hyperpop Hype. (Current Health: 0)",
+          "to": "Hyperpop Hype."
+        },
+        {
+          "field": "ability.desc",
+          "from": "của bạn. (Máu Hiện Tại: 0)",
+          "to": "của bạn."
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_LeeSin19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "190/300/10560",
+          "to": "215/340/10560"
+        },
+        {
+          "field": "ability.desc",
+          "from": "190/300/10560",
+          "to": "215/340/10560"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "256.5/405/14256",
+          "to": "290.25/459/14256"
+        },
+        {
+          "field": "ability.desc",
+          "from": "256,5/405/14256",
+          "to": "290,25/459/14256"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "for 1 second",
+          "to": "for 1/1/10 seconds"
+        },
+        {
+          "field": "ability.desc",
+          "from": "trong 1 giây",
+          "to": "trong 1/1/10 giây"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "475/750/26400",
+          "to": "483.75/765/23760"
+        },
+        {
+          "field": "ability.desc",
+          "from": "475/750/26400",
+          "to": "483,75/765/23760"
+        }
+      ],
+      "client": [
+        "Lee Sin Ability Base Damage: 175/280 AD → 200/320 AD; 3rd Strike Damage: 250% of Base → 225% of Base (19.1 mid-patch)"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Leona19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "600/750/1500",
+          "to": "625/775/1500"
+        },
+        {
+          "field": "ability.desc",
+          "from": "600/750/1500",
+          "to": "625/775/1500"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "7 beams",
+          "to": "7/7/25 beams"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Gọi 7 tia",
+          "to": "Gọi 7/7/25 tia"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Malzahar19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "260/390/625",
+          "to": "275/415/660"
+        },
+        {
+          "field": "ability.desc",
+          "from": "260/390/625",
+          "to": "275/415/660"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Mel19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "Fire 30 missiles",
+          "to": "Fire 30/30/60 missiles"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Bắn 30 tia",
+          "to": "Bắn 30/30/60 tia"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Neeko19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "gain 1% Ability Power.\n\nCurrent Bonus: 0 Ability Power",
+          "to": "gain 1% Ability Power."
+        },
+        {
+          "field": "ability.desc",
+          "from": "nhận 1% Sức Mạnh Phép Thuật.\n\nThưởng Hiện Tại: 0 Sức Mạnh Phép Thuật",
+          "to": "nhận 1% Sức Mạnh Phép Thuật."
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Nidalee19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "Pounce 4 times",
+          "to": "Pounce 4/4/99 times"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Vồ 4 lần",
+          "to": "Vồ 4/4/99 lần"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "140/210/4000",
+          "to": "150/225/4000"
+        },
+        {
+          "field": "ability.desc",
+          "from": "140/210/4000",
+          "to": "150/225/4000"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "by 40% each",
+          "to": "by 40%/40%/75% each"
+        },
+        {
+          "field": "ability.desc",
+          "from": "thêm 40% với",
+          "to": "thêm 40%/40%/75% với"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "325/500/2000",
+          "to": "350/525/2000"
+        },
+        {
+          "field": "ability.desc",
+          "from": "325/500/2000",
+          "to": "350/525/2000"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Nunu19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "Gain 10 Mana",
+          "to": "Gain 10/10/40 Mana"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Nhận 10 Hồi",
+          "to": "Nhận 10/10/40 Hồi"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "by 30%.",
+          "to": "by 30%/30%/200%."
+        },
+        {
+          "field": "ability.desc",
+          "from": "thêm 30%.",
+          "to": "thêm 30%/30%/200%."
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Pyke19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "320/515/8000",
+          "to": "300/470/8000"
+        },
+        {
+          "field": "ability.desc",
+          "from": "320/515/8000",
+          "to": "300/470/8000"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "100/150/800",
+          "to": "90/135/1000"
+        },
+        {
+          "field": "ability.desc",
+          "from": "100/150/800",
+          "to": "90/135/1000"
+        }
+      ],
+      "client": [
+        "3-star Pyke Dash Damage: 800 AD → 1000 AD"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Qiyana19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "another effect. (Gold Gained: 0)",
+          "to": "another effect."
+        },
+        {
+          "field": "ability.desc",
+          "from": "hiệu ứng khác. (Vàng Nhận Được: 0)",
+          "to": "hiệu ứng khác."
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Rakan19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "fling 8 feathers",
+          "to": "fling 8/8/32 feathers"
+        },
+        {
+          "field": "ability.desc",
+          "from": "phóng ra 8 lông",
+          "to": "phóng ra 8/8/32 lông"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "115/190/2400",
+          "to": "125/210/2400"
+        },
+        {
+          "field": "ability.desc",
+          "from": "115/190/2400",
+          "to": "125/210/2400"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Shyvana19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "At 70% Health",
+          "to": "At 70%/70%/95% Health"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Ở 70% Máu",
+          "to": "Ở 70%/70%/95% Máu"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "gain 250 max",
+          "to": "gain 250/450/2000 max"
+        },
+        {
+          "field": "ability.desc",
+          "from": "nhận 250 Máu",
+          "to": "nhận 250/450/2000 Máu"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "150% Attack Speed",
+          "to": "150%/150%/250% Attack Speed"
+        },
+        {
+          "field": "ability.desc",
+          "from": "150% Tốc Độ Đánh",
+          "to": "150%/150%/250% Tốc Độ Đánh"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "Gain (Health + AP) 360/410/1010 Shield",
+          "to": "Gain 10% max Health + (AP) 350/400/1000 Shield"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Nhận (Máu + SMPT) 360/410/1010 Lá Chắn",
+          "to": "Nhận 10% Máu tối đa + (SMPT) 350/400/1000 Lá Chắn"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Smeech19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "between 1 and 4 Beats",
+          "to": "between 1/1/4 and 4/4/10 Beats"
+        },
+        {
+          "field": "ability.desc",
+          "from": "từ 1 đến 4 Nhịp",
+          "to": "từ 1/1/4 đến 4/4/10 Nhịp"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "for 3 seconds",
+          "to": "for 3/3/10 seconds"
+        },
+        {
+          "field": "ability.desc",
+          "from": "trong 3 giây",
+          "to": "trong 3/3/10 giây"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "225/350/4000",
+          "to": "225/350/6600"
+        },
+        {
+          "field": "ability.desc",
+          "from": "225/350/4000",
+          "to": "225/350/6600"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "12/18/350",
+          "to": "10/15/350"
+        },
+        {
+          "field": "ability.desc",
+          "from": "12/18/350",
+          "to": "10/15/350"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "Beats required.\n\n(Unleashed Beats: 0/15)",
+          "to": "Beats required."
+        },
+        {
+          "field": "ability.desc",
+          "from": "Nhịp cần thiết.\n\n(Nhịp đã tung: 0/15)",
+          "to": "Nhịp cần thiết."
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Sona19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "to the 3 nearest",
+          "to": "to the 3/3/10 nearest"
+        },
+        {
+          "field": "ability.desc",
+          "from": "lên 3 kẻ địch",
+          "to": "lên 3/3/10 kẻ địch"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "and 2 allies",
+          "to": "and 2/2/5 allies"
+        },
+        {
+          "field": "ability.desc",
+          "from": "và 2 đồng minh",
+          "to": "và 2/2/5 đồng minh"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "Shield for 3 seconds",
+          "to": "Shield for 3/3/10 seconds"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Lá Chắn trong 3 giây",
+          "to": "Lá Chắn trong 3/3/10 giây"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "1650/2600/9999999",
+          "to": "1750/2750/9999999"
+        },
+        {
+          "field": "ability.desc",
+          "from": "1650/2600/9999999",
+          "to": "1750/2750/9999999"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "for 2 seconds",
+          "to": "for 2/2/30 seconds"
+        },
+        {
+          "field": "ability.desc",
+          "from": "trong 2 giây",
+          "to": "trong 2/2/30 giây"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "250/500/99999",
+          "to": "300/650/99999"
+        },
+        {
+          "field": "ability.desc",
+          "from": "250/500/99999",
+          "to": "300/650/99999"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "for 5 seconds",
+          "to": "for 5/5/10 seconds"
+        },
+        {
+          "field": "ability.desc",
+          "from": "trong 5 giây",
+          "to": "trong 5/5/10 giây"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Taliyah19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "Every 3rd cast,",
+          "to": "Every 3rd cast (every cast at 3-star),"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Mỗi lần tung chiêu thứ 3,",
+          "to": "Mỗi lần tung chiêu thứ 3 (3 sao: mọi lần tung chiêu),"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Thresh19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "80/100/1000",
+          "to": "50/75/1000"
+        },
+        {
+          "field": "ability.desc",
+          "from": "80/100/1000",
+          "to": "50/75/1000"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Tibbers19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "gaining 300 max",
+          "to": "gaining 300/500/800 max"
+        },
+        {
+          "field": "ability.desc",
+          "from": "nhận 300 Máu",
+          "to": "nhận 300/500/800 Máu"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Tristana19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "140/210/315",
+          "to": "155/230/345"
+        },
+        {
+          "field": "ability.desc",
+          "from": "140/210/315",
+          "to": "155/230/345"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "280/420/630",
+          "to": "310/460/690"
+        },
+        {
+          "field": "ability.desc",
+          "from": "280/420/630",
+          "to": "310/460/690"
+        }
+      ],
+      "client": [
+        "Tristana Ability Damage: 135/205/310 AD → 140/210/315 AD"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_TwistedFate19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "of a Kind: 1 Gold",
+          "to": "of a Kind: 1/1/100 Gold"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Đôi: 1 Vàng",
+          "to": "Đôi: 1/1/100 Vàng"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Vayne19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "+ 1.5% of",
+          "to": "+ 1.5%/2.5%/20% of"
+        },
+        {
+          "field": "ability.desc",
+          "from": "+ 1,5% Máu",
+          "to": "+ 1,5%/2,5%/20% Máu"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Vi19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "300/400/500",
+          "to": "300/400/2500"
+        },
+        {
+          "field": "ability.desc",
+          "from": "300/400/500",
+          "to": "300/400/2500"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "to 2 nearby",
+          "to": "to 2/2/10 nearby"
+        },
+        {
+          "field": "ability.desc",
+          "from": "cho 2 đồng",
+          "to": "cho 2/2/10 đồng"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "target 5 times",
+          "to": "target 5/5/40 times"
+        },
+        {
+          "field": "ability.desc",
+          "from": "mục tiêu 5 lần",
+          "to": "mục tiêu 5/5/40 lần"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "130/200/1000",
+          "to": "130/200/8000"
+        },
+        {
+          "field": "ability.desc",
+          "from": "130/200/1000",
+          "to": "130/200/8000"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "35/55/400",
+          "to": "35/55/500"
+        },
+        {
+          "field": "ability.desc",
+          "from": "35/55/400",
+          "to": "35/55/500"
+        }
+      ],
+      "client": [
+        "3-star Vi Ability Damage: 1500 AD → 8000 AD"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Viego19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "permanent sword. (Current Takedowns: 0)",
+          "to": "permanent sword."
+        },
+        {
+          "field": "ability.desc",
+          "from": "kiếm vĩnh viễn. (Tham Gia Hạ Gục Hiện Tại: 0)",
+          "to": "kiếm vĩnh viễn."
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Vladimir19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "Gain 30% Omnivamp",
+          "to": "Gain 30%/30%/100% Omnivamp"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Nhận 30% Hút",
+          "to": "Nhận 30%/30%/100% Hút"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "120/180/1500",
+          "to": "110/165/1500"
+        },
+        {
+          "field": "ability.desc",
+          "from": "120/180/1500",
+          "to": "110/165/1500"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "Every 5th cast,",
+          "to": "Every 5th cast (every cast at 3-star),"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Mỗi lần tung chiêu thứ 5,",
+          "to": "Mỗi lần tung chiêu thứ 5 (3 sao: mọi lần tung chiêu),"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Wukong19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "483/644/2350",
+          "to": "508/694/2350"
+        },
+        {
+          "field": "ability.desc",
+          "from": "483/644/2350",
+          "to": "508/694/2350"
+        }
+      ],
+      "client": [
+        "Wukong Heal: 375/450 AP → 400/500 AP (19.1 mid-patch)"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Xayah19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "Summon 30 feathers",
+          "to": "Summon 30/30/60 feathers"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Triệu hồi 30 lông",
+          "to": "Triệu hồi 30/30/60 lông"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "25/38/166",
+          "to": "26/40/166"
+        },
+        {
+          "field": "ability.desc",
+          "from": "25/38/166",
+          "to": "26/40/166"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Yasuo19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "within 1 Hex",
+          "to": "within 1/1/2 Hexes"
+        },
+        {
+          "field": "ability.desc",
+          "from": "phạm vi 1 Ô",
+          "to": "phạm vi 1/1/2 ô"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Yone19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "enemies 10 times",
+          "to": "enemies 10/10/30 times"
+        },
+        {
+          "field": "ability.desc",
+          "from": "ở gần 10 lần",
+          "to": "ở gần 10/10/30 lần"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Yorick19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "544/712/2337",
+          "to": "579/752/1837"
+        },
+        {
+          "field": "ability.desc",
+          "from": "544/712/2337",
+          "to": "579/752/1837"
+        }
+      ],
+      "client": [
+        "3-star Yorick Heal: 2000 AP → 1500 AP"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Yunara19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "16/25/37",
+          "to": "17/26/40"
+        },
+        {
+          "field": "ability.desc",
+          "from": "16/25/37",
+          "to": "17/26/40"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the dataset still had the PBE value, or only the 1-star value of a number that changes with star level"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Zac19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "for 2 seconds",
+          "to": "for 2/2/1 seconds"
+        },
+        {
+          "field": "ability.desc",
+          "from": "trong 2 giây",
+          "to": "trong 2/2/1 giây"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "15% Durability",
+          "to": "15%/15%/50% Durability"
+        },
+        {
+          "field": "ability.desc",
+          "from": "15% Chống Chịu",
+          "to": "15%/15%/50% Chống Chịu"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "631/806/3005",
+          "to": "631/806/2005"
+        },
+        {
+          "field": "ability.desc",
+          "from": "631/806/3005",
+          "to": "631/806/2005"
+        }
+      ],
+      "client": [
+        "3-star Zac Heal: 2500 AP → 1500 AP"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Choreographer19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "(3) 225 Shield; (Damage Amp) 10%",
+          "to": "(3) 225 Shield; (Damage Amp) 9%"
+        },
+        {
+          "field": "desc",
+          "from": "(3) 225 Lá Chắn; (Khuếch Đại ST) 10%",
+          "to": "(3) 225 Lá Chắn; (Khuếch Đại ST) 9%"
+        },
+        {
+          "field": "descEn",
+          "from": "(4) 375 Shield; (Damage Amp) 15%",
+          "to": "(4) 375 Shield; (Damage Amp) 13%"
+        },
+        {
+          "field": "desc",
+          "from": "(4) 375 Lá Chắn; (Khuếch Đại ST) 15%",
+          "to": "(4) 375 Lá Chắn; (Khuếch Đại ST) 13%"
+        },
+        {
+          "field": "descEn",
+          "from": "(5) 550 Shield; (Damage Amp) 20%",
+          "to": "(5) 550 Shield; (Damage Amp) 18%"
+        },
+        {
+          "field": "desc",
+          "from": "(5) 550 Lá Chắn; (Khuếch Đại ST) 20%",
+          "to": "(5) 550 Lá Chắn; (Khuếch Đại ST) 18%"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: Damage Amp 6/9/13/18%"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Collab19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "(5) (AD + AP) 22%",
+          "to": "(5) (AD + AP) 25%"
+        },
+        {
+          "field": "desc",
+          "from": "(5) (SMCK + SMPT) 22%",
+          "to": "(5) (SMCK + SMPT) 25%"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: AD and AP 12/25%"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Trickshot19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "(2) 1 richochet; 22%",
+          "to": "(2) 1 ricochet; 22%"
+        },
+        {
+          "field": "desc",
+          "from": "(2) 1 lần nảy; 22% sát thương trước đó",
+          "to": "(2) 1 lần nảy; 22% sát thương của lần trước"
+        },
+        {
+          "field": "descEn",
+          "from": "(3) 1 richochet; 33%",
+          "to": "(3) 1 ricochet; 30%"
+        },
+        {
+          "field": "desc",
+          "from": "(3) 1 lần nảy; 33%",
+          "to": "(3) 1 lần nảy; 30%"
+        },
+        {
+          "field": "descEn",
+          "from": "(4) 2 richochets; 33%",
+          "to": "(4) 2 ricochets; 30%"
+        },
+        {
+          "field": "desc",
+          "from": "(4) 2 lần nảy; 33%",
+          "to": "(4) 2 lần nảy; 30%"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: 22/30/30% of the previous bounce"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Jazz19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "(2) 1.5% (Health)",
+          "to": "(2) 1% (Health)"
+        },
+        {
+          "field": "desc",
+          "from": "(2) 1,5% (Máu)",
+          "to": "(2) 1% (Máu)"
+        },
+        {
+          "field": "descEn",
+          "from": "(3) 2.5% (Health)",
+          "to": "(3) 1.5% (Health)"
+        },
+        {
+          "field": "desc",
+          "from": "(3) 2,5% (Máu)",
+          "to": "(3) 1,5% (Máu)"
+        },
+        {
+          "field": "descEn",
+          "from": "(4) 3% (Health), 2% (Damage Amp)",
+          "to": "(4) Jazz champions gain 50% more from this bonus."
+        },
+        {
+          "field": "desc",
+          "from": "(4) 3% (Máu), 2% (Khuếch Đại ST)",
+          "to": "(4) Tướng Jazz nhận thêm 50% từ hiệu ứng này."
+        }
+      ],
+      "client": [
+        "4 piece reworked, now grants more to Jazz champions gain 50% more.",
+        "19.2 client tooltip: (2) 1% Health, 1% Damage Amp; (3) 1.5% Health, 1.5% Damage Amp"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_KDA19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "At Combat Start and again during combat,",
+          "to": "At Combat Start and again after 8 seconds,"
+        },
+        {
+          "field": "desc",
+          "from": "Khi Bắt Đầu Giao Tranh và một lần nữa trong giao tranh,",
+          "to": "Khi Bắt Đầu Giao Tranh và một lần nữa sau 8 giây,"
+        },
+        {
+          "field": "descEn",
+          "from": "effects by 1.25.",
+          "to": "effects by 25%."
+        },
+        {
+          "field": "desc",
+          "from": "trước đó thêm 1,25.",
+          "to": "trước đó thêm 25%."
+        },
+        {
+          "field": "descEn",
+          "from": "Enemies take 10% max Health",
+          "to": "Enemies take 8% max Health"
+        },
+        {
+          "field": "desc",
+          "from": "Kẻ địch chịu 10% sát thương phép theo Máu tối đa",
+          "to": "Kẻ địch chịu sát thương phép bằng 8% Máu tối đa"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: previous effects +25%, FIRESTARTER 8% max Health, second burst after 8 seconds"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_BaronNashor19_UniqueTrait",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "stealing 5% Attack Damage",
+          "to": "stealing 5%/30%/30% Attack Damage"
+        },
+        {
+          "field": "desc",
+          "from": "đánh cắp 5% Sức Mạnh",
+          "to": "đánh cắp 5%/30%/30% Sức Mạnh"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: stat steal 5%/30%/30%"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Rakan19_UniqueTrait",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "accompanied by 2 placeable",
+          "to": "accompanied by 2/2/9 placeable"
+        },
+        {
+          "field": "desc",
+          "from": "hộ tống bởi 2 phân thân",
+          "to": "hộ tống bởi 2/2/9 phân thân"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: 2/2/9 clones"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_DrMundo19_UniqueTrait",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "permanent Health.\n\nTotal Health: 25",
+          "to": "permanent Health."
+        },
+        {
+          "field": "desc",
+          "from": "25 Máu vĩnh viễn.\n\nTổng Máu nhận thêm: 25",
+          "to": "25 Máu vĩnh viễn."
+        }
+      ],
+      "client": [
+        "In-game counter removed: it has no value outside a game"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_GlitterBomb19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "they generate Hype based on star level and takedowns;",
+          "to": "they generate 3/6/12/40 Hype by star level, +1 per takedown;"
+        },
+        {
+          "field": "desc",
+          "from": "họ tạo ra Phấn Khích dựa trên cấp sao và số lần tham gia hạ gục.",
+          "to": "họ tạo ra 3/6/12/40 Phấn Khích theo cấp sao, +1 cho mỗi lần tham gia hạ gục."
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: 3/6/12/40 Hype by star level, +1 per takedown"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Pentakill19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "to fall below a Health threshold are",
+          "to": "to fall below 10% Health are"
+        },
+        {
+          "field": "desc",
+          "from": "tụt xuống dưới một ngưỡng Máu sẽ",
+          "to": "tụt xuống dưới 10% Máu sẽ"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: execute below 10% Health"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Illbeats19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "Your team gains a portion of the mix.",
+          "to": "Your team gains 50% of the mix."
+        },
+        {
+          "field": "desc",
+          "from": "Đội của bạn nhận một phần bản phối.",
+          "to": "Đội của bạn nhận 50% bản phối."
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: the team gains 50% of the mix"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_IonicSpark19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "members every few seconds,",
+          "to": "members every 4 seconds,"
+        },
+        {
+          "field": "desc",
+          "from": "sau mỗi vài giây,",
+          "to": "sau mỗi 4 giây,"
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: a gift every 4 seconds"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_OceanSong19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "Empowered allies regenerate Health; empowered Beach Pop champions also gain Attack Speed and regenerate Mana.",
+          "to": "Empowered allies regenerate 2% Health every 3 seconds; empowered Beach Pop champions also gain Attack Speed and regenerate Mana every 3 seconds."
+        },
+        {
+          "field": "desc",
+          "from": "Đồng minh được cường hóa sẽ hồi Máu. Các tướng Beach Pop được cường hóa còn nhận thêm Tốc Độ Đánh và hồi Năng Lượng.",
+          "to": "Đồng minh được cường hóa hồi 2% Máu mỗi 3 giây. Các tướng Beach Pop được cường hóa còn nhận thêm Tốc Độ Đánh và hồi Năng Lượng mỗi 3 giây."
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: 2% Health and Mana every 3 seconds"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Virtuosos19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "and gain Damage Amp, increasing it over time for each enemy captivated.",
+          "to": "and gain Damage Amp, increased by 1% every 6 seconds an enemy is captivated."
+        },
+        {
+          "field": "desc",
+          "from": "và nhận Khuếch Đại Sát Thương, tăng dần theo thời gian với mỗi kẻ địch đang bị Mê Hoặc.",
+          "to": "và nhận Khuếch Đại Sát Thương, tăng thêm 1% sau mỗi 6 giây một kẻ địch bị Mê Hoặc."
+        }
+      ],
+      "client": [
+        "19.2 client tooltip: +1% Damage Amp every 6 seconds of Captivate"
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_TrueDamage19",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "+ 15 if you win combat.\n(5)",
+          "to": "+ 15 if you win combat.\nB-Side: Lose\nAfter losing, gain 22 Bling + 4 per consecutive loss. If you win, lose 10% of your Bling.\n(5)"
+        },
+        {
+          "field": "desc",
+          "from": "+ 15 nếu bạn thắng giao tranh.\n(5)",
+          "to": "+ 15 nếu bạn thắng giao tranh.\nMặt B: Thua\nSau khi thua, nhận 22 Hào Nhoáng + 4 cho mỗi trận thua liên tiếp. Nếu bạn thắng, mất 10% Hào Nhoáng.\n(5)"
+        },
+        {
+          "field": "descEn",
+          "from": "(5) 30% true damage. 4 Bling on kill + 20 if you win combat.",
+          "to": "(5) 30% true damage.\nA-Side: 4 Bling on kill + 20 if you win combat.\nB-Side: after each combat, heal 2 player Health and gain 2 XP."
+        },
+        {
+          "field": "desc",
+          "from": "(5) 30% sát thương chuẩn. 4 Hào Nhoáng khi hạ gục + 20 nếu bạn thắng giao tranh.",
+          "to": "(5) 30% sát thương chuẩn.\nMặt A: 4 Hào Nhoáng khi hạ gục + 20 nếu bạn thắng giao tranh.\nMặt B: sau mỗi giao tranh, hồi 2 Máu người chơi và nhận 2 XP."
+        }
+      ],
+      "client": [
+        "Penalty on Loss: 20% → 10%",
+        "Bling Per Loss: 20 → 22",
+        "19.2 client tooltip: B-Side lines were missing"
+      ]
+    },
+    {
+      "kind": "item",
+      "apiName": "DA_RanduinsOmen",
+      "date": "2026-12-28",
+      "text": [
+        {
+          "field": "descEn",
+          "from": "Grant 33 Armor",
+          "to": "Grant 40 Armor"
+        },
+        {
+          "field": "desc",
+          "from": "Trao 33 Giáp",
+          "to": "Trao 40 Giáp"
+        }
+      ],
+      "client": [
+        "Randuin's Omen Resists Granted: 33 → 40"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_MissFortune19",
+      "date": "2026-12-28",
+      "stats": {
+        "from": {
+          "attackSpeed": 0.8,
+          "damage": 80
+        },
+        "to": {
+          "attackSpeed": 0.85,
+          "damage": 85
+        }
+      },
+      "client": [
+        "19.2 client base stats"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Locke19",
+      "date": "2026-12-28",
+      "stats": {
+        "from": {
+          "attackSpeed": 0.9,
+          "hp": 0
+        },
+        "to": {
+          "attackSpeed": 0.85,
+          "hp": 1000
+        }
+      },
+      "client": [
+        "19.2 client base stats (Health is the engine default the client file leaves out)"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Shyvana19",
+      "date": "2026-12-28",
+      "stats": {
+        "from": {
+          "hp": 0
+        },
+        "to": {
+          "hp": 1000
+        }
+      },
+      "client": [
+        "19.2 client base stats (Health is the engine default the client file leaves out)"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Sona19",
+      "date": "2026-12-28",
+      "stats": {
+        "from": {
+          "hp": 0
+        },
+        "to": {
+          "hp": 1000
+        }
+      },
+      "client": [
+        "19.2 client base stats (Health is the engine default the client file leaves out)"
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Tibbers19",
+      "date": "2026-12-28",
+      "stats": {
+        "from": {
+          "hp": 0
+        },
+        "to": {
+          "hp": 1000
+        }
+      },
+      "client": [
+        "19.2 client base stats (Health is the engine default the client file leaves out)"
+      ]
+    }
+  ]
+}

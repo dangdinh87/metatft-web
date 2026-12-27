@@ -7,9 +7,10 @@ import { test } from 'node:test';
 import dataset from '../src/data/tft-set19.json';
 import midpatch from './data/set19-midpatch-corrections.json';
 import patch192 from './data/set19-patch-19-2-corrections.json';
+import audit from './data/set19-client-audit-corrections.json';
 import placeholders from './data/set19-placeholder-fixes.json';
 import riot from './data/set19-riot-ddragon-corrections.json';
-import { applySet19AugmentAliases, applySet19TextCorrections, applySet19TextCorrectionsToLocale } from './lib/set19-text-corrections.mjs';
+import { addSet19Augments, applySet19AugmentAliases, applySet19TextCorrections, applySet19TextCorrectionsToLocale, readSet19TextCorrections } from './lib/set19-text-corrections.mjs';
 import ko from '../src/data/i18n/set19/ko.json';
 import ja from '../src/data/i18n/set19/ja.json';
 import es from '../src/data/i18n/set19/es.json';
@@ -17,7 +18,7 @@ import { entityIdFromSlug } from '../src/lib/seo/entity-slugs';
 
 type Entity = { apiName: string; name?: string; nameEn?: string; desc?: string; descEn?: string; ability?: { desc?: string; descEn?: string }; stats?: Record<string, number> };
 type TextEdit = { field: string; from: string; to: string };
-type Change = { kind: string; apiName: string; riot?: string[]; text?: TextEdit[]; stats?: { from: Record<string, number>; to: Record<string, number> } };
+type Change = { kind: string; apiName: string; riot?: string[]; client?: string[]; text?: TextEdit[]; stats?: { from: Record<string, number>; to: Record<string, number> } };
 
 const collections: Record<string, Entity[]> = {
   champion: dataset.champions as Entity[],
@@ -32,15 +33,23 @@ const allEntities = () => Object.values(collections).flat();
 
 const RIOT_NOTES = /^https:\/\/teamfighttactics\.leagueoflegends\.com\/en-us\/news\/game-updates\/teamfight-tactics-patch-19-[12]\/$/;
 // Oldest first, as scripts/lib/set19-text-corrections.mjs applies them
-const patches = [midpatch, patch192] as unknown as { sourceUrl: string; changes: Change[] }[];
+const riotPatches = [midpatch, patch192] as unknown as { sourceUrl: string; changes: Change[] }[];
+const patches = [...riotPatches, audit as unknown as { changes: Change[] }];
 
 test('every 19.1 mid-patch and 19.2 change is traceable to the Riot patch notes', () => {
-  for (const doc of patches) {
+  for (const doc of riotPatches) {
     assert.match(doc.sourceUrl, RIOT_NOTES);
     for (const change of doc.changes) {
       assert.ok(change.riot?.length, `${change.apiName} quotes Riot's line`);
       assert.ok(change.text?.length || change.stats, `${change.apiName} changes something`);
     }
+  }
+});
+
+test('every live-client audit change says what the client shows', () => {
+  for (const change of audit.changes as unknown as Change[]) {
+    assert.ok(change.client?.length, `${change.apiName} quotes the client value`);
+    assert.ok(change.text?.length || change.stats, `${change.apiName} changes something`);
   }
 });
 
@@ -69,17 +78,37 @@ test('the dataset carries Riot\'s current numbers (19.1 mid-patches, then 19.2)'
   assert.equal(find('champion', 'DA_Sona19')!.stats!.mana, 240);
   assert.match(find('trait', 'DA_Pentakill19')!.descEn!, /\(5\) 35% .*\n\(7\) 40% /);
   assert.match(find('trait', 'DA_Illbeats19')!.descEn!, /50% stronger/);
+  // 28/12 audit: PBE numbers no patch note mentions, and values that change with star level
+  assert.match(field(find('champion', 'DA_Camille19')!, 'ability.descEn'), /255\/380\/610/);
+  assert.match(field(find('champion', 'DA_Tristana19')!, 'ability.desc'), /155\/230\/345/);
+  assert.equal(find('champion', 'DA_Locke19')!.stats!.hp, 1000);
   assert.match(find('item', 'DA_Artifact_GoldCollector')!.descEn!, /25% chance/);
 });
 
 test('re-applying every reviewed correction to the committed dataset changes nothing', () => {
   const copy = structuredClone(dataset);
   const aliases = applySet19AugmentAliases(copy, riot);
-  const counts = applySet19TextCorrections(copy, [midpatch, patch192, placeholders]);
+  assert.deepEqual(addSet19Augments(copy, [audit]), { added: 0 });
+  const counts = applySet19TextCorrections(copy, [midpatch, patch192, audit, placeholders]);
   assert.deepEqual(aliases, { renamed: 0, dropped: 0 });
   assert.equal(counts.text, 0);
   assert.equal(counts.stats, 0);
   assert.deepEqual(copy, dataset);
+});
+
+test('the pipeline applies the reviewed files in the order these tests use', () => {
+  const names = readSet19TextCorrections(process.cwd()).map((doc) => doc.changes);
+  assert.deepEqual(names, [midpatch, patch192, audit, placeholders].map((doc) => doc.changes));
+});
+
+test('augments a later patch added sit after their neighbour, with real art and text', () => {
+  for (const { after, augment } of audit.addedAugments) {
+    const at = dataset.augments.findIndex((a) => a.apiName === augment.apiName);
+    assert.ok(at > 0, `${augment.apiName} is in the dataset`);
+    assert.equal(dataset.augments[at - 1].apiName, after);
+    assert.match(dataset.augments[at].icon, /^\/art\/set19-icons\/augments\//);
+    assert.ok(dataset.augments[at].desc && dataset.augments[at].descEn);
+  }
 });
 
 test('no lone "?" placeholder, no doubled percentage, in any name or description', () => {
@@ -92,7 +121,7 @@ test('no lone "?" placeholder, no doubled percentage, in any name or description
 });
 
 test('every champion has Health, except the reviewed gaps that still lack a Riot source', () => {
-  const known = new Set(placeholders.knownGaps.championHpZero.ids);
+  const known = new Set<string>(placeholders.knownGaps.championHpZero.ids);
   for (const c of dataset.champions) {
     if (known.has(c.apiName)) assert.equal(c.stats.hp, 0, `${c.apiName} got Health: drop it from knownGaps`);
     else assert.ok(c.stats.hp > 0, `${c.apiName} has Health 0`);

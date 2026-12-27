@@ -55,8 +55,8 @@
   ],
   "knownGaps": {
     "championHpZero": {
-      "ids": ["DA_Locke19", "DA_Shyvana19", "DA_Sona19", "DA_Tibbers19"],
-      "reason": "PBE snapshot has Health 0. Data Dragon tft-champion.json has no stats and the 19.1 notes give no base Health for these units. Needs a Riot source (in-game tooltip) before a number goes in."
+      "ids": [],
+      "reason": "Closed 28/12/2026: the client file leaves Health out for DA_Locke19, DA_Shyvana19, DA_Sona19 and DA_Tibbers19 because it equals the engine default, 1000 (set19-client-audit-corrections.json)."
     },
     "itemBaseStats": {
       "reason": "Data Dragon tft-item.json has only id, name and image: no base stats (effects). Completed items keep effects {} until a Riot source for the numbers is approved."

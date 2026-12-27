@@ -297,7 +297,7 @@
   },
   "DA_BaronNashor19_UniqueTrait": {
    "name": "一怪樂團",
-   "desc": "巴龍納什佔據2個隊伍人口，並且無人能擋。他第一次施放技能後，會從所有敵軍身上竊取物攻、魔攻、攻速和暴擊率。\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
+   "desc": "巴龍納什佔據2個隊伍人口，並且無人能擋。他第一次施放技能後，會從所有敵軍身上竊取物攻、魔攻、攻速和暴擊率。\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5%/30%/30% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
   },
   "DA_DemonVision19": {
    "name": "搖滾樂",
@@ -305,7 +305,7 @@
   },
   "DA_DrMundo19_UniqueTrait": {
    "name": "音樂界巨頭",
-   "desc": "立即獲得一份唱片合約，之後也會定期獲得唱片合約。簽約的英雄獲得傷害增幅，取得擊殺時，賦予蒙多醫生永久生命。\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
+   "desc": "立即獲得一份唱片合約，之後也會定期獲得唱片合約。簽約的英雄獲得傷害增幅，取得擊殺時，賦予蒙多醫生永久生命。\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
   },
   "DA_EDM19": {
    "name": "電子舞曲",
@@ -337,11 +337,11 @@
   },
   "DA_Jazz19": {
    "name": "爵士樂",
-   "desc": "每啟動一項特性（唯一特性除外），我方隊伍獲得額外生命和傷害增幅。\n\n(2) 1.5% (Health), 1% (Damage Amp)\n(3) 2.5% (Health), 1.5% (Damage Amp)\n(4) 3% (Health), 2% (Damage Amp)"
+   "desc": "每啟動一項特性（唯一特性除外），我方隊伍獲得額外生命和傷害增幅。\n\n(2) 1% (Health), 1% (Damage Amp)\n(3) 1.5% (Health), 1.5% (Damage Amp)\n(4) Jazz champions gain 50% more from this bonus."
   },
   "DA_KDA19": {
    "name": "K/DA",
-   "desc": "K/DA英雄會根據其總星等發表新曲。戰鬥開始時以及戰鬥期間，他們會從自己的每首歌曲獲得力量。\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "K/DA英雄會根據其總星等發表新曲。戰鬥開始時以及戰鬥期間，他們會從自己的每首歌曲獲得力量。\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 25%.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 8% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Malzahar19_UniqueTrait": {
    "name": "作曲家",
@@ -369,7 +369,7 @@
   },
   "DA_Rakan19_UniqueTrait": {
    "name": "男團",
-   "desc": "銳空會帶著可部署的分身，這些分身擁有他的部分生命、能造成他的部分傷害，並且會複製他的完整和聖光道具。\n\n(1) Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
+   "desc": "銳空會帶著可部署的分身，這些分身擁有他的部分生命、能造成他的部分傷害，並且會複製他的完整和聖光道具。\n\n(1) Rakan is accompanied by 2/2/9 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
   },
   "DA_RnB19": {
    "name": "節奏藍調",
@@ -384,7 +384,7 @@
   },
   "DA_TrueDamage19": {
    "name": "True Damage",
-   "desc": "在A面獲勝或B面落敗都能獲得閃光。定期選擇兌換閃光來獲得獎勵或繼續升等；每一面都會帶來不同的加成\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\n(5) 30% true damage. 4 Bling on kill + 20 if you win combat."
+   "desc": "在A面獲勝或B面落敗都能獲得閃光。定期選擇兌換閃光來獲得獎勵或繼續升等；每一面都會帶來不同的加成\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\nB-Side: Lose\nAfter losing, gain 22 Bling + 4 per consecutive loss. If you win, lose 10% of your Bling.\n(5) 30% true damage.\nA-Side: 4 Bling on kill + 20 if you win combat.\nB-Side: after each combat, heal 2 player Health and gain 2 XP."
   },
   "DA_TwistedFate19_UniqueTrait": {
    "name": "探戈",
@@ -1490,6 +1490,21 @@
   },
   "DA_19_VirtuososCirclet": {
    "name": "古典樂之環"
+  },
+  "DA_19_HundredPercentChanceOfSlay": {
+   "name": "驚豔全場 機率百分百"
+  },
+  "DA_PandorasBox": {
+   "name": "超級重整裝置"
+  },
+  "DA_19_IonicSparkPrismaticTour": {
+   "name": "Ionic Spark稜鏡巡演"
+  },
+  "DA_19_KDAPrismaticTour": {
+   "name": "K/DA 稜鏡巡演"
+  },
+  "DA_19_PentakillPrismaticTour": {
+   "name": "殺五社稜鏡巡演"
   }
  }
 }

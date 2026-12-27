@@ -24,6 +24,7 @@ import {
   readSet19RiotCorrections,
 } from './lib/set19-riot-corrections.mjs';
 import {
+  addSet19Augments,
   applySet19AugmentAliases,
   applySet19TextCorrections,
   applySet19TextCorrectionsToLocale,
@@ -100,6 +101,13 @@ const RIOT_TEXT = {
   DA_19_SwiftstrikerCrown: {}, // Swiftstriker Crown
   DA_19_TrueDamageCirclet: {}, // True Damage Circlet
   DA_19_VirtuososCirclet: {}, // Classical Circlet
+  // Checked 28/12/2026: new in 19.2, renamed in 19.2 ("Pandora's Box" → Supercombobulator), and three Prismatic
+  // Tours whose Vietnamese name Riot writes with the band first
+  DA_19_HundredPercentChanceOfSlay: {},
+  DA_PandorasBox: {},
+  DA_19_IonicSparkPrismaticTour: {},
+  DA_19_KDAPrismaticTour: {},
+  DA_19_PentakillPrismaticTour: {},
   // Riot code ← PBE code (same name and text in Data Dragon)
   DA_VIPAccess: { aliasOf: 'DA_BlindBox' },
   DA_VIPAccessPlus: { aliasOf: 'DA_BlindBoxPlus' },
@@ -194,7 +202,7 @@ if (!corrections) throw new Error(`${CORRECTIONS_FILE} missing; run with --refre
 
 const dataset = JSON.parse(fs.readFileSync(DATASET, 'utf-8'));
 const textDocs = readSet19TextCorrections(ROOT);
-const aliasCounts = applySet19AugmentAliases(dataset, corrections);
+const aliasCounts = { ...applySet19AugmentAliases(dataset, corrections), ...addSet19Augments(dataset, textDocs) };
 const counts = applySet19RiotCorrections(dataset, corrections);
 // After the Data Dragon text (and its vi decimal comma): the reviewed `from` strings are written against it
 const textCounts = applySet19TextCorrections(dataset, textDocs);

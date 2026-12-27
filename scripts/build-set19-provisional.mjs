@@ -30,7 +30,7 @@ import { sanitizeSet19Comp } from './lib/set19-comp-sanity.mjs';
 import { applySet19CdragonIcons, readSet19IconManifest } from './lib/set19-cdragon-icons.mjs';
 import { applySet19RiotCorrections, readSet19RiotCorrections } from './lib/set19-riot-corrections.mjs';
 import { applySet19RoleItems, readRiotRoleItems } from './lib/set19-role-items.mjs';
-import { applySet19AugmentAliases, applySet19TextCorrections, readSet19TextCorrections } from './lib/set19-text-corrections.mjs';
+import { addSet19Augments, applySet19AugmentAliases, applySet19TextCorrections, readSet19TextCorrections } from './lib/set19-text-corrections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, '.cache/set19-raw');
@@ -724,7 +724,7 @@ console.log(`  CDragon TFT icons applied: ${JSON.stringify(cdragonIconCounts)}`)
 // Riot Data Dragon wins over the PBE snapshot where they disagree, see scripts/fix-set19-from-riot.mjs.
 // PBE augment codes Riot ships under another code are renamed first, so they get Riot's text instead of being dropped.
 const riotCorrections = readSet19RiotCorrections(ROOT);
-const aliasCounts = applySet19AugmentAliases(dataset, riotCorrections);
+const aliasCounts = { ...applySet19AugmentAliases(dataset, riotCorrections), ...addSet19Augments(dataset, readSet19TextCorrections(ROOT)) };
 const riotCounts = applySet19RiotCorrections(dataset, riotCorrections);
 console.log(`  Riot Data Dragon corrections applied: ${JSON.stringify({ ...aliasCounts, ...riotCounts })}`);
 // Riot's recommended items per role, as the game shows them (scripts/sync-riot-role-items.mjs)

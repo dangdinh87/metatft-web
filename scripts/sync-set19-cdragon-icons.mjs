@@ -31,6 +31,7 @@ import {
   encodePng,
   glyphSimilarity,
   isTierMaskIcon,
+  maskFromFlatTile,
   renderTierMaterial,
 } from './lib/augment-tier-material.mjs';
 import { AUGMENT_PLACEHOLDER, applySet19CdragonIcons, isPlaceholderIcon } from './lib/set19-cdragon-icons.mjs';
@@ -51,6 +52,8 @@ const MAX_EDGE = { augments: 128, abilities: 128, items: 128 };
 // Radiant items whose gold frame is drawn by the client (no framed texture in the export) use Riot's Data Dragon
 // render instead: an override may be such a URL. Its art has a dark outer line the older item icons lack.
 const DDRAGON_EDGE = 4;
+// An augment the export has no texture for: Data Dragon's finished tile is turned back into a mask and repainted
+const isDdragonAugment = (source) => /^https:\/\/ddragon\.leagueoflegends\.com\/cdn\/[\d.]+\/img\/tft-augment\/[\w.]+\.png$/.test(source ?? '');
 const isDdragonItem = (source) => /^https:\/\/ddragon\.leagueoflegends\.com\/cdn\/[\d.]+\/img\/tft-item\/\w+\.png$/.test(source ?? '');
 
 const norm = (s) => String(s).toLowerCase().replace(/&/g, 'n').replace(/[^a-z0-9]/g, '');
@@ -199,7 +202,7 @@ for (const i of dataset.items) if (isGap('items', i)) wanted.items.push({ apiNam
 // Overrides may mark an entry `null` = "known: no official icon yet, keep the placeholder"
 const pngSet = new Set(pngs);
 for (const list of Object.values(wanted)) {
-  for (const w of list) if (w.source && !isDdragonItem(w.source) && !pngSet.has(w.source)) throw new Error(`${w.apiName}: ${w.source} is not in ${pin}`);
+  for (const w of list) if (w.source && !isDdragonItem(w.source) && !isDdragonAugment(w.source) && !pngSet.has(w.source)) throw new Error(`${w.apiName}: ${w.source} is not in ${pin}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -231,7 +234,7 @@ for (const [kind, list] of Object.entries(wanted)) {
       continue;
     }
     const ddragon = isDdragonItem(w.source);
-    const png = await fetchOk(ddragon ? w.source : BASE + w.source, 'buffer');
+    const png = await fetchOk(ddragon || isDdragonAugment(w.source) ? w.source : BASE + w.source, 'buffer');
     if (png.subarray(0, 4).toString('hex') !== '89504e47') throw new Error(`not a PNG: ${w.source}`);
     const inFile = path.join(tmp, 'in.png');
     const outFile = path.join(tmp, 'out.webp');
@@ -245,6 +248,8 @@ for (const [kind, list] of Object.entries(wanted)) {
       } catch {
         decoded = undefined;
       }
+      const flatTile = decoded && isDdragonAugment(w.source);
+      if (flatTile) decoded = maskFromFlatTile(decoded);
       if (w.restyleFrom) {
         // Only swap when the Set 19 mask draws the same glyph as the icon it replaces
         let similarity = 0;
@@ -259,7 +264,7 @@ for (const [kind, list] of Object.entries(wanted)) {
         }
         w.similarity = Number(similarity.toFixed(3));
       }
-      if (decoded && isTierMaskIcon(decoded)) {
+      if (decoded && (flatTile || isTierMaskIcon(decoded))) {
         source = encodePng(renderTierMaterial(decoded, w.tier, w.tier === 3 ? await loadPrismatic() : undefined));
         material = wantMaterial;
       } else material = null;

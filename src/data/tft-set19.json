@@ -105,9 +105,9 @@
       },
       "ability": {
         "name": "Thiêu Rụi Tất Cả",
-        "desc": "Nội Tại: Bắt đầu giao tranh với 6 ngọn lửa hồ ly và nhận 2 ngọn lửa sau khi tung chiêu, tối đa 14. Sau đó tiến vào trạng thái phiêu, di chuyển nhanh hơn và cường hóa các lần tung chiêu tiếp theo.\n\nKích Hoạt: Phóng tất cả lửa hồ ly vào mục tiêu, mỗi ngọn lửa gây (SMPT) 27/40/400 sát thương phép. Nếu đang trong trạng thái phiêu, thay vào đó phóng một trái tim vào mục tiêu gây (SMPT) 235/350/2000 sát thương phép và chia đều lửa hồ ly cho tất cả kẻ địch trong phạm vi 2 ô xung quanh mục tiêu.",
+        "desc": "Nội Tại: Bắt đầu giao tranh với 6 ngọn lửa hồ ly và nhận 2/2/4 ngọn lửa sau khi tung chiêu, tối đa 14. Sau đó tiến vào trạng thái phiêu, di chuyển nhanh hơn và cường hóa các lần tung chiêu tiếp theo.\n\nKích Hoạt: Phóng tất cả lửa hồ ly vào mục tiêu, mỗi ngọn lửa gây (SMPT) 27/40/400 sát thương phép. Nếu đang trong trạng thái phiêu, thay vào đó phóng một trái tim vào mục tiêu gây (SMPT) 235/350/2000 sát thương phép và chia đều lửa hồ ly cho tất cả kẻ địch trong phạm vi 2 ô xung quanh mục tiêu.",
         "nameEn": "Burn it Down",
-        "descEn": "Passive: Start combat with 6 fox-fires and gain 2 after casting, up to 14. Then enter a flow state, moving faster and empowering subsequent casts.\n\nActive: Launch all fox-fires at the target, each dealing (AP) 27/40/400 magic damage. If in the flow, instead launch a heart at the target that deals (AP) 235/350/2000 magic damage and split the fox-fires among all enemies within 2 hexes of them.",
+        "descEn": "Passive: Start combat with 6 fox-fires and gain 2/2/4 after casting, up to 14. Then enter a flow state, moving faster and empowering subsequent casts.\n\nActive: Launch all fox-fires at the target, each dealing (AP) 27/40/400 magic damage. If in the flow, instead launch a heart at the target that deals (AP) 235/350/2000 magic damage and split the fox-fires among all enemies within 2 hexes of them.",
         "icon": "/art/set19-icons/abilities/ahri19-a0b1f151.webp"
       },
       "avgPlace": 4.5,
@@ -219,9 +219,9 @@
       },
       "ability": {
         "name": "Killin' Like Domino",
-        "desc": "Nội Tại Mặt B: Sau mỗi 4 lần tham gia hạ gục, nhận 1 Máu Người Chơi. (0/4)\n\nKích Hoạt: Chém liên tục xuyên qua mục tiêu hiện tại, gây (SMPT) 550/835/9999 sát thương phép, tăng thêm 50% lên tướng Đỡ Đòn. Trong lúc thi triển, nhận 30% Chống Chịu và không thể bị đòn đánh nhắm tới.\n\nSau đó, dịch chuyển tức thời qua mục tiêu và ném một quả bom gây (SMPT) 560/875/9999 sát thương phép chia đều cho tất cả kẻ địch trong phạm vi 2 ô.",
+        "desc": "Nội Tại Mặt B: Sau mỗi 4 lần tham gia hạ gục, nhận 1/1/10 Máu Người Chơi.\n\nKích Hoạt: Chém liên tục xuyên qua mục tiêu hiện tại, gây (SMPT) 550/835/9999 sát thương phép, tăng thêm 50% lên tướng Đỡ Đòn. Trong lúc thi triển, nhận 30% Chống Chịu và không thể bị đòn đánh nhắm tới.\n\nSau đó, dịch chuyển tức thời qua mục tiêu và ném một quả bom gây (SMPT) 560/875/9999 sát thương phép chia đều cho tất cả kẻ địch trong phạm vi 2/2/8 ô.",
         "nameEn": "Killin' Like Domino",
-        "descEn": "B-Side Passive: After every 4 takedowns, gain 1 Player Health. (0/4)\n\nActive: Rapidly slash through the current target, dealing (AP) 550/835/9999 magic damage, increased by 50% against Tanks. While casting, gain 30% Durability and become untargetable by attacks.\n\nAfterwards, blink over the target and throw a bomb that deals (AP) 560/875/9999 magic damage split amongst all enemies within 2 hexes.",
+        "descEn": "B-Side Passive: After every 4 takedowns, gain 1/1/10 Player Health.\n\nActive: Rapidly slash through the current target, dealing (AP) 550/835/9999 magic damage, increased by 50% against Tanks. While casting, gain 30% Durability and become untargetable by attacks.\n\nAfterwards, blink over the target and throw a bomb that deals (AP) 560/875/9999 magic damage split amongst all enemies within 2/2/8 hexes.",
         "icon": "/art/set19-icons/abilities/akali-truedamage19-c262dac0.webp"
       },
       "avgPlace": 4.5,
@@ -276,9 +276,9 @@
       },
       "ability": {
         "name": "Bò Xanh Khóc Trong Mưa",
-        "desc": "Hồi (SMPT) 285/320/2000 Máu, tăng lên tới 100% dựa trên Máu đã mất. Sau đó đập mạnh mục tiêu, hất tung những kẻ địch trong phạm vi 3 ô xung quanh mục tiêu trong 1,5 giây và gây (SMPT) 100/150/2500 sát thương phép lên tất cả kẻ địch trúng đòn.",
+        "desc": "Hồi (SMPT) 285/320/2000 Máu, tăng lên tới 100% dựa trên Máu đã mất. Sau đó đập mạnh mục tiêu, hất tung những kẻ địch trong phạm vi 3 ô xung quanh mục tiêu trong 1,5/1,75/8 giây và gây (SMPT) 100/150/2500 sát thương phép lên tất cả kẻ địch trúng đòn.",
         "nameEn": "Blue Cow Crying in the Rain",
-        "descEn": "Heal (AP) 285/320/2000, increased by up to 100% based on missing Health. Then slam the target, knocking up enemies within 3 hexes of them for 1.5 seconds and dealing (AP) 100/150/2500 magic damage to all enemies hit.",
+        "descEn": "Heal (AP) 285/320/2000, increased by up to 100% based on missing Health. Then slam the target, knocking up enemies within 3 hexes of them for 1.5/1.75/8 seconds and dealing (AP) 100/150/2500 magic damage to all enemies hit.",
         "icon": "/art/set19-icons/abilities/alistar19-2ad34750.webp"
       },
       "avgPlace": 4.5,
@@ -337,9 +337,9 @@
       },
       "ability": {
         "name": "Tiêu Điểm",
-        "desc": "Gọi một ánh đèn rọi xuống mục tiêu, gây (SMPT) 315/475/2250 sát thương phép. Tất cả kẻ địch trong phạm vi 2 ô xung quanh chúng chịu (SMPT) 340/510/2750 sát thương phép chia đều. Nếu mục tiêu bị hạ gục, chia đều sát thương vượt trội lên 2 kẻ địch gần nhất.\n\nNâng Cấp Heartsteel: Bắn ra 5 tia năng lượng vào mục tiêu, gây (SMPT) 30/45/72 sát thương phép.",
+        "desc": "Gọi một ánh đèn rọi xuống mục tiêu, gây (SMPT) 315/475/2250 sát thương phép. Tất cả kẻ địch trong phạm vi 2 ô xung quanh chúng chịu (SMPT) 340/510/2750 sát thương phép chia đều. Nếu mục tiêu bị hạ gục, chia đều sát thương vượt trội lên 2 kẻ địch gần nhất.\n\nNâng Cấp Heartsteel: Bắn ra 5 tia năng lượng vào mục tiêu, gây (SMPT) 35/52/72 sát thương phép.",
         "nameEn": "Spotlight",
-        "descEn": "Call down a spotlight on the target, dealing (AP) 315/475/2250 magic damage. All enemies within 2 hexes of them split (AP) 340/510/2750 magic damage. If the target dies, split excess damage between the 2 nearest enemies.\n\nHeartsteel Upgrade: Fire 5 blasts at target that deal (AP) 30/45/72 magic damage.",
+        "descEn": "Call down a spotlight on the target, dealing (AP) 315/475/2250 magic damage. All enemies within 2 hexes of them split (AP) 340/510/2750 magic damage. If the target dies, split excess damage between the 2 nearest enemies.\n\nHeartsteel Upgrade: Fire 5 blasts at target that deal (AP) 35/52/72 magic damage.",
         "icon": "/art/set19-icons/abilities/alune19-79e5c108.webp"
       },
       "avgPlace": 4.5,
@@ -394,9 +394,9 @@
       },
       "ability": {
         "name": "Buồn Bã Cô Đơn",
-        "desc": "Hồi (SMPT) 450/575/725 Máu. Quăng dải băng vào 4 kẻ địch gần nhất, gây (SMPT) 100/150/240 sát thương phép và Làm Choáng kẻ đó trong 1,25 giây.",
+        "desc": "Hồi (SMPT) 450/575/725 Máu. Quăng dải băng vào 4 kẻ địch gần nhất, gây (SMPT) 100/150/240 sát thương phép và Làm Choáng kẻ đó trong 1,25/1,5/1,75 giây.",
         "nameEn": "So Sad and Lorn",
-        "descEn": "Heal (AP) 450/575/725. Toss bandages at the 4 nearest enemies, dealing (AP) 100/150/240 magic damage and Stunning them for 1.25 seconds.",
+        "descEn": "Heal (AP) 450/575/725. Toss bandages at the 4 nearest enemies, dealing (AP) 100/150/240 magic damage and Stunning them for 1.25/1.5/1.75 seconds.",
         "icon": "/art/set19-icons/abilities/amumu19-cc5a2592.webp"
       },
       "avgPlace": 4.5,
@@ -508,9 +508,9 @@
       },
       "ability": {
         "name": "BANG BANG BANGERS",
-        "desc": "Nội Tại: Nhận một Thăng Hoa Luân sau mỗi 4 đòn đánh, tối đa 15. Đòn đánh gây (SMCK) 9/14/200 sát thương vật lý cộng thêm với mỗi Thăng Hoa Luân được trang bị. Sau khi thu thập đủ 15, nhận 30% Sức Mạnh Công Kích và tầm đánh vô hạn.\n\nKích Hoạt: Bắn tia sét vào 3 kẻ địch gần nhất gây (SMCK + SMPT) 375/565/3300 sát thương vật lý, sau đó tách ra thành 16 tia sét gây (SMCK + SMPT) 56,25/84,75/3300 sát thương vật lý lên những kẻ địch mà chúng bay qua. Nhận 75% Tốc Độ Đánh trong 4 giây.\n\nNâng Cấp Heartsteel: Bắt đầu giao tranh với 5 Thăng Hoa Luân được trang bị.",
+        "desc": "Nội Tại: Nhận một Thăng Hoa Luân sau mỗi 4 đòn đánh, tối đa 15. Đòn đánh gây (SMCK) 9/14/200 sát thương vật lý cộng thêm với mỗi Thăng Hoa Luân được trang bị. Sau khi thu thập đủ 15, nhận 30%/30%/500% Sức Mạnh Công Kích và tầm đánh vô hạn.\n\nKích Hoạt: Bắn tia sét vào 3 kẻ địch gần nhất gây (SMCK + SMPT) 375/565/8300 sát thương vật lý, sau đó tách ra thành 16 tia sét gây (SMCK + SMPT) 56,25/84,75/8300 sát thương vật lý lên những kẻ địch mà chúng bay qua. Nhận 75% Tốc Độ Đánh trong 4 giây.\n\nNâng Cấp Heartsteel: Bắt đầu giao tranh với 5 Thăng Hoa Luân được trang bị.",
         "nameEn": "BANG BANG BANGERS",
-        "descEn": "Passive: Gain a Chakram every 4 attacks, up to 15. Attacks deal (AD) 9/14/200 bonus physical damage for every Chakram equipped. After collecting 15, gain 30% Attack Damage and infinite range.\n\nActive: Fire bolts at the 3 nearest enemies that deal (AD + AP) 375/565/3300 physical damage, then split into 16 bolts that deal (AD + AP) 56.25/84.75/3300 physical damage to enemies they pass through. Gain 75% Attack Speed for 4 seconds.\n\nHeartsteel Upgrade: Start combat with 5 Chakrams equipped.",
+        "descEn": "Passive: Gain a Chakram every 4 attacks, up to 15. Attacks deal (AD) 9/14/200 bonus physical damage for every Chakram equipped. After collecting 15, gain 30%/30%/500% Attack Damage and infinite range.\n\nActive: Fire bolts at the 3 nearest enemies that deal (AD + AP) 375/565/8300 physical damage, then split into 16 bolts that deal (AD + AP) 56.25/84.75/8300 physical damage to enemies they pass through. Gain 75% Attack Speed for 4 seconds.\n\nHeartsteel Upgrade: Start combat with 5 Chakrams equipped.",
         "icon": "/art/set19-icons/abilities/aphelios19-b2ba702d.webp"
       },
       "avgPlace": 4.5,
@@ -683,9 +683,9 @@
       },
       "ability": {
         "name": "Rung Chuông Cùng Tôi Nào",
-        "desc": "Nội Tại: Nhận Tù Và Lữ Khách. Khi được trang bị, thi triển kỹ năng sẽ tạo ra XP và các đòn đánh thường sẽ cho thêm Năng Lượng.\n\nKích Hoạt: Triệu hồi một làn sóng tinh linh chuông gây (SMPT) 265/400/650 sát thương phép lên kẻ địch trúng phải, giảm đi 30% với mỗi kẻ địch chúng đi qua (tối thiểu 30%).",
+        "desc": "Nội Tại: Nhận Tù Và Lữ Khách. Khi được trang bị, thi triển kỹ năng sẽ tạo ra XP và các đòn đánh thường sẽ cho thêm Năng Lượng.\n\nKích Hoạt: Triệu hồi một làn sóng tinh linh chuông gây (SMPT) 265/400/690 sát thương phép lên kẻ địch trúng phải, giảm đi 30% với mỗi kẻ địch chúng đi qua (tối thiểu 25%).",
         "nameEn": "Come Chime With Me",
-        "descEn": "Passive: Gain the Horn of the Traveler. While equipped, casts generate XP and attacks grant bonus Mana.\n\nActive: Summon a wave of meeps that deal (AP) 265/400/650 magic damage to enemies hit, reduced by 30% for each one it passes through (minimum 30%).",
+        "descEn": "Passive: Gain the Horn of the Traveler. While equipped, casts generate XP and attacks grant bonus Mana.\n\nActive: Summon a wave of meeps that deal (AP) 265/400/690 magic damage to enemies hit, reduced by 30% for each one it passes through (minimum 25%).",
         "icon": "/art/set19-icons/abilities/bard19-a8adac33.webp"
       },
       "avgPlace": 4.5,
@@ -797,9 +797,9 @@
       },
       "ability": {
         "name": "Cú Nện Dồn Nhịp",
-        "desc": "Nhận (SMPT + Máu) 385/523/731 Lá Chắn trong 4 giây. Sau đó, nện mạnh xuống đất, gây (SMPT) 120/180/300 sát thương phép lên các kẻ địch liền kề và Làm Choáng chúng trong 1,5 giây.",
+        "desc": "Nhận (SMPT + Máu) 385/523/731 Lá Chắn trong 4 giây. Sau đó, nện mạnh xuống đất, gây (SMPT) 120/180/300 sát thương phép lên các kẻ địch liền kề và Làm Choáng chúng trong 1 giây.",
         "nameEn": "Percussive Slam",
-        "descEn": "Gain (AP + Health) 385/523/731 Shield for 4 seconds. Then slam the ground, dealing (AP) 120/180/300 magic damage to adjacent enemies and Stunning them for 1.5 seconds.",
+        "descEn": "Gain (AP + Health) 385/523/731 Shield for 4 seconds. Then slam the ground, dealing (AP) 120/180/300 magic damage to adjacent enemies and Stunning them for 1 second.",
         "icon": "/art/set19-icons/abilities/braum19-a7c69768.webp"
       },
       "avgPlace": 4.5,
@@ -911,9 +911,9 @@
       },
       "ability": {
         "name": "Bắn Móc Xuyên Tim",
-        "desc": "Nội Tại: Khi mục tiêu bị hạ gục, bắn dây móc sang mục tiêu tiếp theo và gây (SMCK) 90/135/210 sát thương vật lý lên kẻ đó.\n\nKích Hoạt: Tung một cú đá quét, gây (SMCK + SMPT) 240/360/585 sát thương vật lý theo hình nón.",
+        "desc": "Nội Tại: Khi mục tiêu bị hạ gục, bắn dây móc sang mục tiêu tiếp theo và gây (SMCK) 90/135/210 sát thương vật lý lên kẻ đó.\n\nKích Hoạt: Tung một cú đá quét, gây (SMCK + SMPT) 255/380/610 sát thương vật lý theo hình nón.",
         "nameEn": "Hookshot Through the Heart",
-        "descEn": "Passive: When the target dies, hookshot to the next one and deal (AD) 90/135/210 physical damage to them.\n\nActive: Do a sweeping kick, dealing (AD + AP) 240/360/585 physical damage in a cone.",
+        "descEn": "Passive: When the target dies, hookshot to the next one and deal (AD) 90/135/210 physical damage to them.\n\nActive: Do a sweeping kick, dealing (AD + AP) 255/380/610 physical damage in a cone.",
         "icon": "/art/set19-icons/abilities/camille19-1e980691.webp"
       },
       "avgPlace": 4.5,
@@ -968,9 +968,9 @@
       },
       "ability": {
         "name": "Làm Ăn Lớn",
-        "desc": "Nội Tại: Khi Dr. Mundo có 3000 Máu tối đa trở lên, hắn sẽ trở nên Máu Chiến, nhận 25% Máu tối đa và làm cho các đòn đánh gây thêm (Máu) 89/145/5212 sát thương phép.\n\nKích Hoạt: Hồi phục (Máu) 555/709/7212 Máu trong 5 giây và gây (Máu + SMPT) 25/39,4/218 sát thương phép mỗi giây cho mọi kẻ địch trong phạm vi 2 ô.",
+        "desc": "Nội Tại: Khi Dr. Mundo có 3000 Máu tối đa trở lên, hắn sẽ trở nên Máu Chiến, nhận 25%/25%/300% Máu tối đa và làm cho các đòn đánh gây thêm (Máu) 89/145/5212 sát thương phép.\n\nKích Hoạt: Hồi phục (Máu) 606/831/7212 Máu trong 5/5/3,5 giây và gây (Máu + SMPT) 25/39,4/218 sát thương phép mỗi giây cho mọi kẻ địch trong phạm vi 2/2/5 ô.",
         "nameEn": "Big Business",
-        "descEn": "Passive: While Dr. Mundo has 3000 max Health or more, he becomes Pumped Up, gaining 25% max Health and causing attacks to deal an additional (Health) 89/145/5212 magic damage.\n\nActive: Restore (Health) 555/709/7212 Health over 5 seconds and deal (Health + AP) 25/39.4/218 magic damage each second to all enemies within 2 hexes.",
+        "descEn": "Passive: While Dr. Mundo has 3000 max Health or more, he becomes Pumped Up, gaining 25%/25%/300% max Health and causing attacks to deal an additional (Health) 89/145/5212 magic damage.\n\nActive: Restore (Health) 606/831/7212 Health over 5/5/3.5 seconds and deal (Health + AP) 25/39.4/218 magic damage each second to all enemies within 2/2/5 hexes.",
         "icon": "/art/set19-icons/abilities/drmundo19-a0012070.webp"
       },
       "avgPlace": 4.5,
@@ -1257,9 +1257,9 @@
       },
       "ability": {
         "name": "Cắn Răng Chịu Đựng",
-        "desc": "Bắn ra một đạn đạo đánh dấu mục tiêu, sau đó khai hỏa phát thứ hai để kích nổ. Vụ nổ gây (SMCK + SMPT) 220/330/510 sát thương vật lý lên mục tiêu và (SMCK + SMPT) 72,6/108,9/168,3 sát thương vật lý lên những kẻ địch trong phạm vi 1 ô.\n\nNâng Cấp Heartsteel: Kích nổ gây thêm 25% sát thương. Mỗi lần thi triển thứ 3, thay vào đó, sẽ đánh trúng kẻ địch trong bán kính 2 ô.",
+        "desc": "Bắn ra một đạn đạo đánh dấu mục tiêu, sau đó khai hỏa phát thứ hai để kích nổ. Vụ nổ gây (SMCK + SMPT) 230/345/530 sát thương vật lý lên mục tiêu và (SMCK + SMPT) 75,9/113,85/174,9 sát thương vật lý lên những kẻ địch trong phạm vi 1 ô.\n\nNâng Cấp Heartsteel: Kích nổ gây thêm 25% sát thương. Mỗi lần thi triển thứ 3, thay vào đó, sẽ đánh trúng kẻ địch trong bán kính 2 ô.",
         "nameEn": "Bite the Bullet",
-        "descEn": "Fire a missile that marks the target, then fire a second blast that detonates it. The explosion deals (AD + AP) 220/330/510 physical damage to the target and (AD + AP) 72.6/108.9/168.3 physical damage to enemies within 1 hex.\n\nHeartsteel Upgrade: Detonation deals 25% more damage. Every 3rd cast hits enemies in a 2 hex radius instead.",
+        "descEn": "Fire a missile that marks the target, then fire a second blast that detonates it. The explosion deals (AD + AP) 230/345/530 physical damage to the target and (AD + AP) 75.9/113.85/174.9 physical damage to enemies within 1 hex.\n\nHeartsteel Upgrade: Detonation deals 25% more damage. Every 3rd cast hits enemies in a 2 hex radius instead.",
         "icon": "/art/set19-icons/abilities/ezreal19-232f590d.webp"
       },
       "avgPlace": 4.5,
@@ -1314,9 +1314,9 @@
       },
       "ability": {
         "name": "Hô Phong Hoán Vũ",
-        "desc": "Nhận (Máu + SMPT) 435/598/906 Lá Chắn trong 4 giây. Làm choáng kẻ địch gây nhiều sát thương nhất trong giao tranh này trong 1 giây và gây (SMPT) 120/180/300 sát thương phép lên chúng.",
+        "desc": "Nhận (Máu + SMPT) 410/548/906 Lá Chắn trong 4 giây. Làm choáng kẻ địch gây nhiều sát thương nhất trong giao tranh này trong 1 giây và gây (SMPT) 120/180/300 sát thương phép lên chúng.",
         "nameEn": "Blow Up a Storm",
-        "descEn": "Gain (Health + AP) 435/598/906 Shield for 4 seconds. Stun for 1 second and deal (AP) 120/180/300 magic damage to the enemy that's dealt the most damage this combat.",
+        "descEn": "Gain (Health + AP) 410/548/906 Shield for 4 seconds. Stun for 1 second and deal (AP) 120/180/300 magic damage to the enemy that's dealt the most damage this combat.",
         "icon": "/art/set19-icons/abilities/galio19-c706e67d.webp"
       },
       "avgPlace": 4.5,
@@ -1371,9 +1371,9 @@
       },
       "ability": {
         "name": "Thanh Kiếm Chân Lý",
-        "desc": "Hồi (Máu + SMPT) 506/681/2905 Máu, sau đó bắn một luồng sóng về phía mục tiêu hiện tại, gây (SMCK) 70/105/1500 sát thương vật lý lên kẻ địch trúng chiêu và Làm Suy Yếu chúng 10% trong 4 giây.\n\nSuy Yếu: Giảm Sát Thương Gây Ra",
+        "desc": "Hồi (Máu + SMPT) 531/716/2005 Máu, sau đó bắn một luồng sóng về phía mục tiêu hiện tại, gây (SMCK) 70/105/1500 sát thương vật lý lên kẻ địch trúng chiêu và Làm Suy Yếu chúng 10% trong 4 giây.\n\nSuy Yếu: Giảm Sát Thương Gây Ra",
         "nameEn": "Sword of Truth",
-        "descEn": "Heal (Health + AP) 506/681/2905, then fire a wave towards the current target, dealing (AD) 70/105/1500 physical damage to enemies hit and 10% Weakening them for 4 seconds.\n\nWeaken: Reduce Damage Dealt",
+        "descEn": "Heal (Health + AP) 531/716/2005, then fire a wave towards the current target, dealing (AD) 70/105/1500 physical damage to enemies hit and 10% Weakening them for 4 seconds.\n\nWeaken: Reduce Damage Dealt",
         "icon": "/art/set19-icons/abilities/garen19-23f06b7f.webp"
       },
       "avgPlace": 4.5,
@@ -1485,9 +1485,9 @@
       },
       "ability": {
         "name": "Hội Hâm Mộ Đi Quẩy",
-        "desc": "Trở nên náo nhiệt trong 5 giây, hồi 79/100/136 Máu mỗi giây và gây thêm 117/183/285 sát thương phép mỗi đòn đánh.\n\nVới mỗi đồng minh K/DA 3 sao, tăng cả hai hiệu ứng thêm 12%.",
+        "desc": "Trở nên náo nhiệt trong 5 giây, hồi 74/94/127 Máu mỗi giây và gây thêm 117/183/285 sát thương phép mỗi đòn đánh.\n\nVới mỗi đồng minh K/DA 3 sao, tăng cả hai hiệu ứng thêm 12%.",
         "nameEn": "Fan Clubbing",
-        "descEn": "Become boisterous for 5 seconds, restoring (Health + AP) 79/100/136 Health per second and dealing (Health + AP) 117/183/285 bonus magic damage on attack.\n\nFor every 3-star K/DA ally, increase both effects by 12%.",
+        "descEn": "Become boisterous for 5 seconds, restoring (Health + AP) 74/94/127 Health per second and dealing (Health + AP) 117/183/285 bonus magic damage on attack.\n\nFor every 3-star K/DA ally, increase both effects by 12%.",
         "icon": "/art/set19-icons/abilities/gragas19-1831e0b7.webp"
       },
       "avgPlace": 4.5,
@@ -1599,9 +1599,9 @@
       },
       "ability": {
         "name": "Lấp Lánh Trong Đêm",
-        "desc": "Nội Tại: Đòn đánh gây thêm (SMPT) 60/90/1000 sát thương phép lên mục tiêu và (SMPT) 22/35/500 sát thương phép lên những kẻ địch khác trong phạm vi hình nón. Lướt tới các mục tiêu mới.\n\nKích Hoạt: Triệu hồi một chiếc kéo khổng lồ trên đấu trường. Sau một khoảng trễ ngắn, chiếc kéo cắt ngang qua mục tiêu, gây (SMPT) 90/135/4000 sát thương phép lên tất cả kẻ địch trúng phải, cộng thêm (SMPT) 870/1375/8000 sát thương chia đều giữa chúng. Nếu đánh trúng 1 kẻ địch trở xuống, hoàn lại 50 Năng Lượng.",
+        "desc": "Nội Tại: Đòn đánh gây thêm (SMPT) 60/90/1000 sát thương phép lên mục tiêu và (SMPT) 22/35/500 sát thương phép lên những kẻ địch khác trong phạm vi hình nón. Lướt tới các mục tiêu mới.\n\nKích Hoạt: Triệu hồi một chiếc kéo khổng lồ trên đấu trường. Sau một khoảng trễ ngắn, chiếc kéo cắt ngang qua mục tiêu, gây (SMPT) 90/135/4000 sát thương phép lên tất cả kẻ địch trúng phải, cộng thêm (SMPT) 870/1375/8000 sát thương chia đều giữa chúng. Nếu đánh trúng 1 kẻ địch trở xuống, hoàn lại 50/50/200 Năng Lượng.",
         "nameEn": "Glimmer in the Night",
-        "descEn": "Passive: Attacks deal (AP) 60/90/1000 bonus magic damage to the target and (AP) 22/35/500 to other enemies in a cone. Dash to new targets.\n\nActive: Summon a massive pair of scissors over the battlefield. After a short delay, snip a horizontal line on the target, dealing (AP) 90/135/4000 magic damage to all enemies hit + (AP) 870/1375/8000 split between them. If 1 or fewer enemies are hit, refund 50 Mana.",
+        "descEn": "Passive: Attacks deal (AP) 60/90/1000 bonus magic damage to the target and (AP) 22/35/500 to other enemies in a cone. Dash to new targets.\n\nActive: Summon a massive pair of scissors over the battlefield. After a short delay, snip a horizontal line on the target, dealing (AP) 90/135/4000 magic damage to all enemies hit + (AP) 870/1375/8000 split between them. If 1 or fewer enemies are hit, refund 50/50/200 Mana.",
         "icon": "/art/set19-icons/abilities/gwen19-812def26.webp"
       },
       "avgPlace": 4.5,
@@ -1658,9 +1658,9 @@
       },
       "ability": {
         "name": "Tiền Bản Quyền Bom Tấn",
-        "desc": "Kích Hoạt: Hồi (SMPT) 300/350/550 máu và gây (SMPT) 120/180/270 sát thương phép trên một đường thẳng dài 2 ô.\n\nNhiệm Vụ: Khi thi triển trong giao tranh người chơi, Illaoi nhận 3 Danh Vọng + 1 cho mỗi 10 vàng bạn đang sở hữu, tối đa 70 vàng. Khi có 175 Danh Vọng, Illaoi đạt chứng nhận Đĩa Bạch Kim, nhận 15% Chống Chịu và thay vào đó tạo ra 1 vàng khi thi triển.\n\n(Danh Vọng hiện tại: 0/175)Illaoi đã trở thành Ngôi Sao Bạch Kim! (Vàng Đã Tạo: 0)",
+        "desc": "Kích Hoạt: Hồi (SMPT) 300/350/550 máu và gây (SMPT) 120/180/270 sát thương phép trên một đường thẳng dài 2 ô.\n\nNhiệm Vụ: Khi thi triển trong giao tranh người chơi, Illaoi nhận 3 Danh Vọng + 1 cho mỗi 10 vàng bạn đang sở hữu, tối đa 70 vàng. Khi có 175 Danh Vọng, Illaoi đạt chứng nhận Đĩa Bạch Kim, nhận 15% Chống Chịu và thay vào đó tạo ra 1 vàng khi thi triển.",
         "nameEn": "Smash-Hit Royalties",
-        "descEn": "Active: Heal (AP) 300/350/550 and deal (AP) 120/180/270 magic damage in a 2 hex line.\n\nQuest: On cast during player combat, Illaoi gains 3 Fame + 1 more for every 10g you have, up to 70g. At 175 Fame, Illaoi goes Platinum, gaining 15% Durability and dropping 1 gold on cast instead.\n\n(Current Fame: 0/175)Illaoi has gone Platinum! (Gold Generated: 0)",
+        "descEn": "Active: Heal (AP) 300/350/550 and deal (AP) 120/180/270 magic damage in a 2 hex line.\n\nQuest: On cast during player combat, Illaoi gains 3 Fame + 1 more for every 10g you have, up to 70g. At 175 Fame, Illaoi goes Platinum, gaining 15% Durability and dropping 1 gold on cast instead.",
         "icon": "/art/set19-icons/abilities/illaoi19-fb53521e.webp"
       },
       "avgPlace": 4.5,
@@ -1717,9 +1717,9 @@
       },
       "ability": {
         "name": "Thánh Ca Cuồng Phong Thiên Giới",
-        "desc": "Phóng thiên long vào tối đa 3 kẻ địch ở gần, mỗi thiên long gây (SMPT) 155/250/9999 sát thương phép.\n\nSau 4 lần thi triển, Cuồng Phong Thiên Giới bao phủ đấu trường, gây (SMPT) 1950/3000/9000 sát thương phép lên tất cả kẻ địch trong 45 giây.",
+        "desc": "Phóng thiên long vào tối đa 3 kẻ địch ở gần, mỗi thiên long gây (SMPT) 155/250/9999 sát thương phép.\n\nSau 4/4/1 lần thi triển, Cuồng Phong Thiên Giới bao phủ đấu trường, gây (SMPT) 1950/3000/9000 sát thương phép lên tất cả kẻ địch trong 45 giây.",
         "nameEn": "Hymn of the Heaven's Gale",
-        "descEn": "Fire celestial dragons at up to 3 nearby enemies, each dealing (AP) 155/250/9999 magic damage.\n\nAfter 4 casts, the arena is enveloped by the Heaven's Gale, dealing (AP) 1950/3000/9000 magic damage to every enemy over 45 seconds.",
+        "descEn": "Fire celestial dragons at up to 3 nearby enemies, each dealing (AP) 155/250/9999 magic damage.\n\nAfter 4/4/1 casts, the arena is enveloped by the Heaven's Gale, dealing (AP) 1950/3000/9000 magic damage to every enemy over 45 seconds.",
         "icon": "/art/set19-icons/abilities/janna19-b5098c0a.webp"
       },
       "avgPlace": 4.5,
@@ -1892,9 +1892,9 @@
       },
       "ability": {
         "name": "Boom Boom POW POW",
-        "desc": "Bắn nhanh tên lửa vào các kẻ địch xung quanh (số tên lửa tăng theo Tốc Độ Đánh), mỗi quả gây 49/74/380 sát thương vật lý.",
+        "desc": "Bắn nhanh tên lửa vào các kẻ địch xung quanh (số tên lửa tăng theo Tốc Độ Đánh), mỗi quả gây 51/77/380 sát thương vật lý.",
         "nameEn": "Boom Boom POW POW",
-        "descEn": "Rapidly fire missiles at nearby enemies (more missiles with Attack Speed), each dealing (AD + AP) 49/74/380 physical damage.",
+        "descEn": "Rapidly fire missiles at nearby enemies (more missiles with Attack Speed), each dealing (AD + AP) 51/77/380 physical damage.",
         "icon": "/art/set19-icons/abilities/jinx19-0761f9f2.webp"
       },
       "avgPlace": 4.5,
@@ -2008,9 +2008,9 @@
       },
       "ability": {
         "name": "Mưa Đạn",
-        "desc": "Nội Tại: Cứ mỗi 3 đòn đánh, bắn 3 tên lửa gây (SMCK + SMPT) 39/59/95 sát thương vật lý.\n\nKích Hoạt: Nhận 15% Tốc Độ Đánh cho đến hết giao tranh.",
+        "desc": "Nội Tại: Cứ mỗi 3 đòn đánh, bắn 3 tên lửa gây (SMCK + SMPT) 41/62/100 sát thương vật lý.\n\nKích Hoạt: Nhận 15% Tốc Độ Đánh cho đến hết giao tranh.",
         "nameEn": "Make it Rain",
-        "descEn": "Passive: Every 3 attacks, fire 3 missiles that deal (AD + AP) 39/59/95 physical damage.\n\nActive: Gain 15% Attack Speed for the rest of combat.",
+        "descEn": "Passive: Every 3 attacks, fire 3 missiles that deal (AD + AP) 41/62/100 physical damage.\n\nActive: Gain 15% Attack Speed for the rest of combat.",
         "icon": "/art/set19-icons/abilities/kaisa19-6c74357b.webp"
       },
       "avgPlace": 4.5,
@@ -2179,9 +2179,9 @@
       },
       "ability": {
         "name": "Bậc Thang Tới Địa Ngục",
-        "desc": "Nội Tại: Đòn đánh gây thêm (SMPT) 40/60/500 sát thương phép.\n\nKích Hoạt: Trong 4,5 giây, nhận 80% Tốc Độ Đánh, tầm đánh vô hạn và triệu hồi một thanh kiếm với mỗi đòn đánh. Sau đó, trút mưa kiếm xuống mục tiêu, gây (SMPT) 180/270/2000 lên tất cả kẻ địch trong phạm vi 2 ô, cộng thêm (SMPT) 45/68/480 sát thương phép lên mục tiêu với mỗi thanh kiếm.",
+        "desc": "Nội Tại: Đòn đánh gây thêm (SMPT) 45/67/500 sát thương phép.\n\nKích Hoạt: Trong 4,5 giây, nhận 80% Tốc Độ Đánh, tầm đánh vô hạn và triệu hồi một thanh kiếm với mỗi đòn đánh. Sau đó, trút mưa kiếm xuống mục tiêu, gây (SMPT) 180/270/2000 lên tất cả kẻ địch trong phạm vi 2 ô, cộng thêm (SMPT) 45/68/480 sát thương phép lên mục tiêu với mỗi thanh kiếm.",
         "nameEn": "Stairway to Hell",
-        "descEn": "Passive: Attacks deal (AP) 40/60/500 bonus magic damage.\n\nActive: For 4.5 seconds, gain 80% Attack Speed, infinite range, and summon a sword with each attack. Afterwards, rain swords on the target, dealing (AP) 180/270/2000 to all enemies within 2 hexes, plus (AP) 45/68/480 magic damage to the target for each sword.",
+        "descEn": "Passive: Attacks deal (AP) 45/67/500 bonus magic damage.\n\nActive: For 4.5 seconds, gain 80% Attack Speed, infinite range, and summon a sword with each attack. Afterwards, rain swords on the target, dealing (AP) 180/270/2000 to all enemies within 2 hexes, plus (AP) 45/68/480 magic damage to the target for each sword.",
         "icon": "/art/set19-icons/abilities/kayle19-e6d20d62.webp"
       },
       "avgPlace": 4.5,
@@ -2352,9 +2352,9 @@
       },
       "ability": {
         "name": "Khuấy Động Nào!",
-        "desc": "Nội Tại: Kobuko mạnh nhất của bạn nhận Máu cộng thêm bằng 75% lượng Phấn Khích Hyperpop của bạn. (Máu Hiện Tại: 0)\n\nKích Hoạt: Tăng Cường Sức Mạnh trong 8 giây, hồi (Máu + SMPT) 42/57,6/82,7 máu mỗi giây.",
+        "desc": "Nội Tại: Kobuko mạnh nhất của bạn nhận Máu cộng thêm bằng 75% lượng Phấn Khích Hyperpop của bạn.\n\nKích Hoạt: Tăng Cường Sức Mạnh trong 8 giây, hồi (Máu + SMPT) 42/57,6/82,7 máu mỗi giây.",
         "nameEn": "Pump It Up!",
-        "descEn": "Passive: Your strongest Kobuko gains bonus Health equal to 75% of your Hyperpop Hype. (Current Health: 0)\n\nActive: Amp Up for 8 seconds, healing (Health + AP) 42/57.6/82.7 each second.",
+        "descEn": "Passive: Your strongest Kobuko gains bonus Health equal to 75% of your Hyperpop Hype.\n\nActive: Amp Up for 8 seconds, healing (Health + AP) 42/57.6/82.7 each second.",
         "icon": "/art/set19-icons/abilities/kobuko19-d91bd741.webp"
       },
       "avgPlace": 4.5,
@@ -2409,9 +2409,9 @@
       },
       "ability": {
         "name": "Combo Thượng Giới Đại Náo Thiên Cung",
-        "desc": "Tung ra combo 2/2/99 đòn tấn công uy lực, bắt đầu bằng Long Kích rồi lần lượt thực hiện các chiêu thức tiếp theo. Các lần thi triển sau sẽ kéo dài combo.\n\nLong Kích: Gây (SMCK + SMPT) 190/300/10560 sát thương vật lý lên mục tiêu. Những kẻ địch khác trong phạm vi 2 ô chịu 40% sát thương từ đòn đánh này.\n\nCuồng Phong Quyền: Gây (SMCK + SMPT) 256,5/405/14256 sát thương vật lý lên mục tiêu và hất tung chúng trong 1 giây. Những kẻ địch khác trong phạm vi 1 ô chịu 50% sát thương từ đòn đánh này.\n\nThiên Quyền: Gây (SMCK + SMPT) 475/750/26400 sát thương vật lý lên mục tiêu và đánh dấu chúng. Nếu mục tiêu đã bị đánh dấu, cú đấm sẽ đánh thẳng vào điểm yếu của kẻ đó, gây 400% sát thương chuẩn cộng thêm.",
+        "desc": "Tung ra combo 2/2/99 đòn tấn công uy lực, bắt đầu bằng Long Kích rồi lần lượt thực hiện các chiêu thức tiếp theo. Các lần thi triển sau sẽ kéo dài combo.\n\nLong Kích: Gây (SMCK + SMPT) 215/340/10560 sát thương vật lý lên mục tiêu. Những kẻ địch khác trong phạm vi 2 ô chịu 40% sát thương từ đòn đánh này.\n\nCuồng Phong Quyền: Gây (SMCK + SMPT) 290,25/459/14256 sát thương vật lý lên mục tiêu và hất tung chúng trong 1/1/10 giây. Những kẻ địch khác trong phạm vi 1 ô chịu 50% sát thương từ đòn đánh này.\n\nThiên Quyền: Gây (SMCK + SMPT) 483,75/765/23760 sát thương vật lý lên mục tiêu và đánh dấu chúng. Nếu mục tiêu đã bị đánh dấu, cú đấm sẽ đánh thẳng vào điểm yếu của kẻ đó, gây 400% sát thương chuẩn cộng thêm.",
         "nameEn": "Celestial Combo To Impress The Heavens",
-        "descEn": "Unleash a devastating 2/2/99-part combo attack, starting from Dragon Slam and performing moves in sequence. Subsequent casts increase the length of the combo.\n\nDragon Slam: Deal (AD + AP) 190/300/10560 physical damage to the target. Other enemies within 2 hexes take 40% of the damage.\n\nTempest Spin: Deal (AD + AP) 256.5/405/14256 physical damage to the target, knocking them up for 1 second. Other enemies within 1 hex take 50% of the damage.\n\nCelestial Punch: Deal (AD + AP) 475/750/26400 physical damage to the target and mark them. If they are already marked, the punch strikes their core, dealing 400% bonus true damage.",
+        "descEn": "Unleash a devastating 2/2/99-part combo attack, starting from Dragon Slam and performing moves in sequence. Subsequent casts increase the length of the combo.\n\nDragon Slam: Deal (AD + AP) 215/340/10560 physical damage to the target. Other enemies within 2 hexes take 40% of the damage.\n\nTempest Spin: Deal (AD + AP) 290.25/459/14256 physical damage to the target, knocking them up for 1/1/10 seconds. Other enemies within 1 hex take 50% of the damage.\n\nCelestial Punch: Deal (AD + AP) 483.75/765/23760 physical damage to the target and mark them. If they are already marked, the punch strikes their core, dealing 400% bonus true damage.",
         "icon": "/art/set19-icons/abilities/leesin19-d6eb1b1b.webp"
       },
       "avgPlace": 4.5,
@@ -2470,9 +2470,9 @@
       },
       "ability": {
         "name": "Màn Trình Diễn Ánh Sáng Đồng Bộ",
-        "desc": "Nhận (SMPT) 600/750/1500 Lá Chắn trong 4 giây Gọi 7 tia sáng giáng xuống kẻ địch xung quanh, mỗi tia gây (SMPT) 50/75/1500 sát thương phép và giảm Kháng Phép của mục tiêu đi 4.",
+        "desc": "Nhận (SMPT) 625/775/1500 Lá Chắn trong 4 giây Gọi 7/7/25 tia sáng giáng xuống kẻ địch xung quanh, mỗi tia gây (SMPT) 50/75/1500 sát thương phép và giảm Kháng Phép của mục tiêu đi 4.",
         "nameEn": "Coordinated Light Show",
-        "descEn": "Gain (AP) 600/750/1500 Shield for 4 seconds. Call down 7 beams of light on nearby enemies, each dealing (AP) 50/75/1500 magic damage and reducing their target's Magic Resist by 4.",
+        "descEn": "Gain (AP) 625/775/1500 Shield for 4 seconds. Call down 7/7/25 beams of light on nearby enemies, each dealing (AP) 50/75/1500 magic damage and reducing their target's Magic Resist by 4.",
         "icon": "/art/set19-icons/abilities/leona19-2d0546fe.webp"
       },
       "avgPlace": 4.5,
@@ -2572,11 +2572,11 @@
       "splashIcon": "",
       "stats": {
         "armor": 65,
-        "attackSpeed": 0.9,
+        "attackSpeed": 0.85,
         "critChance": 0.25,
         "critMultiplier": 1.4,
         "damage": 10,
-        "hp": 0,
+        "hp": 1000,
         "initialMana": 0,
         "magicResist": 65,
         "mana": 25,
@@ -2816,9 +2816,9 @@
       },
       "ability": {
         "name": "Tạp Âm Cấm Kỵ",
-        "desc": "Bắn một tia năng lượng vào mục tiêu trong 2 giây, gây (SMPT) 260/390/625 sát thương phép. Năng lượng phát nổ 4 lần theo nhịp, Cào Xé kẻ địch 30% trong phạm vi 1 ô trong 4 giây và gây (SMPT) 36/54/86 sát thương phép mỗi lần nổ.\n\nCào Xé: giảm Kháng Phép",
+        "desc": "Bắn một tia năng lượng vào mục tiêu trong 2 giây, gây (SMPT) 275/415/660 sát thương phép. Năng lượng phát nổ 4 lần theo nhịp, Cào Xé kẻ địch 30% trong phạm vi 1 ô trong 4 giây và gây (SMPT) 36/54/86 sát thương phép mỗi lần nổ.\n\nCào Xé: giảm Kháng Phép",
         "nameEn": "Forbidden Cacophony",
-        "descEn": "Fire a beam at the target for 2 seconds, dealing (AP) 260/390/625 magic damage. The energy rhythmically explodes 4 times, 30% Shredding enemies in a 1 hex area for 4 seconds, and dealing (AP) 36/54/86 magic damage each time.\n\nShred: reduce Magic Resist",
+        "descEn": "Fire a beam at the target for 2 seconds, dealing (AP) 275/415/660 magic damage. The energy rhythmically explodes 4 times, 30% Shredding enemies in a 1 hex area for 4 seconds, and dealing (AP) 36/54/86 magic damage each time.\n\nShred: reduce Magic Resist",
         "icon": "/art/set19-icons/abilities/malzahar19-5146613f.webp"
       },
       "avgPlace": 4.5,
@@ -2873,9 +2873,9 @@
       },
       "ability": {
         "name": "Chuỗi Blues",
-        "desc": "Bắn 30 tia năng lượng chia cho 3 kẻ địch gần nhất, mỗi tia gây (SMPT) 19/29/200 sát thương phép và gây 1 cộng dồn Blues. Với mỗi 3 cộng dồn Blues, kẻ địch chịu thêm 5% sát thương từ Kỹ Năng này.",
+        "desc": "Bắn 30/30/60 tia năng lượng chia cho 3 kẻ địch gần nhất, mỗi tia gây (SMPT) 19/29/200 sát thương phép và gây 1 cộng dồn Blues. Với mỗi 3 cộng dồn Blues, kẻ địch chịu thêm 5% sát thương từ Kỹ Năng này.",
         "nameEn": "Chain of Blues",
-        "descEn": "Fire 30 missiles split between the 3 closest enemies that each deal (AP) 19/29/200 magic damage and apply a stack of Blues. For every 3 stacks of Blues, enemies take 5% more damage from this Ability.",
+        "descEn": "Fire 30/30/60 missiles split between the 3 closest enemies that each deal (AP) 19/29/200 magic damage and apply a stack of Blues. For every 3 stacks of Blues, enemies take 5% more damage from this Ability.",
         "icon": "/art/set19-icons/abilities/mel19-b089024c.webp"
       },
       "avgPlace": 4.5,
@@ -2918,10 +2918,10 @@
       "splashIcon": "",
       "stats": {
         "armor": 45,
-        "attackSpeed": 0.8,
+        "attackSpeed": 0.85,
         "critChance": 0.25,
         "critMultiplier": 1.4,
-        "damage": 80,
+        "damage": 85,
         "hp": 900,
         "initialMana": 0,
         "magicResist": 45,
@@ -3103,9 +3103,9 @@
       },
       "ability": {
         "name": "Fan Club K/DA",
-        "desc": "Triệu tập câu lạc bộ người hâm mộ K/DA, ném 3 dải hoa giấy vào mục tiêu, mỗi dải gây (SMPT) 74/110/165 sát thương phép. Nếu chúng hạ gục kẻ địch, vĩnh viễn nhận 1% Sức Mạnh Phép Thuật.\n\nThưởng Hiện Tại: 0 Sức Mạnh Phép Thuật",
+        "desc": "Triệu tập câu lạc bộ người hâm mộ K/DA, ném 3 dải hoa giấy vào mục tiêu, mỗi dải gây (SMPT) 74/110/165 sát thương phép. Nếu chúng hạ gục kẻ địch, vĩnh viễn nhận 1% Sức Mạnh Phép Thuật.",
         "nameEn": "K/DA Fan Club",
-        "descEn": "Convene the K/DA fan club, throwing 3 confetti streams at the target that each deal (AP) 74/110/165 magic damage. If they kill, permanently gain 1% Ability Power.\n\nCurrent Bonus: 0 Ability Power",
+        "descEn": "Convene the K/DA fan club, throwing 3 confetti streams at the target that each deal (AP) 74/110/165 magic damage. If they kill, permanently gain 1% Ability Power.",
         "icon": "/art/set19-icons/abilities/neeko19-2e559b61.webp"
       },
       "avgPlace": 4.5,
@@ -3160,9 +3160,9 @@
       },
       "ability": {
         "name": "Tiệc Vồ Mồi/Vũ Điệu Đời Thường",
-        "desc": "Tiệc Vồ Mồi: Vồ 4 lần lên kẻ địch, gây (SMPT) 140/210/4000 sát thương phép, tăng thêm 40% với mỗi cú vồ.\n\nVũ Điệu Đời Thường: Hồi (SMPT) 325/500/2000 Máu. Phóng một ngọn giáo vào mục tiêu, gây (SMPT) 360/540/8000 sát thương phép và rải 3 bông hoa quanh chúng. Hoa gây (SMPT) 80/120/500 sát thương phép lên kẻ địch trong bán kính 1 ô sau một khoảng trễ ngắn.\n\nThi triển Tiệc Vồ Mồi ở Dạng Báo và Vũ Điệu Đời Thường ở Dạng Người.",
+        "desc": "Tiệc Vồ Mồi: Vồ 4/4/99 lần lên kẻ địch, gây (SMPT) 150/225/4000 sát thương phép, tăng thêm 40%/40%/75% với mỗi cú vồ.\n\nVũ Điệu Đời Thường: Hồi (SMPT) 350/525/2000 Máu. Phóng một ngọn giáo vào mục tiêu, gây (SMPT) 360/540/8000 sát thương phép và rải 3 bông hoa quanh chúng. Hoa gây (SMPT) 80/120/500 sát thương phép lên kẻ địch trong bán kính 1 ô sau một khoảng trễ ngắn.\n\nThi triển Tiệc Vồ Mồi ở Dạng Báo và Vũ Điệu Đời Thường ở Dạng Người.",
         "nameEn": "Pounce Party/Dance of Life",
-        "descEn": "Pounce Party: Pounce 4 times on enemies, dealing (AP) 140/210/4000 magic damage, increased by 40% each pounce.\n\nDance of Life: Heal (AP) 325/500/2000. Hurl a javelin at the target, dealing (AP) 360/540/8000 magic damage and scattering 3 flowers around them. Flowers deal (AP) 80/120/500 magic damage to enemies in a 1 Hex radius after a brief delay.\n\nCasts Pounce Party in Cougar Form and Dance of Life in Human form.",
+        "descEn": "Pounce Party: Pounce 4/4/99 times on enemies, dealing (AP) 150/225/4000 magic damage, increased by 40%/40%/75% each pounce.\n\nDance of Life: Heal (AP) 350/525/2000. Hurl a javelin at the target, dealing (AP) 360/540/8000 magic damage and scattering 3 flowers around them. Flowers deal (AP) 80/120/500 magic damage to enemies in a 1 Hex radius after a brief delay.\n\nCasts Pounce Party in Cougar Form and Dance of Life in Human form.",
         "icon": "/art/set19-icons/abilities/nidalee19-6fbcf80d.webp"
       },
       "avgPlace": 4.5,
@@ -3217,9 +3217,9 @@
       },
       "ability": {
         "name": "Đã đến giờ nhảy Disco!",
-        "desc": "Nội Tại: Nhận 10 Hồi Năng Lượng. Từ từ lăn một quả cầu disco, gây (SMPT) 120/180/1500 sát thương phép lên tất cả kẻ địch nó đi qua.\n\nKích Hoạt: Trong thời gian giao tranh còn lại, di chuyển nhanh hơn, đồng thời tăng kích thước cũng như sát thương của quả cầu disco thêm 30%.",
+        "desc": "Nội Tại: Nhận 10/10/40 Hồi Năng Lượng. Từ từ lăn một quả cầu disco, gây (SMPT) 120/180/1500 sát thương phép lên tất cả kẻ địch nó đi qua.\n\nKích Hoạt: Trong thời gian giao tranh còn lại, di chuyển nhanh hơn, đồng thời tăng kích thước cũng như sát thương của quả cầu disco thêm 30%/30%/200%.",
         "nameEn": "It's the Time to Disco!",
-        "descEn": "Passive: Gain 10 Mana Regen. Slowly roll around a disco ball, dealing (AP) 120/180/1500 magic damage to all enemies it passes through.\n\nActive: For the rest of combat, move faster and increase the size and damage of the disco ball by 30%.",
+        "descEn": "Passive: Gain 10/10/40 Mana Regen. Slowly roll around a disco ball, dealing (AP) 120/180/1500 magic damage to all enemies it passes through.\n\nActive: For the rest of combat, move faster and increase the size and damage of the disco ball by 30%/30%/200%.",
         "icon": "/art/set19-icons/abilities/nunu19-f3ef1bb2.webp"
       },
       "avgPlace": 4.5,
@@ -3333,9 +3333,9 @@
       },
       "ability": {
         "name": "Hành Quyết Tới Đây",
-        "desc": "Nội Tại: Mỗi khi 1 kẻ địch tụt xuống dưới (SMPT) 10%/10%/93% Máu tối đa, lập tức thi triển lên chúng, rồi lướt về mục tiêu hiện tại.\n\nKích Hoạt: Gây (SMCK) 320/515/8000 sát thương vật lý lên mục tiêu và (SMCK) 100/150/800 lên tất cả kẻ địch khác theo hình chữ X. Hành quyết mọi kẻ địch dưới (SMPT) 10%/10%/93% Máu.",
+        "desc": "Nội Tại: Mỗi khi 1 kẻ địch tụt xuống dưới (SMPT) 10%/10%/93% Máu tối đa, lập tức thi triển lên chúng, rồi lướt về mục tiêu hiện tại.\n\nKích Hoạt: Gây (SMCK) 300/470/8000 sát thương vật lý lên mục tiêu và (SMCK) 90/135/1000 lên tất cả kẻ địch khác theo hình chữ X. Hành quyết mọi kẻ địch dưới (SMPT) 10%/10%/93% Máu.",
         "nameEn": "Execute Gon' Give it to Ya",
-        "descEn": "Passive: Whenever an enemy drops below (AP) 10%/10%/93% max Health, instantly cast on them, then dash back to the current target.\n\nActive: Deal (AD) 320/515/8000 physical damage to the target and (AD) 100/150/800 to all other enemies in an X shape. Execute any enemies below (AP) 10%/10%/93% Health.",
+        "descEn": "Passive: Whenever an enemy drops below (AP) 10%/10%/93% max Health, instantly cast on them, then dash back to the current target.\n\nActive: Deal (AD) 300/470/8000 physical damage to the target and (AD) 90/135/1000 to all other enemies in an X shape. Execute any enemies below (AP) 10%/10%/93% Health.",
         "icon": "/art/set19-icons/abilities/pyke19-3b94ffe9.webp"
       },
       "avgPlace": 4.5,
@@ -3392,9 +3392,9 @@
       },
       "ability": {
         "name": "Danh Sách Nhạc Ngẫu Nhiên",
-        "desc": "Nội Tại: Vòng của Qiyana thay đổi màu sắc theo chu kỳ, ban cho Kỹ Năng của cô các hiệu ứng thưởng.\n\nKích Hoạt: Lướt đi để tấn công những kẻ địch trên một đường thẳng, gây (SMCK + SMPT) 240/360/545 sát thương vật lý lên mục tiêu và (SMCK + SMPT) 120/180/272,5 sát thương lên những kẻ địch khác trúng chiêu.\n\nĐỏ: Gây 20% sát thương cộng thêm\nXanh Lá: Hồi máu bằng 20% lượng sát thương gây ra\nXanh Lam: Hoàn trả 10 Năng Lượng\nVàng: Nhận 1 vàng và áp dụng ngẫu nhiên một hiệu ứng khác. (Vàng Nhận Được: 0)",
+        "desc": "Nội Tại: Vòng của Qiyana thay đổi màu sắc theo chu kỳ, ban cho Kỹ Năng của cô các hiệu ứng thưởng.\n\nKích Hoạt: Lướt đi để tấn công những kẻ địch trên một đường thẳng, gây (SMCK + SMPT) 240/360/545 sát thương vật lý lên mục tiêu và (SMCK + SMPT) 120/180/272,5 sát thương lên những kẻ địch khác trúng chiêu.\n\nĐỏ: Gây 20% sát thương cộng thêm\nXanh Lá: Hồi máu bằng 20% lượng sát thương gây ra\nXanh Lam: Hoàn trả 10 Năng Lượng\nVàng: Nhận 1 vàng và áp dụng ngẫu nhiên một hiệu ứng khác.",
         "nameEn": "Shuffled Playlist",
-        "descEn": "Passive: Qiyana's ring changes color periodically, giving her Ability bonus effects.\n\nActive: Dash to strike enemies in a line, dealing (AD + AP) 240/360/545 physical damage to the target and (AD + AP) 120/180/272.5 to other enemies hit.\n\nRed: Deal 20% bonus damage.\nGreen: Heal for 20% of damage dealt.\nBlue: Refund 10 Mana.\nGold: Gain 1 gold and randomly use another effect. (Gold Gained: 0)",
+        "descEn": "Passive: Qiyana's ring changes color periodically, giving her Ability bonus effects.\n\nActive: Dash to strike enemies in a line, dealing (AD + AP) 240/360/545 physical damage to the target and (AD + AP) 120/180/272.5 to other enemies hit.\n\nRed: Deal 20% bonus damage.\nGreen: Heal for 20% of damage dealt.\nBlue: Refund 10 Mana.\nGold: Gain 1 gold and randomly use another effect.",
         "icon": "/art/set19-icons/abilities/qiyana19-5f3799ea.webp"
       },
       "avgPlace": 4.5,
@@ -3449,9 +3449,9 @@
       },
       "ability": {
         "name": "Bay Lượn Như Chim Công",
-        "desc": "Lướt một nhóm kẻ địch gần đó, sau đó phóng ra 8 lông vũ chia đều cho các kẻ địch trong phạm vi 1 ô, mỗi chiếc gây (SMPT) 115/190/2400 sát thương phép.\n\nRakan chính đánh trúng kẻ địch trong phạm vi 2 ô và hất tung chúng lên trong giây lát.",
+        "desc": "Lướt một nhóm kẻ địch gần đó, sau đó phóng ra 8/8/32 lông vũ chia đều cho các kẻ địch trong phạm vi 1 ô, mỗi chiếc gây (SMPT) 125/210/2400 sát thương phép.\n\nRakan chính đánh trúng kẻ địch trong phạm vi 2 ô và hất tung chúng lên trong giây lát.",
         "nameEn": "Fly like a Peacock",
-        "descEn": "Dash to a nearby group of enemies, then fling 8 feathers split amongst enemies within 1 hex, each dealing (AP) 115/190/2400 magic damage.\n\nThe main Rakan hits enemies within 2 hexes and briefly knocks up them up.",
+        "descEn": "Dash to a nearby group of enemies, then fling 8/8/32 feathers split amongst enemies within 1 hex, each dealing (AP) 125/210/2400 magic damage.\n\nThe main Rakan hits enemies within 2 hexes and briefly knocks up them up.",
         "icon": "/art/set19-icons/abilities/rakan19-cb22be2d.webp"
       },
       "avgPlace": 4.5,
@@ -3903,7 +3903,7 @@
         "critChance": 0.25,
         "critMultiplier": 1.4,
         "damage": 55,
-        "hp": 0,
+        "hp": 1000,
         "initialMana": 40,
         "magicResist": 60,
         "mana": 100,
@@ -3911,9 +3911,9 @@
       },
       "ability": {
         "name": "Long Lực",
-        "desc": "Nội Tại: Ở 70% Máu, biến đổi thành Dạng Rồng. Khi biến hình, nhận 250 Máu tối đa, 150% Tốc Độ Đánh, và mỗi đòn đánh thứ 3 gây thêm (SMPT) 100/150/3000 sát thương phép trong phạm vi 1 ô.\n\nKích Hoạt: Nhận (Máu + SMPT) 360/410/1010 Lá Chắn trong 4 giây.",
+        "desc": "Nội Tại: Ở 70%/70%/95% Máu, biến đổi thành Dạng Rồng. Khi biến hình, nhận 250/450/2000 Máu tối đa, 150%/150%/250% Tốc Độ Đánh, và mỗi đòn đánh thứ 3 gây thêm (SMPT) 100/150/3000 sát thương phép trong phạm vi 1 ô.\n\nKích Hoạt: Nhận 10% Máu tối đa + (SMPT) 350/400/1000 Lá Chắn trong 4 giây.",
         "nameEn": "Dragon Force",
-        "descEn": "Passive: At 70% Health, transform into Dragon Form. While transformed, gain 250 max Health, 150% Attack Speed, and every 3rd attacks deals (AP) 100/150/3000 bonus magic damage in a 1 hex area.\n\nActive: Gain (Health + AP) 360/410/1010 Shield for 4 seconds.",
+        "descEn": "Passive: At 70%/70%/95% Health, transform into Dragon Form. While transformed, gain 250/450/2000 max Health, 150%/150%/250% Attack Speed, and every 3rd attacks deals (AP) 100/150/3000 bonus magic damage in a 1 hex area.\n\nActive: Gain 10% max Health + (AP) 350/400/1000 Shield for 4 seconds.",
         "icon": "/art/set19-icons/abilities/shyvana19-a81b5fcb.webp"
       },
       "avgPlace": 4.5,
@@ -3968,9 +3968,9 @@
       },
       "ability": {
         "name": "Nổi Lên",
-        "desc": "Nội Tại: Nhận từ 1 đến 4 Nhịp mỗi đòn đánh. Mỗi 4 giây, thi triển.\n\nKích Hoạt: Nhận (SMPT) 250/325/40000 Lá Chắn trong 3 giây và gây (SMCK) 225/350/4000 sát thương vật lý lên tất cả kẻ địch trong phạm vi 2 ô. Sau đó tấn công mục tiêu hiện tại 4 lần, mỗi lần gây (SMCK) 215/330/2600 sát thương vật lý + (SMCK) 12/18/350 cho mỗi Nhịp.\n\nSau khi tung ra 15 Nhịp, nhận 1 Ấn của một tộc/hệ bạn chưa kích hoạt và tăng số Nhịp cần thiết.\n\n(Nhịp đã tung: 0/15)",
+        "desc": "Nội Tại: Nhận từ 1/1/4 đến 4/4/10 Nhịp mỗi đòn đánh. Mỗi 4 giây, thi triển.\n\nKích Hoạt: Nhận (SMPT) 250/325/40000 Lá Chắn trong 3/3/10 giây và gây (SMCK) 225/350/6600 sát thương vật lý lên tất cả kẻ địch trong phạm vi 2 ô. Sau đó tấn công mục tiêu hiện tại 4 lần, mỗi lần gây (SMCK) 215/330/2600 sát thương vật lý + (SMCK) 10/15/350 cho mỗi Nhịp.\n\nSau khi tung ra 15 Nhịp, nhận 1 Ấn của một tộc/hệ bạn chưa kích hoạt và tăng số Nhịp cần thiết.",
         "nameEn": "Upswing",
-        "descEn": "Passive: Gain between 1 and 4 Beats per attack. Every 4 seconds, cast.\n\nActive: Gain (AP) 250/325/40000 Shield for 3 seconds and deal (AD) 225/350/4000 physical damage to all enemies within 2 hexes. Then strike the current target 4 times, each dealing (AD) 215/330/2600 physical damage + (AD) 12/18/350 per Beat.\n\nAfter unleashing 15 Beats, gain an emblem of a trait you don't have active and increase the number of Beats required.\n\n(Unleashed Beats: 0/15)",
+        "descEn": "Passive: Gain between 1/1/4 and 4/4/10 Beats per attack. Every 4 seconds, cast.\n\nActive: Gain (AP) 250/325/40000 Shield for 3/3/10 seconds and deal (AD) 225/350/6600 physical damage to all enemies within 2 hexes. Then strike the current target 4 times, each dealing (AD) 215/330/2600 physical damage + (AD) 10/15/350 per Beat.\n\nAfter unleashing 15 Beats, gain an emblem of a trait you don't have active and increase the number of Beats required.",
         "icon": "/art/set19-icons/abilities/smeech19-faf54b3d.webp"
       },
       "avgPlace": 4.5,
@@ -4019,7 +4019,7 @@
         "critChance": 0.25,
         "critMultiplier": 1.4,
         "damage": 0,
-        "hp": 0,
+        "hp": 1000,
         "initialMana": 0,
         "magicResist": 50,
         "mana": 240,
@@ -4027,9 +4027,9 @@
       },
       "ability": {
         "name": "feat. Sona",
-        "desc": "Nội Tại: Không thể tấn công, thay vào đó, mỗi 3 giây, nhận 31/31/101 Năng Lượng, gây (SMPT) 120/180/1000 sát thương phép lên 3 kẻ địch gần nhất, và 2 đồng minh nhận (SMPT) 40/65/9999 Lá Chắn trong 3 giây. Sona đang trong trạng thái Không Thể Cản Phá.\n\nKích Hoạt: Phóng một đợt sóng âm khắp chiến trường, gây (SMPT) 1650/2600/9999999 sát thương phép chia ra cho mọi kẻ địch và Làm Choáng chúng trong 2 giây. Đồng minh nhận (SMPT) 250/500/99999 Lá Chắn chia ra cho các đồng minh trong 5 giây.",
+        "desc": "Nội Tại: Không thể tấn công, thay vào đó, mỗi 3 giây, nhận 31/31/101 Năng Lượng, gây (SMPT) 120/180/1000 sát thương phép lên 3/3/10 kẻ địch gần nhất, và 2/2/5 đồng minh nhận (SMPT) 40/65/9999 Lá Chắn trong 3/3/10 giây. Sona đang trong trạng thái Không Thể Cản Phá.\n\nKích Hoạt: Phóng một đợt sóng âm khắp chiến trường, gây (SMPT) 1750/2750/9999999 sát thương phép chia ra cho mọi kẻ địch và Làm Choáng chúng trong 2/2/30 giây. Đồng minh nhận (SMPT) 300/650/99999 Lá Chắn chia ra cho các đồng minh trong 5/5/10 giây.",
         "nameEn": "feat. Sona",
-        "descEn": "Passive: Cannot attack, instead every 3 seconds, gain 31/31/101 Mana, deal (AP) 120/180/1000 magic damage to the 3 nearest enemies, and 2 allies gain (AP) 40/65/9999 Shield for 3 seconds. Sona is Unstoppable.\n\nActive: Unleash a sonic wave across the battlefield, dealing (AP) 1650/2600/9999999 magic damage split between all enemies and Stunning them for 2 seconds. Allies gain (AP) 250/500/99999 Shield split amongst allies for 5 seconds.",
+        "descEn": "Passive: Cannot attack, instead every 3 seconds, gain 31/31/101 Mana, deal (AP) 120/180/1000 magic damage to the 3/3/10 nearest enemies, and 2/2/5 allies gain (AP) 40/65/9999 Shield for 3/3/10 seconds. Sona is Unstoppable.\n\nActive: Unleash a sonic wave across the battlefield, dealing (AP) 1750/2750/9999999 magic damage split between all enemies and Stunning them for 2/2/30 seconds. Allies gain (AP) 300/650/99999 Shield split amongst allies for 5/5/10 seconds.",
         "icon": "/art/set19-icons/abilities/sona19-de330de1.webp"
       },
       "avgPlace": 4.5,
@@ -4202,9 +4202,9 @@
       },
       "ability": {
         "name": "Lướt Sóng Khán Giả",
-        "desc": "Ném 3 tảng đá vào mục tiêu, mỗi tảng gây (SMPT) 200/300/2000 sát thương phép.\n\nMỗi lần tung chiêu thứ 3, nhanh chóng đổi vị trí và thay vào đó lướt đi theo một đường thẳng. Kẻ địch trúng chiêu chịu sát thương phép bằng (SMPT) 160/240/2000 + (SMPT) 3%/4%/50% Máu tối đa và bị hất tung trong chốc lát.",
+        "desc": "Ném 3 tảng đá vào mục tiêu, mỗi tảng gây (SMPT) 200/300/2000 sát thương phép.\n\nMỗi lần tung chiêu thứ 3 (3 sao: mọi lần tung chiêu), nhanh chóng đổi vị trí và thay vào đó lướt đi theo một đường thẳng. Kẻ địch trúng chiêu chịu sát thương phép bằng (SMPT) 160/240/2000 + (SMPT) 3%/4%/50% Máu tối đa và bị hất tung trong chốc lát.",
         "nameEn": "Crowd Surfing",
-        "descEn": "Throw 3 rocks at the target, each dealing (AP) 200/300/2000 magic damage.\n\nEvery 3rd cast, quickly reposition and surf in a line instead. Enemies hit take (AP) 160/240/2000 + (AP) 3%/4%/50% max Health magic damage and are briefly knocked up.",
+        "descEn": "Throw 3 rocks at the target, each dealing (AP) 200/300/2000 magic damage.\n\nEvery 3rd cast (every cast at 3-star), quickly reposition and surf in a line instead. Enemies hit take (AP) 160/240/2000 + (AP) 3%/4%/50% max Health magic damage and are briefly knocked up.",
         "icon": "/art/set19-icons/abilities/taliyah19-1c6e8793.webp"
       },
       "avgPlace": 4.5,
@@ -4377,9 +4377,9 @@
       },
       "ability": {
         "name": "Con Đường Tăm Tối (Điệp Khúc)",
-        "desc": "Nội Tại: Sau mỗi 6 giây, Mê Hoặc kẻ địch ở xa nhất chưa bị Mê Hoặc trong 12 giây.\n\nKích Hoạt: Hồi (SMPT) 340/475/1500 máu. Sau đó, hút (SMPT) 80/100/1000 Máu tối đa từ tối đa 3 kẻ địch gần đó trong 3 giây. Trong khi hút máu, nhận 15% Chống Chịu.\n\nKẻ địch bị Mê Hoặc sẽ trao hiệu ứng thưởng cho tướng Cổ Điển.",
+        "desc": "Nội Tại: Sau mỗi 6 giây, Mê Hoặc kẻ địch ở xa nhất chưa bị Mê Hoặc trong 12 giây.\n\nKích Hoạt: Hồi (SMPT) 340/475/1500 máu. Sau đó, hút (SMPT) 50/75/1000 Máu tối đa từ tối đa 3 kẻ địch gần đó trong 3 giây. Trong khi hút máu, nhận 15% Chống Chịu.\n\nKẻ địch bị Mê Hoặc sẽ trao hiệu ứng thưởng cho tướng Cổ Điển.",
         "nameEn": "Dark Passage (Reprise)",
-        "descEn": "Passive: Every 6 seconds, Captivate the farthest enemy who is not already Captivated for 12 seconds.\n\nActive: Heal (AP) 340/475/1500. Then drain (AP) 80/100/1000 max Health from up to 3 nearby enemies over 3 seconds. While draining, gain 15% Durability.\n\nCaptivated enemies grant bonuses to Classical champions.",
+        "descEn": "Passive: Every 6 seconds, Captivate the farthest enemy who is not already Captivated for 12 seconds.\n\nActive: Heal (AP) 340/475/1500. Then drain (AP) 50/75/1000 max Health from up to 3 nearby enemies over 3 seconds. While draining, gain 15% Durability.\n\nCaptivated enemies grant bonuses to Classical champions.",
         "icon": "/art/set19-icons/abilities/thresh19-d1004f42.webp"
       },
       "avgPlace": 4.5,
@@ -4428,7 +4428,7 @@
         "critChance": 0.25,
         "critMultiplier": 1.4,
         "damage": 50,
-        "hp": 0,
+        "hp": 1000,
         "initialMana": 40,
         "magicResist": 50,
         "mana": 100,
@@ -4436,9 +4436,9 @@
       },
       "ability": {
         "name": "Bạn Thân Của Phái Đẹp",
-        "desc": "Nội Tại: Khi còn 30% Máu hoặc khi Annie mạnh nhất của bạn bị hạ gục, trở nên điên cuồng, nhận 300 Máu tối đa, 100% Sức Mạnh Công Kích và 200% Tốc Độ Đánh giảm dần trong 6 giây.\n\nKích Hoạt: Nhận (SMPT) 550/650/800 Lá Chắn trong 4 giây. Nếu đang điên cuồng, làm mới lượng Tốc Độ Đánh đang giảm dần.",
+        "desc": "Nội Tại: Khi còn 30% Máu hoặc khi Annie mạnh nhất của bạn bị hạ gục, trở nên điên cuồng, nhận 300/500/800 Máu tối đa, 100% Sức Mạnh Công Kích và 200% Tốc Độ Đánh giảm dần trong 6 giây.\n\nKích Hoạt: Nhận (SMPT) 550/650/800 Lá Chắn trong 4 giây. Nếu đang điên cuồng, làm mới lượng Tốc Độ Đánh đang giảm dần.",
         "nameEn": "Girl's Best Friend",
-        "descEn": "Passive: At 30% Health or when your strongest Annie dies, become enraged, gaining 300 max Health, 100% Attack Damage, and 200% Attack Speed that decays over 6 seconds.\n\nActive: Gain (AP) 550/650/800 Shield for 4 seconds. If enraged, refresh the decaying Attack Speed.",
+        "descEn": "Passive: At 30% Health or when your strongest Annie dies, become enraged, gaining 300/500/800 max Health, 100% Attack Damage, and 200% Attack Speed that decays over 6 seconds.\n\nActive: Gain (AP) 550/650/800 Shield for 4 seconds. If enraged, refresh the decaying Attack Speed.",
         "icon": "/art/set19-icons/abilities/tibbers19-792ed97a.webp"
       },
       "avgPlace": 4.5,
@@ -4495,9 +4495,9 @@
       },
       "ability": {
         "name": "Kẻ Lắc Lư",
-        "desc": "Ném bom vào 3 kẻ địch ở gần và kích nổ chúng, mỗi quả gây (SMCK + SMPT) 140/210/315 sát thương vật lý. Vụ nổ cuối cùng, thay vào đó gây (SMCK + SMPT) 280/420/630 sát thương.",
+        "desc": "Ném bom vào 3 kẻ địch ở gần và kích nổ chúng, mỗi quả gây (SMCK + SMPT) 155/230/345 sát thương vật lý. Vụ nổ cuối cùng, thay vào đó gây (SMCK + SMPT) 310/460/690 sát thương.",
         "nameEn": "Head Banger",
-        "descEn": "Throw bombs at 3 nearby enemies and detonate them, each dealing (AD + AP) 140/210/315 physical damage. The final blast deals (AD + AP) 280/420/630 damage instead.",
+        "descEn": "Throw bombs at 3 nearby enemies and detonate them, each dealing (AD + AP) 155/230/345 physical damage. The final blast deals (AD + AP) 310/460/690 damage instead.",
         "icon": "/art/set19-icons/abilities/tristana19-f87c565d.webp"
       },
       "avgPlace": 4.5,
@@ -4554,9 +4554,9 @@
       },
       "ability": {
         "name": "Cortado Biến Số",
-        "desc": "Nội Tại: Khi bắt đầu giao tranh, rút 1 lá bài cho mỗi tướng trong cửa hàng. Nếu cửa hàng của bạn đã được làm mới trong vòng này, nhận báu vật dựa trên các lá bài đã rút!\n\nĐơn hoặc Đôi: 1 Vàng\nBộ Ba: Tướng ngẫu nhiên\nTứ Quý: Hộp Bí Ẩn\nNgũ Quý: Hộp Bí Ẩn Hoàng Gia!\n\nKích Hoạt: 5 đòn đánh tiếp theo nhận 100% Tốc Độ Đánh và được thay thế bằng các lá bài gây (SMPT) 125/190/2000 sát thương phép lên mục tiêu và (SMPT) 30/45/1000 sát thương phép lên 2 kẻ địch ở gần.",
+        "desc": "Nội Tại: Khi bắt đầu giao tranh, rút 1 lá bài cho mỗi tướng trong cửa hàng. Nếu cửa hàng của bạn đã được làm mới trong vòng này, nhận báu vật dựa trên các lá bài đã rút!\n\nĐơn hoặc Đôi: 1/1/100 Vàng\nBộ Ba: Tướng ngẫu nhiên\nTứ Quý: Hộp Bí Ẩn\nNgũ Quý: Hộp Bí Ẩn Hoàng Gia!\n\nKích Hoạt: 5 đòn đánh tiếp theo nhận 100% Tốc Độ Đánh và được thay thế bằng các lá bài gây (SMPT) 125/190/2000 sát thương phép lên mục tiêu và (SMPT) 30/45/1000 sát thương phép lên 2 kẻ địch ở gần.",
         "nameEn": "Wildcard Cortado",
-        "descEn": "Passive: At Combat Start, draw a card for each champion in the shop. If your shop has refreshed this round, gain loot based on the cards drawn!\n\n1 or 2 of a Kind: 1 Gold\n3 of a Kind: Random champion\n4 of a Kind: Mystery Box\n5 of a Kind: Royale Mystery Box!\n\nActive: The next 5 attacks gain 100% Attack Speed and are replaced with cards that deal (AP) 125/190/2000 magic damage to the target and (AP) 30/45/1000 magic damage to 2 nearby enemies.",
+        "descEn": "Passive: At Combat Start, draw a card for each champion in the shop. If your shop has refreshed this round, gain loot based on the cards drawn!\n\n1 or 2 of a Kind: 1/1/100 Gold\n3 of a Kind: Random champion\n4 of a Kind: Mystery Box\n5 of a Kind: Royale Mystery Box!\n\nActive: The next 5 attacks gain 100% Attack Speed and are replaced with cards that deal (AP) 125/190/2000 magic damage to the target and (AP) 30/45/1000 magic damage to 2 nearby enemies.",
         "icon": "/art/set19-icons/abilities/twistedfate19-fe61f1a6.webp"
       },
       "avgPlace": 4.5,
@@ -4668,9 +4668,9 @@
       },
       "ability": {
         "name": "Thời Khắc Đen Tối Nhất",
-        "desc": "Nội Tại: Khi thi triển hoặc khi trúng đòn, nhào lộn và nhận (SMPT) 40% Chống Chịu trong 2 giây. (4 giây hồi chiêu)\n\nKích Hoạt: Nhận sức mạnh hắc ám, cường hóa 3 đòn đánh tiếp theo để gây (SMCK) 175/265/2400 sát thương vật lý + 1,5% Máu tối đa của mục tiêu dưới dạng sát thương chuẩn.",
+        "desc": "Nội Tại: Khi thi triển hoặc khi trúng đòn, nhào lộn và nhận (SMPT) 40% Chống Chịu trong 2 giây. (4 giây hồi chiêu)\n\nKích Hoạt: Nhận sức mạnh hắc ám, cường hóa 3 đòn đánh tiếp theo để gây (SMCK) 175/265/2400 sát thương vật lý + 1,5%/2,5%/20% Máu tối đa của mục tiêu dưới dạng sát thương chuẩn.",
         "nameEn": "Darkest Hour",
-        "descEn": "Passive: On cast or when hit, tumble and gain (AP) 40% Durability for 2 seconds. (4 second cooldown)\n\nActive: Gain demonic power, enhancing the next 3 attacks to deal (AD) 175/265/2400 physical damage + 1.5% of the target's max Health as true damage.",
+        "descEn": "Passive: On cast or when hit, tumble and gain (AP) 40% Durability for 2 seconds. (4 second cooldown)\n\nActive: Gain demonic power, enhancing the next 3 attacks to deal (AD) 175/265/2400 physical damage + 1.5%/2.5%/20% of the target's max Health as true damage.",
         "icon": "/art/set19-icons/abilities/vayne19-6a04f9b2.webp"
       },
       "avgPlace": 4.5,
@@ -4727,9 +4727,9 @@
       },
       "ability": {
         "name": "Thả Beat Thôi Nào",
-        "desc": "Triệu hồi 2 nắm đấm ảo ảnh khổng lồ. Nhận (SMPT) 300/400/500 Lá Chắn trong 2 giây và ban (SMPT) 125/165/215 Lá Chắn cho 2 đồng minh ở gần. Nện mục tiêu 5 lần, mỗi lần gây (SMCK) 130/200/1000 sát thương vật lý lên mục tiêu và (SMCK) 35/55/400 sát thương lên tất cả kẻ địch khác trong phạm vi 2 ô.\n\nNâng Cấp EDM: Nện thêm một lần nữa và hồi máu bằng 15% lượng sát thương gây ra bởi kỹ năng này.",
+        "desc": "Triệu hồi 2 nắm đấm ảo ảnh khổng lồ. Nhận (SMPT) 300/400/2500 Lá Chắn trong 2 giây và ban (SMPT) 125/165/215 Lá Chắn cho 2/2/10 đồng minh ở gần. Nện mục tiêu 5/5/40 lần, mỗi lần gây (SMCK) 130/200/8000 sát thương vật lý lên mục tiêu và (SMCK) 35/55/500 sát thương lên tất cả kẻ địch khác trong phạm vi 2 ô.\n\nNâng Cấp EDM: Nện thêm một lần nữa và hồi máu bằng 15% lượng sát thương gây ra bởi kỹ năng này.",
         "nameEn": "Drop the Beatdown",
-        "descEn": "Summon 2 giant hologram fists. Gain (AP) 300/400/500 Shield for 2 seconds and grant (AP) 125/165/215 Shield to 2 nearby allies. Slam the target 5 times, each dealing (AD) 130/200/1000 physical damage to them and (AD) 35/55/400 damage to all other enemies within 2 hexes.\n\nEDM Upgrade: Slam one more time and heal 15% of damage dealt by this ability.",
+        "descEn": "Summon 2 giant hologram fists. Gain (AP) 300/400/2500 Shield for 2 seconds and grant (AP) 125/165/215 Shield to 2/2/10 nearby allies. Slam the target 5/5/40 times, each dealing (AD) 130/200/8000 physical damage to them and (AD) 35/55/500 damage to all other enemies within 2 hexes.\n\nEDM Upgrade: Slam one more time and heal 15% of damage dealt by this ability.",
         "icon": "/art/set19-icons/abilities/vi19-a25154b0.webp"
       },
       "avgPlace": 4.5,
@@ -4786,9 +4786,9 @@
       },
       "ability": {
         "name": "Tách Biệt",
-        "desc": "Triệu hồi 10 thanh kiếm xung quanh mục tiêu. Sau một khoảng trễ ngắn, các thanh kiếm đâm xuyên mục tiêu, mỗi thanh gây (SMCK + SMPT) 29/45/70 sát thương vật lý.\n\nMỗi 8 lần tham gia hạ gục, nhận 1 thanh kiếm vĩnh viễn. (Tham Gia Hạ Gục Hiện Tại: 0)",
+        "desc": "Triệu hồi 10 thanh kiếm xung quanh mục tiêu. Sau một khoảng trễ ngắn, các thanh kiếm đâm xuyên mục tiêu, mỗi thanh gây (SMCK + SMPT) 29/45/70 sát thương vật lý.\n\nMỗi 8 lần tham gia hạ gục, nhận 1 thanh kiếm vĩnh viễn.",
         "nameEn": "Singled Out",
-        "descEn": "Summon 10 swords around the target. After a brief delay, impale them, dealing (AD + AP) 29/45/70 physical damage per sword.\n\nEvery 8 takedowns, gain a permanent sword. (Current Takedowns: 0)",
+        "descEn": "Summon 10 swords around the target. After a brief delay, impale them, dealing (AD + AP) 29/45/70 physical damage per sword.\n\nEvery 8 takedowns, gain a permanent sword.",
         "icon": "/art/set19-icons/abilities/viego19-fbb2e71f.webp"
       },
       "avgPlace": 4.5,
@@ -4843,9 +4843,9 @@
       },
       "ability": {
         "name": "Bóng Ma Nhà Hát",
-        "desc": "Nội Tại: Nhận 30% Hút Máu Toàn Phần. Những kẻ địch Chịu Hiệu Ứng Bất Lợi sẽ bị Mê Hoặc.\n\nKích Hoạt: Gây (SMPT) 120/180/1500 sát thương phép lên 3 kẻ địch gần nhất và Mê Hoặc chúng trong 3 giây.\n\nMỗi lần tung chiêu thứ 5, thả 1 chiếc đèn chùm xuống bàn đấu. Chiếc đèn gây (SMPT) 400/640/9999 sát thương phép lên tất cả kẻ địch, giảm đi 10% với mỗi ô khoảng cách tính từ tâm điểm.\n\nHiệu Ứng Bất Lợi: Thiêu Đốt, Vết Thương Sâu, Cào Xé, Phân Tách, Phá Năng Lượng, Suy Yếu, Làm Chậm, Tổn Thương",
+        "desc": "Nội Tại: Nhận 30%/30%/100% Hút Máu Toàn Phần. Những kẻ địch Chịu Hiệu Ứng Bất Lợi sẽ bị Mê Hoặc.\n\nKích Hoạt: Gây (SMPT) 110/165/1500 sát thương phép lên 3 kẻ địch gần nhất và Mê Hoặc chúng trong 3 giây.\n\nMỗi lần tung chiêu thứ 5 (3 sao: mọi lần tung chiêu), thả 1 chiếc đèn chùm xuống bàn đấu. Chiếc đèn gây (SMPT) 400/640/9999 sát thương phép lên tất cả kẻ địch, giảm đi 10% với mỗi ô khoảng cách tính từ tâm điểm.\n\nHiệu Ứng Bất Lợi: Thiêu Đốt, Vết Thương Sâu, Cào Xé, Phân Tách, Phá Năng Lượng, Suy Yếu, Làm Chậm, Tổn Thương",
         "nameEn": "The Opera Phantom",
-        "descEn": "Passive: Gain 30% Omnivamp. Debuffed enemies are Captivated.\n\nActive: Deal (AP) 120/180/1500 magic damage to the 3 nearest enemies and Captivate them for 3 seconds.\n\nEvery 5th cast, drop a chandelier on the board. It deals (AP) 400/640/9999 magic damage to all enemies, reduced by 10% per hex they are away from the epicenter.\n\nDebuffs: Burn, Wound, Shred, Sunder, Mana Reave, Weaken, Slow, Vunerable",
+        "descEn": "Passive: Gain 30%/30%/100% Omnivamp. Debuffed enemies are Captivated.\n\nActive: Deal (AP) 110/165/1500 magic damage to the 3 nearest enemies and Captivate them for 3 seconds.\n\nEvery 5th cast (every cast at 3-star), drop a chandelier on the board. It deals (AP) 400/640/9999 magic damage to all enemies, reduced by 10% per hex they are away from the epicenter.\n\nDebuffs: Burn, Wound, Shred, Sunder, Mana Reave, Weaken, Slow, Vunerable",
         "icon": "/art/set19-icons/abilities/vladimir19-27844d98.webp"
       },
       "avgPlace": 4.5,
@@ -4900,9 +4900,9 @@
       },
       "ability": {
         "name": "Thiên Biến Vạn Hóa",
-        "desc": "Hồi (Máu + SMPT) 483/644/2350 Máu và phóng ra 6 phân thân theo vòng tròn 2 ô rồi nhanh chóng quay lại. Các phân thân đánh cắp 5 Giáp và Kháng Phép từ những kẻ địch chúng đi qua và gây (SMCK) 30/45/2500 sát thương vật lý. Khi phân thân quay lại, Ngộ Không nhận được chỉ số chống chịu đã đánh cắp.",
+        "desc": "Hồi (Máu + SMPT) 508/694/2350 Máu và phóng ra 6 phân thân theo vòng tròn 2 ô rồi nhanh chóng quay lại. Các phân thân đánh cắp 5 Giáp và Kháng Phép từ những kẻ địch chúng đi qua và gây (SMCK) 30/45/2500 sát thương vật lý. Khi phân thân quay lại, Ngộ Không nhận được chỉ số chống chịu đã đánh cắp.",
         "nameEn": "The Tricks of the Many Mythical Tricksters",
-        "descEn": "Heal (Health + AP) 483/644/2350 and send out 6 clones in a 2 Hex circle that quickly return. Clones steal 5 Armor and Magic Resist from enemies they pass through and deal (AD) 30/45/2500 physical damage. When they return, Wukong gains the stolen defenses.",
+        "descEn": "Heal (Health + AP) 508/694/2350 and send out 6 clones in a 2 Hex circle that quickly return. Clones steal 5 Armor and Magic Resist from enemies they pass through and deal (AD) 30/45/2500 physical damage. When they return, Wukong gains the stolen defenses.",
         "icon": "/art/set19-icons/abilities/wukong19-550a4552.webp"
       },
       "avgPlace": 4.5,
@@ -4959,9 +4959,9 @@
       },
       "ability": {
         "name": "Lông Vũ Bay Như Lá Trong Gió",
-        "desc": "Triệu hồi 30 lông vũ tấn công mục tiêu, mỗi chiếc gây (SMCK + SMPT) 25/38/166 sát thương vật lý và giảm 1 Giáp.",
+        "desc": "Triệu hồi 30/30/60 lông vũ tấn công mục tiêu, mỗi chiếc gây (SMCK + SMPT) 26/40/166 sát thương vật lý và giảm 1 Giáp.",
         "nameEn": "Feathers Flying Like Leaves on the Wind",
-        "descEn": "Summon 30 feathers that strike the target, each dealing (AD + AP) 25/38/166 physical damage and reducing Armor by 1.",
+        "descEn": "Summon 30/30/60 feathers that strike the target, each dealing (AD + AP) 26/40/166 physical damage and reducing Armor by 1.",
         "icon": "/art/set19-icons/abilities/xayah19-6709b452.webp"
       },
       "avgPlace": 4.5,
@@ -5016,9 +5016,9 @@
       },
       "ability": {
         "name": "Trăng Trối",
-        "desc": "Lướt tới và đâm kiếm về phía trước, gây (SMCK) 180/270/1400 sát thương vật lý lên kẻ địch theo đường thẳng.\n\nMỗi lần tung chiêu thứ 3, hất tung mục tiêu và gây (SMCK) 400/600/2500 sát thương vật lý. Sau đó, quật mục tiêu xuống gây (SMCK + SMPT) 210/315/2200 sát thương vật lý lên những kẻ địch trong phạm vi 1 Ô.",
+        "desc": "Lướt tới và đâm kiếm về phía trước, gây (SMCK) 180/270/1400 sát thương vật lý lên kẻ địch theo đường thẳng.\n\nMỗi lần tung chiêu thứ 3, hất tung mục tiêu và gây (SMCK) 400/600/2500 sát thương vật lý. Sau đó, quật mục tiêu xuống gây (SMCK + SMPT) 210/315/2200 sát thương vật lý lên những kẻ địch trong phạm vi 1/1/2 ô.",
         "nameEn": "Last Breath",
-        "descEn": "Dash and thrust forward, dealing (AD) 180/270/1400 physical damage to enemies in a line.\n\nEvery 3rd cast, knock up the target and deal (AD) 400/600/2500 physical damage. Then slam them down, dealing (AD + AP) 210/315/2200 physical damage to enemies within 1 Hex.",
+        "descEn": "Dash and thrust forward, dealing (AD) 180/270/1400 physical damage to enemies in a line.\n\nEvery 3rd cast, knock up the target and deal (AD) 400/600/2500 physical damage. Then slam them down, dealing (AD + AP) 210/315/2200 physical damage to enemies within 1/1/2 Hexes.",
         "icon": "/art/set19-icons/abilities/yasuo19-5203c3fd.webp"
       },
       "avgPlace": 4.5,
@@ -5075,9 +5075,9 @@
       },
       "ability": {
         "name": "Hai Mặt",
-        "desc": "Nội Tại: Kỹ năng này tỉ lệ với Sức Mạnh Công Kích hoặc Sức Mạnh Phép Thuật, tùy vào chỉ số nào cao hơn. Đòn đánh gây (SMCK) 58/87/130,5 sát thương vật lý.\n\nKích Hoạt: Chém liên hoàn vào mục tiêu và tối đa 2 kẻ địch ở gần 10 lần, mỗi lần gây (SMCK) 42/63/350 sát thương vật lý. Sau loạt tấn công, tung ra một nhát chém cực mạnh gây (SMCK) 235/350/1500 sát thương vật lý lên mục tiêu.\n\nNâng Cấp Heartsteel: Chiêu thức chém thêm 2 lần và bỏ qua 30% Giáp.",
+        "desc": "Nội Tại: Kỹ năng này tỉ lệ với Sức Mạnh Công Kích hoặc Sức Mạnh Phép Thuật, tùy vào chỉ số nào cao hơn. Đòn đánh gây (SMCK) 58/87/130,5 sát thương vật lý.\n\nKích Hoạt: Chém liên hoàn vào mục tiêu và tối đa 2 kẻ địch ở gần 10/10/30 lần, mỗi lần gây (SMCK) 42/63/350 sát thương vật lý. Sau loạt tấn công, tung ra một nhát chém cực mạnh gây (SMCK) 235/350/1500 sát thương vật lý lên mục tiêu.\n\nNâng Cấp Heartsteel: Chiêu thức chém thêm 2 lần và bỏ qua 30% Giáp.",
         "nameEn": "Two Sides",
-        "descEn": "Passive: This ability scales Attack Damage or Ability Power, whichever is higher. Attacks deal (AD) 58/87/130.5 physical damage.\n\nActive: Rapidly strike the target and up to 2 nearby enemies 10 times, each dealing (AD) 42/63/350 physical damage. After the assault, unleash a massive slash that deals (AD) 235/350/1500 physical damage to target.\n\nHeartsteel Upgrade: Casts strike 2 more times and ignore 30% of Armor.",
+        "descEn": "Passive: This ability scales Attack Damage or Ability Power, whichever is higher. Attacks deal (AD) 58/87/130.5 physical damage.\n\nActive: Rapidly strike the target and up to 2 nearby enemies 10/10/30 times, each dealing (AD) 42/63/350 physical damage. After the assault, unleash a massive slash that deals (AD) 235/350/1500 physical damage to target.\n\nHeartsteel Upgrade: Casts strike 2 more times and ignore 30% of Armor.",
         "icon": "/art/set19-icons/abilities/yone19-05a11c0e.webp"
       },
       "avgPlace": 4.5,
@@ -5132,9 +5132,9 @@
       },
       "ability": {
         "name": "Vũ Khúc Tử Thần",
-        "desc": "Chơi một bản solo hoành tráng, hồi (Máu + SMPT) 544/712/2337 Máu và tạo ra một khu vực 2 ô gây (SMPT) 25/40/1250 sát thương phép mỗi giây cho các kẻ địch. Nốt nhạc cuối cùng gây (SMPT) 100/150/2400 sát thương lên những kẻ địch bên trong và Làm Chậm chúng đi 20% trong 4 giây.\n\nLàm Chậm: Giảm Tốc Độ Đánh",
+        "desc": "Chơi một bản solo hoành tráng, hồi (Máu + SMPT) 579/752/1837 Máu và tạo ra một khu vực 2 ô gây (SMPT) 25/40/1250 sát thương phép mỗi giây cho các kẻ địch. Nốt nhạc cuối cùng gây (SMPT) 100/150/2400 sát thương lên những kẻ địch bên trong và Làm Chậm chúng đi 20% trong 4 giây.\n\nLàm Chậm: Giảm Tốc Độ Đánh",
         "nameEn": "Danse Macabre",
-        "descEn": "Play an epic solo, restoring (Health + AP) 544/712/2337 Health and creating a 2 Hex zone that deals (AP) 25/40/1250 magic damage each second to enemies. The final note deals (AP) 100/150/2400 damage to enemies within and 20% Slows them for 4 seconds.\n\nSlow: Reduce Attack Speed",
+        "descEn": "Play an epic solo, restoring (Health + AP) 579/752/1837 Health and creating a 2 Hex zone that deals (AP) 25/40/1250 magic damage each second to enemies. The final note deals (AP) 100/150/2400 damage to enemies within and 20% Slows them for 4 seconds.\n\nSlow: Reduce Attack Speed",
         "icon": "/art/set19-icons/abilities/yorick19-0d0c72c4.webp"
       },
       "avgPlace": 4.5,
@@ -5189,9 +5189,9 @@
       },
       "ability": {
         "name": "Kết Linh Thiếu Nữ",
-        "desc": "Trong phần còn lại của giao tranh, các đòn đánh bắn ra thêm 1 quả cầu gây (SMCK + SMPT) 16/25/37 sát thương vật lý.",
+        "desc": "Trong phần còn lại của giao tranh, các đòn đánh bắn ra thêm 1 quả cầu gây (SMCK + SMPT) 17/26/40 sát thương vật lý.",
         "nameEn": "Cultivation of Teen Spirit",
-        "descEn": "For the rest of combat, attacks fire an additional orb that deals (AD + AP) 16/25/37 physical damage.",
+        "descEn": "For the rest of combat, attacks fire an additional orb that deals (AD + AP) 17/26/40 physical damage.",
         "icon": "/art/set19-icons/abilities/yunara19-fb7ac25d.webp"
       },
       "avgPlace": 4.5,
@@ -5303,9 +5303,9 @@
       },
       "ability": {
         "name": "Đạn Đại Bác!",
-        "desc": "Vận sức trong 2 giây, nhận 15% Chống Chịu và hồi lại (SMPT + Máu) 631/806/3005 Máu. Sau đó nhảy và giáng xuống mục tiêu, gây (SMPT) 250/375/3500 sát thương phép lên kẻ địch liền kề và hất tung chúng trong thoáng chốc.",
+        "desc": "Vận sức trong 2/2/1 giây, nhận 15%/15%/50% Chống Chịu và hồi lại (SMPT + Máu) 631/806/2005 Máu. Sau đó nhảy và giáng xuống mục tiêu, gây (SMPT) 250/375/3500 sát thương phép lên kẻ địch liền kề và hất tung chúng trong thoáng chốc.",
         "nameEn": "Cannonball!",
-        "descEn": "Charge up for 2 seconds, gaining 15% Durability and healing for (AP + Health) 631/806/3005. Then leap and crash on the target, dealing (AP) 250/375/3500 magic damage to adjacent enemies and briefly knocking them up.",
+        "descEn": "Charge up for 2/2/1 seconds, gaining 15%/15%/50% Durability and healing for (AP + Health) 631/806/2005. Then leap and crash on the target, dealing (AP) 250/375/3500 magic damage to adjacent enemies and briefly knocking them up.",
         "icon": "/art/set19-icons/abilities/zac19-2091fa87.webp"
       },
       "avgPlace": 4.5,
@@ -5579,8 +5579,8 @@
       "apiName": "DA_BaronNashor19_UniqueTrait",
       "name": "Quái Vật Solo",
       "nameEn": "One Monster Band",
-      "desc": "Baron Nashor chiếm 2 vị trí trong đội hình và không thể bị cản phá. Sau lần thi triển kỹ năng đầu tiên, hắn đánh cắp Sức Mạnh Công Kích, Sức Mạnh Phép Thuật, Tốc Độ Đánh và Tỉ Lệ Chí Mạng của tất cả kẻ địch.\n\n(1) Baron Nashor chiếm 2 vị trí trong đội hình và không thể bị cản phá.\n\nSau lần đầu tiên Baron Nashor tung chiêu, hắn bao phủ bàn cờ trong tiếng hát, đánh cắp 5% Sức Mạnh Công Kích, Sức Mạnh Phép Thuật, Tốc Độ Đánh và Tỉ Lệ Chí Mạng từ tất cả kẻ địch.",
-      "descEn": "Baron Nashor takes up two team slots and is unstoppable. After his first cast, he steals Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies.\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies.",
+      "desc": "Baron Nashor chiếm 2 vị trí trong đội hình và không thể bị cản phá. Sau lần thi triển kỹ năng đầu tiên, hắn đánh cắp Sức Mạnh Công Kích, Sức Mạnh Phép Thuật, Tốc Độ Đánh và Tỉ Lệ Chí Mạng của tất cả kẻ địch.\n\n(1) Baron Nashor chiếm 2 vị trí trong đội hình và không thể bị cản phá.\n\nSau lần đầu tiên Baron Nashor tung chiêu, hắn bao phủ bàn cờ trong tiếng hát, đánh cắp 5%/30%/30% Sức Mạnh Công Kích, Sức Mạnh Phép Thuật, Tốc Độ Đánh và Tỉ Lệ Chí Mạng từ tất cả kẻ địch.",
+      "descEn": "Baron Nashor takes up two team slots and is unstoppable. After his first cast, he steals Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies.\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5%/30%/30% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies.",
       "icon": "/tft/set19/traits/one-monster-band.svg",
       "effects": [
         {
@@ -5621,8 +5621,8 @@
       "apiName": "DA_Choreographer19",
       "name": "Biên Đạo",
       "nameEn": "Choreographer",
-      "desc": "Đồng minh bắt đầu ở 2 hàng trước sẽ nhận Lá Chắn. Tất cả các đồng minh khác sẽ nhận Khuếch Đại Sát Thương. Tướng Biên Đạo nhận gấp đôi.\n\n(2) 150 Lá Chắn; (Khuếch Đại ST) 6%\n(3) 225 Lá Chắn; (Khuếch Đại ST) 10%\n(4) 375 Lá Chắn; (Khuếch Đại ST) 15%\n(5) 550 Lá Chắn; (Khuếch Đại ST) 20%",
-      "descEn": "Allies who start in the front 2 rows gain Shield. All other allies gain Damage Amp. Choreographers gain double.\n\n(2) 150 Shield; (Damage Amp) 6%\n(3) 225 Shield; (Damage Amp) 10%\n(4) 375 Shield; (Damage Amp) 15%\n(5) 550 Shield; (Damage Amp) 20%",
+      "desc": "Đồng minh bắt đầu ở 2 hàng trước sẽ nhận Lá Chắn. Tất cả các đồng minh khác sẽ nhận Khuếch Đại Sát Thương. Tướng Biên Đạo nhận gấp đôi.\n\n(2) 150 Lá Chắn; (Khuếch Đại ST) 6%\n(3) 225 Lá Chắn; (Khuếch Đại ST) 9%\n(4) 375 Lá Chắn; (Khuếch Đại ST) 13%\n(5) 550 Lá Chắn; (Khuếch Đại ST) 18%",
+      "descEn": "Allies who start in the front 2 rows gain Shield. All other allies gain Damage Amp. Choreographers gain double.\n\n(2) 150 Shield; (Damage Amp) 6%\n(3) 225 Shield; (Damage Amp) 9%\n(4) 375 Shield; (Damage Amp) 13%\n(5) 550 Shield; (Damage Amp) 18%",
       "icon": "/tft/set19/traits/choreographer.svg",
       "effects": [
         {
@@ -5652,8 +5652,8 @@
       "apiName": "DA_Collab19",
       "name": "Collab",
       "nameEn": "Collab",
-      "desc": "Tướng Collab được truyền cảm hứng sau 8 lần gây hoặc nhận sát thương, nhận Sức Mạnh Công Kích và Sức Mạnh Phép Thuật.\n\nCứ mỗi 7 lần truyền cảm hứng trong giao tranh với người chơi, nhận bản sao của các tướng Collab.\n\nMỗi trận sẽ có một nhóm tướng khác nhau nhận tộc/hệ Collab!\n\n(3) (SMCK + SMPT) 12%\n(5) (SMCK + SMPT) 22%",
-      "descEn": "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.\n\nEvery 7 inspirations during player combat, gain copies of Collab champions.\n\nEach game a different set of champions gain the Collab trait!\n\n(3) (AD + AP) 12%\n(5) (AD + AP) 22%",
+      "desc": "Tướng Collab được truyền cảm hứng sau 8 lần gây hoặc nhận sát thương, nhận Sức Mạnh Công Kích và Sức Mạnh Phép Thuật.\n\nCứ mỗi 7 lần truyền cảm hứng trong giao tranh với người chơi, nhận bản sao của các tướng Collab.\n\nMỗi trận sẽ có một nhóm tướng khác nhau nhận tộc/hệ Collab!\n\n(3) (SMCK + SMPT) 12%\n(5) (SMCK + SMPT) 25%",
+      "descEn": "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.\n\nEvery 7 inspirations during player combat, gain copies of Collab champions.\n\nEach game a different set of champions gain the Collab trait!\n\n(3) (AD + AP) 12%\n(5) (AD + AP) 25%",
       "icon": "/tft/set19/traits/collab.svg",
       "effects": [
         {
@@ -5704,8 +5704,8 @@
       "apiName": "DA_DrMundo19_UniqueTrait",
       "name": "Hãng Đĩa",
       "nameEn": "Record Mogul",
-      "desc": "Nhận 1 Hợp Đồng Thu Âm ngay bây giờ và theo định kỳ. Tướng được ký hợp đồng nhận Khuếch Đại Sát Thương và điểm hạ gục của họ cho Dr. Mundo Máu vĩnh viễn.\n\n(1) Nhận một Hợp Đồng Thu Âm ngay và sau mỗi 4 vòng. Tướng đã ký hợp đồng nhận 5% Khuếch Đại Sát Thương, và mỗi lần hạ gục của họ cho Dr. Mundo 25 Máu vĩnh viễn.\n\nTổng Máu nhận thêm: 25\n\nHợp Đồng Thu Âm được hoàn lại khi nghệ sĩ ký hợp đồng bị bán hoặc đưa xuống hàng chờ.",
-      "descEn": "Gain a Record Contract now and periodically. Contracted champions gain Damage Amp, and their kills grant Dr. Mundo permanent Health.\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\n\nThe Record Contract is returned when the Recording Artist is sold or benched.",
+      "desc": "Nhận 1 Hợp Đồng Thu Âm ngay bây giờ và theo định kỳ. Tướng được ký hợp đồng nhận Khuếch Đại Sát Thương và điểm hạ gục của họ cho Dr. Mundo Máu vĩnh viễn.\n\n(1) Nhận một Hợp Đồng Thu Âm ngay và sau mỗi 4 vòng. Tướng đã ký hợp đồng nhận 5% Khuếch Đại Sát Thương, và mỗi lần hạ gục của họ cho Dr. Mundo 25 Máu vĩnh viễn.\n\nHợp Đồng Thu Âm được hoàn lại khi nghệ sĩ ký hợp đồng bị bán hoặc đưa xuống hàng chờ.",
+      "descEn": "Gain a Record Contract now and periodically. Contracted champions gain Damage Amp, and their kills grant Dr. Mundo permanent Health.\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nThe Record Contract is returned when the Recording Artist is sold or benched.",
       "icon": "/tft/set19/traits/record-mogul.svg",
       "effects": [
         {
@@ -5799,8 +5799,8 @@
       "apiName": "DA_GlitterBomb19",
       "name": "Hyperpop",
       "nameEn": "Hyperpop",
-      "desc": "Tướng Hyperpop nhận Máu và Tốc Độ Đánh. Sau giao tranh với người chơi, họ tạo ra Phấn Khích dựa trên cấp sao và số lần tham gia hạ gục. Đạt các mốc Phấn Khích mới để nhận phần thưởng.\n\n(2) (Máu) 100, (Tốc Độ Đánh) 10%\n(3) (Máu) 150, (Tốc Độ Đánh) 15%, 1,5x Phấn Khích\n(4) (Máu) 200, (Tốc Độ Đánh) 20%, 2,5x Phấn Khích\n(5) (Máu) 350, (Tốc Độ Đánh) 33%, 3x Phấn Khích",
-      "descEn": "Hyperpop champions gain Health and Attack Speed. After player combat, they generate Hype based on star level and takedowns; reaching new Hype levels grants rewards.\n\n(2) (Health) 100, (AS) 10%\n(3) (Health) 150, (AS) 15%, 1.5x Hype\n(4) (Health) 200, (AS) 20%, 2.5x Hype\n(5) (Health) 350, (AS) 33%, 3x Hype",
+      "desc": "Tướng Hyperpop nhận Máu và Tốc Độ Đánh. Sau giao tranh với người chơi, họ tạo ra 3/6/12/40 Phấn Khích theo cấp sao, +1 cho mỗi lần tham gia hạ gục. Đạt các mốc Phấn Khích mới để nhận phần thưởng.\n\n(2) (Máu) 100, (Tốc Độ Đánh) 10%\n(3) (Máu) 150, (Tốc Độ Đánh) 15%, 1,5x Phấn Khích\n(4) (Máu) 200, (Tốc Độ Đánh) 20%, 2,5x Phấn Khích\n(5) (Máu) 350, (Tốc Độ Đánh) 33%, 3x Phấn Khích",
+      "descEn": "Hyperpop champions gain Health and Attack Speed. After player combat, they generate 3/6/12/40 Hype by star level, +1 per takedown; reaching new Hype levels grants rewards.\n\n(2) (Health) 100, (AS) 10%\n(3) (Health) 150, (AS) 15%, 1.5x Hype\n(4) (Health) 200, (AS) 20%, 2.5x Hype\n(5) (Health) 350, (AS) 33%, 3x Hype",
       "icon": "/tft/set19/traits/hyperpop.svg",
       "effects": [
         {
@@ -5925,8 +5925,8 @@
       "apiName": "DA_Illbeats19",
       "name": "Illbeats",
       "nameEn": "Illbeats",
-      "desc": "Dùng Bàn Phối Nhạc Illbeats để phân bổ Decibel và cho các tướng Illbeats những chỉ số khác nhau dựa trên bản phối của bạn. Đội của bạn nhận một phần bản phối.\n\n(2) 10 Decibel\n(3) 16 Decibel\n(4) 18 Decibel. Bản phối sẽ mạnh hơn 50%.",
-      "descEn": "Use the Illbeats Mixer to allocate Decibels and give Illbeats champions different stats based on your mix. Your team gains a portion of the mix.\n\n(2) 10 Decibels\n(3) 16 Decibels\n(4) 18 Decibels. The mix is 50% stronger.",
+      "desc": "Dùng Bàn Phối Nhạc Illbeats để phân bổ Decibel và cho các tướng Illbeats những chỉ số khác nhau dựa trên bản phối của bạn. Đội của bạn nhận 50% bản phối.\n\n(2) 10 Decibel\n(3) 16 Decibel\n(4) 18 Decibel. Bản phối sẽ mạnh hơn 50%.",
+      "descEn": "Use the Illbeats Mixer to allocate Decibels and give Illbeats champions different stats based on your mix. Your team gains 50% of the mix.\n\n(2) 10 Decibels\n(3) 16 Decibels\n(4) 18 Decibels. The mix is 50% stronger.",
       "icon": "/tft/set19/traits/illbeats.svg",
       "effects": [
         {
@@ -5952,8 +5952,8 @@
       "prismaticQuest": "DA_19_IonicSparkPrismaticTour",
       "name": "Ionic Spark",
       "nameEn": "Ionic Spark",
-      "desc": "Người hâm mộ sẽ gửi quà đến các thành viên Ionic Spark sau mỗi vài giây, đồng thời các thành viên Ionic Spark được tăng Máu. Quà tặng bao gồm thư hồi Máu, quà cá nhân hóa giúp tăng chỉ số và phần thưởng vĩnh viễn ở các mốc cao hơn.\n\n(3) (Máu) 100; Những lá thư giúp hồi 2% Máu và cho thêm (Tốc Độ Đánh) 7%\n(5) (Máu) 225; Những món quà được cá nhân hóa, cho (SMCK) 25% hoặc (SMPT) 25%\n(7) (Máu) 400; Sau mỗi 2 giao tranh người chơi, nhận vàng và 1 vật phẩm tiêu thụ!\n(10) Người hâm mộ tràn lên sân khấu! (mốc Kim Cương: chỉ mở qua Nhiệm Vụ Kim Cương)",
-      "descEn": "Fans deliver gifts to Ionic Spark members every few seconds, and Ionic Spark members gain Health. Gifts include healing letters, stat-boosting personalized gifts, and permanent rewards at higher breakpoints.\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 25% or (AP) 25%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)",
+      "desc": "Người hâm mộ sẽ gửi quà đến các thành viên Ionic Spark sau mỗi 4 giây, đồng thời các thành viên Ionic Spark được tăng Máu. Quà tặng bao gồm thư hồi Máu, quà cá nhân hóa giúp tăng chỉ số và phần thưởng vĩnh viễn ở các mốc cao hơn.\n\n(3) (Máu) 100; Những lá thư giúp hồi 2% Máu và cho thêm (Tốc Độ Đánh) 7%\n(5) (Máu) 225; Những món quà được cá nhân hóa, cho (SMCK) 25% hoặc (SMPT) 25%\n(7) (Máu) 400; Sau mỗi 2 giao tranh người chơi, nhận vàng và 1 vật phẩm tiêu thụ!\n(10) Người hâm mộ tràn lên sân khấu! (mốc Kim Cương: chỉ mở qua Nhiệm Vụ Kim Cương)",
+      "descEn": "Fans deliver gifts to Ionic Spark members every 4 seconds, and Ionic Spark members gain Health. Gifts include healing letters, stat-boosting personalized gifts, and permanent rewards at higher breakpoints.\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 25% or (AP) 25%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)",
       "icon": "/tft/set19/traits/ionic-spark.svg",
       "effects": [
         {
@@ -6000,8 +6000,8 @@
       "apiName": "DA_Jazz19",
       "name": "Jazz",
       "nameEn": "Jazz",
-      "desc": "Với mỗi tộc/hệ đang kích hoạt (trừ các tộc/hệ độc nhất), đội của bạn nhận Máu cộng thêm và Khuếch Đại Sát Thương.\n\n(2) 1,5% (Máu), 1% (Khuếch Đại ST)\n(3) 2,5% (Máu), 1,5% (Khuếch Đại ST)\n(4) 3% (Máu), 2% (Khuếch Đại ST)",
-      "descEn": "For each active trait (except unique traits), your team gains bonus Health and Damage Amp.\n\n(2) 1.5% (Health), 1% (Damage Amp)\n(3) 2.5% (Health), 1.5% (Damage Amp)\n(4) 3% (Health), 2% (Damage Amp)",
+      "desc": "Với mỗi tộc/hệ đang kích hoạt (trừ các tộc/hệ độc nhất), đội của bạn nhận Máu cộng thêm và Khuếch Đại Sát Thương.\n\n(2) 1% (Máu), 1% (Khuếch Đại ST)\n(3) 1,5% (Máu), 1,5% (Khuếch Đại ST)\n(4) Tướng Jazz nhận thêm 50% từ hiệu ứng này.",
+      "descEn": "For each active trait (except unique traits), your team gains bonus Health and Damage Amp.\n\n(2) 1% (Health), 1% (Damage Amp)\n(3) 1.5% (Health), 1.5% (Damage Amp)\n(4) Jazz champions gain 50% more from this bonus.",
       "icon": "/tft/set19/traits/jazz.svg",
       "effects": [
         {
@@ -6053,8 +6053,8 @@
       "prismaticQuest": "DA_19_KDAPrismaticTour",
       "name": "K/DA",
       "nameEn": "K/DA",
-      "desc": "Các tướng K/DA phát hành bài hát mới dựa trên tổng cấp sao của họ. Khi Bắt Đầu Giao Tranh và một lần nữa trong giao tranh, họ nhận sức mạnh với mỗi bài hát của mình.\n\n(3) POP/STARS: Kỹ Năng tiêu hao ít hơn 8% Năng Lượng.\n(5) DRUM GO DUM: 12% (Máu) Lá chắn trong 8 giây.\n(7) VILLAIN: 45% (Tốc Độ Đánh) giảm dần theo thời gian trong 8 giây.\n(10) I'LL SHOW YOU: Cường hóa tất cả hiệu ứng trước đó thêm 1,25.\n(13) WATCH ME: Làm Choáng tất cả kẻ địch trong 0,8 giây.\n(15) FIRESTARTER: Kẻ địch chịu 10% sát thương phép theo Máu tối đa trong 8 giây.\n(21) GIRLS: Các thành viên K/DA thăng lên 4 sao. (mốc Kim Cương: chỉ mở qua Nhiệm Vụ Kim Cương)",
-      "descEn": "K/DA champions release new songs based on their total star level. At Combat Start and again during combat, they gain power for each of their songs.\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)",
+      "desc": "Các tướng K/DA phát hành bài hát mới dựa trên tổng cấp sao của họ. Khi Bắt Đầu Giao Tranh và một lần nữa sau 8 giây, họ nhận sức mạnh với mỗi bài hát của mình.\n\n(3) POP/STARS: Kỹ Năng tiêu hao ít hơn 8% Năng Lượng.\n(5) DRUM GO DUM: 12% (Máu) Lá chắn trong 8 giây.\n(7) VILLAIN: 45% (Tốc Độ Đánh) giảm dần theo thời gian trong 8 giây.\n(10) I'LL SHOW YOU: Cường hóa tất cả hiệu ứng trước đó thêm 25%.\n(13) WATCH ME: Làm Choáng tất cả kẻ địch trong 0,8 giây.\n(15) FIRESTARTER: Kẻ địch chịu sát thương phép bằng 8% Máu tối đa trong 8 giây.\n(21) GIRLS: Các thành viên K/DA thăng lên 4 sao. (mốc Kim Cương: chỉ mở qua Nhiệm Vụ Kim Cương)",
+      "descEn": "K/DA champions release new songs based on their total star level. At Combat Start and again after 8 seconds, they gain power for each of their songs.\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 25%.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 8% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)",
       "icon": "/tft/set19/traits/k-da.svg",
       "effects": [
         {
@@ -6216,8 +6216,8 @@
       "apiName": "DA_OceanSong19",
       "name": "Beach Pop",
       "nameEn": "Beach Pop",
-      "desc": "Nhận các nhạc cụ có thể đặt trên bàn đấu để cường hóa đồng minh liền kề. Đồng minh được cường hóa sẽ hồi Máu. Các tướng Beach Pop được cường hóa còn nhận thêm Tốc Độ Đánh và hồi Năng Lượng.\n\n(3) 1 Nhạc Cụ; (Tốc Độ Đánh) 25%, (Năng Lượng) 5\n(5) 2 Nhạc Cụ; (Tốc Độ Đánh) 45%, (Năng Lượng) 9\n(7) VÀ cứ mỗi 10 giây, một làn gió biển sẽ hồi (Máu) 20% cho các tướng Beach Pop và cho họ (Năng Lượng) 30",
-      "descEn": "Gain placeable instruments that empower adjacent allies. Empowered allies regenerate Health; empowered Beach Pop champions also gain Attack Speed and regenerate Mana.\n\n(3) 1 Instrument; (AS) 25%, (Mana) 5\n(5) 2 Instruments; (AS) 45%, (Mana) 9\n(7) AND every 10 seconds, an ocean breeze heals Beach Pop champions for (Health) 20% and grants them (Mana) 30",
+      "desc": "Nhận các nhạc cụ có thể đặt trên bàn đấu để cường hóa đồng minh liền kề. Đồng minh được cường hóa hồi 2% Máu mỗi 3 giây. Các tướng Beach Pop được cường hóa còn nhận thêm Tốc Độ Đánh và hồi Năng Lượng mỗi 3 giây.\n\n(3) 1 Nhạc Cụ; (Tốc Độ Đánh) 25%, (Năng Lượng) 5\n(5) 2 Nhạc Cụ; (Tốc Độ Đánh) 45%, (Năng Lượng) 9\n(7) VÀ cứ mỗi 10 giây, một làn gió biển sẽ hồi (Máu) 20% cho các tướng Beach Pop và cho họ (Năng Lượng) 30",
+      "descEn": "Gain placeable instruments that empower adjacent allies. Empowered allies regenerate 2% Health every 3 seconds; empowered Beach Pop champions also gain Attack Speed and regenerate Mana every 3 seconds.\n\n(3) 1 Instrument; (AS) 25%, (Mana) 5\n(5) 2 Instruments; (AS) 45%, (Mana) 9\n(7) AND every 10 seconds, an ocean breeze heals Beach Pop champions for (Health) 20% and grants them (Mana) 30",
       "icon": "/tft/set19/traits/beach-pop.svg",
       "effects": [
         {
@@ -6243,8 +6243,8 @@
       "prismaticQuest": "DA_19_PentakillPrismaticTour",
       "name": "Pentakill",
       "nameEn": "Pentakill",
-      "desc": "Các thành viên Pentakill nhận Sức Mạnh Công Kích và Sức Mạnh Phép Thuật. Vài kẻ địch đầu tiên tụt xuống dưới một ngưỡng Máu sẽ bị hành quyết và được thay bằng ma sương đồng minh.\n\n(3) 15% (SMCK + SMPT), 2 kẻ địch\n(5) 35% (SMCK + SMPT), 3 kẻ địch\n(7) 40% (SMCK + SMPT), 4 kẻ địch. Kẻ địch đầu tiên bị hạ gục thay vào đó sẽ triệu hồi Nữ Kỵ Sĩ Thép.",
-      "descEn": "Pentakill members gain Attack Damage and Ability Power. The first few enemies to fall below a Health threshold are executed and replaced by allied ghouls.\n\n(3) 15% (AD + AP), 2 enemies\n(5) 35% (AD + AP), 3 enemies\n(7) 40% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead.",
+      "desc": "Các thành viên Pentakill nhận Sức Mạnh Công Kích và Sức Mạnh Phép Thuật. Vài kẻ địch đầu tiên tụt xuống dưới 10% Máu sẽ bị hành quyết và được thay bằng ma sương đồng minh.\n\n(3) 15% (SMCK + SMPT), 2 kẻ địch\n(5) 35% (SMCK + SMPT), 3 kẻ địch\n(7) 40% (SMCK + SMPT), 4 kẻ địch. Kẻ địch đầu tiên bị hạ gục thay vào đó sẽ triệu hồi Nữ Kỵ Sĩ Thép.",
+      "descEn": "Pentakill members gain Attack Damage and Ability Power. The first few enemies to fall below 10% Health are executed and replaced by allied ghouls.\n\n(3) 15% (AD + AP), 2 enemies\n(5) 35% (AD + AP), 3 enemies\n(7) 40% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead.",
       "icon": "/tft/set19/traits/pentakill.svg",
       "effects": [
         {
@@ -6300,8 +6300,8 @@
       "apiName": "DA_Rakan19_UniqueTrait",
       "name": "Boy Band",
       "nameEn": "Boy Band",
-      "desc": "Rakan được hộ tống bởi các phân thân có thể đặt trên bàn đấu. Mỗi phân thân sở hữu một phần Máu của Rakan, gây một phần sát thương của anh và sao chép các Trang Bị Hoàn Chỉnh cùng Trang Bị Ánh Sáng của anh.\n\n(1) Rakan được hộ tống bởi 2 phân thân có thể đặt trên bàn đấu, mỗi phân thân sở hữu 50% Máu tối đa của Rakan, gây 30% sát thương và sao chép các trang bị hoàn chỉnh, Trang Bị Ánh Sáng và trang bị Ấn của anh.",
-      "descEn": "Rakan is accompanied by placeable clones that have a portion of his Health, deal a portion of his damage, and copy his Completed and Radiant items.\n\n(1) Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items.",
+      "desc": "Rakan được hộ tống bởi các phân thân có thể đặt trên bàn đấu. Mỗi phân thân sở hữu một phần Máu của Rakan, gây một phần sát thương của anh và sao chép các Trang Bị Hoàn Chỉnh cùng Trang Bị Ánh Sáng của anh.\n\n(1) Rakan được hộ tống bởi 2/2/9 phân thân có thể đặt trên bàn đấu, mỗi phân thân sở hữu 50% Máu tối đa của Rakan, gây 30% sát thương và sao chép các trang bị hoàn chỉnh, Trang Bị Ánh Sáng và trang bị Ấn của anh.",
+      "descEn": "Rakan is accompanied by placeable clones that have a portion of his Health, deal a portion of his damage, and copy his Completed and Radiant items.\n\n(1) Rakan is accompanied by 2/2/9 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items.",
       "icon": "/tft/set19/traits/boy-band.svg",
       "effects": [
         {
@@ -6463,8 +6463,8 @@
       "apiName": "DA_Trickshot19",
       "name": "Xạ Thuật Sư",
       "nameEn": "Trickshot",
-      "desc": "Đòn Đánh và Kỹ Năng của tướng Xạ Thuật Sư có thể nảy bật. Mỗi lần nảy sẽ gây một phần sát thương của lần nảy bật trước đó.\n\n(2) 1 lần nảy; 22% sát thương trước đó\n(3) 1 lần nảy; 33% sát thương của lần trước\n(4) 2 lần nảy; 33% sát thương của lần trước",
-      "descEn": "Trickshots' attacks and Abilities ricochet. Each ricochet deals a percentage of the previous bounce's damage.\n\n(2) 1 richochet; 22% of previous damage\n(3) 1 richochet; 33% of previous damage\n(4) 2 richochets; 33% of previous damage",
+      "desc": "Đòn Đánh và Kỹ Năng của tướng Xạ Thuật Sư có thể nảy bật. Mỗi lần nảy sẽ gây một phần sát thương của lần nảy bật trước đó.\n\n(2) 1 lần nảy; 22% sát thương của lần trước\n(3) 1 lần nảy; 30% sát thương của lần trước\n(4) 2 lần nảy; 30% sát thương của lần trước",
+      "descEn": "Trickshots' attacks and Abilities ricochet. Each ricochet deals a percentage of the previous bounce's damage.\n\n(2) 1 ricochet; 22% of previous damage\n(3) 1 ricochet; 30% of previous damage\n(4) 2 ricochets; 30% of previous damage",
       "icon": "/tft/set19/traits/trickshot.svg",
       "effects": [
         {
@@ -6490,8 +6490,8 @@
       "prismaticQuest": "DA_19_TrueDamagePrismaticTour",
       "name": "True Damage",
       "nameEn": "True Damage",
-      "desc": "Kiếm Hào Nhoáng bằng cách thắng ở Mặt A hoặc thua ở Mặt B. Định kỳ chọn quy đổi Hào Nhoáng lấy phần thưởng hoặc tiếp tục tăng tiến; mỗi mặt cho hiệu ứng thưởng khác nhau\n\n(3) Mặt A: Thắng\nCác thành viên True Damage gây 18% sát thương chuẩn cộng thêm. Nhận 2 Hào Nhoáng khi hạ gục + 15 nếu bạn thắng giao tranh.\n(5) 30% sát thương chuẩn. 4 Hào Nhoáng khi hạ gục + 20 nếu bạn thắng giao tranh.",
-      "descEn": "Earn Bling by winning on the A-Side or losing on the B-Side. Periodically choose to cash in Bling for rewards or keep rising; each side grants different bonuses\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\n(5) 30% true damage. 4 Bling on kill + 20 if you win combat.",
+      "desc": "Kiếm Hào Nhoáng bằng cách thắng ở Mặt A hoặc thua ở Mặt B. Định kỳ chọn quy đổi Hào Nhoáng lấy phần thưởng hoặc tiếp tục tăng tiến; mỗi mặt cho hiệu ứng thưởng khác nhau\n\n(3) Mặt A: Thắng\nCác thành viên True Damage gây 18% sát thương chuẩn cộng thêm. Nhận 2 Hào Nhoáng khi hạ gục + 15 nếu bạn thắng giao tranh.\nMặt B: Thua\nSau khi thua, nhận 22 Hào Nhoáng + 4 cho mỗi trận thua liên tiếp. Nếu bạn thắng, mất 10% Hào Nhoáng.\n(5) 30% sát thương chuẩn.\nMặt A: 4 Hào Nhoáng khi hạ gục + 20 nếu bạn thắng giao tranh.\nMặt B: sau mỗi giao tranh, hồi 2 Máu người chơi và nhận 2 XP.",
+      "descEn": "Earn Bling by winning on the A-Side or losing on the B-Side. Periodically choose to cash in Bling for rewards or keep rising; each side grants different bonuses\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\nB-Side: Lose\nAfter losing, gain 22 Bling + 4 per consecutive loss. If you win, lose 10% of your Bling.\n(5) 30% true damage.\nA-Side: 4 Bling on kill + 20 if you win combat.\nB-Side: after each combat, heal 2 player Health and gain 2 XP.",
       "icon": "/tft/set19/traits/true-damage.svg",
       "effects": [
         {
@@ -6527,8 +6527,8 @@
       "apiName": "DA_Virtuosos19",
       "name": "Cổ Điển",
       "nameEn": "Classical",
-      "desc": "Tướng Cổ Điển Mê Hoặc kẻ địch theo cách riêng và nhận Khuếch Đại Sát Thương, tăng dần theo thời gian với mỗi kẻ địch đang bị Mê Hoặc.\n\n(2) (Khuếch Đại ST) 8%; kẻ bị Mê Hoặc gây ít đi 10% sát thương.\n(4) (Khuếch Đại ST) 20%; những kẻ bị Mê Hoặc sẽ ném hoa hồng khi bị hạ gục, hồi máu cho một tướng Cổ Điển bằng (Máu) 8%\n(6) (Khuếch Đại ST) 38%; những kẻ bị Mê Hoặc có 15% tỉ lệ tham gia vào hàng chờ của bạn khi bị hạ gục.",
-      "descEn": "Classical champions captivate enemies in unique ways and gain Damage Amp, increasing it over time for each enemy captivated.\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 8%\n(6) (Damage Amp) 38%; the Captivated have a 15% chance to join your bench on death.",
+      "desc": "Tướng Cổ Điển Mê Hoặc kẻ địch theo cách riêng và nhận Khuếch Đại Sát Thương, tăng thêm 1% sau mỗi 6 giây một kẻ địch bị Mê Hoặc.\n\n(2) (Khuếch Đại ST) 8%; kẻ bị Mê Hoặc gây ít đi 10% sát thương.\n(4) (Khuếch Đại ST) 20%; những kẻ bị Mê Hoặc sẽ ném hoa hồng khi bị hạ gục, hồi máu cho một tướng Cổ Điển bằng (Máu) 8%\n(6) (Khuếch Đại ST) 38%; những kẻ bị Mê Hoặc có 15% tỉ lệ tham gia vào hàng chờ của bạn khi bị hạ gục.",
+      "descEn": "Classical champions captivate enemies in unique ways and gain Damage Amp, increased by 1% every 6 seconds an enemy is captivated.\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 8%\n(6) (Damage Amp) 38%; the Captivated have a 15% chance to join your bench on death.",
       "icon": "/tft/set19/traits/classical.svg",
       "effects": [
         {
@@ -8416,8 +8416,8 @@
       "apiName": "DA_RanduinsOmen",
       "name": "Khiên Băng Randuin",
       "nameEn": "Randuin's Omen",
-      "desc": "Trao 33 Giáp và Kháng Phép cho chủ sở hữu và các đồng minh trong phạm vi 1 ô.",
-      "descEn": "Grant 33 Armor and Magic Resist to the holder and allies within 1 hex.",
+      "desc": "Trao 40 Giáp và Kháng Phép cho chủ sở hữu và các đồng minh trong phạm vi 1 ô.",
+      "descEn": "Grant 40 Armor and Magic Resist to the holder and allies within 1 hex.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/items/hexcore/tft4_item_ornnranduinssanctum.png",
       "category": "artifact",
       "composition": [],
@@ -9101,7 +9101,7 @@
       "nameEn": "Blind Box",
       "desc": "Nhận 1 Nâng Cấp Vàng ngẫu nhiên, nhưng mất 8 vàng.",
       "descEn": "Gain a random Gold Augment, but lose 8 gold.",
-      "icon": "/art/set19-icons/augments/blindboxplus-93b03a2f.webp",
+      "icon": "/art/set19-icons/augments/vipaccessplus-a3c92dc6.webp",
       "tierLevel": 1,
       "tierRank": "B",
       "category": "Kinh tế",
@@ -9120,7 +9120,7 @@
       "nameEn": "Blind Box",
       "desc": "Nhận 1 Nâng Cấp Vàng ngẫu nhiên, nhưng mất 14 vàng.",
       "descEn": "Gain a random Gold Augment, but lose 14 gold.",
-      "icon": "/art/set19-icons/augments/blindboxplusplus-93b03a2f.webp",
+      "icon": "/art/set19-icons/augments/vipaccessplusplus-a3c92dc6.webp",
       "tierLevel": 1,
       "tierRank": "B",
       "category": "Kinh tế",
@@ -9482,7 +9482,7 @@
       "nameEn": "Crit Rune+",
       "desc": "Nhận 14 vàng. Đội của bạn nhận 1% Tỉ Lệ Chí Mạng.",
       "descEn": "Gain 14 gold. Your team gains 1% Critical Strike Chance.",
-      "icon": "/art/set19-icons/augments/critquintessenceplus-c8f1dff1.webp",
+      "icon": "/art/set19-icons/augments/critquintessence-c8f1dff1.webp",
       "tierLevel": 1,
       "tierRank": "B",
       "category": "Kinh tế",
@@ -9598,7 +9598,7 @@
       "nameEn": "Feeling Lucky+",
       "desc": "Nhận 18 vàng, sau đó tung đồng xu. Nếu ra mặt ngửa, nhận thêm 6 vàng.",
       "descEn": "Gain 18 gold, then flip a coin. If heads, gain 6 more gold.",
-      "icon": "/art/set19-icons/augments/feelingluckyplus-13fec329.webp",
+      "icon": "/art/set19-icons/augments/feelinglucky-13fec329.webp",
       "tierLevel": 1,
       "tierRank": "B",
       "category": "Kinh tế",
@@ -9811,7 +9811,7 @@
       "nameEn": "Group Hug",
       "desc": "Bắt đầu giao tranh: Đồng minh sẽ tăng cho các đồng minh liền kề khác 7 Giáp và Kháng Phép. Hiệu ứng này có thể cộng dồn.",
       "descEn": "Combat start: Allies grant other adjacent allies 7 Armor and Magic Resist. This effect stacks.",
-      "icon": "/art/set19-icons/augments/grouphugi-9043bd87.webp",
+      "icon": "/art/set19-icons/augments/grouphugi-62b90f76.webp",
       "tierLevel": 1,
       "tierRank": "B",
       "category": "Giao tranh",
@@ -11190,7 +11190,7 @@
       "nameEn": "Blind Box II",
       "desc": "Nhận 1 Nâng Cấp Kim Cương ngẫu nhiên, nhưng mất 8 vàng.",
       "descEn": "Gain a random Prismatic Augment, but lose 8 gold.",
-      "icon": "/art/set19-icons/augments/blindboxii-287851c4.webp",
+      "icon": "/art/set19-icons/augments/vipaccessii-4e9b9a0b.webp",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Kinh tế",
@@ -11209,7 +11209,7 @@
       "nameEn": "Blind Box II",
       "desc": "Nhận 1 Nâng Cấp Kim Cương ngẫu nhiên, nhưng mất 12 vàng.",
       "descEn": "Gain a random Prismatic Augment, but lose 12 gold.",
-      "icon": "/art/set19-icons/augments/blindboxiiplus-287851c4.webp",
+      "icon": "/art/set19-icons/augments/vipaccessiiplus-4e9b9a0b.webp",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Kinh tế",
@@ -11304,7 +11304,7 @@
       "nameEn": "Booster Pack+",
       "desc": "Nhận các tướng ngẫu nhiên có tổng giá là 18 vàng. (Đảm bảo có ít nhất một tướng 4 vàng!)",
       "descEn": "Gain 18 gold of random champions. (At least one 4-cost guaranteed!)",
-      "icon": "/art/set19-icons/augments/boosterpackplus-86960315.webp",
+      "icon": "/art/set19-icons/augments/boosterpackplus-14ba21a3.webp",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Kinh tế",
@@ -11323,7 +11323,7 @@
       "nameEn": "Booster Pack++",
       "desc": "Nhận các tướng ngẫu nhiên có tổng giá là 26 vàng. (Đảm bảo có ít nhất một tướng 5 vàng!)",
       "descEn": "Gain 26 gold of random champions. (At least one 5-cost guaranteed!)",
-      "icon": "/art/set19-icons/augments/boosterpackplusplus-86960315.webp",
+      "icon": "/art/set19-icons/augments/boosterpackplusplus-952ff16e.webp",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Kinh tế",
@@ -12024,7 +12024,7 @@
       "nameEn": "Knowledge Download II",
       "desc": "Nhận 30 XP.",
       "descEn": "Gain 30 XP.",
-      "icon": "/art/set19-icons/augments/knowledgedownloadii-3a3c8f64.webp",
+      "icon": "/art/set19-icons/augments/gaingold-3a3c8f64.webp",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Kinh tế",
@@ -12445,6 +12445,25 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_19_HundredPercentChanceOfSlay",
+      "name": "100% Chance of Slay",
+      "nameEn": "100% Chance of Slay",
+      "desc": "Nhận 1 Kai'Sa và 1 Evelynn. Khi Kai'Sa mạnh nhất của bạn tấn công, cô và Evelynn mạnh nhất của bạn nhận 3% Tỉ Lệ Chí Mạng. Khi đạt 100%, Evelynn hành quyết những kẻ địch còn dưới 12% Máu.",
+      "descEn": "Gain a Kai'Sa and an Evelynn. When your strongest Kai'Sa attacks, she and your strongest Evelynn gain 3% Critical Strike Chance. At 100%, Evelynn executes enemies below 12% Health.",
+      "icon": "/art/set19-icons/augments/19-hundredpercentchanceofslay-9afb0955.webp",
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_JeweledLotus_I",
       "name": "Khảm Bảo Thạch",
       "nameEn": "Jeweled Lotus",
@@ -12640,7 +12659,7 @@
       "nameEn": "Money Hungry+",
       "desc": "Nhận 13 vàng ngay lập tức, sau đó nhận thêm 7 vàng vào khởi đầu mỗi giai đoạn. Nhặt vàng sẽ khiến Linh Thú của bạn to hơn.",
       "descEn": "Gain 13 gold now, then 7 gold at the start of every stage. Picking up gold makes your Tactician larger.",
-      "icon": "/art/set19-icons/augments/moneyhungryplus-bd316dc2.webp",
+      "icon": "/art/set19-icons/augments/moneyhungryplus-4fa69fce.webp",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Kinh tế",
@@ -13924,10 +13943,10 @@
     },
     {
       "apiName": "DA_19_IonicSparkPrismaticTour",
-      "name": "Nhạc Hội Muôn Màu Ionic Spark",
+      "name": "Ionic Spark Nhạc Hội Muôn Màu",
       "nameEn": "Ionic Spark Prismatic Tour",
-      "desc": "Nhận Nhiệm Vụ Kim Cương Ionic Spark, 3 tướng Ionic Spark, 1 Rương Trang Bị May Mắn và 7 vàng.\n\nKhi 7 Ionic Spark đang kích hoạt, thu thập chữ ký album trong 10 vòng đấu, rồi triển khai 10 Ionic Spark!",
-      "descEn": "Gain the Ionic Spark Prismatic Quest, 3 Ionic Spark champions, a Lucky Item Chest, and 7 gold.\n\nWith 7 Ionic Spark active, collect album signatures over 10 rounds, then field 10 Ionic Spark!",
+      "desc": "Nhận Nhiệm Vụ Kim Cương Ionic Spark, 3 tướng Ionic Spark, 1 Rương Trang Bị May Mắn và 7 vàng.\n\nKhi 7 Ionic Spark đang kích hoạt, thu thập chữ ký album trong 10 vòng đấu, rồi triển khai 10 Ionic Spark!",
+      "descEn": "Gain the Ionic Spark Prismatic Quest, 3 Ionic Spark champions, a Lucky Item Chest, and 7 gold.\n\nWith 7 Ionic Spark active, collect album signatures over 10 rounds, then field 10 Ionic Spark!",
       "icon": "/art/set19-icons/augments/19-ionicsparkprismatictour-e68c2095.webp",
       "tierLevel": 3,
       "tierRank": "B",
@@ -14041,10 +14060,10 @@
     },
     {
       "apiName": "DA_19_KDAPrismaticTour",
-      "name": "Nhạc Hội Muôn Màu K/DA",
+      "name": "K/DA Nhạc Hội Muôn Màu",
       "nameEn": "K/DA Prismatic Tour",
-      "desc": "Nhận Nhiệm Vụ Kim Cương K/DA, 3 tướng K/DA, 2 Máy Sao Chép Tí Hon, 1 Máy Sao Chép Tướng Cỡ Nhỏ và 10 vàng.\n\nĐạt 21 cấp sao tướng K/DA!",
-      "descEn": "Gain the K/DA Prismatic Quest, 3 K/DA champions, 2 Tiny Duplicators, a Lesser Champion Duplicator, and 10 gold.\n\nReach 21 star levels of K/DA champions!",
+      "desc": "Nhận Nhiệm Vụ Kim Cương K/DA, 3 tướng K/DA, 2 Máy Sao Chép Tí Hon, 1 Máy Sao Chép Tướng Cỡ Nhỏ và 10 vàng.\n\nĐạt 21 cấp sao tướng K/DA!",
+      "descEn": "Gain the K/DA Prismatic Quest, 3 K/DA champions, 2 Tiny Duplicators, a Lesser Champion Duplicator, and 10 gold.\n\nReach 21 star levels of K/DA champions!",
       "icon": "/art/set19-icons/augments/19-kdaprismatictour-36606ef2.webp",
       "tierLevel": 3,
       "tierRank": "B",
@@ -14196,10 +14215,10 @@
     },
     {
       "apiName": "DA_19_PentakillPrismaticTour",
-      "name": "Nhạc Hội Muôn Màu Pentakill",
+      "name": "Pentakill Nhạc Hội Muôn Màu",
       "nameEn": "Pentakill Prismatic Tour",
-      "desc": "Nhận Nhiệm Vụ Kim Cương Pentakill, 3 tướng Pentakill, 1 Rương Trang Bị May Mắn và 7 vàng.\n\nKhi kích hoạt mốc 7 Pentakill, hãy để Lightbringer hạ gục kẻ địch và đạt cấp 10!",
-      "descEn": "Gain the Pentakill Prismatic Quest, 3 Pentakill champions, a Lucky Item Chest, and 7 gold.\n\nWith 7 Pentakill active, have the Lightbringer get kills and reach level 10!",
+      "desc": "Nhận Nhiệm Vụ Kim Cương Pentakill, 3 tướng Pentakill, 1 Rương Trang Bị May Mắn và 7 vàng.\n\nKhi kích hoạt mốc 7 Pentakill, hãy để Lightbringer hạ gục kẻ địch và đạt cấp 10!",
+      "descEn": "Gain the Pentakill Prismatic Quest, 3 Pentakill champions, a Lucky Item Chest, and 7 gold.\n\nWith 7 Pentakill active, have the Lightbringer get kills and reach level 10!",
       "icon": "/art/set19-icons/augments/19-pentakillprismatictour-dec15b38.webp",
       "tierLevel": 3,
       "tierRank": "B",
@@ -15317,7 +15336,7 @@
       "nameEn": "Money Monsoon",
       "desc": "Nhận 7 vàng ngay bây giờ và mỗi vòng đấu cho đến hết trận.",
       "descEn": "Gain 7 gold now and every round for the rest of the game.",
-      "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/moneymonsoon_iii.png",
+      "icon": "/art/set19-icons/augments/moneymonsoon-3cc45e25.webp",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Kinh tế",
@@ -15409,8 +15428,8 @@
     },
     {
       "apiName": "DA_PandorasBox",
-      "name": "Hộp Pandora",
-      "nameEn": "Pandora's Box",
+      "name": "Bất Ngờ Siêu Cấp",
+      "nameEn": "Supercombobulator",
       "desc": "Tất cả tướng trên sân đấu của bạn sẽ vĩnh viễn chuyển thành tướng ngẫu nhiên với giá cao hơn 1 bậc (tối đa 5). Sau đó rèn lại tất cả trang bị của bạn, nhận 1 nâng cấp vàng ngẫu nhiên và nhận 1 trang bị hoàn chỉnh ngẫu nhiên.",
       "descEn": "Champions on your board permanently transform into random champions 1 cost tier higher (max 5). Then reforge all of your items, gain a random gold augment, and gain a random completed item.",
       "icon": "/art/set19-icons/augments/pandorasbox-f7d0f93b.webp",

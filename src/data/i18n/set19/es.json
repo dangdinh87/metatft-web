@@ -297,7 +297,7 @@
   },
   "DA_BaronNashor19_UniqueTrait": {
    "name": "Monstruo Orquesta",
-   "desc": "Barón Nashor ocupa dos espacios en el equipo y es imparable. Después de su primer lanzamiento, roba daño de ataque, poder de habilidad, velocidad de ataque y probabilidad de crítico a todos los enemigos.\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
+   "desc": "Barón Nashor ocupa dos espacios en el equipo y es imparable. Después de su primer lanzamiento, roba daño de ataque, poder de habilidad, velocidad de ataque y probabilidad de crítico a todos los enemigos.\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5%/30%/30% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
   },
   "DA_DemonVision19": {
    "name": "Rock",
@@ -305,7 +305,7 @@
   },
   "DA_DrMundo19_UniqueTrait": {
    "name": "Magnate Discográfico",
-   "desc": "Obtienes un contrato discográfico ahora y periódicamente. Los campeones contratados obtienen amplificación de daño y sus asesinatos le otorgan vida permanente a Dr. Mundo.\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
+   "desc": "Obtienes un contrato discográfico ahora y periódicamente. Los campeones contratados obtienen amplificación de daño y sus asesinatos le otorgan vida permanente a Dr. Mundo.\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
   },
   "DA_EDM19": {
    "name": "EDM",
@@ -337,11 +337,11 @@
   },
   "DA_Jazz19": {
    "name": "Jazz",
-   "desc": "Tu equipo obtiene vida y amplificación de daño adicionales por cada rasgo que esté activo (a excepción de los rasgos únicos).\n\n(2) 1.5% (Health), 1% (Damage Amp)\n(3) 2.5% (Health), 1.5% (Damage Amp)\n(4) 3% (Health), 2% (Damage Amp)"
+   "desc": "Tu equipo obtiene vida y amplificación de daño adicionales por cada rasgo que esté activo (a excepción de los rasgos únicos).\n\n(2) 1% (Health), 1% (Damage Amp)\n(3) 1.5% (Health), 1.5% (Damage Amp)\n(4) Jazz champions gain 50% more from this bonus."
   },
   "DA_KDA19": {
    "name": "K/DA",
-   "desc": "Los campeones K/DA lanzan nuevas canciones según su nivel total de estrellas. Al inicio del combate y una vez más durante la pelea, obtienen poder por cada una de sus canciones.\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "Los campeones K/DA lanzan nuevas canciones según su nivel total de estrellas. Al inicio del combate y una vez más durante la pelea, obtienen poder por cada una de sus canciones.\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 25%.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 8% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Malzahar19_UniqueTrait": {
    "name": "Compositor",
@@ -369,7 +369,7 @@
   },
   "DA_Rakan19_UniqueTrait": {
    "name": "Boy Band",
-   "desc": "A Rakan lo acompañan clones colocables que tienen una parte de su vida, infligen una parte de su daño y copian sus objetos completos y Radiantes.\n\n(1) Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
+   "desc": "A Rakan lo acompañan clones colocables que tienen una parte de su vida, infligen una parte de su daño y copian sus objetos completos y Radiantes.\n\n(1) Rakan is accompanied by 2/2/9 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
   },
   "DA_RnB19": {
    "name": "R&B",
@@ -384,7 +384,7 @@
   },
   "DA_TrueDamage19": {
    "name": "True Damage",
-   "desc": "Obtienes Bling al ganar en el Lado A o al perder en el Lado B. Puedes elegir canjear tu Bling por recompensas o seguir subiendo; cada opción otorga distintas bonificaciones.\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\n(5) 30% true damage. 4 Bling on kill + 20 if you win combat."
+   "desc": "Obtienes Bling al ganar en el Lado A o al perder en el Lado B. Puedes elegir canjear tu Bling por recompensas o seguir subiendo; cada opción otorga distintas bonificaciones.\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\nB-Side: Lose\nAfter losing, gain 22 Bling + 4 per consecutive loss. If you win, lose 10% of your Bling.\n(5) 30% true damage.\nA-Side: 4 Bling on kill + 20 if you win combat.\nB-Side: after each combat, heal 2 player Health and gain 2 XP."
   },
   "DA_TwistedFate19_UniqueTrait": {
    "name": "Tango",
@@ -1490,6 +1490,21 @@
   },
   "DA_19_VirtuososCirclet": {
    "name": "Diadema de Sinfonía"
+  },
+  "DA_19_HundredPercentChanceOfSlay": {
+   "name": "100% de probabilidad de arrasar"
+  },
+  "DA_PandorasBox": {
+   "name": "Supercombobinador"
+  },
+  "DA_19_IonicSparkPrismaticTour": {
+   "name": "Tour Prismático de Ionic Spark"
+  },
+  "DA_19_KDAPrismaticTour": {
+   "name": "Tour Prismático de K/DA"
+  },
+  "DA_19_PentakillPrismaticTour": {
+   "name": "Tour Prismático de Pentakill"
   }
  }
 }

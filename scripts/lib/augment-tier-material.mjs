@@ -159,6 +159,29 @@ export function isTierMaskIcon({ width, height, data }) {
   return r > 0 && b > r * 1.4 && g < r * 0.9;
 }
 
+/**
+ * Turns a finished one-colour icon on a flat dark tile (how Data Dragon ships an augment CommunityDragon has no
+ * texture for) back into a mask renderTierMaterial() can paint: glyph coverage in R, the darker half of the
+ * glyph's own shading in G.
+ */
+export function maskFromFlatTile({ width, height, data }) {
+  const luminance = (i) => 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+  const ground = luminance(0);
+  let peak = ground;
+  for (let i = 0; i < data.length; i += 4) peak = Math.max(peak, luminance(i));
+  const from = ground + 14; // compression noise around the flat ground
+  const full = ground + (peak - ground) * 0.42;
+  const out = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i += 4) {
+    const l = luminance(i);
+    const coverage = Math.max(0, Math.min(1, (l - from) / (full - from)));
+    out[i] = Math.round(coverage * 255);
+    out[i + 1] = coverage > 0.9 ? Math.round(Math.max(0, Math.min(1, (peak * 0.8 - l) / (peak * 0.8 - full + 1))) * 120) : 0;
+    out[i + 3] = 255;
+  }
+  return { width, height, data: out };
+}
+
 function sample(texture, u, v) {
   const x = Math.min(texture.width - 1, Math.floor(u * texture.width));
   const y = Math.min(texture.height - 1, Math.floor(v * texture.height));

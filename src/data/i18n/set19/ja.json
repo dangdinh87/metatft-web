@@ -297,7 +297,7 @@
   },
   "DA_BaronNashor19_UniqueTrait": {
    "name": "ワン モンスターバンド",
-   "desc": "バロンナッシャーはチームのスロットを2つ占有し、アンストッパブル状態になる。最初のスキル発動後、すべての敵から攻撃力、魔力、攻撃速度、クリティカル率を奪う。\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
+   "desc": "バロンナッシャーはチームのスロットを2つ占有し、アンストッパブル状態になる。最初のスキル発動後、すべての敵から攻撃力、魔力、攻撃速度、クリティカル率を奪う。\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5%/30%/30% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
   },
   "DA_DemonVision19": {
    "name": "ロック",
@@ -305,7 +305,7 @@
   },
   "DA_DrMundo19_UniqueTrait": {
    "name": "レコード界の大物",
-   "desc": "即座に、そして一定時間ごとに「レコード契約」を獲得する。契約を結んだチャンピオンはダメージ増加効果を獲得し、そのチャンピオンがキルを獲得するとドクター・ムンドの最大体力が恒久的に増加する。\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
+   "desc": "即座に、そして一定時間ごとに「レコード契約」を獲得する。契約を結んだチャンピオンはダメージ増加効果を獲得し、そのチャンピオンがキルを獲得するとドクター・ムンドの最大体力が恒久的に増加する。\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
   },
   "DA_EDM19": {
    "name": "EDM",
@@ -337,11 +337,11 @@
   },
   "DA_Jazz19": {
    "name": "ジャズ",
-   "desc": "発動中の特性(固有特性は除く)1個ごとに味方チームの体力とダメージ増加効果が増加する。\n\n(2) 1.5% (Health), 1% (Damage Amp)\n(3) 2.5% (Health), 1.5% (Damage Amp)\n(4) 3% (Health), 2% (Damage Amp)"
+   "desc": "発動中の特性(固有特性は除く)1個ごとに味方チームの体力とダメージ増加効果が増加する。\n\n(2) 1% (Health), 1% (Damage Amp)\n(3) 1.5% (Health), 1.5% (Damage Amp)\n(4) Jazz champions gain 50% more from this bonus."
   },
   "DA_KDA19": {
    "name": "K/DA",
-   "desc": "「K/DA」チャンピオンは、合計スターレベルに応じて新しい曲をリリースする。戦闘開始時および戦闘中、「K/DA」の曲1曲につき強化を獲得する。\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "「K/DA」チャンピオンは、合計スターレベルに応じて新しい曲をリリースする。戦闘開始時および戦闘中、「K/DA」の曲1曲につき強化を獲得する。\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 25%.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 8% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Malzahar19_UniqueTrait": {
    "name": "作曲家",
@@ -369,7 +369,7 @@
   },
   "DA_Rakan19_UniqueTrait": {
    "name": "ボーイバンド",
-   "desc": "ラカンは設置可能な自身のクローンを従える。クローンは本体の体力と与ダメージを一部受け継ぎ、本体と同じ完成アイテムとレディアントアイテムを持つ。\n\n(1) Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
+   "desc": "ラカンは設置可能な自身のクローンを従える。クローンは本体の体力と与ダメージを一部受け継ぎ、本体と同じ完成アイテムとレディアントアイテムを持つ。\n\n(1) Rakan is accompanied by 2/2/9 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
   },
   "DA_RnB19": {
    "name": "R&B",
@@ -384,7 +384,7 @@
   },
   "DA_TrueDamage19": {
    "name": "True Damage",
-   "desc": "Aサイドで勝利するか、Bサイドで敗北するとアクセサリーを獲得する。定期的にアクセサリーを換金して報酬を受け取るか、そのまま貯め続けるかを選択でき、サイドごとに異なるボーナスが付与される。\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\n(5) 30% true damage. 4 Bling on kill + 20 if you win combat."
+   "desc": "Aサイドで勝利するか、Bサイドで敗北するとアクセサリーを獲得する。定期的にアクセサリーを換金して報酬を受け取るか、そのまま貯め続けるかを選択でき、サイドごとに異なるボーナスが付与される。\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\nB-Side: Lose\nAfter losing, gain 22 Bling + 4 per consecutive loss. If you win, lose 10% of your Bling.\n(5) 30% true damage.\nA-Side: 4 Bling on kill + 20 if you win combat.\nB-Side: after each combat, heal 2 player Health and gain 2 XP."
   },
   "DA_TwistedFate19_UniqueTrait": {
    "name": "タンゴ",
@@ -1490,6 +1490,21 @@
   },
   "DA_19_VirtuososCirclet": {
    "name": "クラシックのサークレット"
+  },
+  "DA_19_HundredPercentChanceOfSlay": {
+   "name": "骨抜きの確率100%"
+  },
+  "DA_PandorasBox": {
+   "name": "超混乱発生装置"
+  },
+  "DA_19_IonicSparkPrismaticTour": {
+   "name": "Ionic Spark プリズムツアー"
+  },
+  "DA_19_KDAPrismaticTour": {
+   "name": "K/DA プリズムツアー"
+  },
+  "DA_19_PentakillPrismaticTour": {
+   "name": "Pentakill プリズムツアー"
   }
  }
 }

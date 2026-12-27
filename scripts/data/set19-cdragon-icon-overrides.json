@@ -1,6 +1,8 @@
 {
   "_note": "Manual apiName -> CDragon TFT export path for names the matcher cannot derive. null = known: no official icon, keep the placeholder. Paths must exist in the pinned export.",
   "augments": {
+    "DA_GainGold": "tft/plugins/gamefeatures/augment_shared/content/knowledgedownload/t_augmenticon_knowledgedownload.png",
+    "DA_19_HundredPercentChanceOfSlay": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_19_HundredPercentChanceOfSlay.png",
     "DA_FamilyHeirlooms": "tft/plugins/gamefeatures/mode_doubleup_shared/content/augments/familyheirlooms/t_augmenticon_family_heirlooms.png",
     "DA_Annie19_HeroAugment": "tft/plugins/gamefeatures/set_19/content/augments/annie19_heroaugment/t_augmenticon_annie_augment.png",
     "DA_19_ArcanistCirclet": "tft/plugins/gamefeatures/set_19/content/traits/arcanist/augment/t_augmenticon_arcanist_crown.png",
@@ -28,7 +30,16 @@
     "DA_GoldDestiny": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png",
     "DA_GoldDestinyPlus": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png",
     "DA_PrismaticDestiny": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png",
-    "DA_PrismaticDestinyPlus": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png"
+    "DA_PrismaticDestinyPlus": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png",
+    "DA_VIPAccessPlus": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_VIPAccessPlus.png",
+    "DA_VIPAccessPlusPlus": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_VIPAccessPlusPlus.png",
+    "DA_GroupHugI": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_GroupHugI.png",
+    "DA_VIPAccessII": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_VIPAccessII.png",
+    "DA_VIPAccessIIPlus": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_VIPAccessIIPlus.png",
+    "DA_BoosterPackPlus": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_BoosterPackPlus.png",
+    "DA_BoosterPackPlusPlus": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_BoosterPackPlusPlus.png",
+    "DA_MoneyHungryPlus": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_MoneyHungryPlus.png",
+    "DA_MoneyMonsoon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_MoneyMonsoon.png"
   },
   "abilities": {
     "DA_Braum19": "tft/plugins/gamefeatures/set_19/content/champions/braum/textures/t_braum19_spellnew.png",

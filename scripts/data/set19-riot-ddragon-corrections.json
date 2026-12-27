@@ -1,6 +1,6 @@
 {
   "source": "Riot Data Dragon 16.24.1 (tft-augments.json: vi_VN, en_US, ko_KR, ja_JP, zh_TW, th_TH, id_ID, pt_BR, es_MX)",
-  "checkedAt": "2026-12-23",
+  "checkedAt": "2026-12-28",
   "augments": {
     "DA_GainGold": {
       "mergeFrom": "DA_KnowledgeDownloadII",
@@ -697,6 +697,76 @@
         "th": "Classical Circlet",
         "pt-br": "Tiara de Música Clássica",
         "es": "Diadema de Sinfonía"
+      }
+    },
+    "DA_19_HundredPercentChanceOfSlay": {
+      "name": "100% Chance of Slay",
+      "nameEn": "100% Chance of Slay",
+      "desc": "Nhận 1 Kai'Sa và 1 Evelynn. Khi Kai'Sa mạnh nhất của bạn tấn công, cô và Evelynn mạnh nhất của bạn nhận 3% Tỉ Lệ Chí Mạng. Khi đạt 100%, Evelynn hành quyết những kẻ địch còn dưới 12% Máu.",
+      "descEn": "Gain a Kai'Sa and an Evelynn. When your strongest Kai'Sa attacks, she and your strongest Evelynn gain 3% Critical Strike Chance. At 100%, Evelynn executes enemies below 12% Health.",
+      "locales": {
+        "ko": "무대를 장악할 확률 100%",
+        "ja": "骨抜きの確率100%",
+        "zh-tw": "驚豔全場 機率百分百",
+        "th": "100% Chance of Slay",
+        "pt-br": "100% de Chance de Arraso",
+        "es": "100% de probabilidad de arrasar"
+      }
+    },
+    "DA_PandorasBox": {
+      "name": "Bất Ngờ Siêu Cấp",
+      "nameEn": "Supercombobulator",
+      "desc": "Tất cả tướng trên sân đấu của bạn sẽ vĩnh viễn chuyển thành tướng ngẫu nhiên với giá cao hơn 1 bậc (tối đa 5). Sau đó rèn lại tất cả trang bị của bạn, nhận 1 nâng cấp vàng ngẫu nhiên và nhận 1 trang bị hoàn chỉnh ngẫu nhiên.",
+      "descEn": "Champions on your board permanently transform into random champions 1 cost tier higher (max 5). Then reforge all of your items, gain a random gold augment, and gain a random completed item.",
+      "locales": {
+        "ko": "초대격변",
+        "ja": "超混乱発生装置",
+        "zh-tw": "超級重整裝置",
+        "th": "Supercombobulator",
+        "pt-br": "Supercombobulador",
+        "es": "Supercombobinador"
+      }
+    },
+    "DA_19_IonicSparkPrismaticTour": {
+      "name": "Ionic Spark Nhạc Hội Muôn Màu",
+      "nameEn": "Ionic Spark Prismatic Tour",
+      "desc": "Nhận Nhiệm Vụ Kim Cương Ionic Spark, 3 tướng Ionic Spark, 1 Rương Trang Bị May Mắn và 7 vàng.\n\nKhi 7 Ionic Spark đang kích hoạt, thu thập chữ ký album trong 10 vòng đấu, rồi triển khai 10 Ionic Spark!",
+      "descEn": "Gain the Ionic Spark Prismatic Quest, 3 Ionic Spark champions, a Lucky Item Chest, and 7 gold.\n\nWith 7 Ionic Spark active, collect album signatures over 10 rounds, then field 10 Ionic Spark!",
+      "locales": {
+        "ko": "Ionic Spark 프리즘 투어",
+        "ja": "Ionic Spark プリズムツアー",
+        "zh-tw": "Ionic Spark稜鏡巡演",
+        "th": "Ionic Spark Prismatic Tour",
+        "pt-br": "Turnê Prismática do Ionic Spark",
+        "es": "Tour Prismático de Ionic Spark"
+      }
+    },
+    "DA_19_KDAPrismaticTour": {
+      "name": "K/DA Nhạc Hội Muôn Màu",
+      "nameEn": "K/DA Prismatic Tour",
+      "desc": "Nhận Nhiệm Vụ Kim Cương K/DA, 3 tướng K/DA, 2 Máy Sao Chép Tí Hon, 1 Máy Sao Chép Tướng Cỡ Nhỏ và 10 vàng.\n\nĐạt 21 cấp sao tướng K/DA!",
+      "descEn": "Gain the K/DA Prismatic Quest, 3 K/DA champions, 2 Tiny Duplicators, a Lesser Champion Duplicator, and 10 gold.\n\nReach 21 star levels of K/DA champions!",
+      "locales": {
+        "ko": "K/DA 프리즘 투어",
+        "ja": "K/DA プリズムツアー",
+        "zh-tw": "K/DA 稜鏡巡演",
+        "th": "K/DA Prismatic Tour",
+        "pt-br": "Turnê Prismática do K/DA",
+        "es": "Tour Prismático de K/DA"
+      }
+    },
+    "DA_19_PentakillPrismaticTour": {
+      "name": "Pentakill Nhạc Hội Muôn Màu",
+      "nameEn": "Pentakill Prismatic Tour",
+      "desc": "Nhận Nhiệm Vụ Kim Cương Pentakill, 3 tướng Pentakill, 1 Rương Trang Bị May Mắn và 7 vàng.\n\nKhi kích hoạt mốc 7 Pentakill, hãy để Lightbringer hạ gục kẻ địch và đạt cấp 10!",
+      "descEn": "Gain the Pentakill Prismatic Quest, 3 Pentakill champions, a Lucky Item Chest, and 7 gold.\n\nWith 7 Pentakill active, have the Lightbringer get kills and reach level 10!",
+      "locales": {
+        "ko": "펜타킬 프리즘 투어",
+        "ja": "Pentakill プリズムツアー",
+        "zh-tw": "殺五社稜鏡巡演",
+        "th": "Pentakill Prismatic Tour",
+        "pt-br": "Turnê Prismática do Pentakill",
+        "es": "Tour Prismático de Pentakill"
       }
     },
     "DA_VIPAccess": {
