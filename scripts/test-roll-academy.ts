@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { applyAction, createSession, getOwnedCopies, getPoolSnapshot, getRemainingMs } from '../src/lib/roll-academy/engine';
 import { buildReport, coachingFindings, comparisonKey, gradeFor, INCOMPLETE_PENALTY, previousBest } from '../src/lib/roll-academy/report';
 import { dailyStreak, emptyBadgeProgress, evaluateRun, isStandardRun, type RunFacts, type RunSetup } from '../src/lib/roll-academy/achievements';
-import { isNewBadgeActive } from '../src/lib/ui/new-badge';
+import { isNewBadgeActive, navNewUntil } from '../src/lib/ui/new-badge';
 import { starUpPreview } from '../src/lib/roll-academy/inventory';
 import { SET19_ACADEMY_RULES, interestFor, streakGoldFor } from '../src/lib/roll-academy/rules';
 import { TACTICIANS, assignTacticians } from '../src/lib/roll-academy/tacticians';
@@ -1199,4 +1199,6 @@ test('the New badge hides itself after its last day', () => {
   assert.ok(isNewBadgeActive('2026-12-31', Date.parse('2026-12-31T23:59:59Z')));
   assert.ok(!isNewBadgeActive('2026-12-31', Date.parse('2027-01-01T00:00:00Z')));
   assert.ok(!isNewBadgeActive('2026-12-31', Date.parse('2027-06-01T12:00:00Z')));
+  assert.equal(navNewUntil('2026-12-01'), '2026-12-15'); // 14 days, across a year end too
+  assert.equal(navNewUntil('2026-12-28'), '2027-01-11');
 });

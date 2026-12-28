@@ -321,7 +321,7 @@ test('authors cannot fake directives with odd input; separators are stripped', (
   assert.match(html, /\{\{nope\|x\}\}/);
 });
 
-test('patch update: new patch or newest mid-patch, flagged until the reader opens the notes (max 14 days)', () => {
+test('patch update: new patch or newest mid-patch, flagged until the reader opens the notes (max 3 days)', () => {
   const list = [
     { slug: 'cach-len-do', category: 'guide', publishedAt: '2026-12-08' },
     { slug: 'ban-cap-nhat-dtcl-19-1', category: 'patch', patch: '19.1', publishedAt: '2026-12-02' },
@@ -343,11 +343,12 @@ test('patch update: new patch or newest mid-patch, flagged until the reader open
   assert.equal(u.hasBalance, true);
   assert.equal(patchUpdateOf(article, [{ title: 'T', heading: 'DECEMBER 7TH', seenAt: '2026-12-07T17:10:21Z', body: '### Sửa lỗi\n- a' }]).hasBalance, false);
 
-  const now = Date.parse('2026-12-12T09:00:00Z'); // 4 days later: a fixed 72 h window had already dropped it
+  const now = Date.parse('2026-12-10T09:00:00Z'); // 2 days later: still news
   assert.equal(isPatchUpdateUnread(u, {}, now), true);
   assert.equal(isPatchUpdateUnread(u, { 'ban-cap-nhat-dtcl-19-1': '2026-12-08T05:00:00Z' }, now), false); // opened after it landed
   assert.equal(isPatchUpdateUnread(u, { 'ban-cap-nhat-dtcl-19-1': '2026-12-07T20:00:00Z' }, now), true); // opened before 8/12
-  assert.equal(isPatchUpdateUnread(u, {}, Date.parse('2026-12-22T01:10:18Z')), false); // over 14 days
+  assert.equal(isPatchUpdateUnread(u, {}, Date.parse('2026-12-11T01:10:17Z')), true); // exactly 3 days
+  assert.equal(isPatchUpdateUnread(u, {}, Date.parse('2026-12-11T01:10:18Z')), false); // over 3 days
   assert.equal(isPatchUpdateUnread(null, {}, now), false);
 
   assert.deepEqual(parseReadTimes('{"ban-cap-nhat-dtcl-19-1":"2026-12-08T05:00:00Z","../x":"2026","bad":"nope"}'), { 'ban-cap-nhat-dtcl-19-1': '2026-12-08T05:00:00Z' });

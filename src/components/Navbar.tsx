@@ -20,7 +20,7 @@ import { NavTabIndicator, navTabClass } from './common/nav-tab-style';
 import { ContentIcon } from './database/collection-ui';
 import { MobileBottomNav, type BottomNavEntry } from './mobile-bottom-nav';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
-import { isNewBadgeActive } from '../lib/ui/new-badge';
+import { isNewBadgeActive, navNewUntil } from '../lib/ui/new-badge';
 import { SMEECH_ID, SMEECH_NAV_NEW_UNTIL } from '../lib/smeech/smeech-id';
 import { openEntityDetail } from './details/detailTypes';
 import { UnlockBadge } from './common/UnlockBadge';
@@ -102,11 +102,11 @@ const DEFAULT_RANK_ALIASES = new Set(['AUTO', 'ALL', 'GOLD']);
 export const DEFAULT_RANK_FLOOR = 'GOLD';
 
 /** Flag per site language (public/icons/flags, from flagcdn). Spain ships as a small PNG. */
-/** The "New" tag on the Roll Academy link hides itself after this UTC day. */
-const ROLL_ACADEMY_NEW_UNTIL = '2026-12-31';
-/** Emblem Lab rebuilt with "Tự xếp đội" (22/12/2026): "Mới" on its entry and on the Công Cụ menu for two weeks */
-const EMBLEM_LAB_NEW_UNTIL = '2027-01-05';
-const CHEAT_SHEET_NEW_UNTIL = '2027-01-11';
+/** "Mới" on a menu entry: the day the feature went live, the badge hides itself 14 days later (navNewUntil) */
+const ROLL_ACADEMY_NEW_UNTIL = navNewUntil('2026-12-01');
+/** Emblem Lab rebuilt with "Tự xếp đội" (22/12/2026): "Mới" on its entry and on the Công Cụ menu */
+const EMBLEM_LAB_NEW_UNTIL = navNewUntil('2026-12-22');
+const CHEAT_SHEET_NEW_UNTIL = navNewUntil('2026-12-28');
 
 /** Locales whose nav labels fit in one row next to the search box at 1280px+. */
 const INLINE_NAV_LOCALES: ReadonlySet<SiteLang> = new Set<SiteLang>(['vi', 'en', 'ko', 'ja', 'zh-tw']);
@@ -295,7 +295,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const cheatSheetNew = isNewBadgeActive(CHEAT_SHEET_NEW_UNTIL);
   // "Bài Dị" is tagged Mới while a comp added in the last 3 days is on it (Định 10/12/2026)
   const offbeatNew = OFFBEAT_COMPS.some((c) => isOffbeatNew(c));
-  // A new patch or mid-patch marks Tin tức "Mới" until the reader opens its notes (max 14 days)
+  // A new patch or mid-patch marks Tin tức "Mới" until the reader opens its notes (max 3 days)
   // (Định 09/12/2026: the site had the notes, players never noticed)
   const patchUpdate = usePatchUpdate();
   const midPatchNote = patchUpdate.unread && patchUpdate.update ? patchUpdateCopy(patchUpdate.update, locale).note : undefined;

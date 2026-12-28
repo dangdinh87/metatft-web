@@ -4,8 +4,8 @@
  *
  * The update is the newest thing on the newest patch notes article: a new patch (19.2 lands, the cron
  * writes /news/ban-cap-nhat-dtcl-19-2) or a mid-patch section added to it later (8/12). It stays
- * flagged until the reader opens that article (read times live in localStorage), at most 14 days,
- * instead of a fixed window that a reader who comes back on day 4 would miss.
+ * flagged until the reader opens that article (read times live in localStorage), at most 3 days:
+ * after that it is no longer news (owner 28/12/2026: "quá 3 ngày thì ko còn mới nữa").
  */
 import { addendumMonthDay, latestAddendum, normalizeAddendumBody, type MidPatchAddendum } from './midpatch-addendum-merge';
 import { bugFixCount, changeRowNames, type ChangeKind } from './midpatch-overview';
@@ -58,7 +58,7 @@ export function summarizeAddendum(a: Pick<MidPatchAddendum, 'body' | 'kinds'>): 
 }
 
 /** Flagged for at most this long, read or not. */
-export const PATCH_UPDATE_MAX_MS = 14 * 24 * 60 * 60 * 1000;
+export const PATCH_UPDATE_MAX_MS = 3 * 24 * 60 * 60 * 1000;
 
 interface PatchArticleLike {
   slug: string;
