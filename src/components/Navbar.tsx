@@ -351,8 +351,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           // "Tỉ Lệ Roll & Chọn Nâng Cấp" and "Tổng Quan Mùa N" removed from the menu (Định 08/12/2026); both
           // pages still open by URL, the set overview also from the "Mùa N" chip in the header
           ...(emblemLabAvailable ? [{ key: 'emblemLab', label: EMBLEM_LAB_NAV_LABEL[locale], isNew: emblemLabNew, icon: <ContentIcon kind="emblem" className="size-4" />, route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') } satisfies NavLink] : []),
-          // The same page as under Database: players look for a cheat sheet in either menu. Never `active` here, or both groups light up
-          { key: 'cheat-sheet', label: tx('Cheat sheet', 'Sổ Tay'), isNew: cheatSheetNew, icon: <GridIcon className="size-4" />, route: { tab: 'database', detail: null, hub: 'cheat-sheet' }, active: false, open: go('database', { hub: 'cheat-sheet' }), preload: () => onPreloadTab?.('database') },
+          // Tools = pages where the player does something; pages to read (Sổ Tay) stay under Database (owner 28/12/2026)
           // Boards that open Smeech, first block on his page (owner 28/12/2026: a menu entry of its own)
           ...(setNumber === 19 ? [{ key: 'smeech', label: tx('Unlock Smeech', 'Mở Khóa Smeech'), isNew: smeechNew, icon: <UnlockBadge className="size-4" />, route: { tab: 'database', detail: { kind: 'unit', id: SMEECH_ID } }, active: smeechActive, open: () => openEntityDetail('unit', SMEECH_ID), preload: () => onPreloadTab?.('database') } satisfies NavLink] : []),
           // Roll Academy is desktop-only: no entry on phones
