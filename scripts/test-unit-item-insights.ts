@@ -101,3 +101,18 @@ test('a champion on every board of a full sample is summed in linear time (21–
   assert.equal(jinx.items.find((i) => i.id === IE)?.pickRate, 100);
   assert.ok((used.user + used.system) / 1000 < 3000, `took ${Math.round((used.user + used.system) / 1000)} ms of CPU`);
 });
+
+test("Thief's Gloves count alone and as three slots: their random items are not the champion's items (28/12)", () => {
+  const TG = 'TFT_Item_ThiefsGloves';
+  const boards = [
+    ...Array.from({ length: 30 }, () => board(2, [u('DA_Locke19', [TG, BT, GS])])),
+    ...Array.from({ length: 30 }, () => board(4, [u('DA_Locke19', [IE, GS, DB])])),
+  ];
+  const [locke] = computeUnitItemInsights(boards, 20);
+  assert.equal(locke.items.some((i) => i.id === BT), false);
+  assert.equal(locke.items.find((i) => i.id === GS)!.pickRate, 50);
+  // measured against the champion with full slots (3), not against one-item boards
+  assert.equal(locke.items.find((i) => i.id === TG)!.placeDelta, -1);
+  assert.deepEqual(locke.itemCounts?.map((c) => c.key), [3]);
+  assert.deepEqual(locke.builds.map((b) => b.items.includes(TG)), [false]);
+});

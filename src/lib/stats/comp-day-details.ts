@@ -24,6 +24,7 @@ import { getMatchBoards, MAX_ATOMIC_BATCH, RANKED_TFT_QUEUE_ID, type DbAdapter, 
 import { SUPPORTED_REGIONS } from '../riot/client';
 import { readApiSnapshotStrict } from '../db/api-snapshots';
 import { regionKeyFilter } from './region-key-filter';
+import { chosenItems } from '../three-slot-items';
 
 const DAY_MS = 86_400_000;
 /** First run starts this far back (detailed boards are kept ~5 days, see RAW/board retention) */
@@ -67,14 +68,16 @@ function chunks<T>(arr: T[], size: number): T[][] {
   return out;
 }
 
-/** Full (non-component) items of a unit, canonical ids, same filter as the rebuild's computeCompMetrics */
+/** Full (non-component) items a player put on a unit, canonical ids (Thief's Gloves alone, never their random items) */
 export function fullItemsOf(items: readonly string[]): string[] {
-  return items
-    .map((id) => resolveCanonicalItemId(id))
-    .filter((id) => {
-      const it = itemById.get(id);
-      return Boolean(it && it.category !== 'component');
-    });
+  return chosenItems(
+    items
+      .map((id) => resolveCanonicalItemId(id))
+      .filter((id) => {
+        const it = itemById.get(id);
+        return Boolean(it && it.category !== 'component');
+      })
+  );
 }
 
 /** Detail rows of one board: [kind, unit, key] (games 1, Σ placement = the board's placement each) */
@@ -331,10 +334,12 @@ export async function readCompDetailTotals(
     } else if (r.kind === 'c') {
       const m = t.combos.get(r.unit_id) ?? new Map<string, [number, number]>();
       t.combos.set(r.unit_id, m);
-      addPair(m, r.item_key, g, p);
+      // Rows stored before 28/12/2026 still list the gloves' random items
+      const items = chosenItems(r.item_key.split('+'));
+      addPair(m, items.join('+'), g, p);
       const held = t.held.get(r.unit_id) ?? new Map<string, number>();
       t.held.set(r.unit_id, held);
-      for (const item of new Set(r.item_key.split('+'))) {
+      for (const item of new Set(items)) {
         held.set(item, (held.get(item) ?? 0) + g);
         addPair(t.items, item, g, p);
       }

@@ -9,6 +9,7 @@
  */
 
 import { keepLoneUnitsApart } from '../lone-unit-positioning';
+import { chosenItems, isFullBuild, slotsTaken } from '../three-slot-items';
 import { CORE_SHARE } from './comp-signals';
 
 export interface ObservedUnitStats {
@@ -18,7 +19,7 @@ export interface ObservedUnitStats {
   stars: Partial<Record<1 | 2 | 3, number>>;
   /** completed item id → boards the unit held it on */
   items: Map<string, number>;
-  /** sorted full 3-item builds ("a+b+c") → boards; optional (older callers) */
+  /** sorted full builds ("a+b+c", or Thief's Gloves alone) → boards; optional (older callers) */
   builds?: Map<string, number>;
   /** boards the unit held 2+ completed items on; optional (defaults to the item-count estimate) */
   itemized?: number;
@@ -56,8 +57,17 @@ export const THREE_STAR_SHARE = 0.4;
  * reached the share bar. The core items stay; the third comes from the most common full build holding them, else
  * the next most held item. Too few items seen to fill three → no items.
  */
-export function observedUnitItems(stats: ObservedUnitStats): string[] {
-  const itemized = stats.itemized ?? stats.count;
+export function observedUnitItems(input: ObservedUnitStats): string[] {
+  const itemized = input.itemized ?? input.count;
+  // Thief's Gloves (three slots on their own) only when no real item is held more and they pass the item bar. Real
+  // builds split over dozens of combinations, so as one more "build" the gloves would beat a carry's core items.
+  const top = [...input.items.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+  if (top && isFullBuild([top[0]]) && top[1] >= Math.max(2, Math.ceil(itemized * ITEM_HOLD_SHARE))) return [top[0]];
+  const stats: ObservedUnitStats = {
+    ...input,
+    items: new Map([...input.items].filter(([id]) => !isFullBuild([id]))),
+    builds: new Map([...(input.builds ?? [])].filter(([key]) => !isFullBuild([key]))),
+  };
   const topBuild = [...(stats.builds ?? new Map<string, number>()).entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
   if (topBuild && topBuild[1] >= Math.max(2, Math.ceil(itemized * 0.1))) {
     // most held first inside the build, so the icon order matches the single-item ranking
@@ -73,7 +83,13 @@ export function observedUnitItems(stats: ObservedUnitStats): string[] {
     .map(([id]) => id)
     .sort(byHeld)
     .slice(0, 3);
-  if (core.length === 0 || core.length === 3) return core;
+  if (core.length === 0) {
+    // No real item stands out: the gloves when they are a real pattern (the 10% bar of a build), rather than nothing
+    // (Heartsteel Aphelios' Yone, 356 boards on gloves and no other build above 24)
+    const gloves = [...input.items].find(([id, n]) => isFullBuild([id]) && n >= Math.max(2, Math.ceil(itemized * 0.1)));
+    return gloves ? [gloves[0]] : [];
+  }
+  if (core.length === 3) return core;
   const completion = [...(stats.builds ?? new Map<string, number>()).entries()]
     .filter(([build]) => core.every((id) => build.split('+').includes(id)))
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
@@ -181,17 +197,17 @@ export function keepItemHolders<T extends { champId: string; items: string[] }>(
   totalBoards = 0
 ): T[] {
   // a lone spare item is not a build (the big sites never show one either)
-  const holds = (u: T) => u.items.length >= 2 && stats.has(u.champId) && isItemHolder(stats.get(u.champId)!);
+  const holds = (u: T) => slotsTaken(u.items) >= 2 && stats.has(u.champId) && isItemHolder(stats.get(u.champId)!);
   const swappable = (u: T) =>
     totalBoards > 0 && !namedUnits.has(u.champId) && (stats.get(u.champId)?.count ?? 0) / totalBoards < CORE_SHARE;
-  const flexHolders = units.filter((u) => u.items.length === 3 && holds(u) && swappable(u)).map((u) => u.champId);
+  const flexHolders = units.filter((u) => isFullBuild(u.items) && holds(u) && swappable(u)).map((u) => u.champId);
   const holders = new Set(
     units
       .filter((u) => holds(u) && !flexHolders.includes(u.champId))
     .sort(
       (a, b) =>
         Number(namedUnits.has(b.champId)) - Number(namedUnits.has(a.champId)) ||
-        b.items.length - a.items.length ||
+        slotsTaken(b.items) - slotsTaken(a.items) ||
         (stats.get(b.champId)!.itemized ?? 0) - (stats.get(a.champId)!.itemized ?? 0)
     )
       .slice(0, MAX_ITEM_HOLDERS)
@@ -204,10 +220,14 @@ export function keepItemHolders<T extends { champId: string; items: string[] }>(
 /**
  * Last guard on every comp the API serves: a unit shows a full 3-item build or no items (owner 18/12/2026:
  * "1 là hiện 2 là ko hiện"). observedUnitItems already completes builds; this catches any other path that
- * still hands out a 1–2 item partial (Beach Pop Graves Aurora with a lone Rapid Firecannon).
+ * still hands out a 1–2 item partial (Beach Pop Graves Aurora with a lone Rapid Firecannon). Thief's Gloves are a
+ * full build alone, and lose the random items a payload stored before 28/12/2026 lists next to them.
  */
 export function fullBuildsOnly<T extends { items: string[] }>(units: T[]): T[] {
-  return units.some((u) => u.items.length > 0 && u.items.length < 3)
-    ? units.map((u) => (u.items.length > 0 && u.items.length < 3 ? { ...u, items: [] } : u))
-    : units;
+  const fixed = units.map((u) => {
+    const items = chosenItems(u.items);
+    if (items.length > 0 && !isFullBuild(items)) return { ...u, items: [] };
+    return items.length === u.items.length ? u : { ...u, items };
+  });
+  return fixed.some((u, i) => u !== units[i]) ? fixed : units;
 }

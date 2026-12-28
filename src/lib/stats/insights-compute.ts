@@ -6,7 +6,7 @@
  * SHRINK_K pseudo-games (so a lucky handful of games cannot top a list), and an entry needs
  * `minGames` boards before it is stored at all. Numbers shown to users stay raw.
  */
-import { augmentById, champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
+import { augmentById, champById } from '../../data/gameData';
 import type { StoredParticipantUnit } from '../db/schema';
 import {
   AUGMENT_STAGES,
@@ -19,6 +19,8 @@ import {
   type UnitItemInsight,
   type UnitPatchTrend,
 } from './insights-types';
+import { fullItemsOf } from './comp-day-details';
+import { slotsTaken } from '../three-slot-items';
 
 /** The slice of a parsed board the insights read (meta-engine's ParsedBoardRecord satisfies it). */
 export interface InsightBoard {
@@ -51,14 +53,9 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const top4Pct = (xs: number[]) => round1((xs.filter((p) => p <= 4).length / xs.length) * 100);
 
-/** Finished items on a unit (components never count, as in the engine's item stats). */
+/** Finished items a player put on a unit: no components, and Thief's Gloves alone, never their random items */
 function finishedItems(u: StoredParticipantUnit): string[] {
-  return (u.items ?? [])
-    .map((raw) => resolveCanonicalItemId(raw))
-    .filter((id) => {
-      const it = itemById.get(id);
-      return Boolean(it && it.category !== 'component');
-    });
+  return fullItemsOf(u.items ?? []);
 }
 
 interface Ranked<T> {
@@ -107,7 +104,7 @@ export function computeUnitItemInsights(
       if (u.isSummon || !champById.has(u.champId)) continue;
       const items = finishedItems(u).slice(0, 3);
       const prev = best.get(u.champId);
-      if (!prev || items.length > prev.items.length) best.set(u.champId, { items, stars: u.stars });
+      if (!prev || slotsTaken(items) > slotsTaken(prev.items)) best.set(u.champId, { items, stars: u.stars });
     }
     for (const [champId, { items, stars }] of best) {
       let acc = accs.get(champId);
@@ -115,7 +112,7 @@ export function computeUnitItemInsights(
         acc = { seen: [], stars: new Map(), items: new Map(), pairs: new Map(), builds: new Map() };
         accs.set(champId, acc);
       }
-      const seen: Seen = { place: b.placement, n: items.length };
+      const seen: Seen = { place: b.placement, n: slotsTaken(items) };
       acc.seen.push(seen);
       const st = acc.stars.get(stars) ?? [];
       st.push(b.placement);

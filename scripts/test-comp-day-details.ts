@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NodeSqliteAdapter } from '../src/lib/db/nodeSqlite';
 import { RANKED_TFT_QUEUE_ID, type DbStatement } from '../src/lib/db/adapter';
-import { DETAIL_SAMPLE_EVERY, detailTotalsQuery, foldNewMatchesIntoDetails, inDetailSample, KEEP_DAYS, readCompDetailTotals } from '../src/lib/stats/comp-day-details';
+import { boardDetailRows, DETAIL_SAMPLE_EVERY, detailTotalsQuery, foldNewMatchesIntoDetails, inDetailSample, KEEP_DAYS, readCompDetailTotals } from '../src/lib/stats/comp-day-details';
 import { globalDetailPool, pooledDetailFor } from '../src/lib/clustering/global-detail-pool';
 import type { MetaComp } from '../src/types/tft';
 import { detailBlocksFromTotals } from '../src/lib/clustering/comp-detail-blocks';
@@ -224,4 +224,30 @@ test('pool: a thin server comp borrows the stored GLOBAL comp by id or by one of
   assert.equal(pooledDetailFor(pool, 'nothing', ['cZ']), undefined);
   // holders always an array, like detailBlocksFromTotals
   assert.deepEqual(pooledDetailFor(pool, 'compB', [])?.itemDeltas[0].holders, []);
+});
+
+test("Thief's Gloves: their random items are neither stored nor read back from older rows (28/12/2026)", async () => {
+  const TG = 'TFT_Item_ThiefsGloves';
+  const [A, B] = FULL.filter((id) => id !== TG);
+  const rows = boardDetailRows([{ champId: CARRY, stars: 2, items: [TG, A, B] }]);
+  assert.deepEqual(rows.filter(([kind]) => kind === 'c'), [['c', CARRY, TG]]);
+
+  const db = new NodeSqliteAdapter(':memory:');
+  await db.ensureInitialized();
+  const today = Math.floor(NOW / DAY);
+  const add = (kind: string, unit: string, key: string, games: number) =>
+    db.execute(
+      'INSERT INTO comp_day_details (region, set_number, day, rank_level, cluster_id, kind, unit_id, item_key, games, place_sum) VALUES (?,?,?,?,?,?,?,?,?,?)',
+      ['VN2', 19, today, 3, 'cA', kind, unit, key, games, games * 4]
+    );
+  await add('b', '', '', 100);
+  await add('s', CARRY, '2', 100);
+  await add('c', CARRY, [A, B, TG].sort().join('+'), 12);
+  await add('c', CARRY, TG, 8);
+  await add('c', CARRY, [A, B].sort().join('+'), 5);
+  const t = (await readCompDetailTotals(db, 'VN2', 19, 0, 3, (id) => id, NOW)).get('cA')!;
+  assert.equal(t.held.get(CARRY)!.get(TG), 20);
+  assert.equal(t.held.get(CARRY)!.get(A), 5);
+  const blocks = detailBlocksFromTotals(t);
+  assert.deepEqual(blocks.bisDeltas[CARRY].map((x) => [x.items, x.games]), [[[TG], 20], [[A, B].sort(), 5]]);
 });

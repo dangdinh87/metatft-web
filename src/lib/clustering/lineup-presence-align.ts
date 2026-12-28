@@ -17,6 +17,7 @@ import { namedUnitIds } from './comp-named-carry';
 import { MAX_ITEM_HOLDERS } from './observed-lineup';
 import { pickOpenTabBoard, pickRealBoard, sameUnits, toBoard } from './real-board';
 import { dropStaleSeedIdentity } from './stale-seed-identity';
+import { isFullBuild } from '../three-slot-items';
 
 /** A unit on at least this share (%) of the comp's finished boards belongs on the main board */
 export const MUST_FIELD_SHARE = 50;
@@ -43,7 +44,7 @@ const JOIN_BUILD_SHARE = 0.1;
 
 /** Its most common full build when it really is one of the comp's item holders, else none */
 function usualItems(comp: MetaComp, champId: string): string[] {
-  const builds = (comp.bisDeltas?.[champId] ?? []).filter((b) => b.items.length === 3);
+  const builds = (comp.bisDeltas?.[champId] ?? []).filter((b) => isFullBuild(b.items));
   const games = builds.reduce((n, b) => n + b.games, 0);
   return builds.length > 0 && games >= Math.max(10, (comp.analysedBoards ?? 0) * JOIN_BUILD_SHARE) ? [...builds[0].items] : [];
 }

@@ -16,6 +16,7 @@ import {
   suggestCarryAltItems,
   suggestTankAltItems,
 } from './ItemBagOptimizer';
+import { isFullBuild } from '../../lib/three-slot-items';
 
 export type CompHolderRole = 'carry' | 'tank' | 'secondCarry' | 'secondTank';
 
@@ -58,13 +59,16 @@ const knownItems = (ids: string[]) => ids.map(resolveCanonicalItemId).filter((id
 function observedBuilds(comp: MetaComp, unit: BoardUnit): ItemComboStat[] {
   const sampled = hasObservedSample(comp) ? comp.bisDeltas?.[unit.champId] ?? [] : [];
   const ordered = [...sampled].sort(
-    (a, b) => Number(b.items.length >= 3) - Number(a.items.length >= 3) || b.games - a.games
+    (a, b) => Number(isFullBuild(b.items)) - Number(isFullBuild(a.items)) || b.games - a.games
   );
   const out: ItemComboStat[] = [];
   for (const entry of ordered) {
     if (entry.games < MIN_BUILD_GAMES) continue;
     const items = knownItems(entry.items);
     if (items.length === 0) continue;
+    // One icon for "most played" under a row that shows three items (Smeech, 4% of games on Thief's Gloves): the
+    // gloves are listed when they are what the lineup shows
+    if (items.length < 3 && isFullBuild(items) && !isFullBuild(unit.items.slice(0, 1))) continue;
     out.push({ ...entry, items });
     if (out.length >= BUILDS_PER_HOLDER) break;
   }

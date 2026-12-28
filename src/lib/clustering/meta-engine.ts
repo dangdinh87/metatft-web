@@ -12,6 +12,7 @@ import {
 import { boardCarryIds, getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
 import { tierFromAvgPlace } from '../stats/place-tier';
 import { buildObservedLineup, fullBuildsOnly, keepItemHolders, medianBoardSize, observedUnitItems, observedUnitStars, type ObservedUnitStats } from './observed-lineup';
+import { isFullBuild, topBuilds } from '../three-slot-items';
 import { observedPlaystyle, SLOW_ROLL_BY_COST } from './observed-playstyle';
 import { computeLobbySignals } from './lobby-signals';
 import { computeLevelBoards, dropForeignLevelLineups, type LevelBoardStat } from './level-boards';
@@ -111,7 +112,7 @@ import { applyReferenceBoards } from '../consensus/reference-board';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import { bracketForFloor, isBracketSet, parseRankSet } from '../rank-set';
 import { chooseReadWindow, readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
-import { readCompDetailTotals } from '../stats/comp-day-details';
+import { fullItemsOf, readCompDetailTotals } from '../stats/comp-day-details';
 import { detailBlocksFromTotals, DETAIL_MIN_BOARDS, type DetailBlocks } from './comp-detail-blocks';
 import { GLOBAL_POOL_MAX_AGE_MS, globalDetailPool, pooledDetailFor } from './global-detail-pool';
 import { alignLineupWithPresence } from './lineup-presence-align';
@@ -720,12 +721,7 @@ function computeClusterMetricsForBoards(
       hEntry.places.push(b.placement);
       rec.hexMap.set(hKey, hEntry);
 
-      const fullItems = u.items
-        .map((id) => resolveCanonicalItemId(id))
-        .filter((id) => {
-          const it = itemById.get(id);
-          return Boolean(it && it.category !== 'component');
-        });
+      const fullItems = fullItemsOf(u.items);
 
       for (const iid of fullItems) {
         seenBoardItems.add(iid);
@@ -734,7 +730,7 @@ function computeClusterMetricsForBoards(
         rec.singleItemsMap.set(iid, uIt);
       }
 
-      if (fullItems.length >= 2) {
+      if (fullItems.length >= 2 || isFullBuild(fullItems)) {
         const sortedCombo = [...fullItems].sort();
         const cKey = sortedCombo.join('+');
         const cEntry = rec.combosMap.get(cKey) ?? { items: sortedCombo, places: [] };
@@ -789,11 +785,10 @@ function computeClusterMetricsForBoards(
           placeDelta: round2(cAvg - avgPlace),
         };
       })
-      .sort((a, b) => b.games - a.games || a.avgPlace - b.avgPlace)
-      .slice(0, 4);
+      .sort((a, b) => b.games - a.games || a.avgPlace - b.avgPlace);
 
     if (comboList.length > 0) {
-      bisDeltas[champId] = comboList;
+      bisDeltas[champId] = topBuilds(comboList, 4);
     }
   }
 
@@ -833,7 +828,7 @@ function computeClusterMetricsForBoards(
       3: rec.starsMap.get(3)?.length ?? 0,
     },
     items: new Map([...rec.singleItemsMap.entries()].map(([iid, pl]) => [iid, pl.length])),
-    builds: new Map([...rec.combosMap.entries()].filter(([, c]) => c.items.length === 3).map(([k, c]) => [k, c.places.length])),
+    builds: new Map([...rec.combosMap.entries()].filter(([, c]) => isFullBuild(c.items)).map(([k, c]) => [k, c.places.length])),
     itemized: [...rec.combosMap.values()].reduce((a, c) => a + c.places.length, 0),
     hexes: [...rec.hexMap.values()].sort((a, b) => b.places.length - a.places.length).map(({ row, col }) => ({ row, col })),
   });
@@ -851,7 +846,7 @@ function computeClusterMetricsForBoards(
     } else {
       // Thin sample: the template as written, but never a 1–2 item partial (Beach Pop Graves Aurora with a lone
       // Rapid Firecannon, 18/12/2026) — a full build or none, like observed lineups
-      representativeUnits = templateUnits.map((u) => (u.items.length > 0 && u.items.length < 3 ? { ...u, items: [] } : u));
+      representativeUnits = fullBuildsOnly(templateUnits);
     }
   } else {
     const usedCells = new Set<string>();

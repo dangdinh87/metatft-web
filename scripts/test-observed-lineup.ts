@@ -8,6 +8,7 @@ import {
   observedUnitStars,
   type ObservedUnitStats,
 } from '../src/lib/clustering/observed-lineup';
+import { topBuilds } from '../src/lib/three-slot-items';
 
 const st = (count: number, items: Record<string, number> = {}, stars: ObservedUnitStats['stars'] = { 2: count }, hexes = [{ row: 3, col: 3 }]): ObservedUnitStats => ({
   count,
@@ -212,4 +213,32 @@ test('a swappable unit that holds items keeps its full build beyond the 4 holder
   assert.deepEqual(items.Smeech, ['Sterak', 'BT', 'Titan']);
   assert.deepEqual(items.Braum, []);
   assert.deepEqual(out.filter((u) => u.items.length === 3).map((u) => u.champId).sort(), ['Jinx', 'Mel', 'Shyvana', 'Smeech', 'Yuumi']);
+});
+
+const GLOVES = 'TFT_Item_ThiefsGloves';
+
+test("Thief's Gloves show alone when they are the unit's most held item, never with the random items they hand out", () => {
+  const locke = { ...st(600, { [GLOVES]: 140, JG: 90, Unstable: 80, Guardian: 60 }), itemized: 260, builds: new Map([[GLOVES, 140], ['Guardian+JG+Unstable', 28]]) };
+  assert.deepEqual(observedUnitItems(locke), [GLOVES]);
+  // A carry's core items win over a sizeable gloves minority, though each exact build is rarer than the gloves
+  const carry = { ...st(600, { [GLOVES]: 80, JG: 300, Shojin: 280, Rageblade: 120 }), itemized: 560, builds: new Map([[GLOVES, 80], ['JG+Rageblade+Shojin', 70]]) };
+  assert.deepEqual(observedUnitItems(carry), ['JG', 'Shojin', 'Rageblade']);
+});
+
+test("Thief's Gloves show when no real item or build stands out (Heartsteel Aphelios' Yone)", () => {
+  const yone = { ...st(2000, { BT: 380, [GLOVES]: 356, GA: 300 }), itemized: 1600, builds: new Map([[GLOVES, 356], ['BT+GA+Sterak', 24]]) };
+  assert.deepEqual(observedUnitItems(yone), [GLOVES]);
+  assert.deepEqual(observedUnitItems({ ...yone, items: new Map([['BT', 380], [GLOVES, 40]]) }), []);
+});
+
+test("Thief's Gloves count as a full build for the holder cap and the final guard", () => {
+  const stats = new Map([['Locke', { ...st(100, { [GLOVES]: 60 }), itemized: 60, builds: new Map([[GLOVES, 60]]) }]]);
+  const out = buildObservedLineup([{ champId: 'Locke', row: 3, col: 0, stars: 2 as const, items: [] }], stats, 100, 1);
+  assert.deepEqual(out[0].items, [GLOVES]);
+  assert.deepEqual(fullBuildsOnly([{ items: [GLOVES] }, { items: [GLOVES, 'A', 'B'] }, { items: ['A'] }]).map((u) => u.items), [[GLOVES], [GLOVES], []]);
+});
+
+test("a unit's stored builds keep four real ones next to Thief's Gloves", () => {
+  const rows = [['A'], ['B'], [GLOVES], ['C'], ['D'], ['E']].map((items) => ({ items }));
+  assert.deepEqual(topBuilds(rows, 4).map((r) => r.items[0]), ['A', 'B', GLOVES, 'C', 'D']);
 });

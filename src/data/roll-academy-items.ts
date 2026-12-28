@@ -1,3 +1,4 @@
+import { THREE_SLOT_ITEM_IDS } from '../lib/three-slot-items';
 import type { AcademyItemDefinition, AcademyRules } from '../lib/roll-academy/types';
 import reviewedArt from './roll-academy-item-art.json';
 import { loadedSetBundle } from './set-datasets';
@@ -7,7 +8,7 @@ export const GOLDEN_REMOVER = 'DA_Consumable_GoldenItemRemover';
 export const REFORGER = 'DA_Reforger';
 export const CATALOG_VERSION = reviewedArt.containerVersion;
 
-const threeSlotItems = new Set(['TFT_Item_ThiefsGloves', 'DA_ThiefsGlovesRadiant']);
+const threeSlotItems = THREE_SLOT_ITEM_IDS;
 const dangerousScroll = 'DA_Heavenscale19_DangerousItem';
 const specialItems = new Set([
   'TFT_Item_ForceOfNature', 'TFT_Item_TacticiansRing', 'TFT_Item_TacticiansScepter', 'DA_RadiantLuckyItemChest',

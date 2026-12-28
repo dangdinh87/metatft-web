@@ -34,6 +34,7 @@
  *
  * Owner-curated comps and today's S+ picks are never touched.
  */
+import { slotsTaken } from '../three-slot-items';
 import type { MetaComp, TierRank } from '../../types/tft';
 import { rankCarries } from '../clustering/comp-real-carry';
 import { namedCarryId } from '../clustering/comp-named-carry';
@@ -212,7 +213,7 @@ export const SAME_LINEUP_MIN_COSINE = 0.7;
 export const SAME_LINEUP_SURE_COSINE = 0.75;
 
 /**
- * Same main carry and the same item holders (units with ≥ 2 items) is one comp even when the itemless
+ * Same main carry and the same item holders (units with ≥ 2 items, or Thief's Gloves) is one comp even when the itemless
  * frontline differs: the two "Cổ Phong Xayah" rows (VN2 15/12/2026) shared Xayah, Ngộ Không, Janna and
  * Lee Sin with their items and differed only in Leona/K'Sante vs Galio/Illaoi tanks (cosine 0.56), so the
  * Galio one was listed as "Cổ Phong Xayah Galio", named after a tank with no items (owner: "thấy giống thì
@@ -234,7 +235,7 @@ export const SAME_CORE_MIN_SHARED = 3;
 export const SAME_CORE_MIN_JACCARD = 0.75;
 
 export function itemHolders(c: Pick<MetaComp, 'units'>): Set<string> {
-  return new Set((c.units ?? []).filter((u) => (u.items?.length ?? 0) >= 2).map((u) => u.champId));
+  return new Set((c.units ?? []).filter((u) => slotsTaken(u.items ?? []) >= 2).map((u) => u.champId));
 }
 
 export function sameCoreHolders(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {

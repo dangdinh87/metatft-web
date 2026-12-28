@@ -10,6 +10,7 @@ import type { CompDetailTotals } from '../stats/comp-day-details';
 import type { EmblemUse, ItemComboStat, ItemHolder, UnitStarStat } from '../../types/tft';
 import { emblemUseFromTotals } from './emblem-use';
 import { itemHolders } from './item-holders';
+import { isFullBuild, topBuilds } from '../three-slot-items';
 
 /** Below this many boards on its own server, a comp borrows the pooled (GLOBAL) details */
 export const DETAIL_MIN_BOARDS = 150;
@@ -61,16 +62,15 @@ export function detailBlocksFromTotals(t: CompDetailTotals): DetailBlocks {
       .filter((x): x is UnitStarStat => Boolean(x));
     if (stars.length > 0) starRates[unit] = stars;
 
-    // Builds of 2+ items, as before (single items are stored for the holder / item reads only)
+    // Builds of 2+ items, or Thief's Gloves alone (single items are stored for the holder / item reads only)
     const combos = [...(t.combos.get(unit) ?? new Map<string, [number, number]>()).entries()]
-      .filter(([key]) => key.includes('+'))
+      .filter(([key]) => key.includes('+') || isFullBuild([key]))
       .map(([key, [g, p]]) => {
         const cAvg = round2(p / g);
         return { items: key.split('+'), games: g, avgPlace: cAvg, placeDelta: round2(cAvg - avgPlace) };
       })
-      .sort((a, b) => b.games - a.games || a.avgPlace - b.avgPlace)
-      .slice(0, 4);
-    if (combos.length > 0) bisDeltas[unit] = combos;
+      .sort((a, b) => b.games - a.games || a.avgPlace - b.avgPlace);
+    if (combos.length > 0) bisDeltas[unit] = topBuilds(combos, 4);
   }
 
   const allItems = [...t.items.entries()]

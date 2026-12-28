@@ -14,6 +14,7 @@
 import { itemById, resolveCanonicalItemId } from '../../data/gameData';
 import type { ArtifactUse } from '../../types/tft';
 import { HOLDER_MAX, HOLDER_MIN_GAMES, HOLDER_MIN_SHARE } from './item-holders';
+import { chosenItems } from '../three-slot-items';
 
 /** Fewest boards of the comp in the sample, and of those carrying the artifact */
 const MIN_COMP_BOARDS = 100;
@@ -40,8 +41,7 @@ export function artifactUseByComp(boards: readonly ArtifactBoard[]): Map<string,
     const onBoard = new Set<string>();
     for (const u of b.units) {
       if (u.isSummon) continue;
-      for (const raw of u.items) {
-        const id = resolveCanonicalItemId(raw);
+      for (const id of chosenItems(u.items.map(resolveCanonicalItemId))) {
         if (itemById.get(id)?.category !== 'artifact') continue;
         const first = !onBoard.has(id);
         onBoard.add(id);
