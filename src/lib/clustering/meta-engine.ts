@@ -125,6 +125,7 @@ import { applyTierMoves } from '../stats/tier-history';
 import { itemHolders } from './item-holders';
 import { artifactUseByComp } from './artifact-use';
 import { emblemUseFromBoards } from './emblem-use';
+import { withAugmentPicks } from '../augment-comps';
 import { keepLoneUnitsApart } from '../lone-unit-positioning';
 import {
   computeDerivedTags,
@@ -1785,7 +1786,8 @@ export async function getClusteredMetaComps(
   if (!customLevels && parseRankBracket(opts?.tier) === DEFAULT_RANK_BRACKET) {
     comps = await applyTierMoves(db, options?.region || 'VN2', comps);
   }
-  return { ...res, comps };
+  // Hand-kept augment picks, laid over at read time: a new pick shows without a rebuild (src/lib/augment-comps.ts)
+  return { ...res, comps: comps.map((c) => ({ ...c, bestAugments: withAugmentPicks(c) })) };
 }
 
 /**

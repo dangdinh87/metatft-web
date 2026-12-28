@@ -23,7 +23,10 @@ import { fetchAugmentStages } from '../../lib/stats/insights-client';
 import { augmentOwner } from './comp-guide-sections';
 import type { AugmentStageInsight } from '../../lib/stats/insights-types';
 import { UNIQUE_AUGMENTS } from '../database/unique-entities';
+import { augmentPickReason } from '../../lib/augment-comps';
+import { augmentPickText } from './augment-pick-text';
 import { ChampPortrait } from '../common/ChampPortrait';
+import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { EntityLink } from '../common/EntityLink';
 import { ArrowLeftIcon } from '../common/ui-icons';
 import { HexCrestLogo } from '../common/TftIcons';
@@ -194,7 +197,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
   onBack,
   onOpenInBuilder,
 }) => {
-  const { lang, t, locName, locDesc } = useLanguage();
+  const { lang, locale, t, locName, locDesc } = useLanguage();
 
   const aug = useMemo<Augment | undefined>(() => {
     return (
@@ -520,6 +523,8 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
               {bestCompsForAugment.map(({ comp, reason, traitCount }) => {
                 const compTitle = locName(comp);
                 const compSub = en ? comp.subtitleEn || comp.subtitle : comp.subtitle;
+                const picked = reason === 'pick' ? augmentPickReason(aug.apiName, comp) : undefined;
+                const why = picked && augmentPickText(picked, locName, locale);
                 return (
                   <li key={comp.id} className="rounded-[8px] bg-[#111318] p-3">
                     <div className="flex items-start justify-between gap-2">
@@ -529,8 +534,8 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                           <span className="block truncate text-[13px] font-semibold text-[#F3F4F6] group-hover:underline">
                             {compTitle}
                           </span>
-                          <span className="block truncate text-[12px] text-[#8B919C]">
-                            {reason === 'pick'
+                          <span className={`block text-[12px] ${why ? 'mt-0.5 leading-snug text-[#C9CDD4]' : 'truncate text-[#8B919C]'}`}>
+                            {why ? why : reason === 'pick'
                               ? tx('Guide pick', 'Theo hướng dẫn')
                               : reason === 'trait' && linkedTrait
                                 ? tx('Runs {n} {name}', 'Đang có {n} {name}', { n: traitCount ?? 0, name: locName(linkedTrait) })
@@ -551,7 +556,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="mt-2 gap-2 sm:flex sm:items-end sm:justify-between">
+                    <div className="mt-2">
                     <div className="flex min-w-0 items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
                       {comp.units.map((u) => (
                         <div
@@ -563,7 +568,8 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                         </div>
                       ))}
                     </div>
-                    <div className="mt-2 flex shrink-0 items-center justify-end gap-1.5 sm:mt-0">
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <CopyTeamCodeButton units={comp.units} place="augment" compId={comp.id} showIcon={false} className={GHOST_BTN_SM} />
                       <EntityLink kind="comp" id={comp.id} className={GHOST_BTN_SM}>
                         {tx('Comp guide', 'Chi tiết đội hình')}
                       </EntityLink>

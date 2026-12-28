@@ -1,0 +1,95 @@
+{
+  "DA_Staffsmith": [
+    {"comp": "s19-pentakill19-demonvision19-kayle19", "why": "builds", "units": ["DA_Kayle19"], "items": ["TFT_Item_JeweledGauntlet", "TFT_Item_GuinsoosRageblade"], "from": "TFT_Item_NeedlesslyLargeRod"},
+    {"comp": "s19-encore19-heartsteel19-ezreal19", "why": "builds", "units": ["DA_Ahri19", "DA_Yuumi19"], "items": ["TFT_Item_JeweledGauntlet"], "from": "TFT_Item_NeedlesslyLargeRod"},
+    {"comp": "s19-prodigy19-malzahar19-braum19", "why": "builds", "units": ["DA_Malzahar19"], "items": ["TFT_Item_JeweledGauntlet", "TFT_Item_RabadonsDeathcap"], "from": "TFT_Item_NeedlesslyLargeRod"}
+  ],
+  "DA_Swordsmith": [
+    {"comp": "s19-virtuosos19-jhin19-vladimir19", "why": "builds", "units": ["DA_Jhin19"], "items": ["TFT_Item_InfinityEdge", "TFT_Item_Deathblade"], "from": "TFT_Item_BFSword"},
+    {"comp": "s19-truedamage19-yasuo19-akali-truedamage19", "why": "builds", "units": ["DA_Senna19"], "items": ["TFT_Item_SpearOfShojin", "TFT_Item_InfinityEdge"], "from": "TFT_Item_BFSword"},
+    {"comp": "s19-mosher19-viego19", "why": "builds", "units": ["DA_Viego19"], "items": ["TFT_Item_InfinityEdge", "TFT_Item_GuardianAngel"], "from": "TFT_Item_BFSword"}
+  ],
+  "DA_AllThatShimmers": [
+    {"comp": "s19-renegade19-juggernaut19-graves19", "why": "stars", "units": ["DA_Qiyana19", "DA_Gragas19", "DA_Evelynn19"]},
+    {"comp": "s19-illbeats19-demonvision19-draven19", "why": "stars", "units": ["DA_Draven19", "DA_Kaisa19", "DA_Braum19"]},
+    {"comp": "s19-ionicspark19-jazz19-jinx19", "why": "level8", "units": ["DA_Jinx19", "DA_Yuumi19", "DA_Mel19", "DA_Shyvana19"]}
+  ],
+  "DA_SwordOverflow": [
+    {"comp": "s19-virtuosos19-jhin19-vladimir19", "why": "builds", "units": ["DA_Jhin19"], "items": ["TFT_Item_InfinityEdge", "TFT_Item_Deathblade"], "from": "TFT_Item_BFSword"},
+    {"comp": "s19-illbeats19-demonvision19-draven19", "why": "builds", "units": ["DA_Draven19"], "items": ["TFT_Item_InfinityEdge", "TFT_Item_SpearOfShojin"], "from": "TFT_Item_BFSword"},
+    {"comp": "s19-heavenscale19-xayah19-leona19", "why": "builds", "units": ["DA_Xayah19"], "items": ["TFT_Item_InfinityEdge", "TFT_Item_SpearOfShojin"], "from": "TFT_Item_BFSword"}
+  ],
+  "DA_BodyguardTraining": [
+    {"comp": "s19-juggernaut19-oceansong19-graves19", "why": "front", "units": ["DA_Zac19", "DA_Yorick19"], "carry": "DA_Vayne19"},
+    {"comp": "s19-heartsteel19-aphelios19", "why": "front", "units": ["DA_KSante19", "DA_Leona19"], "carry": "DA_Aphelios19"},
+    {"comp": "s19-pentakill19-kayle19", "why": "front", "units": ["DA_Yorick19", "DA_Garen19"], "carry": "DA_Mordekaiser19"}
+  ],
+  "DA_CyberneticUplink_Gold": [
+    {"comp": "s19-oceansong19-zac19-syndra19", "why": "builds", "units": ["DA_Lulu19"], "items": ["TFT_Item_SpearOfShojin", "TFT_Item_ArchangelsStaff", "TFT_Item_BlueBuff"], "from": "TFT_Item_TearOfTheGoddess"},
+    {"comp": "s19-encore19-heartsteel19-ezreal19", "why": "builds", "units": ["DA_Ahri19"], "items": ["TFT_Item_SpearOfShojin"], "from": "TFT_Item_TearOfTheGoddess"},
+    {"comp": "live-alistar19_uniquetrait-alistar", "why": "builds", "units": ["DA_Aurora19"], "items": ["TFT_Item_SpearOfShojin"], "from": "TFT_Item_TearOfTheGoddess"}
+  ],
+  "DA_SoloPlate": [
+    {"comp": "s19-renegade19-juggernaut19-graves19", "why": "alone", "units": ["DA_Gragas19"], "items": ["TFT_Item_GargoyleStoneplate"]},
+    {"comp": "s19-illbeats19-demonvision19-draven19", "why": "alone", "units": ["DA_Braum19"], "items": ["TFT_Item_GargoyleStoneplate"]},
+    {"comp": "s19-prodigy19-malzahar19-braum19", "why": "alone", "units": ["DA_Amumu19"], "items": ["TFT_Item_GargoyleStoneplate"]}
+  ],
+  "DA_FocusedFire": [
+    {"comp": "s19-illbeats19-demonvision19-draven19", "why": "attack", "units": ["DA_Draven19"]},
+    {"comp": "s19-juggernaut19-oceansong19-graves19", "why": "attack", "units": ["DA_Vayne19", "DA_Graves19"]},
+    {"comp": "s19-virtuosos19-jhin19-vladimir19", "why": "attack", "units": ["DA_Jhin19"]}
+  ],
+  "DA_CommerceCore": [
+    {"comp": "s19-encore19-heartsteel19-ezreal19", "why": "fourCosts", "units": ["DA_Ahri19", "DA_Yuumi19", "DA_Leona19", "DA_Garen19"]},
+    {"comp": "live-alistar19_uniquetrait-alistar", "why": "fourCosts", "units": ["DA_Aurora19", "DA_Locke19", "DA_Alistar19", "DA_Mel19"]},
+    {"comp": "s19-ionicspark19-jazz19-jinx19", "why": "fourCosts", "units": ["DA_Jinx19", "DA_Yuumi19", "DA_Mel19", "DA_Shyvana19"]}
+  ],
+  "DA_GlassCannon_Gold": [
+    {"comp": "s19-encore19-heartsteel19-ezreal19", "why": "back", "units": ["DA_Ahri19", "DA_Yuumi19"]},
+    {"comp": "live-alistar19_uniquetrait-alistar", "why": "back", "units": ["DA_Aurora19", "DA_Bard19", "DA_Mel19"]},
+    {"comp": "s19-truedamage19-yasuo19-akali-truedamage19", "why": "back", "units": ["DA_Senna19", "DA_Xayah19"]}
+  ],
+  "DA_EpicRolldown": [
+    {"comp": "s19-virtuosos19-jhin19-vladimir19", "why": "roll8", "units": ["DA_Jhin19", "DA_Thresh19", "DA_Mel19"]},
+    {"comp": "s19-ionicspark19-jazz19-jinx19", "why": "roll8", "units": ["DA_Jinx19", "DA_Yuumi19", "DA_Mel19", "DA_Shyvana19"]},
+    {"comp": "s19-heavenscale19-xayah19-leona19", "why": "roll8", "units": ["DA_Xayah19", "DA_Wukong19", "DA_Leona19", "DA_Alune19"]}
+  ],
+  "DA_Ascension": [
+    {"comp": "s19-pentakill19-demonvision19-kayle19", "why": "long", "units": ["DA_Kayle19"], "items": ["TFT_Item_GuinsoosRageblade"]},
+    {"comp": "s19-juggernaut19-oceansong19-graves19", "why": "long", "units": ["DA_Vayne19"], "items": ["TFT_Item_GuinsoosRageblade"]}
+  ],
+  "DA_WandOverflow": [
+    {"comp": "s19-prodigy19-malzahar19-braum19", "why": "builds", "units": ["DA_Malzahar19"], "items": ["TFT_Item_JeweledGauntlet", "TFT_Item_RabadonsDeathcap"], "from": "TFT_Item_NeedlesslyLargeRod"},
+    {"comp": "s19-encore19-heartsteel19-ezreal19", "why": "builds", "units": ["DA_Yuumi19"], "items": ["TFT_Item_JeweledGauntlet", "TFT_Item_Morellonomicon"], "from": "TFT_Item_NeedlesslyLargeRod"},
+    {"comp": "live-alistar19_uniquetrait-alistar", "why": "builds", "units": ["DA_Aurora19"], "items": ["TFT_Item_JeweledGauntlet"], "from": "TFT_Item_NeedlesslyLargeRod"}
+  ],
+  "DA_CarveAPath": [
+    {"comp": "s19-oceansong19-zac19-syndra19", "why": "builds", "units": ["DA_Ashe19"], "items": ["TFT_Item_InfinityEdge", "TFT_Item_Deathblade"], "from": "TFT_Item_BFSword"},
+    {"comp": "s19-truedamage19-yasuo19-akali-truedamage19", "why": "builds", "units": ["DA_Senna19"], "items": ["TFT_Item_SpearOfShojin", "TFT_Item_InfinityEdge"], "from": "TFT_Item_BFSword"},
+    {"comp": "s19-swiftstriker19-jazz19-zeri19", "why": "builds", "units": ["DA_Zeri19"], "items": ["TFT_Item_InfinityEdge", "TFT_Item_SpearOfShojin"], "from": "TFT_Item_BFSword"}
+  ],
+  "DA_HeroicGrabBagPlusPlus": [
+    {"comp": "s19-truedamage19-yasuo19-akali-truedamage19", "why": "copies", "units": ["DA_Senna19", "DA_Amumu19"]},
+    {"comp": "s19-prodigy19-malzahar19-braum19", "why": "copies", "units": ["DA_Malzahar19", "DA_Amumu19"]}
+  ],
+  "DA_LegionOfThrees": [
+    {"comp": "s19-illbeats19-demonvision19-draven19", "why": "threeCosts", "units": ["DA_Draven19", "DA_Kaisa19", "DA_Braum19", "DA_Swain19"]},
+    {"comp": "s19-truedamage19-yasuo19-akali-truedamage19", "why": "threeCosts", "units": ["DA_Senna19", "DA_Ekko19", "DA_Amumu19"]}
+  ],
+  "DA_BuriedTreasuresIII": [
+    {"comp": "s19-ionicspark19-jinx19-aurora19", "why": "needItems", "units": ["DA_Jinx19", "DA_Gwen19", "DA_MissFortune19", "DA_Shyvana19"]},
+    {"comp": "s19-juggernaut19-oceansong19-graves19", "why": "needItems", "units": ["DA_Vayne19", "DA_Graves19", "DA_Zac19", "DA_Pyke19"]},
+    {"comp": "live-alistar19_uniquetrait-alistar", "why": "needItems", "units": ["DA_Aurora19", "DA_Bard19", "DA_Locke19"]}
+  ],
+  "DA_BoxingLessons": [
+    {"comp": "s19-bodyguard19-jax19", "why": "frontRows", "units": ["DA_Nasus19", "DA_KSante19", "DA_Kennen19", "DA_Lillia19", "DA_Jax19"]},
+    {"comp": "s19-juggernaut19-oceansong19-graves19", "why": "frontRows", "units": ["DA_Zac19", "DA_Yorick19", "DA_Olaf19", "DA_Taric19"]}
+  ],
+  "DA_SpeedyDoubleKill": [
+    {"comp": "s19-pentakill19-demonvision19-kayle19", "why": "holds", "units": ["DA_Kayle19"], "items": ["TFT_Item_GuinsoosRageblade"]},
+    {"comp": "s19-pentakill19-kayle19", "why": "holds", "units": ["DA_Mordekaiser19"], "items": ["TFT_Item_GuinsoosRageblade"]}
+  ],
+  "DA_Pentakill19_GatheringStorm": [
+    {"comp": "s19-pentakill19-kayle19", "why": "fits", "units": ["DA_Olaf19", "DA_Karthus19"]}
+  ]
+}

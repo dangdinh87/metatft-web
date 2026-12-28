@@ -4,6 +4,7 @@
  */
 import React, { useMemo } from 'react';
 import { augmentById, champById, tftData } from '../../data/gameData';
+import { withoutRepeatedVersions } from '../../lib/augment-comps';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import {
@@ -210,7 +211,7 @@ export const CompAugmentList: React.FC<{
   const list = useMemo(() => {
     const hero = compHeroAugment(comp.units);
     return augmentsForComp(
-      comp.bestAugments,
+      withoutRepeatedVersions(comp.bestAugments),
       tftData.augments.map((a) => a.apiName),
       activeTraitIds,
       new Set(hero ? [hero.champId] : []),
