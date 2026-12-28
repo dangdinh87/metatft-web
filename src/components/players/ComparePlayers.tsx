@@ -261,18 +261,6 @@ export const ComparePlayers: React.FC<ComparePlayersProps> = ({
               </div>
             ))}
           </Row>
-          <Row label={tx('Most played comps', 'Đội hình hay dùng')}>
-            {sides.map((s) => (
-              <ul key={s.riotId} className="space-y-1 min-w-0">
-                {s.topComps.map((c) => (
-                  <li key={c.name} className="flex items-baseline justify-between gap-2 text-[12px] min-w-0">
-                    <span className="truncate text-[#D1D5DB]">{c.name}</span>
-                    <span className="font-mono-num text-[#9CA3AF] shrink-0">{c.avgPlace.toFixed(2)}</span>
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </Row>
           <Row label={tx('Most played units', 'Tướng hay dùng')}>
             {sides.map((s) => (
               <div key={s.riotId} className="flex flex-wrap gap-2">

@@ -11,13 +11,6 @@ export interface ProfileGame {
   units: BoardUnit[];
 }
 
-export interface CompAgg {
-  name: string;
-  games: number;
-  avgPlace: number;
-  top4Pct: number;
-}
-
 export interface ChampAgg {
   champId: string;
   games: number;
@@ -50,12 +43,9 @@ export interface ProfileFacts {
   avgGoldLeft: number | null;
   avgDurationSec: number | null;
   distinctComps: number;
-  comps: CompAgg[];
   champs: ChampAgg[];
   items: ItemAgg[];
   traits: TraitAgg[];
-  best: CompAgg | null;
-  worst: CompAgg | null;
 }
 
 const pct = (n: number, of: number) => Math.round((n / of) * 100);
@@ -73,18 +63,11 @@ export function formatDuration(sec: number | null): string {
 }
 
 export function buildProfileFacts(games: ProfileGame[]): ProfileFacts {
-  const compMap = new Map<string, { games: number; sum: number; top4: number }>();
   const champMap = new Map<string, { games: number; sum: number; top4: number; items: Map<string, number> }>();
   const itemMap = new Map<string, { games: number; sum: number; top4: number; holders: Map<string, number> }>();
   const traitMap = new Map<string, { sample: ActiveTrait; games: number; sum: number; top4: number }>();
 
   for (const { match: m, units } of games) {
-    const comp = compMap.get(m.compName) ?? { games: 0, sum: 0, top4: 0 };
-    comp.games += 1;
-    comp.sum += m.placement;
-    comp.top4 += m.placement <= 4 ? 1 : 0;
-    compMap.set(m.compName, comp);
-
     for (const champId of new Set(units.map((u) => u.champId))) {
       const c = champMap.get(champId) ?? { games: 0, sum: 0, top4: 0, items: new Map<string, number>() };
       c.games += 1;
@@ -117,10 +100,6 @@ export function buildProfileFacts(games: ProfileGame[]): ProfileFacts {
     }
   }
 
-  const comps: CompAgg[] = [...compMap.entries()]
-    .map(([name, c]) => ({ name, games: c.games, avgPlace: c.sum / c.games, top4Pct: pct(c.top4, c.games) }))
-    .sort((a, b) => b.games - a.games || a.avgPlace - b.avgPlace);
-
   const champs: ChampAgg[] = [...champMap.entries()]
     .map(([champId, c]) => ({
       champId,
@@ -145,14 +124,6 @@ export function buildProfileFacts(games: ProfileGame[]): ProfileFacts {
     }))
     .sort((a, b) => b.games - a.games || a.avgPlace - b.avgPlace);
 
-  // Best / weakest only among comps played at least twice: one game says nothing. "Best" has to beat the middle of the
-  // lobby (4.5), and "weakest" needs another comp to be weaker than
-  const repeat = comps.filter((c) => c.games >= 2);
-  const bestCand = [...repeat].sort((a, b) => a.avgPlace - b.avgPlace || b.games - a.games)[0] ?? null;
-  const best = bestCand && bestCand.avgPlace < 4.5 ? bestCand : null;
-  const worstCand = [...repeat].sort((a, b) => b.avgPlace - a.avgPlace || b.games - a.games)[0] ?? null;
-  const worst = repeat.length > 1 && worstCand && worstCand !== best && worstCand.avgPlace > 4 ? worstCand : null;
-
   const ms = games.map((g) => g.match);
   const durations = ms.map((m) => durationToSec(m.duration)).filter((x): x is number => x !== null);
   return {
@@ -161,13 +132,10 @@ export function buildProfileFacts(games: ProfileGame[]): ProfileFacts {
     level9Pct: ms.length ? Math.round((ms.filter((m) => m.level >= 9).length / ms.length) * 100) : null,
     avgGoldLeft: mean(ms.map((m) => m.goldLeft ?? 0)),
     avgDurationSec: mean(durations),
-    distinctComps: compMap.size,
-    comps,
+    distinctComps: new Set(games.map((g) => g.match.compName)).size,
     champs,
     items,
     traits,
-    best,
-    worst,
   };
 }
 

@@ -67,16 +67,6 @@ test('items: finished ones only, a doubled item is one game, its usual holder is
   assert.equal(items.some((i) => i.itemId === component.apiName), false);
 });
 
-test('"strongest" beats the middle of the lobby; "weakest" needs a second comp to compare with', () => {
-  const played = (rows: Array<[string, number[]]>) =>
-    buildProfileFacts(rows.flatMap(([name, list]) => list.map((place) => game(place, name, []))));
-  const names = (rows: Array<[string, number[]]>) => [played(rows).best?.name ?? null, played(rows).worst?.name ?? null];
-  assert.deepEqual(names([['A', [1, 2]], ['B', [6, 7]]]), ['A', 'B']);
-  assert.deepEqual(names([['A', [4, 5]]]), [null, null], 'one comp at 4.5 is neither');
-  assert.deepEqual(names([['A', [1, 2]], ['B', [8]]]), ['A', null], 'a comp played once says nothing');
-  assert.deepEqual(names([['A', [5, 6]], ['B', [7, 8]]]), [null, 'B']);
-});
-
 test('the summary counts the games it is given', () => {
   assert.deepEqual(summarizeGames(games.slice(0, 3)), { games: 3, avgPlace: 10 / 3, top4: 2 });
   assert.equal(summarizeGames([]), null);

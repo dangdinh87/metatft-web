@@ -82,7 +82,6 @@ export const ProfileView: React.FC<Props> = ({ profile, helpers, leaks, note, on
     return week.length >= 3 ? Math.round(last.score - week[0].score) : null;
   }, [history]);
 
-  const compLabel = (raw: string) => helpers.compName(raw, games.find((g) => g.match.compName === raw)?.units ?? []);
   const pickName = (p: MatchPick): string => {
     if (p.kind === 'unit') return locName(champById.get(p.id)) || p.id;
     if (p.kind === 'item') return locName(itemById.get(p.id)) || p.id;
@@ -127,7 +126,6 @@ export const ProfileView: React.FC<Props> = ({ profile, helpers, leaks, note, on
               recent={recent}
               facts={facts}
               leaks={leaks}
-              compLabel={compLabel}
               pick={pick}
               onPick={choosePick}
               chart={

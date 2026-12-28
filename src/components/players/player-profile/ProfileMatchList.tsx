@@ -19,7 +19,6 @@ import { PLACE_BG, PlaceChip } from './place-chip';
 export interface MatchListHelpers {
   normalizeUnits: (units: BoardUnit[]) => BoardUnit[];
   matchSetNumber: (m: MatchParticipant) => number;
-  compName: (raw: string, units: BoardUnit[]) => string;
   timeAgo: (raw: string) => string;
   handle: (riotId: string) => string;
   setKnown: (set: number) => boolean;
@@ -107,7 +106,6 @@ export const ProfileMatchList: React.FC<Props> = ({ games, region, ownerRiotId, 
     const open = openId === id;
     const top4 = m.placement <= 4;
     const color = top4 ? PLACE_BG[m.placement] : '#6B7280';
-    const name = otherSet ? tx('Set {set} game', 'Trận Mùa {set}', { set }) : helpers.compName(m.compName, units);
     const round = roundLabel(m.lastRound);
     const boardGold = calculateBoardGoldCost(units);
     const onRowClick = (e: React.MouseEvent) => {
@@ -135,7 +133,11 @@ export const ProfileMatchList: React.FC<Props> = ({ games, region, ownerRiotId, 
 
               <div className="flex min-w-0 flex-1 flex-col gap-2 py-2.5 pl-2 pr-2 md:flex-row md:items-center md:gap-4 md:pl-2.5">
                 <div className="min-w-0 max-md:pr-[72px] md:w-[168px] md:shrink-0">
-                  <h4 className="line-clamp-2 text-[14px] font-bold leading-snug text-[#F3F4F6]">{name}</h4>
+                  {/* No comp name: metatft.com and lolchess give none in a match history either, the board says it (owner 28/12/2026) */}
+                  <h4 className="text-[13px] font-semibold leading-snug text-[#F3F4F6]">
+                    {otherSet && `${tx('Set {set} game', 'Trận Mùa {set}', { set })} · `}
+                    {helpers.timeAgo(m.timeAgo)}
+                  </h4>
                   <p className="mt-1 flex flex-wrap gap-x-2 text-[12px] leading-[18px] text-[#9CA3AF] font-mono-num md:flex-col">
                     <span className="flex gap-x-2">
                       <span>
@@ -152,7 +154,6 @@ export const ProfileMatchList: React.FC<Props> = ({ games, region, ownerRiotId, 
                       </span>
                     </span>
                     <span className="flex gap-x-2 whitespace-nowrap text-[#848B98]">
-                      <span>{helpers.timeAgo(m.timeAgo)}</span>
                       <span>{m.duration}</span>
                       {round && <span title={tx('Last round', 'Vòng cuối')}>{round}</span>}
                     </span>

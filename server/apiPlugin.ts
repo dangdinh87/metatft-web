@@ -3,6 +3,7 @@ import { readDisabledAugments } from '../src/lib/articles/disabled-augments';
 import { patchChangesFor, readPatchChanges } from '../src/lib/articles/patch-entity-changes';
 import { readOffbeatLikeCounts, setOffbeatLike } from '../src/lib/offbeat/offbeat-likes';
 import { readTierChangeLog } from '../src/lib/stats/tier-history';
+import { loadCompNames } from '../src/lib/clustering/comp-names-store';
 import { loadLadderComps } from '../src/lib/players/ladder-comps';
 import { loadSetBundles } from '../src/data/set-datasets';
 import { SETS } from '../src/data/set-registry';
@@ -1318,7 +1319,8 @@ export function metatftApiPlugin(): Plugin {
         if (req.method === 'GET' && urlObj.pathname === '/tft/ladder-comps') {
           const region = validateRegion(urlObj.searchParams.get('region'));
           const entries = region && envRiotKey ? (await loadLadder(region as RegionCode).catch(() => null))?.value.entries : [];
-          sendJson(res, region ? 200 : 400, await loadLadderComps(db, region ?? '', (entries ?? []).map((e) => e.riotId), Date.now()));
+          const names = region ? await loadCompNames(db, region, () => getClusteredMetaComps(db, { region })) : {};
+          sendJson(res, region ? 200 : 400, await loadLadderComps(db, region ?? '', (entries ?? []).map((e) => e.riotId), Date.now(), names));
           return;
         }
 

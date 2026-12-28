@@ -783,7 +783,6 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   const profileHelpers: MatchListHelpers = {
     normalizeUnits,
     matchSetNumber,
-    compName: (raw, units) => localizeMatchCompName(raw, units, lang),
     timeAgo: (raw) => localizeTimeAgo(raw),
     handle: (riotId) => localizeParticipantHandle(riotId, lang),
     setKnown: (set) => SETS.some((st) => st.setNumber === set),

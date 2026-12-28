@@ -17,7 +17,6 @@ export interface CompareSide {
   /** Most recent first */
   recentPlacements: number[];
   /** Most played first (ties: better average first) */
-  topComps: Array<{ name: string; avgPlace: number }>;
   topChamps: Array<{ champId: string; avgPlace: number }>;
 }
 
@@ -34,7 +33,6 @@ function ranked(map: Map<string, Tally>, limit: number): Array<{ key: string; av
 }
 
 export function summarizePlayer(profile: PlayerProfile): CompareSide {
-  const comps = new Map<string, Tally>();
   const champs = new Map<string, Tally>();
   const bump = (map: Map<string, Tally>, key: string, place: number) => {
     const t = map.get(key) ?? { games: 0, sum: 0 };
@@ -43,7 +41,6 @@ export function summarizePlayer(profile: PlayerProfile): CompareSide {
     map.set(key, t);
   };
   for (const m of profile.matches ?? []) {
-    if (m.compName) bump(comps, m.compName, m.placement);
     // One count per champion per game, whatever its star level
     for (const id of new Set((m.units ?? []).map((u) => u.champId))) bump(champs, id, m.placement);
   }
@@ -58,7 +55,6 @@ export function summarizePlayer(profile: PlayerProfile): CompareSide {
     top4Rate: profile.top4Rate,
     winRate: profile.winRate,
     recentPlacements: (profile.recentPlacements ?? []).slice(0, 20),
-    topComps: ranked(comps, 3).map((r) => ({ name: r.key, avgPlace: r.avgPlace })),
     topChamps: ranked(champs, 5).map((r) => ({ champId: r.key, avgPlace: r.avgPlace })),
   };
 }

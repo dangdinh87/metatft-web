@@ -1,11 +1,11 @@
 import React from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { translateCompName } from '../../lib/clustering/comp-name-words';
 import type { LadderComp, LadderCompsAnswer } from '../../lib/players/ladder-comps';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
 import { Skeleton, SkeletonLine } from '../primitives/loading-states';
-import { compFace, type CompFace } from './comp-face';
 
 /** Average place, gold when it is a real result rather than an average lobby */
 const Avg: React.FC<{ value: number; className?: string }> = ({ value, className = '' }) => (
@@ -13,24 +13,25 @@ const Avg: React.FC<{ value: number; className?: string }> = ({ value, className
 );
 
 /** Picture and name of a comp; a link to its guide when the site has one */
-const CompLine: React.FC<{ face: CompFace; note: React.ReactNode; className?: string; textClassName?: string }> = ({
-  face,
+const CompLine: React.FC<{ comp: LadderComp; note: React.ReactNode; className?: string; textClassName?: string }> = ({
+  comp,
   note,
   className = '',
   textClassName = '',
 }) => {
+  const { locName } = useLanguage();
   const inner = (
     <>
-      <ChampPortrait champId={face.champId} size="xs" link={false} className="shrink-0" />
+      <ChampPortrait champId={comp.champId} size="xs" link={false} className="shrink-0" />
       <span className={`min-w-0 flex-1 ${textClassName}`}>
-        <span className="line-clamp-2 whitespace-normal text-[13px] font-semibold leading-[17px] text-[#F3F4F6] group-hover/comp:text-[#F3D58A]">{face.name}</span>
+        <span className="line-clamp-2 whitespace-normal text-[13px] font-semibold leading-[17px] text-[#F3F4F6] group-hover/comp:text-[#F3D58A]">{translateCompName(comp.name, locName) ?? comp.name}</span>
         <span className="block truncate text-[12px] leading-4 tabular-nums text-[#9CA3AF]">{note}</span>
       </span>
     </>
   );
   const cls = `group/comp flex min-w-0 items-center gap-2 ${className}`;
-  return face.hasPage ? (
-    <EntityLink kind="comp" id={face.id} className={`${cls} rounded-[8px] outline-none focus-ring-brand`}>
+  return comp.page ? (
+    <EntityLink kind="comp" id={comp.page} className={`${cls} rounded-[8px] outline-none focus-ring-brand`}>
       {inner}
     </EntityLink>
   ) : (
@@ -43,18 +44,13 @@ const CompLine: React.FC<{ face: CompFace; note: React.ReactNode; className?: st
  * the second comp is its picture there.
  */
 export const PlayerComps: React.FC<{ comps: readonly LadderComp[] }> = ({ comps }) => {
-  const { locName } = useLanguage();
-  const faces = comps.flatMap((c) => {
-    const face = compFace(c.id, locName);
-    return face ? [{ ...c, face }] : [];
-  });
-  if (!faces.length) return <span className="text-[#5B6270]">—</span>;
+  if (!comps.length) return <span className="text-[#5B6270]">—</span>;
   return (
     <span className="flex min-w-0 gap-3">
-      {faces.slice(0, 2).map((c, i) => (
+      {comps.slice(0, 2).map((c, i) => (
         <CompLine
-          key={c.id}
-          face={c.face}
+          key={c.name}
+          comp={c}
           className={i ? 'max-lg:hidden xl:flex-1 xl:basis-0' : 'flex-1 basis-0'}
           textClassName={i ? 'max-xl:hidden' : ''}
           note={
@@ -75,16 +71,10 @@ const cut = (i: number) => (i >= 6 ? 'max-sm:hidden lg:max-xl:hidden' : i >= 5 ?
 
 /**
  * What the ladder plays, most played first, with the average place next to it: a popular comp is not always a good one
- * (28/12/2026, VN: Encore Heartsteel Ezreal 9% of games at 4.57, Renegade Graves 6% at 2.17).
+ * (28/12/2026, VN: Encore Ahri 8% of games at 4.44, Ngoại Đạo Qiyana 5% at 2.00).
  */
 export const LadderTopComps: React.FC<{ comps: LadderCompsAnswer | undefined; regionName: string }> = ({ comps, regionName }) => {
-  const { locName } = useLanguage();
-  const cells = (comps?.top ?? [])
-    .flatMap((c) => {
-      const face = compFace(c.id, locName);
-      return face ? [{ ...c, face }] : [];
-    })
-    .slice(0, CELLS);
+  const cells = (comps?.top ?? []).slice(0, CELLS);
   if (comps && !cells.length) return null;
   return (
     <section aria-busy={!comps}>
@@ -102,9 +92,9 @@ export const LadderTopComps: React.FC<{ comps: LadderCompsAnswer | undefined; re
       {comps ? (
         <ol className={GRID}>
           {cells.map((c, i) => (
-            <li key={c.id} className={`flex min-w-0 items-center gap-2 py-1.5 ${cut(i)}`}>
+            <li key={c.name} className={`flex min-w-0 items-center gap-2 py-1.5 ${cut(i)}`}>
               <CompLine
-                face={c.face}
+                comp={c}
                 className="flex-1"
                 note={tx('{pct}% of games · {n} players', '{pct}% số trận · {n} người', { pct: Math.round(c.share), n: c.players })}
               />

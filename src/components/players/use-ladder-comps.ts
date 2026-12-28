@@ -10,7 +10,7 @@ export function useLadderComps(region: RegionCode, enabled: boolean): LadderComp
     const ctrl = new AbortController();
     void fetch(`/api/tft/ladder-comps?region=${encodeURIComponent(region)}`, { signal: ctrl.signal })
       .then((res) => (res.ok ? (res.json() as Promise<LadderCompsAnswer>) : null))
-      .then((data) => setState({ region, data: data && data.byPlayer && data.top?.length ? data : null }))
+      .then((data) => setState({ region, data: data && data.byPlayer && data.top?.[0]?.name ? data : null }))
       .catch(() => {
         if (!ctrl.signal.aborted) setState({ region, data: null });
       });

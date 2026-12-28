@@ -16,6 +16,7 @@ import { runPatchNotesCron } from '../src/lib/articles/patch-notes-cron';
 import type { ArticleLlmConfig } from '../src/lib/articles/article-llm';
 import { loadMidPatchAddenda } from '../src/lib/articles/midpatch-addendum-store';
 import { runDistribution } from '../src/lib/distribution/run';
+import { loadCompNames } from '../src/lib/clustering/comp-names-store';
 import { loadLadderComps } from '../src/lib/players/ladder-comps';
 import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-snapshots';
 import { computeLeakHeuristic } from '../src/lib/players/leak-heuristic';
@@ -1157,7 +1158,8 @@ app.get(LADDER_COMPS_PATH, async (c) => {
     const snap = await readApiSnapshotStrict<LadderSnapshotBody>(db, ladderSnapshotKey(region));
     // No saved ladder yet: the leaderboard request beside this one is building it
     if (!snap?.body.entries?.length) c.header(NO_EDGE_CACHE_HEADER, '1');
-    return c.json(await loadLadderComps(db, region, (snap?.body.entries ?? []).map((e) => e.riotId), Date.now()));
+    const names = await loadCompNames(db, region, () => getClusteredMetaComps(db, { region }));
+    return c.json(await loadLadderComps(db, region, (snap?.body.entries ?? []).map((e) => e.riotId), Date.now(), names));
   } catch (err) {
     console.error('[ladder-comps]', region, err instanceof Error ? err.message : err);
     return c.json({ error: 'unavailable' }, 503, { 'Retry-After': '30' });

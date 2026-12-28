@@ -17,7 +17,6 @@ interface Props {
   /** Server analysis items that point at a real weakness (the "good" ones are left out) */
   leaks: ProfileLeak[];
   /** Localized comp name for a raw match comp name */
-  compLabel: (raw: string) => string;
   pick: MatchPick | null;
   onPick: (pick: MatchPick | null) => void;
   /** Rank history: a small panel here, the numbers come first */
@@ -28,7 +27,7 @@ const panel = 'anim-rise rounded-[12px] bg-[#181B22] p-4';
 const title = 'text-[15px] font-bold text-[#F3F4F6]';
 const stagger = (i: number) => ({ ['--i' as string]: i }) as React.CSSProperties;
 
-export const ProfileSidebar: React.FC<Props> = ({ recent, facts, leaks, compLabel, pick, onPick, chart }) => {
+export const ProfileSidebar: React.FC<Props> = ({ recent, facts, leaks, pick, onPick, chart }) => {
   const counts = Array<number>(8).fill(0);
   for (const p of recent) if (p >= 1 && p <= 8) counts[p - 1] += 1;
   const max = Math.max(1, ...counts);
@@ -46,7 +45,7 @@ export const ProfileSidebar: React.FC<Props> = ({ recent, facts, leaks, compLabe
       value: tx('{n}/{games} games', '{n}/{games} trận', { n: facts.distinctComps, games: facts.games }),
     });
 
-  const hasInsights = facts.best || facts.worst || leaks.length > 0;
+  const hasInsights = leaks.length > 0;
 
   return (
     <>
@@ -92,25 +91,6 @@ export const ProfileSidebar: React.FC<Props> = ({ recent, facts, leaks, compLabe
         <section className={panel} style={stagger(3)}>
           <h2 className={`${title} mb-2.5`}>{tx('Takeaways', 'Nhận xét')}</h2>
           <div className="space-y-1.5">
-            {facts.best && (
-              <Insight tone="good">
-                {tx('Strongest on ', 'Mạnh nhất với ')}
-                <b className="font-semibold text-[#F3F4F6]">{compLabel(facts.best.name)}</b>
-                {tx(': avg place {avg} over {n} games.', ': hạng TB {avg} sau {n} trận.', {
-                  avg: facts.best.avgPlace.toFixed(2),
-                  n: facts.best.games,
-                })}
-              </Insight>
-            )}
-            {facts.worst && (
-              <Insight tone="bad">
-                <b className="font-semibold text-[#F3F4F6]">{compLabel(facts.worst.name)}</b>
-                {tx(' is the weakest: avg place {avg} over {n} games.', ' đang yếu nhất: hạng TB {avg} sau {n} trận.', {
-                  avg: facts.worst.avgPlace.toFixed(2),
-                  n: facts.worst.games,
-                })}
-              </Insight>
-            )}
             {leaks.map((lk, i) => (
               <Insight key={i} tone="bad">
                 <b className="font-semibold text-[#F3F4F6]">{lk.title}</b>. {lk.evidence}
