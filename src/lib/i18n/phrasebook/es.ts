@@ -256,7 +256,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Auto BiS": "BiS automático",
   "Remove unit": "Quitar unidad",
   "Drag from the right panel, or select a unit to edit stars and items. Right-click removes a unit.": "Arrastra desde el panel derecho o selecciona una unidad para editar estrellas y objetos. Clic derecho para quitar una unidad.",
-  "Tap a champion below, then a hex to place it. Tap a unit on the board to edit stars, items or remove it.": "Toca un campeón abajo y luego un hexágono para colocarlo. Toca una unidad del tablero para editar estrellas, objetos o quitarla.",
   "Picker mode": "Modo de selección",
   "Search units, traits": "Buscar unidades, rasgos",
   "Search units": "Buscar unidades",
@@ -2422,5 +2421,13 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "{n} objetos",
   "Patch {p} stats · items, comps, placement and pick rate": "Estadísticas del parche {p} · objetos, composiciones, puesto y tasa de elección",
   "Every champion with the trait, by cost, with their other traits and ability": "Todos los campeones con el rasgo, por coste, con sus otros rasgos y habilidad",
-  "Holds it": "Lo lleva"
+  "Holds it": "Lo lleva",
+  "Turn sound off": "Desactivar sonido",
+  "Turn sound on": "Activar sonido",
+  "Tap a champion below, then a hex, or hold and drag it there. Tap a unit on the board to edit stars, items or remove it.": "Toca un campeón abajo y luego un hexágono, o mantenlo pulsado y arrástralo hasta allí. Toca una unidad del tablero para editar estrellas, objetos o quitarla.",
+  "{n} over the level cap": "{n} por encima del límite de nivel",
+  "Slots used / level": "Casillas usadas / nivel",
+  "Not active yet": "Aún sin activar",
+  "Nothing missing": "No falta nada",
+  "Missing: {list}": "Falta: {list}"
 };

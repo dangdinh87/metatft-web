@@ -8,6 +8,7 @@ import React from 'react';
 import { COST7_PRISMATIC, getCostColor, traitByName } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import type { Champion } from '../../types/tft';
+import { ChampionArtTransition } from '../common/champion-art-transition';
 import { ChampionImage } from '../common/ChampionImage';
 import { EntityLink } from '../common/EntityLink';
 import { ChampionTooltipTrigger, TraitHexBadge } from '../common/TftTooltip';
@@ -30,14 +31,16 @@ export const ChampionCatalogTile: React.FC<{ champ: Champion }> = ({ champ }) =>
           className="relative block aspect-[16/10] p-[2px]"
           style={{ background: champ.cost === 7 ? COST7_PRISMATIC : `linear-gradient(160deg, ${rim}, ${rim}99)` }}
         >
-          <ChampionImage
-            championId={champ.apiName}
-            kind="hero"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="block h-full w-full rounded-t-[8px] object-cover object-[50%_25%] transition-transform duration-200 group-hover:scale-[1.04]"
-          />
+          <ChampionArtTransition champId={champ.apiName}>
+            <ChampionImage
+              championId={champ.apiName}
+              kind="hero"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="block h-full w-full rounded-t-[8px] object-cover object-[50%_25%] transition-transform duration-200 group-hover:scale-[1.04]"
+            />
+          </ChampionArtTransition>
           <UnitCostTag cost={champ.cost} className="absolute right-1 top-1 sm:right-1.5 sm:top-1.5" />
         </span>
         <span className="flex flex-1 flex-col gap-1 px-1.5 pt-1.5 pb-2 sm:px-2">

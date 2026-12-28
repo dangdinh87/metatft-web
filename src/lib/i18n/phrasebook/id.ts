@@ -256,7 +256,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Auto BiS": "BiS otomatis",
   "Remove unit": "Hapus unit",
   "Drag from the right panel, or select a unit to edit stars and items. Right-click removes a unit.": "Seret dari panel kanan, atau pilih unit untuk mengubah bintang dan item. Klik kanan untuk menghapus unit.",
-  "Tap a champion below, then a hex to place it. Tap a unit on the board to edit stars, items or remove it.": "Ketuk champion di bawah, lalu ketuk hex untuk menaruhnya. Ketuk unit di board untuk mengubah bintang, item, atau menghapusnya.",
   "Picker mode": "Mode pilih",
   "Search units, traits": "Cari unit, trait",
   "Search units": "Cari unit",
@@ -2422,5 +2421,13 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "{n} item",
   "Patch {p} stats · items, comps, placement and pick rate": "Statistik patch {p} · item, komposisi, posisi, dan tingkat pilih",
   "Every champion with the trait, by cost, with their other traits and ability": "Semua champion dengan trait ini, urut biaya, beserta trait lain dan skill-nya",
-  "Holds it": "Memegang"
+  "Holds it": "Memegang",
+  "Turn sound off": "Matikan suara",
+  "Turn sound on": "Nyalakan suara",
+  "Tap a champion below, then a hex, or hold and drag it there. Tap a unit on the board to edit stars, items or remove it.": "Ketuk champion di bawah, lalu ketuk hex, atau tahan dan seret ke sana. Ketuk unit di board untuk mengubah bintang, item, atau menghapusnya.",
+  "{n} over the level cap": "{n} melebihi batas level",
+  "Slots used / level": "Slot terpakai / level",
+  "Not active yet": "Belum aktif",
+  "Nothing missing": "Tidak ada yang kurang",
+  "Missing: {list}": "Kurang: {list}"
 };

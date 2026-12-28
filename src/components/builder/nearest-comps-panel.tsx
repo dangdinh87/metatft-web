@@ -15,6 +15,9 @@ import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
 import { mergeStaticAndLiveComps } from '../comps/merge-live-comps';
 
+/** Two at least (never one single answer, see DESIGN.md), and no more: the third was rarely close */
+const SHOWN = 2;
+
 const listed = (comps: MetaComp[]) => mergeStaticAndLiveComps(comps).filter((c) => (c.gamesSampled ?? 0) > 0 && !c.lowSample);
 
 export interface NearestCompsPanelProps {
@@ -48,17 +51,13 @@ export const NearestCompsPanel: React.FC<NearestCompsPanelProps> = ({ units, reg
     };
   }, [ready, region, lang]);
 
-  const nearest = useMemo(() => (comps ? nearestComps(placed, comps) : []), [placed, comps]);
-  if (ready && comps && comps.length === 0) return null;
+  const nearest = useMemo(() => (comps ? nearestComps(placed, comps, SHOWN) : []), [placed, comps]);
+  if (!ready || (comps && comps.length === 0)) return null;
 
   return (
     <div className={`p-3 ${className}`}>
       <h3 className={titleClass}>{tx('Closest comps', 'Gần với đội nào')}</h3>
-      {!ready ? (
-        <p className="mt-1.5 text-[12px] leading-snug text-[#9CA3AF]">
-          {tx('Place {n} units to see which comps they point to.', 'Xếp từ {n} tướng để xem đang hợp với đội nào.', { n: MIN_UNITS })}
-        </p>
-      ) : !comps ? (
+      {!comps ? (
         <p role="status" className="mt-1.5 text-[12px] leading-snug text-[#9CA3AF]">
           {tx('Looking for comps…', 'Đang tìm đội…')}
         </p>

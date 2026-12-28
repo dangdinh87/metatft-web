@@ -18,7 +18,6 @@ import {
   playableChampions,
   tftData,
   traitByName,
-  getCostFill,
   costRingStyle,
 } from '../../data/gameData';
 import { SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
@@ -41,7 +40,7 @@ import {
   calculateBoardGoldCost,
   getUnitGoldValue,
 } from '../../utils/tftGold';
-import { HexBoard } from '../common/HexBoard';
+import { HexBoard, type HexLanding } from '../common/HexBoard';
 import { ItemIcon } from '../common/ItemIcon';
 import { TftSelect } from '../primitives/TftSelect';
 import { CostSegmented } from '../primitives/CostSegmented';
@@ -53,14 +52,21 @@ import { openEntityDetail } from '../details/detailTypes';
 import { TftGoldCoinIcon } from '../common/TftIcons';
 import {
   BookmarkIcon,
+  ChevronIcon,
   CloseIcon,
   ImportIcon,
   MirrorIcon,
   PlusIcon,
+  SoundOffIcon,
+  SoundOnIcon,
   TrashIcon,
 } from '../common/ui-icons';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
-import { EASE_OUT, SPRING, SwapIcon, Tick, TraitRow, dropIn, fadeSwap, riseIn } from './builder-motion';
+import { SPRING, SwapIcon, Tick, TraitRow, dropIn, fadeSwap, riseIn } from './builder-motion';
+import { BoardHud } from './board-hud';
+import { BuilderMenu } from './builder-menu';
+import { BoardDragArea, BoardHexDnd, DragSource, type DragPiece } from './board-drag';
+import { useBuilderSound } from './use-builder-sound';
 import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
 import { NearestCompsPanel } from './nearest-comps-panel';
 import { SmeechLine } from './smeech-line';
@@ -161,14 +167,11 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   const [copiedToast, setCopiedToast] = useState<'link' | null>(null);
 
   // Two-step confirms for destructive actions, plus a short undo after clearing the board.
-  const [confirmClear, setConfirmClear] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<{ units: BoardUnit[]; title: string; level: number; done: string } | null>(
     null
   );
-  const clearConfirmRef = useRef<HTMLDivElement>(null);
   const deleteConfirmRef = useRef<HTMLDivElement>(null);
-  useAutoRevert(confirmClear, () => setConfirmClear(false), clearConfirmRef);
   useAutoRevert(confirmDeleteId !== null, () => setConfirmDeleteId(null), deleteConfirmRef);
   useEffect(() => {
     if (!undoSnapshot) return;
@@ -185,7 +188,6 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
   const synergies = useMemo(() => orderTraits(calculateSynergies(units)), [units]);
   const totalSlotsUsed = useMemo(() => countBoardSlots(units), [units]);
-  const isOverSlotCap = totalSlotsUsed > targetLevel;
   const shopOdds = SHOP_ODDS_BY_LEVEL[targetLevel] ?? SHOP_ODDS_BY_LEVEL[8];
   const hasEclipseActive = synergies.some(
     (s) => s.trait.apiName === 'DA_18_Eclipse' && s.style > 0
@@ -257,6 +259,13 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     };
   }, [units, synergies, t]);
 
+  const missingChecks = diagnostics.checks.filter((c) => !c.ok);
+
+  // Active traits first in the list already; the rest wait behind one line until asked for
+  const [showWaitingTraits, setShowWaitingTraits] = useState(false);
+  const waitingTraits = synergies.filter((s) => s.style === 0).length;
+  const shownTraits = showWaitingTraits ? synergies : synergies.filter((s) => s.style > 0);
+
   const selectedUnit = useMemo(() => {
     if (!selectedHex) return null;
     return units.find((u) => u.row === selectedHex.row && u.col === selectedHex.col) ?? null;
@@ -290,7 +299,11 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     });
   }, [itemSearch, itemTab]);
 
+  const sound = useBuilderSound();
+  const landing = useRef<HexLanding | null>(null);
+
   const placeChampionAt = (champId: string, row: number, col: number) => {
+    sound.play('drop');
     const existingIdx = units.findIndex((u) => u.row === row && u.col === col);
     const defaultLux = champId === 'DA_Lux18_Base' ? 'Hoa Linh' : undefined;
     if (existingIdx >= 0) {
@@ -336,11 +349,12 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
       return u;
     });
     onChangeUnits(next);
+    sound.play('drop');
     setSelectedHex({ row: toRow, col: toCol });
   };
 
-  /** Equips an item; false when it can't go on that unit (full, or a pointless emblem). */
-  const equipItemAt = (itemId: string, row: number, col: number): boolean => {
+  /** False when the item can't go on that unit (no unit, full, or a pointless emblem). */
+  const canEquipAt = (itemId: string, row: number, col: number): boolean => {
     const target = units.find((u) => u.row === row && u.col === col);
     if (!target || target.items.length >= 3) return false;
     // An emblem does nothing twice on one unit, or for a trait the champion already has
@@ -350,11 +364,29 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
       const dup = target.items.some((iid) => itemById.get(iid)?.emblemTraitName === emblemTrait);
       if (dup || champ?.traits.includes(emblemTrait)) return false;
     }
+    return true;
+  };
+
+  /** Equips an item; false when it can't go on that unit. */
+  const equipItemAt = (itemId: string, row: number, col: number): boolean => {
+    if (!canEquipAt(itemId, row, col)) return false;
     const next = units.map((u) =>
       u.row === row && u.col === col ? { ...u, items: [...u.items, itemId] } : u
     );
     onChangeUnits(next);
+    sound.play('craft');
     return true;
+  };
+
+  const canDropPiece = (piece: DragPiece, at: { row: number; col: number }): boolean =>
+    piece.kind !== 'item' || canEquipAt(piece.itemId, at.row, at.col);
+  const dropPiece = (piece: DragPiece, at: { row: number; col: number }) => {
+    // A piece picked by tapping is still waiting for a hex: this drop answers it
+    setPendingChampId(null);
+    setPendingItemId(null);
+    if (piece.kind === 'unit') moveOrSwapUnit(piece.row, piece.col, at.row, at.col);
+    else if (piece.kind === 'champ') placeChampionAt(piece.champId, at.row, at.col);
+    else equipItemAt(piece.itemId, at.row, at.col);
   };
 
   const equipOrQueueItem = (itemId: string) => {
@@ -414,6 +446,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   const handleRightClickHex = (row: number, col: number) => {
     const hasUnit = units.some((u) => u.row === row && u.col === col);
     if (!hasUnit) return;
+    sound.play('sell');
     onChangeUnits(units.filter((u) => !(u.row === row && u.col === col)));
     if (selectedHex?.row === row && selectedHex?.col === col) {
       setSelectedHex(null);
@@ -422,6 +455,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
   const setSelectedStars = (stars: 1 | 2 | 3) => {
     if (!selectedHex) return;
+    if (stars > (selectedUnit?.stars ?? 3)) sound.play(stars === 3 ? 'star3' : 'star2');
     onChangeUnits(
       units.map((u) =>
         u.row === selectedHex.row && u.col === selectedHex.col ? { ...u, stars } : u
@@ -442,6 +476,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
   const removeSelectedUnit = () => {
     if (!selectedHex) return;
+    sound.play('sell');
     onChangeUnits(
       units.filter((u) => !(u.row === selectedHex.row && u.col === selectedHex.col))
     );
@@ -568,7 +603,6 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     setUndoSnapshot({ units, title: compTitle, level: targetLevel, done: tx('Board cleared', 'Đã xóa bàn cờ') });
     onChangeUnits([]);
     setSelectedHex(null);
-    setConfirmClear(false);
   };
 
   const handleUndoClear = () => {
@@ -615,25 +649,12 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   const isEn = lang === 'en';
   // Borderless controls: hover fill only, so the toolbar reads as one row instead of a box grid.
   const iconBtn =
-    'h-8 w-8 rounded-[8px] hover:bg-white/[0.06] disabled:opacity-40 disabled:cursor-not-allowed text-[#9CA3AF] hover:text-[#F3F4F6] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors';
+    'h-9 w-9 rounded-[8px] bg-white/[0.04] hover:bg-white/[0.1] disabled:opacity-40 disabled:cursor-not-allowed text-[#D1D5DB] hover:text-white inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors';
   const ghostBtn =
-    'h-8 px-3 rounded-[8px] bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-40 disabled:cursor-not-allowed text-[12px] font-medium text-[#E5E7EB] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+    'h-9 px-3 rounded-[8px] bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-40 disabled:cursor-not-allowed text-[12px] font-medium text-[#E5E7EB] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
   const smallTitle = 'text-[13px] font-semibold text-[#F3F4F6]';
 
   const saveLabel = isCurrentSaved ? tx('Saved', 'Đã lưu') : tx('Save comp', 'Lưu đội hình');
-  const clearLabel = tx('Clear board', 'Xóa bàn cờ');
-  const clearTrigger = (
-    <button
-      type="button"
-      onClick={() => setConfirmClear(true)}
-      disabled={units.length === 0}
-      aria-label={clearLabel}
-      className={`${iconBtn} hover:text-[#FB7185]`}
-    >
-      <TrashIcon className="w-3.5 h-3.5" />
-    </button>
-  );
-
   /** The items panel's line while no item is under the pointer */
   const itemHint = selectedUnit
     ? tx('Select a cell to equip it on {name}', 'Nhấn một ô để lắp ngay cho {name}', {
@@ -651,6 +672,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
   return (
     // No hover cards on this page: they covered the board and the pickers (owner 27/12/2026)
+    <BoardDragArea canDrop={canDropPiece} onLift={() => sound.play('lift')} onDrop={dropPiece} landing={landing}>
     <div className="space-y-3" {...{ [TOOLTIP_CARDS_ATTR]: 'off' }}>
       <header className="pt-1 flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -667,7 +689,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         {emblemLabAvailable && <EmblemLabLink>{EMBLEM_LAB_NAV_LABEL[locale]}</EmblemLabLink>}
       </header>
       <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
-        {/* Toolbar: name, board stats, level, actions */}
+        {/* Toolbar: name, actions. Level, unit count and gold sit over the board (BoardHud). */}
         <div className="px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
           <input
             type="text"
@@ -675,58 +697,10 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
             onChange={(e) => onChangeTitle(e.target.value)}
             placeholder={t('builder.compNamePlaceholder')}
             aria-label={tx('Comp name', 'Tên đội hình')}
-            className="h-8 w-full sm:w-52 rounded-[8px] bg-[#181B22] focus:border-white/55 px-2.5 text-[13px] font-semibold text-[#F3F4F6] placeholder:text-[#848B98] outline-none transition-colors duration-150"
+            className="-ml-2.5 h-9 min-w-0 flex-1 basis-[116px] sm:flex-none sm:basis-auto sm:w-64 rounded-[8px] bg-[#181B22] hover:bg-white/[0.04] focus:border-white/55 px-2.5 text-[14px] font-semibold text-[#F3F4F6] placeholder:text-[#848B98] outline-none transition-colors duration-150"
           />
 
-          <div className="flex items-center gap-3 text-[12px] text-[#9CA3AF] whitespace-nowrap">
-            <span className={isOverSlotCap ? 'text-[#FB7185]' : ''}>
-              <Num className={isOverSlotCap ? '' : 'text-[#F3F4F6]'}>
-                <Tick value={`${totalSlotsUsed}/${targetLevel}`} />
-              </Num>{' '}
-              {tx('slots', 'ô')}
-            </span>
-            <span
-              className="inline-flex items-center gap-1"
-              title={tx(
-                'Board value: {totalGoldCost} gold (1★ = 1×, 2★ = 3×, 3★ = 9×)',
-                'Tổng giá trị bàn cờ: {totalGoldCost} vàng (1★ = 1×, 2★ = 3×, 3★ = 9×)',
-                { totalGoldCost }
-              )}
-            >
-              <TftGoldCoinIcon className="w-3.5 h-3.5 shrink-0" />
-              <Num className="text-[#F5A623]">
-                <Tick value={totalGoldCost} />
-              </Num>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] text-[#9CA3AF]">{tx('Level', 'Cấp')}</span>
-            <TftSegmented
-              size="sm"
-              ariaLabel={tx('Target level', 'Cấp độ mục tiêu')}
-              value={String(targetLevel)}
-              onChange={(v) => setTargetLevel(Number(v))}
-              options={TARGET_LEVELS.map((lv) => ({
-                value: String(lv),
-                label: <span className="font-mono-num">{lv}</span>,
-              }))}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 ml-auto">
-            <HintTooltip title={t('builder.mirrorBoard')}>
-              <button
-                type="button"
-                onClick={() => onChangeUnits(mirrorBoardUnits(units))}
-                disabled={units.length === 0}
-                aria-label={t('builder.mirrorBoard')}
-                className={iconBtn}
-              >
-                <MirrorIcon className="w-3.5 h-3.5" />
-              </button>
-            </HintTooltip>
-
+          <div className="flex items-center gap-1.5 ml-auto">
             <HintTooltip title={tx('Copy game code', 'Chép mã game')}>
               <CopyTeamCodeButton
                 variant="icon"
@@ -735,20 +709,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 onCopied={countBuilderCopy}
                 disabled={units.length === 0}
                 className={iconBtn}
-                iconClassName="w-3.5 h-3.5"
+                iconClassName="w-[18px] h-[18px]"
               />
-            </HintTooltip>
-
-            <HintTooltip title={tx('Import game code', 'Nhập mã game')}>
-              <button
-                type="button"
-                onClick={() => setShowImportDrawer((v) => !v)}
-                aria-expanded={showImportDrawer}
-                aria-label={tx('Import game code', 'Nhập mã game')}
-                className={iconBtn}
-              >
-                <ImportIcon className="w-3.5 h-3.5" />
-              </button>
             </HintTooltip>
 
             <HintTooltip title={saveLabel}>
@@ -760,72 +722,55 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 aria-label={saveLabel}
                 className={iconBtn}
               >
-                <span className={isCurrentSaved ? 'text-[#F5A623]' : ''}>
+                <span className={`inline-flex ${isCurrentSaved ? 'text-[#F5A623]' : ''}`}>
                   <SwapIcon id={isCurrentSaved ? 'saved' : 'unsaved'}>
-                    <BookmarkIcon filled={isCurrentSaved} className="w-3.5 h-3.5" />
+                    <BookmarkIcon filled={isCurrentSaved} className="w-[18px] h-[18px]" />
                   </SwapIcon>
                 </span>
               </button>
             </HintTooltip>
 
-            <button
-              type="button"
-              onClick={() => setShowSavedDrawer((v) => !v)}
-              aria-expanded={showSavedDrawer}
-              className={ghostBtn}
-            >
-              {tx('Saved', 'Đã lưu')}
-              <Num className="text-[#9CA3AF]">{savedComps.length}</Num>
-            </button>
-
-            <div className="relative">
-              {/* The confirm bar covers this button; drop the hint while it is up so the
-                  tooltip doesn't hang over the tabs below */}
-              {confirmClear ? (
-                clearTrigger
-              ) : (
-                <HintTooltip title={clearLabel}>{clearTrigger}</HintTooltip>
-              )}
-              <AnimatePresence>
-                {confirmClear && (
-                <motion.div
-                  ref={clearConfirmRef}
-                  role="alertdialog"
-                  aria-label={tx('Clear board?', 'Xóa bàn cờ?')}
-                  initial={{ opacity: 0, x: 8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 4 }}
-                  transition={{ duration: 0.14, ease: EASE_OUT }}
-                  className="absolute right-0 top-0 z-20 h-8 pl-3 pr-1 rounded-[8px] bg-[#2A1A1F] border border-[#F43F5E]/30 inline-flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <span className="text-[12px] font-medium text-[#FB7185]">
-                    {tx('Clear board?', 'Xóa bàn cờ?')}
-                  </span>
-                  <button
-                    type="button"
-                    autoFocus
-                    onClick={handleClearBoard}
-                    className="h-6 px-2 rounded-[6px] bg-[#F43F5E]/15 hover:bg-[#F43F5E]/25 text-[11px] font-semibold text-[#F43F5E] cursor-pointer transition-colors"
-                  >
-                    {tx('Clear', 'Xóa')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmClear(false)}
-                    className="h-6 px-2 rounded-[6px] hover:bg-white/[0.08] text-[11px] font-medium text-[#D1D5DB] cursor-pointer transition-colors"
-                  >
-                    {tx('Cancel', 'Hủy')}
-                  </button>
-                </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            <BuilderMenu
+              className={iconBtn}
+              items={[
+                {
+                  label: tx('Saved comps', 'Đội hình đã lưu'),
+                  icon: <BookmarkIcon className="w-4 h-4" />,
+                  note: String(savedComps.length),
+                  onSelect: () => setShowSavedDrawer(true),
+                },
+                {
+                  label: tx('Import game code', 'Nhập mã game'),
+                  icon: <ImportIcon className="w-4 h-4" />,
+                  onSelect: () => setShowImportDrawer((v) => !v),
+                },
+                {
+                  label: t('builder.mirrorBoard'),
+                  icon: <MirrorIcon className="w-4 h-4" />,
+                  disabled: units.length === 0,
+                  onSelect: () => onChangeUnits(mirrorBoardUnits(units)),
+                },
+                {
+                  label: sound.on ? tx('Turn sound off', 'Tắt tiếng') : tx('Turn sound on', 'Bật tiếng'),
+                  icon: sound.on ? <SoundOnIcon className="w-4 h-4" /> : <SoundOffIcon className="w-4 h-4" />,
+                  onSelect: sound.toggle,
+                },
+                {
+                  // No second question: the board comes back with "Hoàn tác"
+                  label: tx('Clear board', 'Xóa bàn cờ'),
+                  icon: <TrashIcon className="w-4 h-4" />,
+                  danger: true,
+                  disabled: units.length === 0,
+                  onSelect: handleClearBoard,
+                },
+              ]}
+            />
 
             <button
               type="button"
               onClick={openShareModal}
               disabled={units.length === 0}
-              className="btn-primary h-8 px-3.5 text-[12px] shrink-0"
+              className="btn-primary h-9 px-4 text-[12px] shrink-0"
             >
               {tx('Share', 'Chia sẻ')}
             </button>
@@ -964,13 +909,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
           {/* LEFT: active traits + board check */}
           <div className="flex flex-col order-last lg:order-none lg:row-span-2">
             <div className="p-3 flex-1 flex flex-col">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-2 mb-2">
-                <h3 className={`${smallTitle} whitespace-nowrap`}>{tx('Traits', 'Tộc/hệ')}</h3>
-                <span className="text-[11px] text-[#9CA3AF] whitespace-nowrap">
-                  <Num>{synergies.filter((s) => s.style > 0).length}</Num>{' '}
-                  {tx('active', 'đang kích hoạt')}
-                </span>
-              </div>
+              <h3 className={`${smallTitle} mb-2`}>{tx('Traits', 'Tộc/hệ')}</h3>
 
               {hasEclipseActive && (
                 <p className="mb-2 text-[11px] text-[#D1D5DB]">
@@ -985,17 +924,32 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               ) : (
                 <motion.div
                   layoutScroll
-                  className="relative space-y-1 max-h-[340px] overflow-y-auto pr-1 [scrollbar-gutter:stable]"
+                  className="relative space-y-1 max-h-[356px] overflow-y-auto pr-1 [scrollbar-gutter:stable]"
                 >
                   <AnimatePresence initial={false} mode="popLayout">
-                    {synergies.map((syn) => (
+                    {shownTraits.map((syn) => (
                       <TraitRow key={syn.trait.apiName} synergy={syn} />
                     ))}
                   </AnimatePresence>
                 </motion.div>
               )}
+              {waitingTraits > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowWaitingTraits((v) => !v)}
+                  aria-expanded={showWaitingTraits}
+                  className="mt-1 flex h-8 w-full cursor-pointer items-center justify-between rounded-[6px] px-1.5 text-[12px] text-[#9CA3AF] transition-colors hover:bg-white/[0.04] hover:text-[#E5E7EB] focus-ring-brand"
+                >
+                  {tx('Not active yet', 'Chưa kích hoạt')}
+                  <span className="inline-flex items-center gap-1 font-mono-num">
+                    {waitingTraits}
+                    <ChevronIcon direction={showWaitingTraits ? 'up' : 'down'} className="h-3 w-3" />
+                  </span>
+                </button>
+              )}
             </div>
 
+            {units.length > 0 && (
             <div className="p-3">
               <div className="flex flex-wrap items-baseline justify-between gap-x-2 mb-1.5">
                 <h3 className={`${smallTitle} whitespace-nowrap`}>{tx('Board check', 'Kiểm tra đội hình')}</h3>
@@ -1006,49 +960,39 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                     'Chấm theo 4 mục bên dưới, không dùng dữ liệu trận đấu'
                   )}
                 >
-                  {tx('Grade', 'Xếp loại')}{' '}
-                  <span className="text-[13px] font-semibold text-[#F5A623]">
+                  <span className="text-[14px] font-semibold text-[#F5A623]">
                     <Tick value={diagnostics.grade} />
                   </span>
                 </span>
               </div>
-              <div className="space-y-0.5">
-                {diagnostics.checks.map((ck) => (
-                  <div
-                    key={ck.label}
-                    title={ck.tip}
-                    className="flex items-center justify-between text-[12px] py-0.5"
-                  >
-                    <span className={`truncate ${ck.ok ? 'text-[#E5E7EB]' : 'text-[#9CA3AF]'}`}>
-                      {ck.label}
-                    </span>
-                    <span
-                      className={`text-[11px] font-medium shrink-0 ml-1 ${
-                        ck.ok ? 'text-[#E5E7EB]' : 'text-[#848B98]'
-                      }`}
-                    >
-                      {ck.ok ? tx('Pass', 'Đạt') : tx('Missing', 'Thiếu')}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              {/* Only what is missing: four rows of "Đạt / Thiếu" were a second table to read (owner 29/12/2026) */}
+              <p className="text-[12px] leading-snug text-[#9CA3AF]" title={missingChecks.map((c) => c.tip).join('\n') || undefined}>
+                {missingChecks.length === 0
+                  ? tx('Nothing missing', 'Không thiếu gì')
+                  : tx('Missing: {list}', 'Còn thiếu: {list}', { list: missingChecks.map((c) => c.label).join(', ') })}
+              </p>
             </div>
+            )}
             <SmeechLine units={units} titleClass={smallTitle} />
 
           </div>
 
           {/* CENTER: shop odds, board, selected unit */}
           <div className="p-3 flex flex-col gap-3 min-w-0 order-first lg:order-none">
+            <BoardHud
+              level={targetLevel}
+              levels={TARGET_LEVELS}
+              onLevel={setTargetLevel}
+              slots={totalSlotsUsed}
+              gold={totalGoldCost}
+            />
             <div className="relative">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <span className="text-[12px] font-semibold text-[#F3F4F6]">
-                  {tx('Shop odds', 'Tỉ lệ cửa hàng')}{' '}
-                  <span className="font-normal text-[#9CA3AF]">
-                    {tx('Lv', 'Cấp')} <Num>{targetLevel}</Num>
-                  </span>
+                <span className="text-[12px] text-[#9CA3AF]">
+                  {tx('Shop odds', 'Tỉ lệ cửa hàng')}
                 </span>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-num text-[11px]">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-num text-[12px]">
                   {([1, 2, 3, 4, 5] as const).map((tier) => {
                     const pct = shopOdds[tier - 1];
                     const cc = getCostColor(tier);
@@ -1058,10 +1002,6 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                         className="inline-flex items-center gap-1"
                         style={{ opacity: pct === 0 ? 0.4 : 1 }}
                       >
-                        <span
-                          className="w-2 h-2 rounded-[2px]"
-                          style={{ backgroundColor: cc.border }}
-                        />
                         <span className="text-[#9CA3AF]">
                           {tier}
                           {goldSuffix}
@@ -1071,24 +1011,6 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                     );
                   })}
                 </div>
-              </div>
-
-              <div className="mt-1.5 h-[3px] w-full flex rounded-full overflow-hidden bg-[#111318]">
-                {([1, 2, 3, 4, 5] as const).map((tier) => {
-                  const pct = shopOdds[tier - 1];
-                  if (pct <= 0) return null;
-                  return (
-                    <motion.div
-                      key={tier}
-                      layout
-                      transition={{ layout: { duration: 0.2, ease: EASE_OUT } }}
-                      style={{
-                        width: `${pct}%`,
-                        background: getCostFill(tier),
-                      }}
-                    />
-                  );
-                })}
               </div>
 
               {/* Covers the shop odds while a unit or item is being placed: a row of its own pushed the board down
@@ -1136,10 +1058,10 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 selectedHex={selectedHex}
                 onHexClick={handleHexClick}
                 onRightClickHex={handleRightClickHex}
-                onDropChampion={placeChampionAt}
-                onMoveUnit={moveOrSwapUnit}
-                onDropItem={equipItemAt}
+                cellDnd={BoardHexDnd}
+                landing={landing}
                 animateEdits
+                tiles
               />
             </div>
 
@@ -1290,8 +1212,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                   </motion.div>
                 );
               })()
-            ) : (
-              <div className="pt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] text-[#9CA3AF]">
+            ) : units.length > 0 ? null : (
+              <div className="pt-3 text-[12px] text-[#9CA3AF]">
                 {/* Mouse vs touch: phones have no right-click and the picker sits below the board */}
                 <span className="pointer-coarse:hidden">
                   {tx(
@@ -1301,8 +1223,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 </span>
                 <span className="hidden pointer-coarse:inline">
                   {tx(
-                    'Tap a champion below, then a hex to place it. Tap a unit on the board to edit stars, items or remove it.',
-                    'Chạm tướng bên dưới rồi chạm một ô để đặt. Chạm tướng trên sân để chỉnh sao, lắp đồ hoặc gỡ.'
+                    'Tap a champion below, then a hex, or hold and drag it there. Tap a unit on the board to edit stars, items or remove it.',
+                    'Chạm tướng bên dưới rồi chạm một ô, hoặc giữ rồi kéo lên bàn cờ. Chạm tướng trên sân để chỉnh sao, lắp đồ hoặc gỡ.'
                   )}
                 </span>
               </div>
@@ -1324,9 +1246,6 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                     label: (
                       <>
                         {tx('Champions', 'Tướng')}
-                        <span className="font-mono-num text-[#9CA3AF] ml-1.5">
-                          {filteredChampions.length}
-                        </span>
                       </>
                     ),
                   },
@@ -1381,13 +1300,13 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                         champId={c.apiName}
                         className="block w-full min-w-0"
                       >
+                        <DragSource id={`champ-${c.apiName}`} piece={{ kind: 'champ', champId: c.apiName }}>
+                        {(drag) => (
                         <button
                           type="button"
-                          draggable
+                          {...drag.handlers}
+                          ref={drag.ref}
                           aria-pressed={isPending}
-                          onDragStart={(e) => {
-                            e.dataTransfer.setData('application/x-tft-champ', c.apiName);
-                          }}
                           onClick={() => {
                             setPendingItemId(null);
                             if (
@@ -1401,7 +1320,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                               setPendingChampId(isPending ? null : c.apiName);
                             }
                           }}
-                          className="w-full flex flex-col items-stretch gap-1 cursor-pointer group text-center"
+                          className={`w-full flex flex-col items-stretch gap-1 cursor-pointer group text-center select-none [-webkit-touch-callout:none] ${drag.dragging ? 'opacity-35' : ''}`}
                         >
                           <div
                             data-tooltip-hotspot
@@ -1426,6 +1345,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                             {locName(c)}
                           </span>
                         </button>
+                        )}
+                        </DragSource>
                       </ChampionTooltipTrigger>
                     );
                   })}
@@ -1584,21 +1505,21 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                                     >
                                       {crafted ? (
                                         <ItemTooltipTrigger itemId={crafted.apiName}>
+                                          <DragSource
+                                            id={`matrix-${rowComp.apiName}-${colComp.apiName}`}
+                                            piece={{ kind: 'item', itemId: crafted.apiName }}
+                                          >
+                                          {(drag) => (
                                           <button
                                             type="button"
-                                            draggable
+                                            {...drag.handlers}
+                                            ref={drag.ref}
                                             aria-label={locName(crafted)}
-                                            onDragStart={(e) => {
-                                              e.dataTransfer.setData(
-                                                'application/x-tft-item',
-                                                crafted.apiName
-                                              );
-                                            }}
                                             onClick={() => {
                                               setSelectedBaseCompId(null);
                                               equipOrQueueItem(crafted.apiName);
                                             }}
-                                            className={`w-[30px] h-[30px] mx-auto rounded-[4px] overflow-hidden transition-transform hover:scale-105 cursor-pointer block ${
+                                            className={`w-[30px] h-[30px] mx-auto rounded-[4px] overflow-hidden transition-transform hover:scale-105 cursor-pointer block select-none [-webkit-touch-callout:none] ${drag.dragging ? 'opacity-35' : ''} ${
                                               isPending
                                                 ? 'border-white ring-1 ring-white/60'
                                                 : isCross
@@ -1613,6 +1534,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                                               className="w-full h-full object-cover"
                                             />
                                           </button>
+                                          )}
+                                          </DragSource>
                                         </ItemTooltipTrigger>
                                       ) : (
                                         <div className="w-[30px] h-[30px] mx-auto rounded-[4px] bg-[#181B22]" />
@@ -1655,20 +1578,20 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                         return (
                           <ItemTooltipTrigger key={it.apiName} itemId={it.apiName}>
                             {/* A real button: reachable and named for keyboard / screen-reader users */}
+                            <DragSource id={`item-${it.apiName}`} piece={{ kind: 'item', itemId: it.apiName }}>
+                            {(drag) => (
                             <button
                               type="button"
-                              draggable
+                              {...drag.handlers}
+                              ref={drag.ref}
                               aria-label={locName(it)}
                               aria-pressed={isPending}
-                              onDragStart={(e) => {
-                                e.dataTransfer.setData('application/x-tft-item', it.apiName);
-                              }}
                               onClick={() => equipOrQueueItem(it.apiName)}
                               onMouseEnter={() => setHoveredItemId(it.apiName)}
                               onMouseLeave={() => setHoveredItemId(null)}
                               onFocus={() => setHoveredItemId(it.apiName)}
                               onBlur={() => setHoveredItemId(null)}
-                              className={`p-1 rounded-[6px] flex flex-col items-center cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/60 ${
+                              className={`p-1 rounded-[6px] flex flex-col items-center cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/60 select-none [-webkit-touch-callout:none] ${drag.dragging ? 'opacity-35' : ''} ${
                                 isPending
                                   ? 'bg-[#262A34] ring-1 ring-white/60'
                                   : 'bg-[#1F222B] hover:bg-[#262A34]'
@@ -1676,6 +1599,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                             >
                               <ItemIcon itemId={it.apiName} size="md" showTooltip={false} />
                             </button>
+                            )}
+                            </DragSource>
                           </ItemTooltipTrigger>
                         );
                       })}
@@ -1743,5 +1668,6 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         )}
       </AnimatePresence>
     </div>
+    </BoardDragArea>
   );
 };

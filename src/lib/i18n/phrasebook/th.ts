@@ -256,7 +256,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Auto BiS": "BiS อัตโนมัติ",
   "Remove unit": "นำยูนิตออก",
   "Drag from the right panel, or select a unit to edit stars and items. Right-click removes a unit.": "ลากจากแผงด้านขวา หรือเลือกยูนิตเพื่อแก้ไขดาวและไอเทม คลิกขวาเพื่อนำยูนิตออก",
-  "Tap a champion below, then a hex to place it. Tap a unit on the board to edit stars, items or remove it.": "แตะแชมเปี้ยนด้านล่าง แล้วแตะช่องเพื่อวาง แตะยูนิตบนบอร์ดเพื่อแก้ดาว ไอเทม หรือเอาออก",
   "Picker mode": "โหมดเลือก",
   "Search units, traits": "ค้นหายูนิต เทรต",
   "Search units": "ค้นหายูนิต",
@@ -2422,5 +2421,13 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "{n} ไอเทม",
   "Patch {p} stats · items, comps, placement and pick rate": "สถิติแพตช์ {p} · ไอเทม คอมพ์ อันดับ และอัตราการเลือก",
   "Every champion with the trait, by cost, with their other traits and ability": "แชมเปี้ยนทุกตัวที่มีเทรทนี้ เรียงตามราคา พร้อมเทรทอื่นและสกิล",
-  "Holds it": "ถือ"
+  "Holds it": "ถือ",
+  "Turn sound off": "ปิดเสียง",
+  "Turn sound on": "เปิดเสียง",
+  "Tap a champion below, then a hex, or hold and drag it there. Tap a unit on the board to edit stars, items or remove it.": "แตะแชมเปี้ยนด้านล่างแล้วแตะช่อง หรือกดค้างแล้วลากไปวาง แตะยูนิตบนบอร์ดเพื่อแก้ดาว ไอเทม หรือเอาออก",
+  "{n} over the level cap": "เกินขีดจำกัดเลเวล {n} ตัว",
+  "Slots used / level": "ช่องที่ใช้ / เลเวล",
+  "Not active yet": "ยังไม่ทำงาน",
+  "Nothing missing": "ไม่ขาดอะไร",
+  "Missing: {list}": "ยังขาด: {list}"
 };

@@ -256,7 +256,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Auto BiS": "自動BiS",
   "Remove unit": "ユニットを外す",
   "Drag from the right panel, or select a unit to edit stars and items. Right-click removes a unit.": "右パネルからドラッグするか、ユニットを選択して星とアイテムを編集。右クリックでユニットを外します。",
-  "Tap a champion below, then a hex to place it. Tap a unit on the board to edit stars, items or remove it.": "下のチャンピオンをタップしてからマスをタップして配置します。盤面のユニットをタップすると星やアイテムの変更、削除ができます。",
   "Picker mode": "選択モード",
   "Search units, traits": "ユニット・特性を検索",
   "Search units": "ユニットを検索",
@@ -2422,5 +2421,13 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "アイテム{n}個",
   "Patch {p} stats · items, comps, placement and pick rate": "パッチ{p}の統計 · アイテム、構成、順位、採用率",
   "Every champion with the trait, by cost, with their other traits and ability": "この特性を持つ全チャンピオン（コスト順、他の特性とスキル付き）",
-  "Holds it": "装備率"
+  "Holds it": "装備率",
+  "Turn sound off": "サウンドをオフ",
+  "Turn sound on": "サウンドをオン",
+  "Tap a champion below, then a hex, or hold and drag it there. Tap a unit on the board to edit stars, items or remove it.": "下のチャンピオンをタップしてからマスをタップするか、長押ししてドラッグで配置します。盤面のユニットをタップすると星やアイテムの変更、削除ができます。",
+  "{n} over the level cap": "レベル上限を{n}超過",
+  "Slots used / level": "使用枠 / レベル",
+  "Not active yet": "未発動",
+  "Nothing missing": "不足なし",
+  "Missing: {list}": "不足: {list}"
 };

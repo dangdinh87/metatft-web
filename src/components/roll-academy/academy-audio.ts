@@ -57,6 +57,9 @@ export interface MusicRequest { playing: boolean; ducked: boolean }
 const MUSIC_MIX = 2;
 const DUCK_LEVEL = 0.5;
 
+/** The part of the saved settings the engine reads (the team builder has only these). */
+export type AudioSettings = Pick<AcademySettings, 'sound' | 'masterVolume' | 'sfxVolume' | 'musicVolume' | 'music' | 'musicTrack'>;
+
 export function createAcademyAudio() {
   let context: AudioContext | undefined;
   let sfx: GainNode | undefined;
@@ -64,7 +67,7 @@ export function createAcademyAudio() {
   let musicBus: GainNode | undefined;
   let duck: GainNode | undefined;
   let player: ReturnType<typeof createMusicPlayer> | undefined;
-  let settings: AcademySettings | undefined;
+  let settings: AudioSettings | undefined;
   let request: MusicRequest = { playing: false, ducked: false };
   const voices = new Set<OscillatorNode>();
 
@@ -85,7 +88,7 @@ export function createAcademyAudio() {
   }
 
   return {
-    configure(next: AcademySettings) {
+    configure(next: AudioSettings) {
       settings = next;
       levels();
       syncMusic();

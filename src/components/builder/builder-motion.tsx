@@ -100,7 +100,7 @@ export const TraitRow: React.FC<{ synergy: ActiveTrait; ref?: React.Ref<HTMLDivE
       transition={{ layout: SPRING, duration: 0.16, ease: EASE_OUT }}
     >
       <div ref={scope}>
-        <TraitBadge activeTrait={synergy} />
+        <TraitBadge activeTrait={synergy} plain />
       </div>
     </motion.div>
   );

@@ -15,6 +15,8 @@
  * images, brand mark) lives in TftIcons.tsx.
  */
 import type { ComponentPropsWithoutRef, FC } from 'react';
+import { VolumeCrossIcon as VolumeCrossLine } from '@solar-icons/react/line-duotone/volume-cross';
+import { VolumeLoudIcon as VolumeLoudLine } from '@solar-icons/react/line-duotone/volume-loud';
 import { AddIcon as AddLine } from '@solar-icons/react/line-duotone/add';
 import { AltArrowDownIcon as ChevronDownLine } from '@solar-icons/react/line-duotone/alt-arrow-down';
 import { AltArrowLeftIcon as ChevronLeftLine } from '@solar-icons/react/line-duotone/alt-arrow-left';
@@ -126,6 +128,9 @@ export const InfoIcon = bold(InfoCircleBold, 'InfoIcon');
 export const EyeIcon = bold(EyeBold, 'EyeIcon');
 export const RefreshIcon = line(RefreshLine, 'RefreshIcon');
 export const ResetIcon = line(RestartLine, 'ResetIcon');
+/** The team builder's sound switch. */
+export const SoundOnIcon = line(VolumeLoudLine, 'SoundOnIcon');
+export const SoundOffIcon = line(VolumeCrossLine, 'SoundOffIcon');
 export const MirrorIcon = line(FlipHorizontalLine, 'MirrorIcon');
 /** Opens another page or the board view. */
 export const ExternalLinkIcon = line(SquareArrowRightUpLine, 'ExternalLinkIcon');

@@ -256,7 +256,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Auto BiS": "自動最佳裝",
   "Remove unit": "移除英雄",
   "Drag from the right panel, or select a unit to edit stars and items. Right-click removes a unit.": "從右側面板拖曳，或點選英雄以調整星級與裝備。按右鍵可移除英雄。",
-  "Tap a champion below, then a hex to place it. Tap a unit on the board to edit stars, items or remove it.": "點選下方英雄，再點一個格子放置。點選棋盤上的英雄可調整星級、裝備或移除。",
   "Picker mode": "選擇模式",
   "Search units, traits": "搜尋英雄、羈絆",
   "Search units": "搜尋英雄",
@@ -2422,5 +2421,13 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "{n}件裝備",
   "Patch {p} stats · items, comps, placement and pick rate": "{p} 版本數據 · 裝備、陣容、名次與選用率",
   "Every champion with the trait, by cost, with their other traits and ability": "擁有此羈絆的所有英雄，依費用排列，附其他羈絆與技能",
-  "Holds it": "持有率"
+  "Holds it": "持有率",
+  "Turn sound off": "關閉音效",
+  "Turn sound on": "開啟音效",
+  "Tap a champion below, then a hex, or hold and drag it there. Tap a unit on the board to edit stars, items or remove it.": "點選下方英雄再點一個格子，或長按後拖曳到格子上。點選棋盤上的英雄可調整星級、裝備或移除。",
+  "{n} over the level cap": "超過等級上限 {n} 格",
+  "Slots used / level": "已用格數 / 等級",
+  "Not active yet": "尚未啟動",
+  "Nothing missing": "沒有缺少",
+  "Missing: {list}": "還缺：{list}"
 };

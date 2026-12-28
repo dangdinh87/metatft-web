@@ -383,6 +383,30 @@
   animation-duration: 200ms;
 }
 
+/* ── Champion art, tile → champion page (common/champion-art-transition.tsx) ────────────
+   Both ends show the same picture, cropped differently: each fills the moving box, so it never stretches. */
+::view-transition-group(*.champ-art) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-image-pair(*.champ-art) {
+  overflow: clip;
+  border-radius: 10px;
+}
+::view-transition-old(*.champ-art),
+::view-transition-new(*.champ-art) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*.champ-art),
+  ::view-transition-old(*.champ-art),
+  ::view-transition-new(*.champ-art) {
+    animation: none;
+  }
+}
+
 /* Assistant chat: caret at the end of a reply that is still streaming (components/chat.md).
    Sits after the last text block, or after the last item when the reply ends in a list.
    No blink — the arriving text is already the motion. */

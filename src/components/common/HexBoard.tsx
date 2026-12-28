@@ -20,15 +20,42 @@ import type { BoardUnit } from '../../types/tft';
 import { getExactCostPalette } from './ChampPortrait';
 import { ChampionTooltipTrigger, ItemTooltipTrigger } from './TftTooltip';
 
+/** Where a dragged piece was let go (viewport px): the unit that lands on that hex settles from there. */
+export interface HexLanding {
+  row: number;
+  col: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * Drag and drop, handed in by the page that edits (builder/board-drag.tsx): the boards that only show a comp then
+ * never load the drag library.
+ */
+export type HexCellDnd = React.FC<{
+  row: number;
+  col: number;
+  champId?: string;
+  children: (dnd: HexCellBinding) => React.ReactNode;
+}>;
+export interface HexCellBinding {
+  ref?: (el: HTMLElement | null) => void;
+  handlers?: Record<string, unknown>;
+  /** This hex's unit is in the player's hand */
+  dragging?: boolean;
+  /** The piece in the hand would land here */
+  target?: boolean;
+}
+const NO_DND: HexCellBinding = {};
+
 export interface HexBoardProps {
   units: BoardUnit[];
   interactive?: boolean;
   selectedHex?: { row: number; col: number } | null;
   onHexClick?: (row: number, col: number) => void;
   onRightClickHex?: (row: number, col: number) => void;
-  onDropChampion?: (champId: string, row: number, col: number) => void;
-  onMoveUnit?: (fromRow: number, fromCol: number, toRow: number, toCol: number) => void;
-  onDropItem?: (itemId: string, row: number, col: number) => void;
+  cellDnd?: HexCellDnd;
+  landing?: React.RefObject<HexLanding | null>;
   compact?: boolean;
   arenaSkin?: boolean;
   /** A unit that lands on a hex (new unit, or a different one) pops in; units that stay put don't move. */
@@ -38,6 +65,11 @@ export interface HexBoardProps {
    * move or swap glides to its new hex, a new item pops onto its owner. No stagger, no delay.
    */
   animateEdits?: boolean;
+  /**
+   * The builder's board: larger hexes from xl up, tiles with a lit rim instead of a flat fill and a "+" each, drawn
+   * stars. Boards that only show a comp keep the quiet look.
+   */
+  tiles?: boolean;
   className?: string;
 }
 
@@ -114,9 +146,11 @@ const UnitLayer: React.FC<{
   enter: boolean;
   delay: number;
   glideFrom?: { row: number; col: number };
+  /** Dropped by hand: settle from the point of release instead of popping in or crossing the board again */
+  dropFrom?: { x: number; y: number };
   getCenter: (row: number, col: number) => { x: number; y: number } | null;
   children: React.ReactNode;
-}> = ({ enter, delay, glideFrom, getCenter, children }) => {
+}> = ({ enter, delay, glideFrom, dropFrom, getCenter, children }) => {
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -125,8 +159,8 @@ const UnitLayer: React.FC<{
   // Moved unit: start where it was (offset between the two hex centers), spring to rest.
   // Layout effect = before paint, so the first frame already shows the old position.
   useLayoutEffect(() => {
-    if (!glideFrom || reduce || !ref.current) return;
-    const from = getCenter(glideFrom.row, glideFrom.col);
+    if (reduce || !ref.current) return;
+    const from = dropFrom ?? (glideFrom ? getCenter(glideFrom.row, glideFrom.col) : null);
     if (!from) return;
     const here = ref.current.getBoundingClientRect();
     x.set(from.x - (here.left + here.width / 2));
@@ -146,7 +180,7 @@ const UnitLayer: React.FC<{
       ref={ref}
       style={{ x, y }}
       className="absolute inset-0 flex items-center justify-center"
-      initial={enter ? { opacity: 0, scale: 0.6 } : false}
+      initial={dropFrom ? { opacity: 1, scale: 1.12 } : enter ? { opacity: 0, scale: 0.6 } : false}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ ...POP_SPRING, delay }}
       variants={leaveVariants}
@@ -170,7 +204,7 @@ function useSettled(): React.MutableRefObject<boolean> {
 }
 
 // Sized from the hex on small boards (phones: ~29px hexes), where two 3★ units side by side read as one row of six stars
-const UnitStars: React.FC<{ stars: number; pop: boolean }> = ({ stars, pop }) => {
+const UnitStars: React.FC<{ stars: number; pop: boolean; drawn?: boolean }> = ({ stars, pop, drawn = false }) => {
   const settled = useSettled();
   return (
     <motion.div
@@ -178,19 +212,42 @@ const UnitStars: React.FC<{ stars: number; pop: boolean }> = ({ stars, pop }) =>
       initial={pop && settled.current ? { scale: 1.6, opacity: 0.4 } : false}
       animate={{ scale: 1, opacity: 1 }}
       transition={POP_SPRING}
-      className={`absolute -top-[7px] left-1/2 -translate-x-1/2 z-20 text-[length:clamp(8px,calc(var(--hw)*0.24),10px)] leading-none tracking-[clamp(0px,calc((var(--hw)-32px)*0.1),1px)] font-bold whitespace-nowrap pointer-events-none ${
+      className={`absolute ${drawn ? 'top-[calc(var(--hw)*0.09)]' : '-top-[7px]'} left-1/2 -translate-x-1/2 z-20 text-[length:clamp(8px,calc(var(--hw)*0.24),10px)] leading-none tracking-[clamp(0px,calc((var(--hw)-32px)*0.1),1px)] font-bold whitespace-nowrap pointer-events-none ${
         stars === 3 ? 'text-[#F5C451]' : 'text-[#E2E8F0]'
       }`}
       style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 2px #000' }}
     >
-      {'★'.repeat(stars)}
+      {drawn ? (
+        <span className="flex [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.9))]">
+          {Array.from({ length: stars }, (_, i) => (
+            <svg
+              key={i}
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+              className="-mx-[0.5px] h-[clamp(9px,calc(var(--hw)*0.21),15px)] w-[clamp(9px,calc(var(--hw)*0.21),15px)]"
+            >
+              <path
+                d="M10 1.2l2.6 5.6 6.1.8-4.5 4.2 1.2 6.1L10 14.9l-5.4 3 1.2-6.1L1.3 7.6l6.1-.8z"
+                fill={stars === 3 ? '#FFC93C' : '#DCE3EC'}
+                stroke="#0E1015"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                paintOrder="stroke"
+              />
+            </svg>
+          ))}
+        </span>
+      ) : (
+        '★'.repeat(stars)
+      )}
     </motion.div>
   );
 };
 
-const UnitItems: React.FC<{ items: string[]; pop: boolean; locName: (entity?: { name: string; nameEn?: string } | null) => string }> = ({
+const UnitItems: React.FC<{ items: string[]; pop: boolean; inset?: boolean; locName: (entity?: { name: string; nameEn?: string } | null) => string }> = ({
   items,
   pop,
+  inset = false,
   locName,
 }) => {
   const settled = useSettled();
@@ -206,7 +263,9 @@ const UnitItems: React.FC<{ items: string[]; pop: boolean; locName: (entity?: { 
             <motion.img
               src={it.icon}
               alt={locName(it)}
-              className="w-[calc(var(--hw)*0.27)] h-[calc(var(--hw)*0.27)] rounded-[3px] bg-[#111318] object-cover ring-1 ring-black/70"
+              className={`${
+                inset ? 'w-[calc(var(--hw)*0.25)] h-[calc(var(--hw)*0.25)]' : 'w-[calc(var(--hw)*0.27)] h-[calc(var(--hw)*0.27)]'
+              } ${inset ? 'rounded-[max(2px,calc(var(--hw)*0.05))]' : 'rounded-[3px]'} bg-[#111318] object-cover ring-1 ring-black/70`}
               initial={pop && settled.current ? { scale: 0.3, opacity: 0 } : false}
               animate={{ scale: 1, opacity: 1 }}
               transition={POP_SPRING}
@@ -224,13 +283,13 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   selectedHex = null,
   onHexClick,
   onRightClickHex,
-  onDropChampion,
-  onMoveUnit,
-  onDropItem,
+  cellDnd: CellDnd,
+  landing,
   compact = false,
   arenaSkin = true,
   animateUnits = false,
   animateEdits = false,
+  tiles = false,
   className = '',
 }) => {
   const { locName } = useLanguage();
@@ -239,8 +298,11 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   // hex's DOM node so a moved unit can start from where it was.
   const keyed = useMemo(() => keyUnits(units), [units]);
   const prevKeyed = useRef<KeyedUnits | null>(null);
+  // Read during render: the unit that lands needs it on its first frame. Cleared once that frame is committed.
+  const drop = landing?.current ?? null;
   useLayoutEffect(() => {
     prevKeyed.current = keyed;
+    if (landing) landing.current = null;
   });
   const cellEls = useRef(new Map<string, HTMLDivElement>());
   const getCenter = useCallback((row: number, col: number) => {
@@ -249,7 +311,6 @@ export const HexBoard: React.FC<HexBoardProps> = ({
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }, []);
-  const [dropCell, setDropCell] = useState<string | null>(null);
 
   const prev = animateEdits ? prevKeyed.current : null;
   let enteringCount = 0;
@@ -267,7 +328,9 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   // hex's lower body, so nothing pokes into a neighbour and rows can lock together.
   const sizeVars = compact
     ? '[--hw:var(--hx)] sm:[--hw:48px] [--hg:3px] sm:[--hg:5px]'
-    : '[--hw:var(--hx)] sm:[--hw:56px] xl:[--hw:60px] [--hg:3px] sm:[--hg:5px]';
+    : tiles
+      ? '[--hw:var(--hx)] sm:[--hw:56px] xl:[--hw:70px] [--hg:3px] sm:[--hg:4px]'
+      : '[--hw:var(--hx)] sm:[--hw:56px] xl:[--hw:60px] [--hg:3px] sm:[--hg:5px]';
   const hexW = 'w-[var(--hw)]';
   const hexH = 'h-[calc(var(--hw)*1.1547)]';
   const oddOffset = 'ml-[calc((var(--hw)+var(--hg))/2)]';
@@ -284,37 +347,6 @@ export const HexBoard: React.FC<HexBoardProps> = ({
           ? 'min(44px, calc((100vw - 112px) / 7.5))'
           : 'min(48px, calc((100vw - 112px) / 7.5))',
   } as React.CSSProperties;
-
-  const handleDragStart = (e: React.DragEvent, row: number, col: number) => {
-    if (!interactive) return;
-    e.dataTransfer.setData('application/x-tft-move', JSON.stringify({ row, col }));
-    e.dataTransfer.effectAllowed = 'move';
-  };
-
-  const handleDrop = (e: React.DragEvent, row: number, col: number) => {
-    if (!interactive) return;
-    e.preventDefault();
-    setDropCell(null);
-    const moveRaw = e.dataTransfer.getData('application/x-tft-move');
-    if (moveRaw && onMoveUnit) {
-      try {
-        const from = JSON.parse(moveRaw);
-        onMoveUnit(from.row, from.col, row, col);
-        return;
-      } catch {
-        // ignore malformed payload
-      }
-    }
-    const champId = e.dataTransfer.getData('application/x-tft-champ');
-    if (champId && onDropChampion) {
-      onDropChampion(champId, row, col);
-      return;
-    }
-    const itemId = e.dataTransfer.getData('application/x-tft-item');
-    if (itemId && onDropItem) {
-      onDropItem(itemId, row, col);
-    }
-  };
 
   const hexGrid = (
     <div ref={gridRef} className={`relative z-10 inline-flex flex-col items-start select-none ${sizeVars}`} style={fluidHex}>
@@ -349,15 +381,11 @@ export const HexBoard: React.FC<HexBoardProps> = ({
 
             const hexPolygon = champ ? (
               <div
-                className="w-full h-full hex-clip flex items-center justify-center transition-[background-color] duration-150 group-data-[drop]/hex:!bg-[#2CEAA3]"
+                className="w-full h-full hex-clip flex items-center justify-center transition-[background-color] duration-150 group-data-[drop]/hex:!bg-[#F3F4F6]"
                 style={{
-                  // Cost-coloured frame (gold when selected); a solid fill, so no glow is needed
-                  background: isSelected
-                    ? '#FFB93B'
-                    : costPalette
-                      ? getCostFill(champ.cost)
-                      : '#7A8699',
-                  padding: '2px',
+                  // The frame always says the cost. "Selected" is the white ring outside it: gold read as a 5-cost
+                  background: costPalette ? getCostFill(champ.cost) : '#7A8699',
+                  padding: tiles ? 'max(2px, calc(var(--hw) * 0.045))' : '2px',
                 }}
               >
                 <div className="w-full h-full hex-clip bg-[#181B22] relative flex items-center justify-center overflow-hidden">
@@ -370,12 +398,23 @@ export const HexBoard: React.FC<HexBoardProps> = ({
 
                 </div>
               </div>
+            ) : tiles ? (
+              /* Builder tile: a rim lit from above around a sunken face, like the game's bench and board slots */
+              <div
+                className={`hex-clip h-full w-full p-[1.5px] transition-[filter] duration-150 group-hover/hex:brightness-125 ${
+                  isSelected
+                    ? 'bg-[#5B6475]'
+                    : 'bg-[linear-gradient(180deg,#414857_0%,#2A2F3A_45%,#1F232C_100%)] group-data-[drop]/hex:bg-none group-data-[drop]/hex:bg-[#F3F4F6]'
+                }`}
+              >
+                <div className="hex-clip h-full w-full bg-[linear-gradient(180deg,#161920_0%,#1C2028_55%,#232832_100%)] group-data-[drop]/hex:bg-none group-data-[drop]/hex:bg-[#3A4150]" />
+              </div>
             ) : (
               /* Empty tile: a flat filled hex, no outline. Hover / drop target / selected only lift the fill. */
               <div
                 className={`w-full h-full hex-clip relative flex items-center justify-center transition-colors duration-150 ${
                   isSelected
-                    ? 'bg-[#FFB93B]/30'
+                    ? 'bg-[#3A4150]'
                     : interactive
                       ? 'bg-[#22262E] group-hover/hex:bg-[#2C313B] group-data-[drop]/hex:bg-[#2CEAA3]/30'
                       : 'bg-[#1E2128]'
@@ -384,7 +423,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                 {interactive && (
                   <span
                     className={`relative z-10 text-[12px] leading-none font-mono-num transition-colors pointer-events-none ${
-                      isSelected ? 'text-[#FFB93B]' : 'text-[#6B7280] group-hover/hex:text-[#D1D5DB]'
+                      isSelected ? 'text-white' : 'text-[#6B7280] group-hover/hex:text-[#D1D5DB]'
                     }`}
                   >
                     +
@@ -410,7 +449,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
             const unitOverlays = (
               <>
                 {/* Top apex exclusively reserved for clean floating star badge and 2-slot indicator */}
-                {unit && unit.stars > 1 && <UnitStars stars={unit.stars} pop={animateEdits} />}
+                {unit && unit.stars > 1 && <UnitStars stars={unit.stars} pop={animateEdits} drawn={tiles} />}
 
                 {/* Side badges sit on the hex's left / right edge, clear of the stars (top tip) and items (bottom) */}
                 {champ && champ.slots === 2 && (
@@ -426,34 +465,25 @@ export const HexBoard: React.FC<HexBoardProps> = ({
 
                 {/* Equipped items row */}
                 {unit && unit.items.length > 0 && (
-                  <UnitItems items={unit.items} pop={animateEdits} locName={locName} />
+                  <UnitItems items={unit.items} pop={animateEdits} inset={tiles} locName={locName} />
                 )}
                 {/* No nameplate: it covered the face; the tooltip (hover / tap) names the unit and its Lux element */}
               </>
             );
 
-            return (
+            const cell = (dnd: HexCellBinding) => (
               <div
                 key={id}
+                {...dnd.handlers}
                 ref={(el) => {
                   if (el) cellEls.current.set(id, el);
                   else cellEls.current.delete(id);
+                  dnd.ref?.(el);
                 }}
+                data-hex-cell={interactive ? '' : undefined}
                 data-tft-unit-anchor={unit && champ ? 'true' : undefined}
-                data-drop={interactive && dropCell === id ? '' : undefined}
-                draggable={Boolean(interactive && unit)}
-                onDragStart={(e) => unit && handleDragStart(e, row, col)}
-                onDragEnter={() => interactive && setDropCell(id)}
-                onDragLeave={(e) => {
-                  if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) {
-                    setDropCell((cur) => (cur === id ? null : cur));
-                  }
-                }}
-                onDragEnd={() => setDropCell(null)}
-                onDragOver={(e) => {
-                  if (interactive) e.preventDefault();
-                }}
-                onDrop={(e) => handleDrop(e, row, col)}
+                data-drop={dnd.target ? '' : undefined}
+                data-held={dnd.dragging ? '' : undefined}
                 onClick={() => onHexClick && onHexClick(row, col)}
                 // Keyboard: each hex is a button while editing (Enter/Space = click, Delete = remove)
                 role={interactive ? 'button' : undefined}
@@ -484,15 +514,28 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                 onContextMenu={(e) => {
                   if (onRightClickHex) {
                     e.preventDefault();
-                    onRightClickHex(row, col);
+                    // Android sends this for a long press too: holding a unit to drag it must not remove it
+                    if ((e.nativeEvent as PointerEvent).pointerType !== 'touch') onRightClickHex(row, col);
                   }
                 }}
                 className={`group/hex relative ${hexW} ${hexH} flex items-center justify-center transition-transform duration-150 ease-out ${
                   interactive
-                    ? 'cursor-pointer hover:scale-105 active:scale-[0.96] data-[drop]:scale-110 outline-none focus-visible:ring-1 focus-visible:ring-white/60 rounded-[6px]'
+                    ? 'cursor-pointer [-webkit-touch-callout:none] data-[held]:opacity-35 hover:z-30 hover:scale-105 active:scale-[0.96] focus-visible:z-30 data-[drop]:z-30 data-[drop]:scale-110 outline-none'
                     : ''
-                }`}
+                } ${isSelected ? 'z-20' : ''}`}
               >
+                {/* Selected (or keyboard focus): a white hex ring in the gap around the tile, split from the cost frame by a dark line */}
+                {interactive && (
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 transition-opacity duration-150 group-focus-visible/hex:opacity-100 ${
+                      isSelected ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  >
+                    <span className="hex-clip absolute -inset-x-[max(3px,calc(var(--hw)*0.055))] -inset-y-[max(3.5px,calc(var(--hw)*0.0635))] bg-white" />
+                    <span className="hex-clip absolute -inset-x-[1.5px] -inset-y-[1.7px] bg-[#111419]" />
+                  </span>
+                )}
                 {animateEdits ? (
                   <>
                     {/* The empty hex stays put under the unit; the unit is its own layer that pops in,
@@ -510,6 +553,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                           enter={entering}
                           delay={popDelay}
                           glideFrom={glideFrom}
+                          dropFrom={drop?.row === row && drop.col === col ? drop : undefined}
                           getCenter={getCenter}
                         >
                           {unitCore}
@@ -533,6 +577,13 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                   </motion.div>
                 )}
               </div>
+            );
+            return CellDnd ? (
+              <CellDnd key={id} row={row} col={col} champId={unit?.champId}>
+                {cell}
+              </CellDnd>
+            ) : (
+              cell(NO_DND)
             );
           })}
         </div>

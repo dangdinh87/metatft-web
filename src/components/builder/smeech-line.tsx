@@ -1,6 +1,6 @@
 /**
  * Team builder, Set 19: how far the board is from opening Smeech, and the cheapest units that finish it. Shown from
- * five units on, gone once he is placed. Reads the board only, like the panel of closest comps.
+ * five units on while he is within reach, gone once he is placed. Reads the board only, like the panel of closest comps.
  */
 import React, { useDeferredValue, useMemo } from 'react';
 import { champById } from '../../data/gameData';
@@ -21,8 +21,9 @@ export const SmeechLine: React.FC<{ units: BoardUnit[]; titleClass: string }> = 
     () => (relevant ? { have: smeechTraits(board).length, opener: smeechOpener(board, { maxSwaps: 0, keepEmblems: true }) } : null),
     [relevant, board]
   );
-  if (!rule || !state) return null;
-  const add = (state.opener?.added ?? []).map((id) => champById.get(id)).filter((c) => c !== undefined);
+  // Out of reach without selling units: nothing to act on, so no line
+  if (!rule || !state?.opener) return null;
+  const add = state.opener.added.map((id) => champById.get(id)).filter((c) => c !== undefined);
   return (
     <div className="p-3">
       <div className="flex items-baseline justify-between gap-x-2">
@@ -36,11 +37,9 @@ export const SmeechLine: React.FC<{ units: BoardUnit[]; titleClass: string }> = 
         </span>
       </div>
       <p className="mt-1 text-[12px] leading-snug text-[#9CA3AF]" aria-live="polite">
-        {!state.opener
-          ? tx('Not within reach of level {lv} without selling units.', 'Phải bán bớt tướng mới đủ tộc/hệ ở cấp {lv}.', { lv: rule.level })
-          : add.length === 0
-            ? tx('Enough traits: he opens at level {lv}.', 'Đủ tộc/hệ, lên cấp {lv} là mở được.', { lv: rule.level })
-            : tx('Add {names} at level {lv}.', 'Lên cấp {lv}, thêm {names} là đủ.', { lv: rule.level, names: add.map((c) => locName(c)).join(', ') })}
+        {add.length === 0
+          ? tx('Enough traits: he opens at level {lv}.', 'Đủ tộc/hệ, lên cấp {lv} là mở được.', { lv: rule.level })
+          : tx('Add {names} at level {lv}.', 'Lên cấp {lv}, thêm {names} là đủ.', { lv: rule.level, names: add.map((c) => locName(c)).join(', ') })}
       </p>
     </div>
   );

@@ -256,7 +256,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Auto BiS": "자동 BiS",
   "Remove unit": "유닛 제거",
   "Drag from the right panel, or select a unit to edit stars and items. Right-click removes a unit.": "오른쪽 패널에서 끌어다 놓거나, 유닛을 선택해 별과 아이템을 수정하세요. 우클릭하면 유닛이 제거됩니다.",
-  "Tap a champion below, then a hex to place it. Tap a unit on the board to edit stars, items or remove it.": "아래 챔피언을 누른 뒤 칸을 눌러 배치하세요. 보드의 유닛을 누르면 별, 아이템을 바꾸거나 제거할 수 있어요.",
   "Picker mode": "선택 모드",
   "Search units, traits": "유닛, 시너지 검색",
   "Search units": "유닛 검색",
@@ -2422,5 +2421,13 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "아이템 {n}개",
   "Patch {p} stats · items, comps, placement and pick rate": "{p} 패치 통계 · 아이템, 덱, 평균 등수, 픽률",
   "Every champion with the trait, by cost, with their other traits and ability": "이 시너지를 가진 모든 챔피언 (코스트순, 다른 시너지와 스킬 포함)",
-  "Holds it": "장착률"
+  "Holds it": "장착률",
+  "Turn sound off": "소리 끄기",
+  "Turn sound on": "소리 켜기",
+  "Tap a champion below, then a hex, or hold and drag it there. Tap a unit on the board to edit stars, items or remove it.": "아래 챔피언을 누른 뒤 칸을 누르거나, 길게 눌러 끌어다 놓으세요. 보드의 유닛을 누르면 별, 아이템을 바꾸거나 제거할 수 있어요.",
+  "{n} over the level cap": "레벨 제한 {n} 초과",
+  "Slots used / level": "사용한 칸 / 레벨",
+  "Not active yet": "아직 비활성",
+  "Nothing missing": "부족한 것 없음",
+  "Missing: {list}": "부족: {list}"
 };

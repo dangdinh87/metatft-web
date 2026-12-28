@@ -16,6 +16,8 @@ export interface TraitBadgeProps {
    * tooltip gives the count. Comp rows (Định 08/12: "show như này to đẹp").
    */
   crest?: boolean;
+  /** Full row without the line of breakpoints: count / next only, the full list in the title (team builder) */
+  plain?: boolean;
   onClick?: () => void;
   className?: string;
 }
@@ -125,6 +127,7 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
   mini = false,
   hideCount = false,
   crest = false,
+  plain = false,
   onClick,
   className = '',
 }) => {
@@ -185,6 +188,7 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
       {/* Plain row: the crest carries the tier color, the text stays neutral. */}
       <div
         onClick={onClick}
+        title={plain && trait.effects.length > 1 ? trait.effects.map((e) => e.minUnits).join(' · ') : undefined}
         className={`flex items-center justify-between gap-2 px-1.5 py-1 rounded-[6px] hover:bg-white/[0.04] transition-colors select-none ${
           style === 0 ? 'opacity-55' : ''
         } ${onClick ? 'cursor-pointer' : ''} ${className}`}
@@ -195,7 +199,7 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
           </span>
           <div className="min-w-0">
             <div className="text-[12px] font-semibold text-[#E5E7EB] truncate leading-tight">{displayName}</div>
-            {trait.effects.length > 1 && (
+            {!plain && trait.effects.length > 1 && (
             <div className="text-[10px] font-mono-num leading-tight mt-0.5">
               {trait.effects.map((e, i) => (
                 <React.Fragment key={e.minUnits}>

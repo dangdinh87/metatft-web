@@ -9,6 +9,7 @@ import { useLanguage } from '../../../lib/i18n/LanguageContext';
 import { tx } from '../../../lib/i18n/tx';
 import type { UnitItemInsight } from '../../../lib/stats/insights-types';
 import type { Champion, Trait } from '../../../types/tft';
+import { ChampionArtTransition } from '../../common/champion-art-transition';
 import { ChampionImage } from '../../common/ChampionImage';
 import { EntityLink } from '../../common/EntityLink';
 import { TftGoldStackIcon } from '../../common/TftIcons';
@@ -44,13 +45,15 @@ export const ChampionIdentityCard: React.FC<{
       style={{ boxShadow: `inset 0 0 0 1px ${getCostColor(champ.cost).border}40` }}
     >
       <div className="relative h-[176px] overflow-hidden">
-        <ChampionImage
-          championId={champ.apiName}
-          kind="hero"
-          loading="eager"
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover object-[60%_30%]"
-        />
+        <ChampionArtTransition champId={champ.apiName}>
+          <ChampionImage
+            championId={champ.apiName}
+            kind="hero"
+            loading="eager"
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover object-[60%_30%]"
+          />
+        </ChampionArtTransition>
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-[linear-gradient(90deg,rgba(21,24,31,0.92)_0%,rgba(21,24,31,0.55)_45%,rgba(21,24,31,0)_75%),linear-gradient(0deg,#15181F_0%,rgba(21,24,31,0)_45%)]"
