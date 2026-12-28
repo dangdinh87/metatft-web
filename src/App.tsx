@@ -17,6 +17,7 @@ import {
   type DetailEntityKind,
   type DetailRoute,
 } from './components/details/detailTypes';
+import { SMEECH_ID } from './lib/smeech/smeech-id';
 import { META_COMPS } from './data/metaComps';
 import { tx } from './lib/i18n/tx';
 import { useLanguage } from './lib/i18n/LanguageContext';
@@ -434,6 +435,8 @@ export function App() {
   const [builderUnits, setBuilderUnits] = useState<BoardUnit[]>(initialRoute.units);
   const [builderTitle, setBuilderTitle] = useState<string>(initialRoute.title);
   const [detailRoute, setDetailRoute] = useState<DetailRoute | null>(initialRoute.detailRoute);
+  // Smeech's page has its own entry in the Công Cụ menu: that entry is the lit one, whatever tab it was opened from
+  const smeechOpen = detailRoute?.kind === 'unit' && detailRoute.id === SMEECH_ID;
   // /players/{region}/{name-tag} opens that profile directly
   // /items, /champions, … open the database page on that sub-tab
   // /legal (and /privacy, /terms) open the legal page over the current tab
@@ -920,8 +923,8 @@ export function App() {
       <SetBackdrop dim={activeTab === 'players' || activeTab === 'explorer' || activeTab === 'rollAcademy' || (set19Open && !detailRoute)} />
       <Navbar
         // The legal page is not a tab: no nav item is highlighted while it is open
-        activeTab={(legalOpen || faqOpen || contactOpen || newsRoute || set19Open || offbeatOpen) && !detailRoute ? ('' as PageTab) : activeTab}
-        offbeatActive={offbeatOpen && activeTab === 'comps' && !detailRoute}
+        activeTab={smeechOpen || (legalOpen || faqOpen || contactOpen || newsRoute || set19Open || offbeatOpen) && !detailRoute ? ('' as PageTab) : activeTab}
+        offbeatActive={offbeatOpen && !smeechOpen && activeTab === 'comps' && !detailRoute}
         onOpenOffbeat={handleOpenOffbeat}
         newsActive={Boolean(newsRoute) && !detailRoute}
         set19Active={set19Open && !detailRoute}
@@ -932,6 +935,7 @@ export function App() {
         onTabChange={handleTabChange}
         onNavigate={handleNavigate}
         dbHub={activeTab === 'database' ? dbHub : null}
+        smeechActive={smeechOpen}
         leaderboardActive={activeTab === 'players' && leaderboardOpen}
         onPreloadTab={preloadPageChunk}
         region={region}

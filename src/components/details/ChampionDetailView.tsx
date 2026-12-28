@@ -15,6 +15,9 @@ import { ChampionItemsPanel } from './champion-page/champion-items-panel';
 import { ChampionTraitsPanel } from './champion-page/champion-traits-panel';
 import { ChampionCompsPanel } from './champion-page/champion-comps-panel';
 import { ChampionSpreadPanel } from './champion-page/champion-spread-panel';
+import { SmeechUnlockPanel } from './champion-page/smeech-unlock-panel';
+import { useSmeechBoards } from './champion-page/use-smeech-boards';
+import { SMEECH_ID } from '../../lib/smeech/smeech-unlock';
 import { useChampionPageData } from './champion-page/use-champion-page-data';
 
 /**
@@ -27,10 +30,13 @@ import { useChampionPageData } from './champion-page/use-champion-page-data';
  * Every number comes from ranked boards or the set data; nothing from the game client's role suggestion.
  */
 
-export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region, rankFilter, onBack }) => {
+export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region, rankFilter, onBack, onOpenInBuilder }) => {
   const { locName } = useLanguage();
   const champ = champById.get(id);
   const { unitRow, liveItems, liveItemsSettled, trend, comps } = useChampionPageData(champ, region, rankFilter);
+
+  const isSmeech = id === SMEECH_ID;
+  const smeechBoards = useSmeechBoards(isSmeech, region, rankFilter);
 
   if (!champ) {
     return (
@@ -81,6 +87,11 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
           <div className="order-2 lg:order-none anim-rise [--i:1]">
             <ChampionStatCard row={unitRow} />
           </div>
+          {isSmeech && (
+            <div className="order-2 lg:order-none">
+              <SmeechUnlockPanel boards={smeechBoards} onOpenInBuilder={onOpenInBuilder} />
+            </div>
+          )}
           <div className="order-5 lg:order-none">
             <ChampionAbilityCard champ={champ} />
           </div>

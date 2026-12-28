@@ -21,6 +21,9 @@ import { ContentIcon } from './database/collection-ui';
 import { MobileBottomNav, type BottomNavEntry } from './mobile-bottom-nav';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
 import { isNewBadgeActive } from '../lib/ui/new-badge';
+import { SMEECH_ID, SMEECH_NAV_NEW_UNTIL } from '../lib/smeech/smeech-id';
+import { openEntityDetail } from './details/detailTypes';
+import { UnlockBadge } from './common/UnlockBadge';
 import { isOffbeatNew } from '../lib/offbeat/offbeat-new-badge';
 import { OFFBEAT_COMPS } from '../data/metaComps';
 import { patchUpdateCopy, usePatchUpdate } from './articles/use-latest-patch-update';
@@ -219,6 +222,8 @@ export interface NavbarProps {
   onNavigate?: (tab: PageTab, extra?: { hub?: EntityHub; leaderboard?: boolean }) => void;
   /** Database hub currently shown (highlights its dropdown item). */
   dbHub?: EntityHub | null;
+  /** Smeech's page is open: the menu highlights "Mở Khóa Smeech" instead of "Tướng". */
+  smeechActive?: boolean;
   /** The players tab is in ladder view (/leaderboards). */
   leaderboardActive?: boolean;
 }
@@ -239,6 +244,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onPreloadSet19,
   onNavigate,
   dbHub = null,
+  smeechActive = false,
   leaderboardActive = false,
 }) => {
   const { locale, setLocale, switchingLocale, t } = useLanguage();
@@ -284,6 +290,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     onNavigate ? onNavigate(tab, extra) : onTabChange(tab);
   const onPage = !newsActive && !set19Active;
   const rollAcademyNew = isNewBadgeActive(ROLL_ACADEMY_NEW_UNTIL);
+  const smeechNew = isNewBadgeActive(SMEECH_NAV_NEW_UNTIL);
   const emblemLabNew = isNewBadgeActive(EMBLEM_LAB_NEW_UNTIL);
   const cheatSheetNew = isNewBadgeActive(CHEAT_SHEET_NEW_UNTIL);
   // "Bài Dị" is tagged Mới while a comp added in the last 3 days is on it (Định 10/12/2026)
@@ -346,6 +353,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           ...(emblemLabAvailable ? [{ key: 'emblemLab', label: EMBLEM_LAB_NAV_LABEL[locale], isNew: emblemLabNew, icon: <ContentIcon kind="emblem" className="size-4" />, route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') } satisfies NavLink] : []),
           // The same page as under Database: players look for a cheat sheet in either menu. Never `active` here, or both groups light up
           { key: 'cheat-sheet', label: tx('Cheat sheet', 'Sổ Tay'), isNew: cheatSheetNew, icon: <GridIcon className="size-4" />, route: { tab: 'database', detail: null, hub: 'cheat-sheet' }, active: false, open: go('database', { hub: 'cheat-sheet' }), preload: () => onPreloadTab?.('database') },
+          // Boards that open Smeech, first block on his page (owner 28/12/2026: a menu entry of its own)
+          ...(setNumber === 19 ? [{ key: 'smeech', label: tx('Unlock Smeech', 'Mở Khóa Smeech'), isNew: smeechNew, icon: <UnlockBadge className="size-4" />, route: { tab: 'database', detail: { kind: 'unit', id: SMEECH_ID } }, active: smeechActive, open: () => openEntityDetail('unit', SMEECH_ID), preload: () => onPreloadTab?.('database') } satisfies NavLink] : []),
           // Roll Academy is desktop-only: no entry on phones
           ...(isPhone ? [] : [{ key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, icon: <ContentIcon kind="reroll" className="size-4" />, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') } satisfies NavLink]),
         ],
@@ -370,7 +379,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, offbeatActive, onNavigate, onOpenSet19, onOpenNews, onOpenOffbeat, rollAcademyNew, offbeatNew, isPhone, midPatchNote, emblemLabAvailable]
+    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, offbeatActive, onNavigate, onOpenSet19, onOpenNews, onOpenOffbeat, rollAcademyNew, offbeatNew, isPhone, midPatchNote, emblemLabAvailable, setNumber, smeechActive, smeechNew]
   );
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null);

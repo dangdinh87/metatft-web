@@ -11,7 +11,9 @@ import { contestCost, type CompContest } from '../../lib/clustering/lobby-signal
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type { Champion, MetaComp } from '../../types/tft';
+import { SMEECH_ID, smeechOpener } from '../../lib/smeech/smeech-unlock';
 import { ChampPortrait } from '../common/ChampPortrait';
+import { EntityLink } from '../common/EntityLink';
 import { DrawerSectionTitle } from './comp-list-ui';
 
 /** A contested comp that loses this much (places) is worth leaving early */
@@ -25,6 +27,34 @@ export function lockedUnitsOf(comp: Pick<MetaComp, 'units'>): Champion[] {
     .filter((c): c is Champion => Boolean(c?.unlockCondition) && !seen.has(c!.apiName) && Boolean(seen.add(c!.apiName)))
     .sort((a, b) => a.cost - b.cost || a.apiName.localeCompare(b.apiName));
 }
+
+/** How this very comp gets its nine traits, with the way to every other board that does */
+const SmeechOpenHint: React.FC<{ comp: Pick<MetaComp, 'units'> }> = ({ comp }) => {
+  const { locName } = useLanguage();
+  const opener = useMemo(() => smeechOpener(comp.units), [comp.units]);
+  const names = (ids: string[]) =>
+    ids
+      .map((id) => champById.get(id))
+      .map((c) => (c ? locName(c) : ''))
+      .join(', ');
+  return (
+    <>
+      <br />
+      {opener && (
+        <span className="text-[#F3F4F6]">
+          {opener.removed.length
+            ? tx('With this comp: sell {out}, buy {in}.', 'Với đội này: bán {out}, mua {in}.', { out: names(opener.removed), in: names(opener.added) })
+            : opener.added.length
+              ? tx('With this comp: add {in}.', 'Với đội này: thêm {in}.', { in: names(opener.added) })
+              : tx('This comp already has enough traits.', 'Đội này có sẵn đủ tộc/hệ.')}{' '}
+        </span>
+      )}
+      <EntityLink kind="unit" id={SMEECH_ID} className="underline underline-offset-2 decoration-[#4B5563] hover:text-white focus-ring-brand">
+        {tx('All boards that unlock Smeech', 'Mọi đội mở khóa Smeech')}
+      </EntityLink>
+    </>
+  );
+};
 
 export const CompUnlockNeeds: React.FC<{ comp: Pick<MetaComp, 'units'>; className?: string }> = ({ comp, className = '' }) => {
   const { lang, locName } = useLanguage();
@@ -41,6 +71,7 @@ export const CompUnlockNeeds: React.FC<{ comp: Pick<MetaComp, 'units'>; classNam
               <span className="font-semibold text-[#F3F4F6]">{locName(c)}</span>
               <br />
               {lang === 'vi' ? c.unlockCondition : c.unlockConditionEn || c.unlockCondition}
+              {c.apiName === SMEECH_ID && <SmeechOpenHint comp={comp} />}
             </p>
           </li>
         ))}

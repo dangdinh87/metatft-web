@@ -63,6 +63,7 @@ import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { EASE_OUT, SPRING, SwapIcon, Tick, TraitRow, dropIn, fadeSwap, riseIn } from './builder-motion';
 import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
 import { NearestCompsPanel } from './nearest-comps-panel';
+import { SmeechLine } from './smeech-line';
 import { track } from '../../lib/track';
 import { copyText } from '../../lib/ui/copy-text';
 
@@ -1032,6 +1033,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 ))}
               </div>
             </div>
+            <SmeechLine units={units} titleClass={smallTitle} />
 
           </div>
 
