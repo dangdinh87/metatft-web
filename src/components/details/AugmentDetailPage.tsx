@@ -24,6 +24,7 @@ import { augmentOwner } from './comp-guide-sections';
 import type { AugmentStageInsight } from '../../lib/stats/insights-types';
 import { UNIQUE_AUGMENTS } from '../database/unique-entities';
 import { augmentPickReason } from '../../lib/augment-comps';
+import { augmentFit, generalAugmentComps, isGeneralAugment, suitsAnyComp } from '../../lib/augment-fit';
 import { augmentPickText } from './augment-pick-text';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
@@ -255,7 +256,8 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
   const linkedTrait = useMemo(() => {
     if (!aug) return undefined;
     if (owner?.kind === 'trait') return tftData.traits.find((tr) => tr.apiName === owner.id);
-    return owner ? undefined : detectLinkedTrait(aug);
+    // A trait merely named in a general augment's text ("Rock", "Jazz") does not own it
+    return owner || isGeneralAugment(aug.apiName) ? undefined : detectLinkedTrait(aug);
   }, [aug, owner]);
   const linkedUnit = owner?.kind === 'unit' ? champById.get(owner.id) : undefined;
 
@@ -310,14 +312,18 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
   // one of its units. No padding with unrelated top comps.
   const bestCompsForAugment = useMemo(() => {
     if (!aug) return [];
-    const results: Array<{ comp: MetaComp; reason: 'pick' | 'trait' | 'unit'; traitCount?: number }> = [];
+    const results: Array<{ comp: MetaComp; reason: 'pick' | 'trait' | 'unit' | 'fit'; traitCount?: number }> = [];
     const seen = new Set<string>();
     const byPlace = [...comps].sort((a, b) => a.avgPlace - b.avgPlace);
-    const add = (mc: MetaComp, reason: 'pick' | 'trait' | 'unit', traitCount?: number) => {
+    const add = (mc: MetaComp, reason: 'pick' | 'trait' | 'unit' | 'fit', traitCount?: number) => {
       if (seen.has(mc.id)) return;
       seen.add(mc.id);
       results.push({ comp: mc, reason, traitCount });
     };
+    if (isGeneralAugment(aug.apiName)) {
+      for (const mc of generalAugmentComps(aug.apiName, comps)) add(mc, augmentPickReason(aug.apiName, mc) ? 'pick' : 'fit');
+      if (results.length > 0) return results;
+    }
     for (const mc of byPlace) if (mc.bestAugments?.includes(aug.apiName)) add(mc, 'pick');
     // Guide picks live in the bundled guides (bestAugments). The live list carries them only for the comps
     // it still lists, so a guide it dropped vanished once live numbers landed; it now stays (without
@@ -508,7 +514,11 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
             title={tx('Comps that use this augment', 'Đội hình dùng lõi này')}
             sub={
               bestCompsForAugment.length > 0
-                ? tx('Open the guide or load the board in the builder', 'Mở hướng dẫn hoặc đưa đội hình vào Xếp bài')
+                ? suitsAnyComp(aug.apiName)
+                  ? tx('Any comp can use this augment. These are the strongest right now', 'Đội nào cũng dùng được Lõi này. Đây là các đội đang mạnh nhất')
+                  : isGeneralAugment(aug.apiName)
+                    ? tx("Picked from the units and items on each comp's board", 'Chọn theo tướng và trang bị của từng đội')
+                    : tx('Open the guide or load the board in the builder', 'Mở hướng dẫn hoặc đưa đội hình vào Xếp bài')
                 : linkedTrait
                   ? tx('No comp on the current tier list has {name} active.', 'Chưa đội hình nào trên bảng xếp hạng hiện tại kích hoạt {name}.', {
                       name: locName(linkedTrait),
@@ -523,7 +533,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
               {bestCompsForAugment.map(({ comp, reason, traitCount }) => {
                 const compTitle = locName(comp);
                 const compSub = en ? comp.subtitleEn || comp.subtitle : comp.subtitle;
-                const picked = reason === 'pick' ? augmentPickReason(aug.apiName, comp) : undefined;
+                const picked = (reason === 'pick' && augmentPickReason(aug.apiName, comp)) || augmentFit(aug.apiName, comp);
                 const why = picked && augmentPickText(picked, locName, locale);
                 return (
                   <li key={comp.id} className="rounded-[8px] bg-[#111318] p-3">

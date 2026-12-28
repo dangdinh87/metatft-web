@@ -11,6 +11,7 @@
  *   boards come closest, instead of "không cần mở khóa" or a dodge;
  * - comps whose guide suggests an augment ("bài nào chơi Cặp Đôi Hoàn Cảnh").
  */
+import { generalAugmentComps, suitsAnyComp } from '../augment-fit';
 import { champById, tftData } from '../../data/gameData';
 import { compsForHandedItem } from '../../components/comps/comp-item-signals';
 import { slugify } from '../seo/entity-slugs';
@@ -319,13 +320,14 @@ export function traitCountUnlockLine(champId: string, comps: MetaComp[], lang: L
 /** Comps whose guide suggests this augment ("bài nào chơi Cặp Đôi Hoàn Cảnh"). */
 export function augmentCompsLine(augmentId: string, comps: MetaComp[], lang: Lang): string {
   const vi = lang === 'vi';
-  const list = comps
-    .filter((m) => m.bestAugments?.includes(augmentId))
-    .sort(byPlacement)
+  if (suitsAnyComp(augmentId)) return vi ? '  (lõi này đội nào cũng dùng được: chọn bài theo đồ và tướng đang có)' : '  (any comp can use this augment: pick the comp by the items and units in hand)';
+  // Same list as the augment's page; trait and hero augments: the comps whose guide names them
+  const general = generalAugmentComps(augmentId, comps, 3);
+  const list = (general.length ? general : comps.filter((m) => m.bestAugments?.includes(augmentId)).sort(byPlacement))
     .slice(0, 3)
     .map((m) => `${compName(m, lang)} (${compStats(m, lang)})`);
   return list.length
-    ? `  ${vi ? 'đội hình meta gợi ý lõi này' : 'meta comps whose guide suggests it'}: ${list.join('; ')}`
+    ? `  ${vi ? 'đội hình meta hợp lõi này' : 'meta comps that suit it'}: ${list.join('; ')}`
     : vi
       ? '  (không đội hình meta nào gợi ý lõi này: chọn bài theo hiệu ứng — lõi reroll/bản sao hợp bài Slow Roll ở META COMPS, lõi tộc/hệ hợp bài chạy tộc đó)'
       : '  (no meta comp suggests this augment: match it by effect — reroll/copy augments suit the Slow Roll comps in META COMPS, trait augments the comps running that trait)';

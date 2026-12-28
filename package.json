@@ -123,6 +123,7 @@
     "test:emblem-use": "esbuild scripts/test-emblem-use.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-emblem-use.mjs && node --test .cache/test-emblem-use.mjs",
     "test:cheat-sheet": "esbuild scripts/test-cheat-sheet.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-cheat-sheet.mjs && node --test .cache/test-cheat-sheet.mjs",
     "test:augment-comps": "esbuild scripts/test-augment-comps.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-augment-comps.mjs && node --test .cache/test-augment-comps.mjs",
+    "test:augment-fit": "esbuild scripts/test-augment-fit.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-augment-fit.mjs && node --test .cache/test-augment-fit.mjs",
     "test:all": "node scripts/run-all-tests.mjs"
   },
   "dependencies": {

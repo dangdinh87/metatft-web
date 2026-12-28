@@ -9,17 +9,24 @@ import type { MetaComp } from '../types/tft';
 
 export type AugmentPickReason =
   | 'builds' | 'stars' | 'copies' | 'level8' | 'roll8' | 'fourCosts' | 'threeCosts' | 'front' | 'frontRows' | 'back'
-  | 'alone' | 'attack' | 'long' | 'needItems' | 'holds' | 'fits';
+  | 'alone' | 'attack' | 'long' | 'needItems' | 'holds' | 'fits'
+  // Read off the board by src/lib/augment-fit.ts only
+  | 'rolls' | 'levels' | 'fiveCosts' | 'unlocks' | 'firstRow' | 'magic' | 'marksmen' | 'fighters' | 'withEmblem' | 'withArtifact'
+  | 'traits' | 'bronze' | 'oneTrait';
 
 export interface AugmentPick {
   comp: string;
   why: AugmentPickReason;
   units: string[];
   items?: string[];
-  /** builds: the component every item is made from */
-  from?: string;
+  /** builds: the component every item is made from (or one of these) */
+  from?: string | string[];
   /** front: who gets the time to hit */
   carry?: string;
+  /** levels: the level; traits, bronze, oneTrait: how many */
+  n?: number;
+  /** oneTrait */
+  trait?: string;
 }
 
 type CompIds = Pick<MetaComp, 'id' | 'mergedIds'>;

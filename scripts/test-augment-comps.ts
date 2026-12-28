@@ -16,7 +16,7 @@ test('every pick names real augments, champions and items, and a true reason', (
       const at = `${id} → ${p.comp}`;
       assert.ok(p.units.length > 0 && p.units.every((u) => cost.has(u)), at);
       for (const item of p.items ?? []) assert.ok(recipe.has(item), `${at}: ${item}`);
-      if (p.why === 'builds') for (const item of p.items!) assert.ok(recipe.get(item)!.includes(p.from!), `${at}: ${item} is not made from ${p.from}`);
+      if (p.why === 'builds') for (const item of p.items!) assert.ok(recipe.get(item)!.includes(p.from as string), `${at}: ${item} is not made from ${p.from}`);
       if (p.why === 'fourCosts') assert.ok(p.units.every((u) => cost.get(u) === 4), at);
       if (p.why === 'threeCosts') assert.ok(p.units.every((u) => cost.get(u) === 3), at);
       if (p.why === 'front') assert.ok(cost.has(p.carry!), at);

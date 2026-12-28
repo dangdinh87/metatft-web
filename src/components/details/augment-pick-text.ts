@@ -1,17 +1,18 @@
-/** The one-line reason under a comp on an augment's page (src/lib/augment-comps.ts), in the page's language. */
-import { champById, itemById } from '../../data/gameData';
+/** The one-line reason under a comp on an augment's page (src/lib/augment-comps.ts, augment-fit.ts), in the page's language. */
+import { champById, itemById, tftData } from '../../data/gameData';
 import type { AugmentPick } from '../../lib/augment-comps';
 import { tx } from '../../lib/i18n/tx';
 
 type LocName = (entity?: { name: string; nameEn?: string } | null) => string;
 
-export function augmentPickText(pick: AugmentPick, locName: LocName, locale: string): string {
+export function augmentPickText(pick: Omit<AugmentPick, 'comp'>, locName: LocName, locale: string): string {
   const list = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' });
   const units = list.format(pick.units.map((id) => locName(champById.get(id))));
   const items = list.format((pick.items ?? []).map((id) => locName(itemById.get(id))));
+  const n = pick.n ?? 0;
   switch (pick.why) {
     case 'builds':
-      return tx('Items made from {component}: {items} on {units}.', '{units} cầm {items}, ghép từ {component}.', { units, items, component: locName(itemById.get(pick.from!)) });
+      return tx('Items made from {component}: {items} on {units}.', '{units} cầm {items}, ghép từ {component}.', { units, items, component: list.format([pick.from ?? []].flat().map((id) => locName(itemById.get(id)))) });
     case 'stars':
       return tx('Needs {units} at 3 stars, so extra gold goes far.', 'Cần 3 sao {units}, nên rất cần vàng.', { units });
     case 'copies':
@@ -42,5 +43,31 @@ export function augmentPickText(pick: AugmentPick, locName: LocName, locale: str
       return tx('The {items} from this augment goes to {units}.', '{items} của Lõi đưa cho {units}.', { units, items });
     case 'fits':
       return tx('{units} from this augment already have a place in the comp.', '{units} của Lõi có sẵn chỗ trong đội.', { units });
+    case 'rolls':
+      return tx("Needs {units} at 3 stars, and free rolls find the copies.", "Cần 3 sao {units}, có thêm lượt đổi để tìm.", { units });
+    case 'levels':
+      return tx("This comp goes to level {n} for {units}.", "Đội này lên cấp {n} để tìm {units}.", { n, units });
+    case 'fiveCosts':
+      return tx("5-costs on the board: {units}.", "Đội có tướng 5 vàng: {units}.", { units });
+    case 'unlocks':
+      return tx("Unlockable champions on the board: {units}.", "Đội có tướng phải mở khóa: {units}.", { units });
+    case 'firstRow':
+      return tx("Units in the very front row: {units}.", "Đứng ở hàng đầu tiên: {units}.", { units });
+    case 'magic':
+      return tx("Damage from Ability Power: {units}.", "{units} gây sát thương bằng Sức Mạnh Phép Thuật.", { units });
+    case 'marksmen':
+      return tx("Marksmen who hit from range: {units}.", "Có Xạ Thủ đánh từ xa: {units}.", { units });
+    case 'fighters':
+      return tx("Fighters and Assassins on the board: {units}.", "Đội có nhiều Đấu Sĩ và Sát Thủ: {units}.", { units });
+    case 'withEmblem':
+      return tx("An emblem players use here: {items} on {units}.", "Người chơi hay dùng {items}, đưa cho {units}.", { units, items });
+    case 'withArtifact':
+      return tx("An artifact players use here: {items} on {units}.", "Tạo tác hợp đội này: {items}, đưa cho {units}.", { units, items });
+    case 'traits':
+      return tx("{n} active traits on the board.", "Đội kích hoạt {n} tộc/hệ.", { n });
+    case 'bronze':
+      return tx("{n} traits at Bronze tier.", "Đội có {n} tộc/hệ ở mốc Đồng.", { n });
+    case 'oneTrait':
+      return tx("{n} champions share {trait}.", "Đội có {n} tướng cùng tộc/hệ {trait}.", { n, trait: locName(tftData.traits.find((x) => x.apiName === pick.trait)) });
   }
 }

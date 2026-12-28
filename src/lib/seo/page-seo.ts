@@ -6,6 +6,7 @@
  * Copy only states facts from the dataset (cost, traits, recipes, descriptions) plus the
  * same comp numbers the UI already shows — no invented statistics.
  */
+import { generalAugmentComps, isGeneralAugment } from '../augment-fit';
 import { holdRollLevelInGuide } from '../comp-level-plan';
 import { cleanTraitDescLines } from '../trait-desc-lines';
 import { COMP_COACHING_EN, META_COMPS, OFFBEAT_COMPS, compsForSet } from '../../data/metaComps';
@@ -1239,7 +1240,9 @@ function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[], live: b
     const stages = (a.stages ?? []).filter((st): st is AugmentStage => st in guide.augmentStageAdvice);
     // Real comp guides that pick this augment; the section (and its heading) is left out when none do
     const names = distinctCompNames(lang, compUniverse(comps, live), liveIds(comps, live));
-    const picking = compsPickingAugment(a.apiName, comps, live)
+    // Same list as the page (src/lib/augment-fit.ts)
+    const general = isGeneralAugment(a.apiName) ? generalAugmentComps(a.apiName, comps) : [];
+    const picking = (general.length ? general : compsPickingAugment(a.apiName, comps, live))
       .slice(0, 8)
       .map((m) => ({
         href: pathFor(lang, 'comps', { kind: 'comp', id: m.id }),

@@ -194,7 +194,14 @@ export function augmentOwnerId(
   traitOf: (id: string) => string | undefined,
   unitOf: (id: string) => string | undefined
 ): { kind: 'trait' | 'unit'; id: string } | null {
-  const named = /^(DA_[A-Za-z]+\d{2})_/.exec(augmentId);
+  // DA_Augment19_Heartsteel_BigSolo names its trait second
+  const second = /^DA_Augment(\d{2})_([A-Za-z]+)_/.exec(augmentId);
+  if (second) {
+    const trait = traitOf(`DA_${second[2]}${second[1]}`);
+    return trait ? { kind: 'trait', id: trait } : null;
+  }
+  // The game files keep Classical's working name for its augment only
+  const named = /^(DA_[A-Za-z]+\d{2})_/.exec(augmentId.replace(/^DA_Classical19_/, 'DA_Virtuosos19_'));
   if (named) {
     const trait = traitOf(named[1]);
     if (trait) return { kind: 'trait', id: trait };

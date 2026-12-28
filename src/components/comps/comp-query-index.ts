@@ -6,6 +6,7 @@
  * gì"), and Yunara sits on no comp's final board while several open with her.
  */
 import { champById, itemById, resolveCanonicalItemId, tftData, traitByName } from '../../data/gameData';
+import { augmentsSuiting } from '../../lib/augment-fit';
 import { isThinComp } from '../../lib/consensus/rare-comp';
 import { compHeroAugment } from '../../lib/hero-augment';
 import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
@@ -186,6 +187,8 @@ function computeHits(comp: MetaComp): CompHits {
     add('hero', 2);
   }
   for (const augId of comp.bestAugments ?? []) add(`augment:${augId}`, 2);
+  // General augments its board can use; the hand-kept and guide picks above stay ahead
+  for (const augId of augmentsSuiting(comp)) add(`augment:${augId}`, 1);
   for (const [key, grade] of playHits(comp)) add(key, grade);
   return hits;
 }
