@@ -31,8 +31,14 @@ import { langFromPathname } from '../../lib/seo/site-config';
 import { LadderNotOpenYet } from './ladder-not-open-yet';
 import { challengerState, readChallengerFailed } from './ladder-challenger-state';
 import { hasRiotTag, lookupErrorKind, triedRiotId, type LookupErrorKind } from './player-lookup-error';
+import { LadderTopComps } from './ladder-comps-view';
 import { LadderHero } from './ladder-hero';
-import { profileIconUrl } from '../../lib/riot/profile-icon-url';
+import { LadderSkeleton, LadderTable } from './ladder-table';
+import { RecentPlayersList } from './RecentPlayersList';
+import { RiotIdSearchField } from './RiotIdSearchField';
+import { useLadderComps } from './use-ladder-comps';
+import { rememberPlayer, useRecentPlayers } from './use-recent-players';
+import type { RecentPlayer } from '../../lib/players/recent-players';
 import {
   fetchRiotLeaderboard,
   fetchTftPlayer,
@@ -42,14 +48,12 @@ import {
 } from '../../utils/apiClient';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { TftSelect } from '../primitives/TftSelect';
-import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
-import { PlayerLink } from '../common/PlayerLink';
 import { ComparePlayers } from './ComparePlayers';
 import { ProfileView } from './player-profile/ProfileView';
 import type { MatchListHelpers } from './player-profile/ProfileMatchList';
 import { readCompareIds } from '../../lib/players/compare';
-import { LeaderboardSkeletonRows, PlayerProfileSkeleton } from '../common/page-skeletons';
+import { PlayerProfileSkeleton } from '../common/page-skeletons';
 import { ButtonSpinner, DelayedReveal, FrameProgressBar, LoadingStatus } from '../primitives/loading-states';
 import { useDelayedLoading } from '../../lib/use-delayed-loading';
 import { useBusyUntilDataLands } from '../../lib/use-busy-until-data-lands';
@@ -405,6 +409,8 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   const showLbSkeleton = useDelayedLoading(loadingLb && leaderboard.length === 0);
   const [regionBusy, markRegionBusy] = useBusyUntilDataLands();
 
+  const recentPlayers = useRecentPlayers();
+
   const reqSeqRef = useRef(0);
   const prevLangRef = useRef<Language>(lang);
 
@@ -436,6 +442,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         setSwitchedFromRegion(loadedRegion !== reg ? reg : null);
         if (loadedRegion !== reg) changeRegion(loadedRegion);
         setProfile(normalizeProfileItems(res.profile, loadedRegion));
+        rememberPlayer({ ...res.profile, region: loadedRegion });
         onPlayerLoaded?.(res.profile.riotId || trimmed, loadedRegion);
       } else if (res.failure === 'missing') {
         // The server said so (404, or a Riot ID it cannot read): the only case that may say "not found".
@@ -461,6 +468,19 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         setLoadingProfile(false);
       }
     }
+  };
+
+  /** "Cập nhật" on a profile: asks again for the player on screen, who stays there when no answer comes */
+  const refreshProfile = async (): Promise<'ok' | 'failed'> => {
+    if (!profile) return 'failed';
+    track('player_refresh');
+    const seq = ++reqSeqRef.current;
+    const res = await fetchPlayerWithLang(profile.region, profile.riotId, lang).catch(() => null);
+    // A stale answer is the site's own older copy: not an update
+    if (seq !== reqSeqRef.current || res?.mode !== 'live' || !res.profile || res.profile.stale) return 'failed';
+    setProfile(normalizeProfileItems(res.profile, profile.region));
+    rememberPlayer({ ...res.profile, region: profile.region });
+    return 'ok';
   };
 
   const loadLeaderboard = async (reg: RegionCode) => {
@@ -592,7 +612,14 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     loadPlayer(query, activeRegion, lang);
   };
 
-  const lpUnit = tx('LP', 'ĐNG');
+  /** A player from the browser's history: opened on the server they were seen on */
+  const openRecent = (player: RecentPlayer) => {
+    track('player_recent_open'); // never the Riot ID
+    setQuery(player.riotId);
+    setViewMode('profile');
+    if (player.region !== activeRegion) changeRegion(player.region);
+    loadPlayer(player.riotId, player.region, lang);
+  };
 
   /** Secondary action at full size (empty / error states) */
   const quietActionBtn =
@@ -623,6 +650,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     () => LIVE_SET_RANKED_START_MS > 0 && Date.now() < LIVE_SET_RANKED_START_MS + LADDER_RESET_GRACE_MS
   );
 
+  // Sample rows are nobody's games
+  const ladderComps = useLadderComps(activeRegion, viewMode === 'leaderboard' && !leaderboardIsDemo);
+
   const leaderboardCard = (
     // Full content width, like the other ranking pages (owner, 03/12)
     <div className="space-y-3">
@@ -631,12 +661,20 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
           text={tx('Sample data, not the real ladder', 'Dữ liệu mẫu, không phải bảng xếp hạng thật')}
         />
       )}
-      <div>
-        {/* In-game ranked-screen header: key art band, top tier crest, poster title */}
+      {/* One panel: header, what they play, list. Opaque, so the season art does not run behind the numbers */}
+      <div className={showLadderSplash ? undefined : 'overflow-hidden rounded-[12px] bg-[#15181F]'}>
         {!showLadderSplash && (
           <LadderHero
             crest={getRegaliaUrl(leaderboard[0]?.tierKey ?? 'Challenger')}
-            kicker={tx('SET {set} · RANKED', 'MÙA {set} · XẾP HẠNG', { set: LIVE_SET_NUMBER })}
+            meta={[
+              tx('Set {n}', 'Mùa {n}', { n: LIVE_SET_NUMBER }),
+              leaderboardSavedAt !== null &&
+                tx('Updated {ago}', 'Cập nhật {ago}', {
+                  ago: formatTimeAgo(new Date(leaderboardSavedAt).toISOString(), 'vi') ?? '',
+                }),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
             title={
               topNotChallenger
                 ? tx('Top {region}', 'Top {region}', { region: activeRegionName })
@@ -681,13 +719,6 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                   ]
                 : undefined
             }
-            aside={
-              leaderboardSavedAt !== null
-                ? tx('Updated {ago}', 'Cập nhật {ago}', {
-                    ago: formatTimeAgo(new Date(leaderboardSavedAt).toISOString(), 'vi') ?? '',
-                  })
-                : undefined
-            }
           />
         )}
         {showLadderSplash && (
@@ -700,108 +731,27 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
           />
         )}
 
+        {!showLadderSplash && !leaderboardIsDemo && ladderComps !== null && (leaderboard.length > 0 || showLbSkeleton) && (
+          <LadderTopComps comps={ladderComps} regionName={activeRegionName} />
+        )}
+
         {/* Region switch with a ladder on screen: keep it, thin bar on top until the new one lands */}
-        <div className={`relative overflow-x-auto mt-2 ${showLadderSplash ? 'hidden' : ''}`}>
+        <div className={`relative ${showLadderSplash ? 'hidden' : ''}`}>
           <FrameProgressBar
             active={loadingLb && leaderboard.length > 0}
             label={tx('Loading the ladder', 'Đang tải bảng xếp hạng')}
           />
-          {/* One line per cell. Phones: #, name, LP and top 4 rate fill the screen; the tier word goes (the crest sits
-              beside the LP) and so does the win/loss count, which used to hide the LP past the right edge */}
-          <table className="w-full sm:min-w-[600px] whitespace-nowrap text-left border-collapse text-[13px]">
-            <thead>
-              <tr className="text-[11px] text-[#8B919C]">
-                <th className="py-2 pl-2 pr-2 w-10 sm:w-12 font-medium">#</th>
-                <th className="py-2 px-2 font-medium">Riot ID</th>
-                {/* Always shown: early in a set the ladder mixes Master, Diamond I, II… (owner, 05/12) */}
-                <th className="max-sm:hidden py-2 px-2 w-40 font-medium">{tx('Tier', 'Bậc')}</th>
-                <th className="py-2 px-2 w-20 text-right font-medium">{lpUnit}</th>
-                {/* TFT league entries: wins = top-4 finishes, losses = bottom 4 (live ladder: ~60% for
-                    Challengers, impossible as a 1st-place rate) */}
-                <th className="max-sm:hidden py-2 px-2 w-28 text-right font-medium">
-                  {tx('Top 4 / bottom 4', 'Top 4 / Bot 4')}
-                </th>
-                <th className="py-2 pl-2 pr-2 w-14 sm:w-20 text-right font-medium">Top 4</th>
-              </tr>
-            </thead>
-            <tbody className="">
-              {showLbSkeleton && leaderboard.length === 0 && <LeaderboardSkeletonRows rows={12} />}
-              {leaderboard.map((row, i) => {
-                const unresolved = isUnresolvedLadderRow(row);
-                const open = () => openLadderRow(row);
-                const zebra = i % 2 === 0 ? 'bg-white/[0.02]' : '';
-                return (
-                  <tr
-                    key={`${row.rank}-${row.riotId}`}
-                    tabIndex={unresolved ? -1 : 0}
-                    onClick={open}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') open();
-                    }}
-                    className={`h-[42px] outline-none transition-colors ${zebra} ${
-                      unresolved ? '' : 'hover:bg-white/[0.05] focus-visible:bg-white/[0.06] cursor-pointer'
-                    }`}
-                  >
-                    {/* Poster rank number (Oswald), gold for #1 */}
-                    <td
-                      className={`pl-3 pr-2 font-['Oswald','Be_Vietnam_Pro',sans-serif] font-bold text-[16px] ${
-                        row.rank === 1 ? 'text-[#E9C86F]' : 'text-[#8B919C]'
-                      }`}
-                    >
-                      {row.rank}
-                    </td>
-                    <td className="px-2 max-sm:w-full max-w-0 sm:max-w-[360px]">
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        {/* The player's Riot profile icon (empty fill while it has none yet) */}
-                        {row.profileIconId !== undefined ? (
-                          <img
-                            src={profileIconUrl(row.profileIconId)}
-                            alt=""
-                            loading="lazy"
-                            className="w-7 h-7 rounded-[8px] object-cover bg-[#111318] shrink-0"
-                          />
-                        ) : (
-                          <span className="w-7 h-7 rounded-[8px] bg-[#1F222B] shrink-0" />
-                        )}
-                        {unresolved ? (
-                          <span className="truncate text-[#848B98]">{tx('Name not loaded', 'Chưa có tên')}</span>
-                        ) : (
-                          <PlayerLink
-                            region={activeRegion}
-                            riotId={row.riotId}
-                            onOpen={open}
-                            className="block min-w-0 truncate font-medium text-[#F3F4F6] hover:underline"
-                          >
-                            {row.riotId}
-                          </PlayerLink>
-                        )}
-                      </span>
-                    </td>
-                    <td className="max-sm:hidden px-2">
-                      <span className="inline-flex items-center gap-1.5 text-[#D1D5DB]">
-                        {getRegaliaUrl(row.tierKey) && (
-                          <img src={getRegaliaUrl(row.tierKey)} alt="" className="w-5 h-5 object-contain" />
-                        )}
-                        {ladderTierLabel(row)}
-                      </span>
-                    </td>
-                    <td className="px-2 text-right font-mono-num text-[#F3F4F6]">
-                      <span className="inline-flex items-center justify-end gap-1.5 align-middle">
-                        {getRegaliaUrl(row.tierKey) && (
-                          <img src={getRegaliaUrl(row.tierKey)} alt={ladderTierLabel(row)} className="sm:hidden w-5 h-5 object-contain" />
-                        )}
-                        {row.lp}
-                      </span>
-                    </td>
-                    <td className="max-sm:hidden px-2 text-right font-mono-num text-[#9CA3AF]">
-                      {row.wins} / {row.losses}
-                    </td>
-                    <td className="pl-2 pr-2 text-right font-mono-num text-[#E5E7EB]">{row.winRate}%</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          {leaderboard.length > 0 && (
+            <LadderTable
+              rows={leaderboard}
+              comps={leaderboardIsDemo ? null : ladderComps}
+              region={activeRegion}
+              tierLabel={ladderTierLabel}
+              isUnresolved={isUnresolvedLadderRow}
+              onOpen={openLadderRow}
+            />
+          )}
+          {leaderboard.length === 0 && showLbSkeleton && <LadderSkeleton />}
           {leaderboard.length === 0 && loadingLb && !showLbSkeleton && (
             // First 300ms: keep the space, no text (a fast load must not flash anything)
             <div className="h-[480px]" />
@@ -810,7 +760,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             <LoadingStatus label={tx('Loading the ladder', 'Đang tải bảng xếp hạng')} />
           )}
           {leaderboard.length === 0 && !loadingLb && !leaderboardEmpty && (
-            <div className="px-2 pt-14 pb-10 text-center">
+            <div className="px-4 py-14 text-center">
               <p className="text-[17px] font-semibold text-[#F3F4F6]">
                 {lbFailed ? tx('Riot is not responding', 'Riot đang không phản hồi') : tx('No data yet', 'Chưa có dữ liệu')}
               </p>
@@ -875,6 +825,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
           note={noteParts.join(' · ') || undefined}
           onInspect={handleInspectParticipant}
           onOpenInBuilder={onOpenInBuilder}
+          onRefresh={refreshProfile}
         />
       </div>
     );
@@ -916,15 +867,21 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         <LoadingStatus label={tx('Loading profile', 'Đang tải hồ sơ')} />
       </DelayedReveal>
     ) : (
-      <TacticalStateView
-        variant="empty-search"
-        title={tx('Enter a Riot ID', 'Nhập Riot ID để tra cứu')}
-        subtitle={tx(
-          'For example Name#TAG. The server is found for you.',
-          'Ví dụ Tên#TAG. Máy chủ được tự nhận.'
-        )}
-        actionLabel={tx('View {region} ladder', 'Xem bảng xếp hạng {region}', { region: activeRegionName })}
-        onAction={() => setViewMode('leaderboard')}
+      <RecentPlayersList
+        players={recentPlayers}
+        onOpen={openRecent}
+        empty={
+          <TacticalStateView
+            variant="empty-search"
+            title={tx('Enter a Riot ID', 'Nhập Riot ID để tra cứu')}
+            subtitle={tx(
+              'For example Name#TAG. The server is found for you.',
+              'Ví dụ Tên#TAG. Máy chủ được tự nhận.'
+            )}
+            actionLabel={tx('View {region} ladder', 'Xem bảng xếp hạng {region}', { region: activeRegionName })}
+            onAction={() => setViewMode('leaderboard')}
+          />
+        }
       />
     );
   } else {
@@ -984,11 +941,13 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             className="max-sm:flex-1 max-sm:min-w-0 sm:w-44 justify-between"
           />
 
-          <TftSearchInput
+          <RiotIdSearchField
             value={query}
             onChange={setQuery}
-            placeholder={tx('Riot ID, e.g. Name#TAG', 'Riot ID, ví dụ Tên#TAG')}
-            aria-label="Riot ID"
+            recent={recentPlayers}
+            shownRiotId={viewMode === 'profile' ? profile?.riotId : undefined}
+            listOnPage={viewMode === 'profile' && !profile && !apiError && !loadingProfile}
+            onPick={openRecent}
             wrapperClassName="max-sm:order-first max-sm:basis-full flex-1"
           />
 

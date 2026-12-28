@@ -2,6 +2,7 @@ import React, { useEffect, useId, useMemo, useState } from 'react';
 import { useLanguage, type TranslationKey } from '../../lib/i18n/LanguageContext';
 import { LOCALES } from '../../lib/seo/site-config';
 import { tx } from '../../lib/i18n/tx';
+import { TftSegmented } from '../primitives/TftSegmented';
 import { fetchRankHistory } from '../../lib/players/rank-history-client';
 import {
   APEX_BASE,
@@ -21,9 +22,12 @@ interface Props {
 }
 
 /** Chart height; the width follows the card so text stays at its real pixel size. */
-const H = 200;
+const H = 150;
 const DEFAULT_W = 640;
-const PAD = { l: 96, r: 14, t: 14, b: 24 };
+const PAD = { r: 14, t: 14, b: 24 };
+/** Left gutter: "Kim Cương II 50" needs far more than "1200 ĐNG" */
+const GUTTER = { division: 96, apex: 62 };
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const STEPS = [25, 50, 100, 200, 400, 800, 1600];
 
 interface Plotted {
@@ -72,7 +76,7 @@ export const RankHistoryChart: React.FC<Props> = ({ region, riotId, sinceMs = 0,
   const tierLabel = (tier: string) => (tier in TIER_LABEL_EN ? t(`rank.${tier}` as TranslationKey) : tier);
   const lpUnit = tx('LP', 'ĐNG');
 
-  const plotted = useMemo<Plotted[]>(() => {
+  const all = useMemo<Plotted[]>(() => {
     const out: Plotted[] = [];
     for (const p of points) {
       const score = rankScore(p);
@@ -84,6 +88,16 @@ export const RankHistoryChart: React.FC<Props> = ({ region, riotId, sinceMs = 0,
     // tierLabel / lpUnit only depend on the (fixed per document) language
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [points, locale]);
+
+  // "Last 7 days" only when it would show something else than the whole set, and enough of it for a line
+  const [range, setRange] = useState<'week' | 'set'>('set');
+  const week = useMemo(() => {
+    const last = all[all.length - 1];
+    return last ? all.filter((p) => p.t >= last.t - WEEK_MS) : [];
+  }, [all]);
+  const hasWeek = week.length >= 3 && week.length < all.length;
+  const plotted = hasWeek && range === 'week' ? week : all;
+  const padL = Math.min(...plotted.map((p) => p.score)) >= APEX_BASE ? GUTTER.apex : GUTTER.division;
 
   const geometry = useMemo(() => {
     if (plotted.length < 2) return null;
@@ -103,11 +117,12 @@ export const RankHistoryChart: React.FC<Props> = ({ region, riotId, sinceMs = 0,
     for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
     const t0 = plotted[0].t;
     const t1 = plotted[plotted.length - 1].t;
-    const x = (t: number) => PAD.l + ((t - t0) / Math.max(1, t1 - t0)) * (W - PAD.l - PAD.r);
+    const x = (t: number) => padL + ((t - t0) / Math.max(1, t1 - t0)) * (W - padL - PAD.r);
     const y = (s: number) => PAD.t + (1 - (s - lo) / (hi - lo)) * (H - PAD.t - PAD.b);
     const path = plotted.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.t).toFixed(1)},${y(p.score).toFixed(1)}`).join(' ');
-    return { ticks, x, y, path, t0, t1 };
-  }, [plotted, W]);
+    const area = `${path} L${x(t1).toFixed(1)},${H - PAD.b} L${x(t0).toFixed(1)},${H - PAD.b} Z`;
+    return { ticks, x, y, path, area, t0, t1 };
+  }, [plotted, W, padL]);
 
   if (!geometry) return null;
 
@@ -136,25 +151,39 @@ export const RankHistoryChart: React.FC<Props> = ({ region, riotId, sinceMs = 0,
 
   // Tooltip box flips to the left of the cursor on the right half so it never leaves the viewBox
   const tipW = 168;
-  const tipX = cur ? Math.min(W - PAD.r - tipW, Math.max(PAD.l, geometry.x(cur.t) - tipW / 2)) : 0;
+  const tipX = cur ? Math.min(W - PAD.r - tipW, Math.max(padL, geometry.x(cur.t) - tipW / 2)) : 0;
 
   return (
-    <section className="bg-[#181B22] rounded-[10px]">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 pt-3">
-        <h2 id={titleId} className="text-[13px] font-semibold text-[#F3F4F6]">
-          {tx('Rank history', 'Lịch sử hạng')}
-        </h2>
-        <span className="text-[11px] text-[#9CA3AF]">
-          <span className="font-mono-num">{first.label}</span>
-          {' → '}
-          <span className="font-mono-num">{last.label}</span>
-          {delta !== 0 && (
-            <span className={`font-mono-num ml-1.5 ${delta > 0 ? 'text-[#10B981]' : 'text-[#F43F5E]'}`}>
-              {delta > 0 ? '+' : ''}
-              {delta} {lpUnit}
-            </span>
-          )}
-        </span>
+    <section className="bg-[#181B22] rounded-[12px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pt-3.5">
+        <div className="min-w-0">
+          <h2 id={titleId} className="text-[15px] font-bold text-[#F3F4F6]">
+            {tx('Rank history', 'Lịch sử hạng')}
+            {delta !== 0 && (
+              <span className={`font-mono-num ml-2 text-[13px] font-semibold ${delta > 0 ? 'text-[#10B981]' : 'text-[#F43F5E]'}`}>
+                {delta > 0 ? '+' : ''}
+                {delta} {lpUnit}
+              </span>
+            )}
+          </h2>
+          <p className="mt-0.5 text-[12px] text-[#9CA3AF] font-mono-num">
+            {first.label} → {last.label}
+          </p>
+        </div>
+        {hasWeek && (
+          <TftSegmented<'week' | 'set'>
+            value={range}
+            onChange={(r) => {
+              setActive(null);
+              setRange(r);
+            }}
+            ariaLabel={tx('Rank history', 'Lịch sử hạng')}
+            options={[
+              { value: 'week', label: tx('7 days', '7 ngày') },
+              { value: 'set', label: tx('This set', 'Cả mùa') },
+            ]}
+          />
+        )}
       </div>
       <div ref={setBox} className="px-2 pb-3 pt-1">
         <svg
@@ -178,22 +207,29 @@ export const RankHistoryChart: React.FC<Props> = ({ region, riotId, sinceMs = 0,
           <title>{`${tx('Rank history', 'Lịch sử hạng')}: ${first.label} → ${last.label}`}</title>
           {geometry.ticks.map((v) => (
             <g key={v}>
-              <line x1={PAD.l} x2={W - PAD.r} y1={geometry.y(v)} y2={geometry.y(v)} stroke="#262A34" strokeWidth="1" />
-              <text x={PAD.l - 8} y={geometry.y(v)} textAnchor="end" dominantBaseline="middle" fill="#848B98" fontSize="10">
+              <line x1={padL} x2={W - PAD.r} y1={geometry.y(v)} y2={geometry.y(v)} stroke="#262A34" strokeWidth="1" />
+              <text x={padL - 8} y={geometry.y(v)} textAnchor="end" dominantBaseline="middle" fill="#848B98" fontSize="10">
                 {describeScore(v, tierLabel, lpUnit)}
               </text>
             </g>
           ))}
-          <text x={PAD.l} y={H - 6} textAnchor="start" fill="#848B98" fontSize="10">
+          <text x={padL} y={H - 6} textAnchor="start" fill="#848B98" fontSize="10">
             {fmtDate(geometry.t0)}
           </text>
           <text x={W - PAD.r} y={H - 6} textAnchor="end" fill="#848B98" fontSize="10">
             {fmtDate(geometry.t1)}
           </text>
-          <path d={geometry.path} fill="none" stroke="#D1D5DB" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+          <defs>
+            <linearGradient id={`${titleId}-area`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#D4A853" stopOpacity="0.28" />
+              <stop offset="1" stopColor="#D4A853" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={geometry.area} fill={`url(#${titleId}-area)`} />
+          <path d={geometry.path} fill="none" stroke="#E0B85F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           {showDots &&
             plotted.map((p) => (
-              <circle key={p.t} cx={geometry.x(p.t)} cy={geometry.y(p.score)} r="2.5" fill="#D1D5DB" />
+              <circle key={p.t} cx={geometry.x(p.t)} cy={geometry.y(p.score)} r="2.5" fill="#E0B85F" />
             ))}
           <circle cx={geometry.x(last.t)} cy={geometry.y(last.score)} r="4" fill="#F3F4F6" />
           {cur && (

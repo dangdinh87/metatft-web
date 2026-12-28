@@ -16,6 +16,7 @@ import { runPatchNotesCron } from '../src/lib/articles/patch-notes-cron';
 import type { ArticleLlmConfig } from '../src/lib/articles/article-llm';
 import { loadMidPatchAddenda } from '../src/lib/articles/midpatch-addendum-store';
 import { runDistribution } from '../src/lib/distribution/run';
+import { loadLadderComps } from '../src/lib/players/ladder-comps';
 import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-snapshots';
 import { computeLeakHeuristic } from '../src/lib/players/leak-heuristic';
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
@@ -533,8 +534,9 @@ const SERVER_STATUS_PATH = '/api/tft/server-status';
 const DISABLED_AUGMENTS_PATH = '/api/tft/disabled-augments';
 const PATCH_CHANGES_PATH = '/api/tft/patch-changes';
 const TIER_CHANGES_PATH = '/api/tft/tier-changes';
+const LADDER_COMPS_PATH = '/api/tft/ladder-comps';
 const OFFBEAT_LIKES_PATH = '/api/tft/offbeat-likes';
-const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH, DISABLED_AUGMENTS_PATH, PATCH_CHANGES_PATH, TIER_CHANGES_PATH, OFFBEAT_LIKES_PATH]);
+const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH, DISABLED_AUGMENTS_PATH, PATCH_CHANGES_PATH, TIER_CHANGES_PATH, LADDER_COMPS_PATH, OFFBEAT_LIKES_PATH]);
 const EDGE_API_TTL_SECONDS = 600;
 /** The Challenger ladder costs up to ~30 Riot calls per build and moves slowly: 10 min at the edge, so
  *  ladder views can't drain the shared (dev-key) budget the cron and profile lookups need. */
@@ -641,6 +643,7 @@ app.use(SERVER_STATUS_PATH, edgeCachedApi);
 app.use(DISABLED_AUGMENTS_PATH, edgeCachedApi);
 app.use(PATCH_CHANGES_PATH, edgeCachedApi);
 app.use(TIER_CHANGES_PATH, edgeCachedApi);
+app.use(LADDER_COMPS_PATH, edgeCachedApi);
 
 // Tier list change log (daily snapshots in tier-history.ts): one api_snapshots read, 10 min at the edge
 app.get(TIER_CHANGES_PATH, async (c) => {
@@ -1143,6 +1146,23 @@ async function refreshLadderOnce(env: WorkerEnv, region: RegionCode): Promise<Re
     ladderRefreshing.delete(region);
   }
 }
+
+// What the ladder's players play: stored games only (src/lib/players/ladder-comps.ts), 10 min at the edge. The page
+// asks for it next to the ladder and shows the ladder without it when it does not answer.
+app.get(LADDER_COMPS_PATH, async (c) => {
+  const region = parseRegionCode(c.req.query('region'), 'VN2');
+  if (!region) return c.json({ error: 'Khu vực không hợp lệ.' }, 400);
+  const db = createD1Adapter(c.env.DB);
+  try {
+    const snap = await readApiSnapshotStrict<LadderSnapshotBody>(db, ladderSnapshotKey(region));
+    // No saved ladder yet: the leaderboard request beside this one is building it
+    if (!snap?.body.entries?.length) c.header(NO_EDGE_CACHE_HEADER, '1');
+    return c.json(await loadLadderComps(db, region, (snap?.body.entries ?? []).map((e) => e.riotId), Date.now()));
+  } catch (err) {
+    console.error('[ladder-comps]', region, err instanceof Error ? err.message : err);
+    return c.json({ error: 'unavailable' }, 503, { 'Retry-After': '30' });
+  }
+});
 
 app.get('/api/riot/leaderboard', async (c) => {
   const region = parseRegionCode(c.req.query('region'), 'VN2');

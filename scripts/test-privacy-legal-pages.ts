@@ -11,6 +11,7 @@ import { test } from 'node:test';
 import { tftData } from '../src/data/gameData';
 import { META_COMPS } from '../src/data/metaComps';
 import { CHAT_LOG_RETENTION_DAYS, LEGAL_UPDATED, legalCopy, SUPPORT_ENABLED } from '../src/lib/legal-content';
+import { RECENT_PLAYERS_MAX } from '../src/lib/players/recent-players';
 import { buildLlmsTxt, buildLocaleSitemapXml, buildPageSeo, type SeoSyncInfo } from '../src/lib/seo/page-seo';
 import { PBE_COPY, ROLL_ACADEMY_SEO } from '../src/lib/seo/seo-copy';
 import { buildSitePath, type SiteRoute } from '../src/lib/seo/site-routes';
@@ -24,7 +25,7 @@ const liveComps = () =>
 
 test('the privacy text says what is stored, for how long, and where it goes', () => {
   assert.equal(CHAT_LOG_RETENTION_DAYS, 90);
-  assert.equal(LEGAL_UPDATED, '2026-12-27');
+  assert.equal(LEGAL_UPDATED, '2026-12-28');
   for (const lang of ['vi', 'en'] as const) {
     const privacy = legalCopy(lang).sections.find((s) => s.id === 'privacy')!.paragraphs.join(' ');
     assert.ok(privacy.includes(`${CHAT_LOG_RETENTION_DAYS}`), `${lang}: retention`);
@@ -35,6 +36,8 @@ test('the privacy text says what is stored, for how long, and where it goes', ()
     assert.match(privacy, lang === 'vi' ? /gửi tới chủ trang/ : /sent to the site owner/);
     assert.doesNotMatch(privacy, /Workers AI|AI Gateway|VietAPI|Gemini|User-Agent|mã băm|hash/);
     assert.match(privacy, /_ga/);
+    // Looked-up players kept in the browser (28/12/2026): said, with the number the code keeps
+    assert.match(privacy, lang === 'vi' ? new RegExp(`${RECENT_PLAYERS_MAX} kỳ thủ bạn xem gần nhất`) : new RegExp(`last ${RECENT_PLAYERS_MAX} players`));
     // The strip that kept the last copied comp in the browser is gone (27/12/2026)
     assert.doesNotMatch(privacy, /chép mã gần nhất|copied last/);
     // The old claims that were false: chat only on the device, "anonymous"

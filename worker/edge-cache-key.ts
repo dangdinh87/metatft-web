@@ -70,6 +70,7 @@ const API_PARAMS: Record<string, Record<string, Normalize>> = {
   '/api/tft/disabled-augments': {},
   '/api/tft/patch-changes': { lang: siteLang },
   '/api/tft/tier-changes': { region: statsRegion },
+  '/api/tft/ladder-comps': { region: serverRegion },
   '/api/tft/offbeat-likes': {},
 };
 const NEWS_PATH = /^\/api\/news\/(?:articles(?:\/[a-z0-9-]{1,101})?|midpatch\/[a-z0-9-]{1,101})$/;

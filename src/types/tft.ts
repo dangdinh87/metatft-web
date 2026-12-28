@@ -510,6 +510,8 @@ export interface LobbyParticipant {
   augments: string[];
   units: BoardUnit[];
   isMe?: boolean;
+  /** Round the player went out in, as Riot counts it (5 = stage 2-1); absent in profiles cached before it was stored */
+  lastRound?: number;
 }
 
 export interface MatchParticipant {
@@ -530,6 +532,8 @@ export interface MatchParticipant {
   units: BoardUnit[];
   damageDealt: number;
   goldLeft: number;
+  /** Same as LobbyParticipant.lastRound */
+  lastRound?: number;
   lobby?: LobbyParticipant[];
 }
 

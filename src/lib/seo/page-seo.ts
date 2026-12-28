@@ -2618,6 +2618,7 @@ export const CRAWLABLE_API_PREFIXES = [
   '/api/tft/stats',
   '/api/tft/insights',
   '/api/tft/tier-changes',
+  '/api/tft/ladder-comps',
   '/api/tft/disabled-augments',
   '/api/tft/offbeat-likes',
   '/api/tft/player/',

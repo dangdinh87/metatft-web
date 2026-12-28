@@ -3,6 +3,7 @@ import { readDisabledAugments } from '../src/lib/articles/disabled-augments';
 import { patchChangesFor, readPatchChanges } from '../src/lib/articles/patch-entity-changes';
 import { readOffbeatLikeCounts, setOffbeatLike } from '../src/lib/offbeat/offbeat-likes';
 import { readTierChangeLog } from '../src/lib/stats/tier-history';
+import { loadLadderComps } from '../src/lib/players/ladder-comps';
 import { loadSetBundles } from '../src/data/set-datasets';
 import { SETS } from '../src/data/set-registry';
 import { listOfficialNews } from '../src/lib/assistant/riot-official-news';
@@ -1300,6 +1301,27 @@ export function metatftApiPlugin(): Plugin {
           return;
         }
 
+        // v4: the whole answer is cached (early-season 'division' scope and 'empty' flag, as the Worker sends)
+        const loadLadder = (region: RegionCode) =>
+          cache.singleflight<RegionLeaderboard>(
+            `lb:v6:${region}`,
+            {
+              freshMs: 10 * 60_000,
+              staleMs: 2 * 60 * 60_000,
+              persistDisk: true,
+              volatile: true,
+              allowStaleOnError: true,
+            },
+            async () => fetchRegionChallengerLeaderboard(riotClient, region)
+          );
+
+        if (req.method === 'GET' && urlObj.pathname === '/tft/ladder-comps') {
+          const region = validateRegion(urlObj.searchParams.get('region'));
+          const entries = region && envRiotKey ? (await loadLadder(region as RegionCode).catch(() => null))?.value.entries : [];
+          sendJson(res, region ? 200 : 400, await loadLadderComps(db, region ?? '', (entries ?? []).map((e) => e.riotId), Date.now()));
+          return;
+        }
+
         if (req.method === 'GET' && urlObj.pathname === '/riot/leaderboard') {
           const region = validateRegion(urlObj.searchParams.get('region'));
           if (!region) {
@@ -1313,20 +1335,8 @@ export function metatftApiPlugin(): Plugin {
             sendJson(res, 200, { mode: 'demo', reason: 'NO_KEY' });
             return;
           }
-          // v4: the whole answer is cached (early-season 'division' scope and 'empty' flag, as the Worker sends)
-          const lbKey = `lb:v6:${region}`;
           try {
-            const { value, cacheStatus } = await cache.singleflight<RegionLeaderboard>(
-              lbKey,
-              {
-                freshMs: 10 * 60_000,
-                staleMs: 2 * 60 * 60_000,
-                persistDisk: true,
-                volatile: true,
-                allowStaleOnError: true,
-              },
-              async () => fetchRegionChallengerLeaderboard(riotClient, region as RegionCode)
-            );
+            const { value, cacheStatus } = await loadLadder(region as RegionCode);
             res.setHeader('X-Cache', cacheStatus);
             sendJson(res, 200, {
               mode: 'live',

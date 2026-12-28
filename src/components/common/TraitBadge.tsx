@@ -9,6 +9,8 @@ export interface TraitBadgeProps {
   compact?: boolean;
   /** Blitz-style: hex crest + count only, no pill/border (comp card headers). */
   mini?: boolean;
+  /** With `mini`: crest only, for one-unit traits whose count is always 1 */
+  hideCount?: boolean;
   /**
    * Big game-style crest only (no count, no name): the tier texture already tells the breakpoint and the
    * tooltip gives the count. Comp rows (Định 08/12: "show như này to đẹp").
@@ -121,6 +123,7 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
   activeTrait,
   compact = false,
   mini = false,
+  hideCount = false,
   crest = false,
   onClick,
   className = '',
@@ -152,7 +155,7 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
           <span data-tooltip-hotspot className="contents">
             <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="lg" solidStyle={style} />
           </span>
-          {count}
+          {!hideCount && count}
         </span>
       </TraitTooltipTrigger>
     );

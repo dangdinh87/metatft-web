@@ -24,7 +24,8 @@ export const TRACK_EVENTS = [
   'filter_region', 'filter_rank', 'filter_playstyle', 'filter_trait', 'filter_item',
   // Tools
   // `builder_near_*`: a comp suggested by the units on the board, opened or put on the board
-  'builder_copy_code', 'builder_share', 'builder_near_open', 'builder_near_load', 'emblem_share', 'roll_start', 'player_search', 'player_compare_share',
+  'builder_copy_code', 'builder_share', 'builder_near_open', 'builder_near_load', 'emblem_share', 'roll_start', 'player_search',
+  'player_recent_open', 'player_compare_share', 'player_refresh', 'player_match_filter',
   // Choncc
   'choncc_open', 'choncc_ask',
   // Account shop (Vietnamese site)

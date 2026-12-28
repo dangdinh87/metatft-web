@@ -2933,6 +2933,7 @@ function buildPlayerProfileFromMatches(args: {
         augments: Array.isArray(p.augments) ? p.augments : [],
         units: pUnits,
         ...(isMe ? { isMe: true } : {}),
+        ...(p.last_round ? { lastRound: p.last_round } : {}),
       };
     });
 
@@ -2961,6 +2962,7 @@ function buildPlayerProfileFromMatches(args: {
       units: meUnits,
       damageDealt: me.total_damage_to_players || 0,
       goldLeft: me.gold_left || 0,
+      ...(me.last_round ? { lastRound: me.last_round } : {}),
       lobby,
     });
   }

@@ -38,6 +38,7 @@ const RENDER_FETCHES = [
   '/api/tft/insights?kind=role-items&region=VN2&units=DA_Vi19%2CDA_Viego19',
   '/api/tft/insights?augment=DA_CraftedCrafting&kind=augment-stages&region=VN2',
   '/api/tft/tier-changes?region=VN2',
+  '/api/tft/ladder-comps?region=VN2',
   '/api/tft/disabled-augments',
   '/api/tft/offbeat-likes',
   '/api/tft/player/VN2/n2r%238200?lang=vi',

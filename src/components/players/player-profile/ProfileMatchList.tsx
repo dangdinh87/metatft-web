@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
-import { augmentById, calculateSynergies, tftData } from '../../../data/gameData';
+import React, { useEffect, useState } from 'react';
+import { augmentById, calculateSynergies } from '../../../data/gameData';
 import { useLanguage } from '../../../lib/i18n/LanguageContext';
 import { tx } from '../../../lib/i18n/tx';
+import { isUniqueTrait } from '../../../lib/trait-kind';
 import { orderTraits } from '../../../lib/trait-order';
 import type { BoardUnit, MatchParticipant, RegionCode } from '../../../types/tft';
 import { calculateBoardGoldCost } from '../../../utils/tftGold';
 import { ChampPortrait } from '../../common/ChampPortrait';
+import { CopyTeamCodeButton } from '../../common/copy-team-code-button';
 import { EntityLink } from '../../common/EntityLink';
 import { PlayerLink } from '../../common/PlayerLink';
 import { TraitBadge } from '../../common/TraitBadge';
 import { AugmentTooltipTrigger } from '../../common/TftTooltip';
 import { TftGoldCoinIcon } from '../../common/TftIcons';
-import { PlaceChip } from './place-chip';
+import { groupByDay, roundLabel, summarizeGames, type ListedGame } from './match-filter';
+import { PLACE_BG, PlaceChip } from './place-chip';
 
 export interface MatchListHelpers {
   normalizeUnits: (units: BoardUnit[]) => BoardUnit[];
@@ -24,7 +27,8 @@ export interface MatchListHelpers {
 }
 
 interface Props {
-  matches: MatchParticipant[];
+  /** The games to show, newest first */
+  games: ListedGame[];
   region: RegionCode;
   ownerRiotId: string;
   helpers: MatchListHelpers;
@@ -41,6 +45,22 @@ const BoardIcon = () => (
 
 const quietBtn =
   'inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[13px] text-[#9CA3AF] transition-colors hover:bg-[#1F222B] hover:text-[#F3F4F6] active:scale-[0.97] cursor-pointer';
+
+/** Traits a phone row shows before "+n" */
+const PHONE_TRAITS = 6;
+
+/** Bigger portraits where the row has room for ten of them on one line (xl: list column of 814px) */
+const WIDE_ROW = '(min-width: 1280px)';
+function useWideRow(): boolean {
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(WIDE_ROW).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE_ROW);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
 
 const Augments: React.FC<{ ids: string[]; size: string }> = ({ ids, size }) => {
   const { locName } = useLanguage();
@@ -66,93 +86,77 @@ const Augments: React.FC<{ ids: string[]; size: string }> = ({ ids, size }) => {
   );
 };
 
-/** Match history: one row per game, a click opens all 8 boards with a smooth height transition. */
-export const ProfileMatchList: React.FC<Props> = ({ matches, region, ownerRiotId, helpers, onInspect, onOpenInBuilder }) => {
+/** Match history: games of a day under one line, one row per game; a click opens all 8 boards. */
+export const ProfileMatchList: React.FC<Props> = ({ games, region, ownerRiotId, helpers, onInspect, onOpenInBuilder }) => {
   const { locName } = useLanguage();
-  const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   // Rows opened once keep their lobby mounted, so closing animates instead of popping
-  const [mounted, setMounted] = useState<Set<number>>(() => new Set());
+  const [mounted, setMounted] = useState<Set<string>>(() => new Set());
   const goldSuffix = tx('g', 'v');
+  const wide = useWideRow();
 
-  const toggle = (idx: number) => {
-    setMounted((s) => (s.has(idx) ? s : new Set(s).add(idx)));
-    setOpenIdx((p) => (p === idx ? null : idx));
+  const toggle = (id: string) => {
+    setMounted((s) => (s.has(id) ? s : new Set(s).add(id)));
+    setOpenId((p) => (p === id ? null : id));
   };
 
-  return (
-    <div className="flex flex-col gap-1.5">
-      {matches.map((m, idx) => {
-        const set = helpers.matchSetNumber(m);
-        const otherSet = set !== tftData.setNumber;
-        const units = otherSet ? [] : helpers.normalizeUnits(m.units);
-        const syns = orderTraits(calculateSynergies(units)).filter((s) => s.style > 0);
-        const shown = syns.slice(0, 3);
-        const rest = syns.slice(3);
-        const lobby = !otherSet && m.lobby ? [...m.lobby].sort((a, b) => a.placement - b.placement) : [];
-        const hasLobby = lobby.length > 0;
-        const open = openIdx === idx;
-        const name = otherSet ? tx('Set {set} game', 'Trận Mùa {set}', { set }) : helpers.compName(m.compName, units);
-        const onRowClick = (e: React.MouseEvent) => {
-          // Portraits, traits and buttons inside the row keep their own click
-          if ((e.target as HTMLElement).closest('a,button')) return;
-          if (hasLobby) toggle(idx);
-        };
+  const row = ({ match: m, set, otherSet, units, traits }: ListedGame, idx: number) => {
+    const id = m.matchId ?? `${m.timeAgo}-${idx}`;
+    const lobby = !otherSet && m.lobby ? [...m.lobby].sort((a, b) => a.placement - b.placement) : [];
+    const hasLobby = lobby.length > 0;
+    const open = openId === id;
+    const top4 = m.placement <= 4;
+    const color = top4 ? PLACE_BG[m.placement] : '#6B7280';
+    const name = otherSet ? tx('Set {set} game', 'Trận Mùa {set}', { set }) : helpers.compName(m.compName, units);
+    const round = roundLabel(m.lastRound);
+    const boardGold = calculateBoardGoldCost(units);
+    const onRowClick = (e: React.MouseEvent) => {
+      // Portraits, traits and buttons inside the row keep their own click
+      if ((e.target as HTMLElement).closest('a,button')) return;
+      if (hasLobby) toggle(id);
+    };
 
-        return (
+    return (
           <article
-            key={m.matchId ?? idx}
-            className="anim-rise overflow-hidden rounded-[12px] bg-[#181B22] transition-colors hover:bg-[#1C1F27]"
+            key={id}
+            className="anim-rise overflow-hidden rounded-[10px] bg-[#181B22] transition-colors hover:bg-[#1C1F27]"
             style={{ ['--i' as string]: Math.min(idx, 10) + 2 }}
           >
-            <div className={`flex ${hasLobby ? 'cursor-pointer' : ''}`} onClick={onRowClick}>
-              <div className="flex w-[52px] shrink-0 flex-col items-center justify-center gap-1 bg-[#14161C] md:w-[74px]">
-                <span className="md:hidden">
-                  <PlaceChip place={m.placement} size="md" />
+            <div className={`relative flex ${hasLobby ? 'cursor-pointer' : ''}`} onClick={onRowClick} data-copy-scope="">
+              {/* The number alone carries the place: no colour strip or tint on the row (owner 28/12/2026) */}
+              <div className="flex w-11 shrink-0 flex-col items-center justify-center md:w-[60px]">
+                <span className="font-display-num text-[26px] leading-none md:text-[32px]" style={{ color }} title={tx('Place {place}', 'Hạng {place}', { place: m.placement })}>
+                  {m.placement}
                 </span>
-                <span className="hidden md:inline-grid">
-                  <PlaceChip place={m.placement} size="lg" />
-                </span>
-                <span className="hidden text-[12px] text-[#848B98] md:block">
-                  {m.queueId === 1100 ? tx('Ranked', 'Xếp hạng') : m.queueType}
-                </span>
+                {m.queueId !== undefined && m.queueId !== 1100 && (
+                  <span className="mt-1 px-0.5 text-center text-[11px] leading-tight text-[#848B98]">{m.queueType}</span>
+                )}
               </div>
 
-              <div className="flex min-w-0 flex-1 flex-col gap-2.5 py-3 pl-3 pr-1.5 md:flex-row md:items-center md:gap-3.5 md:pl-4">
-                <div className="min-w-0 md:w-[210px] md:shrink-0">
-                  <h3 className="text-[15px] font-bold leading-snug text-[#F3F4F6]">{name}</h3>
-                  <div className="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[12px] text-[#9CA3AF] font-mono-num">
-                    <span>
-                      {tx('Lv', 'Cấp')} <b className="font-semibold text-[#D1D5DB]">{m.level}</b>
-                    </span>
-                    <span title={tx('Unspent gold at the end', 'Vàng dư cuối trận')}>
-                      <b className="font-semibold text-[#D1D5DB]">{m.goldLeft}</b> {tx('gold left', 'vàng dư')}
-                    </span>
-                    {m.damageDealt > 0 && (
+              <div className="flex min-w-0 flex-1 flex-col gap-2 py-2.5 pl-2 pr-2 md:flex-row md:items-center md:gap-4 md:pl-2.5">
+                <div className="min-w-0 max-md:pr-[72px] md:w-[168px] md:shrink-0">
+                  <h4 className="line-clamp-2 text-[14px] font-bold leading-snug text-[#F3F4F6]">{name}</h4>
+                  <p className="mt-1 flex flex-wrap gap-x-2 text-[12px] leading-[18px] text-[#9CA3AF] font-mono-num md:flex-col">
+                    <span className="flex gap-x-2">
                       <span>
-                        <b className="font-semibold text-[#D1D5DB]">{m.damageDealt}</b> {tx('damage', 'sát thương')}
+                        {tx('Lv', 'Cấp')} <b className="font-semibold text-[#E5E7EB]">{m.level}</b>
                       </span>
-                    )}
-                    <span>{m.duration}</span>
-                    <span>{helpers.timeAgo(m.timeAgo)}</span>
-                  </div>
-                  {!otherSet && (
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <Augments ids={m.augments} size="h-5 w-5" />
-                      {shown.map((s) => (
-                        <EntityLink key={s.trait.apiName} kind="trait" id={s.trait.apiName} className="inline-flex">
-                          <TraitBadge activeTrait={s} compact className="cursor-pointer hover:text-white" />
-                        </EntityLink>
-                      ))}
-                      {rest.length > 0 && (
-                        <span
-                          className="text-[12px] text-[#9CA3AF]"
-                          title={rest.map((s) => `${s.count} ${locName(s.trait)}`).join(', ')}
-                        >
-                          +{rest.length}
+                      {!otherSet && (
+                        <span className="inline-flex items-center gap-1" title={tx('Board value: {gold} gold', 'Giá đội hình: {gold} vàng', { gold: boardGold })}>
+                          <TftGoldCoinIcon className="h-3 w-3 shrink-0" />
+                          <b className="font-semibold text-[#E5E7EB]">{boardGold}</b>
                         </span>
                       )}
-                    </div>
-                  )}
+                      <span title={tx('Unspent gold at the end', 'Vàng dư cuối trận')}>
+                        {m.goldLeft} {tx('gold left', 'vàng dư')}
+                      </span>
+                    </span>
+                    <span className="flex gap-x-2 whitespace-nowrap text-[#848B98]">
+                      <span>{helpers.timeAgo(m.timeAgo)}</span>
+                      <span>{m.duration}</span>
+                      {round && <span title={tx('Last round', 'Vòng cuối')}>{round}</span>}
+                    </span>
+                  </p>
                 </div>
 
                 {otherSet ? (
@@ -166,29 +170,51 @@ export const ProfileMatchList: React.FC<Props> = ({ matches, region, ownerRiotId
                     </p>
                   )
                 ) : (
-                  <div className="flex min-w-0 flex-1 flex-wrap items-start gap-1">
-                    {units.map((u, i) => (
-                      <ChampPortrait
-                        key={`${u.champId}-${i}`}
-                        champId={u.champId}
-                        stars={u.stars}
-                        items={u.items}
-                        luxElement={u.luxElement}
-                        size="xs"
-                      />
-                    ))}
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <Augments ids={m.augments} size="h-5 w-5" />
+                      {traits.map((s, i) => (
+                        <EntityLink
+                          key={s.trait.apiName}
+                          kind="trait"
+                          id={s.trait.apiName}
+                          className={`inline-flex ${i >= PHONE_TRAITS ? 'max-md:hidden' : ''}`}
+                        >
+                          <TraitBadge activeTrait={s} mini hideCount={isUniqueTrait(s.trait)} className="cursor-pointer" />
+                        </EntityLink>
+                      ))}
+                      {traits.length > PHONE_TRAITS && (
+                        <span className="text-[12px] text-[#9CA3AF] md:hidden">+{traits.length - PHONE_TRAITS}</span>
+                      )}
+                    </div>
+                    <div className="flex min-w-0 flex-wrap items-start gap-1">
+                      {units.map((u, i) => (
+                        <ChampPortrait
+                          key={`${u.champId}-${i}`}
+                          champId={u.champId}
+                          stars={u.stars}
+                          items={u.items}
+                          luxElement={u.luxElement}
+                          size={wide ? 'sm' : 'xs'}
+                        />
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
 
-              {hasLobby && (
-                <div className="flex shrink-0 items-start pr-1.5 pt-2.5 md:items-center md:pr-2.5 md:pt-0">
+              {(units.length > 0 || hasLobby) && (
+                <div className="flex shrink-0 items-center pr-2 max-md:absolute max-md:right-0 max-md:top-2">
+                  {units.length > 0 && (
+                    <CopyTeamCodeButton units={units} place="player_match" variant="icon" title={tx('Copy game code', 'Chép mã game')} />
+                  )}
+                  {hasLobby && (
                   <button
                     type="button"
                     aria-expanded={open}
                     aria-label={open ? tx('Hide the lobby', 'Ẩn 8 người chơi') : tx('Show all 8 players', 'Xem cả 8 người chơi')}
-                    onClick={() => toggle(idx)}
-                    className="grid h-8 w-8 place-items-center rounded-[8px] text-[#9CA3AF] transition-colors hover:bg-[#1F222B] hover:text-[#F3F4F6] cursor-pointer"
+                    onClick={() => toggle(id)}
+                    className="grid h-8 w-8 place-items-center rounded-[8px] text-[#9CA3AF] transition-colors hover:bg-[#262A34] hover:text-[#F3F4F6] cursor-pointer"
                   >
                     <svg
                       width="18"
@@ -203,6 +229,7 @@ export const ProfileMatchList: React.FC<Props> = ({ matches, region, ownerRiotId
                       <path d="m6 9 6 6 6-6" />
                     </svg>
                   </button>
+                  )}
                 </div>
               )}
             </div>
@@ -214,8 +241,8 @@ export const ProfileMatchList: React.FC<Props> = ({ matches, region, ownerRiotId
                 }`}
               >
                 <div className="overflow-hidden">
-                  {mounted.has(idx) && (
-                    <div className="bg-[#14161C] px-3 pb-3 pt-1.5 md:pl-[90px] md:pr-4">
+                  {mounted.has(id) && (
+                    <div className="bg-[#14161C] px-3 pb-3 pt-1.5 md:pl-[76px] md:pr-4">
                       <div className="flex items-center justify-between gap-2 py-1.5 text-[12px] text-[#848B98]">
                         <span>{tx('All 8 players', 'Cả 8 người chơi')}</span>
                         <button
@@ -235,6 +262,7 @@ export const ProfileMatchList: React.FC<Props> = ({ matches, region, ownerRiotId
                         return (
                           <div
                             key={`${p.placement}-${p.puuid ?? p.riotId}`}
+                            data-copy-scope=""
                             className={`anim-rise -mx-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5 rounded-[8px] px-2 py-2 transition-[opacity,transform,background-color] duration-300 xl:grid-cols-[auto_200px_minmax(0,1fr)_auto] ${
                               open ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0'
                             } ${p.isMe ? 'bg-[#D4A853]/[0.08]' : 'hover:bg-[#1C1F27]'}`}
@@ -260,6 +288,7 @@ export const ProfileMatchList: React.FC<Props> = ({ matches, region, ownerRiotId
                                 <span>
                                   {tx('Lv', 'Cấp')} {p.level}
                                 </span>
+                                {roundLabel(p.lastRound) && <span title={tx('Last round', 'Vòng cuối')}>{roundLabel(p.lastRound)}</span>}
                                 <span
                                   className="inline-flex items-center gap-0.5"
                                   title={tx('Board value: {gold} gold', 'Giá đội hình: {gold} vàng', {
@@ -291,9 +320,12 @@ export const ProfileMatchList: React.FC<Props> = ({ matches, region, ownerRiotId
                               <span className="hidden items-center gap-1 2xl:flex">
                                 <Augments ids={p.augments} size="h-4 w-4" />
                                 {pSyns.map((s) => (
-                                  <TraitBadge key={s.trait.apiName} activeTrait={s} mini />
+                                  <TraitBadge key={s.trait.apiName} activeTrait={s} mini hideCount={isUniqueTrait(s.trait)} />
                                 ))}
                               </span>
+                              {pUnits.length > 0 && (
+                                <CopyTeamCodeButton units={pUnits} place="player_lobby" variant="icon" title={tx('Copy game code', 'Chép mã game')} />
+                              )}
                               <button
                                 type="button"
                                 title={tx('Open in Team Builder', 'Mở trong Xếp đội hình')}
@@ -319,6 +351,30 @@ export const ProfileMatchList: React.FC<Props> = ({ matches, region, ownerRiotId
               </div>
             )}
           </article>
+    );
+  };
+
+  let index = 0;
+  return (
+    <div className="space-y-4">
+      {groupByDay(games).map((group) => {
+        const sum = summarizeGames(group.games)!;
+        return (
+          <section key={`${group.days}-${group.timeAgo}`}>
+            <h3 className="mb-1.5 flex flex-wrap items-baseline gap-x-2 px-1 text-[13px] text-[#9CA3AF]">
+              <span className="font-semibold text-[#E5E7EB]">
+                {group.days === 0 ? tx('Last 24 hours', '24 giờ qua') : helpers.timeAgo(group.timeAgo)}
+              </span>
+              <span className="font-mono-num">
+                {tx('{n} games · avg place {avg} · {top4} top 4', '{n} trận · hạng TB {avg} · {top4} lần top 4', {
+                  n: sum.games,
+                  avg: sum.avgPlace.toFixed(2),
+                  top4: sum.top4,
+                })}
+              </span>
+            </h3>
+            <div className="flex flex-col gap-1.5">{group.games.map((g) => row(g, index++))}</div>
+          </section>
         );
       })}
     </div>

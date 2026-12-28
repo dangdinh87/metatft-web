@@ -1,23 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { getRegaliaUrl } from '../../../data/gameData';
 import { useLanguage, type TranslationKey } from '../../../lib/i18n/LanguageContext';
 import { tx } from '../../../lib/i18n/tx';
 import { APEX_TIERS, TIER_LABEL_EN, type RankHistoryPoint } from '../../../lib/players/rank-score';
 import type { PlayerProfile } from '../../../types/tft';
-import { ChampionImage } from '../../common/ChampionImage';
-import { formatDuration, type ProfileFacts } from './profile-stats';
+import { ButtonSpinner } from '../../primitives/loading-states';
 import { useCountUp } from './use-count-up';
+import type { ServerRank } from './use-server-rank';
+
+export type RefreshResult = 'ok' | 'failed';
 
 interface Props {
   profile: PlayerProfile;
-  facts: ProfileFacts;
-  /** Most played unit: its splash is the banner art */
-  splashChampId: string | null;
   /** Highest standing before the live set's ranked start */
   lastSeasonPeak: RankHistoryPoint | null;
   lastSeasonNumber: number;
+  /** Line on the server's ladder, when the player is on the stored part of it */
+  serverRank: ServerRank | null;
+  /** LP won or lost over the last 7 days, when enough of them were seen */
+  weekLp: number | null;
+  regionLabel: string;
   /** Region note (auto-switched server, stale copy age): already localized */
   note?: string;
+  onRefresh: () => Promise<RefreshResult>;
 }
 
 const KpiNumber: React.FC<{ value: number; decimals: number; suffix?: string; good?: boolean }> = ({
@@ -28,165 +33,214 @@ const KpiNumber: React.FC<{ value: number; decimals: number; suffix?: string; go
 }) => {
   const v = useCountUp(value);
   return (
-    <span className={good ? 'text-[#D4A853]' : undefined}>
+    <span className={good ? 'text-[#E9C86F]' : undefined}>
       {v.toFixed(decimals)}
       {suffix}
     </span>
   );
 };
 
-/** Game-style banner: splash art, Riot ID, rank crest with LP bar, last season's peak, 7 KPIs. */
-export const ProfileHero: React.FC<Props> = ({ profile, facts, splashChampId, lastSeasonPeak, lastSeasonNumber, note }) => {
+const action =
+  'relative inline-flex h-8 items-center justify-center rounded-[8px] text-[13px] font-semibold transition-colors cursor-pointer';
+
+/** A short word in place of a button's label, back to normal by itself */
+function useFlash(ms = 2500): [string | null, (word: string) => void] {
+  const [word, setWord] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return [
+    word,
+    (w) => {
+      window.clearTimeout(timer.current);
+      setWord(w);
+      timer.current = window.setTimeout(() => setWord(null), ms);
+    },
+  ];
+}
+
+/** One number with its name under it */
+const Kpi: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <div className="flex flex-col">
+    <dd className="m-0 font-display-num text-[22px] leading-none text-[#F3F4F6] md:text-[26px]">{children}</dd>
+    <dt className="order-last mt-1.5 whitespace-nowrap text-[12px] leading-4 text-[#9CA3AF]">{label}</dt>
+  </div>
+);
+
+/**
+ * Head of a player page: who, their standing, the numbers, in one low band (owner 28/12/2026: "ko cần to như vậy, người
+ * ta quan trọng là các chỉ số và user top chơi bài gì"). Picture, name, numbers and buttons share one middle line, the way
+ * op.gg and lolchess set a name beside a picture: plain picture, tier crest in the line of the tier. The client's wings only
+ * work above a centred name (metatft.com, tactics.tools); beside one they push the picture off the line ("bị lệch quá").
+ * Two groups of numbers, each under its sample: the recent games, and the whole set.
+ */
+export const ProfileHero: React.FC<Props> = ({
+  profile,
+  lastSeasonPeak,
+  lastSeasonNumber,
+  serverRank,
+  weekLp,
+  regionLabel,
+  note,
+  onRefresh,
+}) => {
   const { t, locTierName } = useLanguage();
-  const [copied, setCopied] = useState(false);
-  const [name, tag] = profile.riotId.split('#');
+  const [copied, flashCopied] = useFlash(1800);
+  const [refreshed, flashRefreshed] = useFlash(4000);
+  const [refreshing, setRefreshing] = useState(false);
+  const cut = profile.riotId.lastIndexOf('#');
+  const name = cut > 0 ? profile.riotId.slice(0, cut) : profile.riotId;
+  const tag = cut > 0 ? profile.riotId.slice(cut) : '';
   const tierKey = (profile.tierKey || '').toUpperCase();
-  const crest = getRegaliaUrl(profile.tierKey || profile.tierName);
-  const apex = (APEX_TIERS as readonly string[]).includes(tierKey);
-  const unranked = !tierKey || tierKey === 'UNRANKED';
-  const lpToNext = Math.max(0, 100 - profile.lp);
-  const hasGames = profile.recentPlacements.length > 0;
+  const isApex = (k: string) => (APEX_TIERS as readonly string[]).includes(k);
+  // "Provisional" is the server's key for a player without a rank: no "0 LP, 100 to the next division"
+  const unranked = !tierKey || tierKey === 'UNRANKED' || tierKey === 'PROVISIONAL';
+  const recent = profile.recentPlacements.length;
   const lpUnit = tx('LP', 'ĐNG');
   const tierLabel = (k: string) => (k in TIER_LABEL_EN ? t(`rank.${k}` as TranslationKey) : k);
 
-  const copyId = () => {
-    void navigator.clipboard?.writeText(profile.riotId).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    });
+  const copyLink = () => {
+    void navigator.clipboard?.writeText(window.location.href).then(() => flashCopied(tx('Link copied', 'Đã chép liên kết')));
+  };
+  const refresh = async () => {
+    setRefreshing(true);
+    const result = await onRefresh();
+    setRefreshing(false);
+    flashRefreshed(result === 'ok' ? tx('Up to date', 'Đã mới nhất') : tx('Could not update', 'Chưa cập nhật được'));
   };
 
-  const kpis: Array<{ label: string; node: React.ReactNode }> = [
-    {
-      label: tx('Avg place', 'Hạng TB'),
-      node: hasGames ? (
-        <KpiNumber value={profile.avgPlace} decimals={2} good={profile.avgPlace <= 4.15} />
-      ) : (
-        '—'
-      ),
-    },
-    { label: 'Top 4', node: hasGames ? <KpiNumber value={profile.top4Rate} decimals={0} suffix="%" /> : '—' },
-    { label: tx('Win rate', 'Top 1'), node: hasGames ? <KpiNumber value={profile.winRate} decimals={1} suffix="%" /> : '—' },
-    { label: tx('Games this set', 'Trận mùa này'), node: <KpiNumber value={profile.gamesPlayed} decimals={0} /> },
-    {
-      label: tx('Avg level', 'Cấp TB'),
-      node: facts.avgLevel !== null ? <KpiNumber value={facts.avgLevel} decimals={1} /> : '—',
-    },
-    {
-      label: tx('Avg gold left', 'Vàng dư TB'),
-      node: facts.avgGoldLeft !== null ? <KpiNumber value={facts.avgGoldLeft} decimals={0} /> : '—',
-    },
-    {
-      label: tx('Avg game length', 'Thời lượng TB'),
-      node: formatDuration(facts.avgDurationSec),
-    },
-  ];
+  const facts = [
+    serverRank ? tx('#{n} in {region}', 'Hạng {n} {region}', { n: serverRank.rank, region: regionLabel }) : regionLabel,
+    !unranked && !isApex(tierKey) && tx('{lp} LP to the next division', 'còn {lp} ĐNG lên bậc', { lp: Math.max(0, 100 - profile.lp) }),
+    lastSeasonPeak &&
+      `${tx('Set {n}', 'Mùa {n}', { n: lastSeasonNumber })}: ${tierLabel(lastSeasonPeak.tier)}${
+        lastSeasonPeak.rank && !isApex(lastSeasonPeak.tier) ? ` ${lastSeasonPeak.rank}` : ''
+      } ${lastSeasonPeak.lp} ${lpUnit}`,
+    note,
+  ].filter((x): x is string => Boolean(x));
 
   return (
-    <section className="anim-rise relative overflow-hidden rounded-[14px] bg-[#181B22]" style={{ ['--i' as string]: 0 }}>
-      {splashChampId && (
-        <ChampionImage
-          championId={splashChampId}
-          kind="hero"
-          hideMissing
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_18%] opacity-30 [mask-image:linear-gradient(180deg,#000,transparent_75%)] md:left-[38%] md:w-[62%] md:opacity-55 md:[mask-image:linear-gradient(90deg,transparent,#000_55%)]"
-        />
-      )}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(24,27,34,0.95))]" />
-
-      <div className="relative px-4 pt-4 md:px-6 md:pt-6">
-        <div className="flex flex-wrap items-center gap-3 md:flex-nowrap md:gap-5">
-          {profile.profileIconUrl && (
-            <img
-              src={profile.profileIconUrl}
-              alt=""
-              className="h-[60px] w-[60px] shrink-0 rounded-[12px] bg-[#111318] object-cover md:h-[84px] md:w-[84px] md:rounded-[16px]"
-            />
-          )}
+    <section className="anim-rise rounded-[12px] bg-[#181B22] p-4" style={{ ['--i' as string]: 0 }}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-4 lg:flex-nowrap lg:gap-x-8">
+        <div className="flex min-w-0 flex-1 items-center gap-3.5 md:gap-4">
+          <img src={profile.profileIconUrl} alt="" className="h-16 w-16 shrink-0 rounded-[12px] bg-[#111318] object-cover md:h-20 md:w-20" />
           <div className="min-w-0 flex-1">
-            <h1 className="font-tft-display break-words text-[22px] leading-tight text-[#F3F4F6] md:text-[30px]">
+            <h1 className="font-tft-display break-words text-[20px] leading-tight text-[#F3F4F6] md:text-[26px]">
               {name}
-              {tag && <span className="font-medium text-[#848B98]">#{tag}</span>}
+              <span className="font-medium text-[#9CA3AF]">{tag}</span>
             </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] text-[#D1D5DB]">
-              <span className="inline-flex h-[26px] items-center rounded-[6px] bg-[#111318]/75 px-2.5 font-semibold text-[#F3F4F6]">
-                {profile.region}
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[15px] font-bold leading-6 text-[#F3F4F6] md:text-[16px]">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                {!unranked && <img src={getRegaliaUrl(tierKey)} alt="" className="h-6 w-6 shrink-0 object-contain md:h-7 md:w-7" />}
+                {unranked ? tx('Unranked', 'Chưa xếp hạng') : locTierName(profile.tierName)}
+                {!unranked && (
+                  <span className="font-mono-num text-[#E9C86F]">
+                    {profile.lp} {lpUnit}
+                  </span>
+                )}
               </span>
-              {lastSeasonPeak && (
-                <span
-                  className="inline-flex h-[26px] items-center gap-1.5 rounded-[6px] bg-[#111318]/75 px-2.5"
-                  title={tx('Highest rank last set', 'Hạng cao nhất mùa trước')}
-                >
-                  {getRegaliaUrl(lastSeasonPeak.tier) && (
-                    <img src={getRegaliaUrl(lastSeasonPeak.tier)} alt="" className="h-4 w-4 object-contain" />
-                  )}
-                  {tx('Set {n}', 'Mùa {n}', { n: lastSeasonNumber })} ·{' '}
-                  <b className="font-semibold text-[#F3F4F6]">
-                    {tierLabel(lastSeasonPeak.tier)}
-                    {lastSeasonPeak.rank && !(APEX_TIERS as readonly string[]).includes(lastSeasonPeak.tier) ? ` ${lastSeasonPeak.rank}` : ''}{' '}
-                    {lastSeasonPeak.lp} {lpUnit}
-                  </b>
+              {weekLp !== null && weekLp !== 0 && (
+                <span className={`font-mono-num whitespace-nowrap text-[13px] font-semibold ${weekLp > 0 ? 'text-[#34D399]' : 'text-[#FB7185]'}`}>
+                  {tx('{lp} LP in 7 days', '{lp} ĐNG trong 7 ngày', { lp: `${weekLp > 0 ? '+' : ''}${weekLp}` })}
                 </span>
               )}
-              {note && (
-                <span className="inline-flex h-[26px] items-center rounded-[6px] bg-[#111318]/75 px-2.5">{note}</span>
-              )}
-              <button
-                type="button"
-                onClick={copyId}
-                title={tx('Copy Riot ID', 'Sao chép Riot ID')}
-                className="inline-flex h-[26px] items-center gap-1.5 rounded-[6px] bg-[#111318]/75 px-2.5 text-[#9CA3AF] transition-colors hover:bg-[#1F222B] hover:text-[#F3F4F6] cursor-pointer"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <rect x="9" y="9" width="12" height="12" rx="2" />
-                  <path d="M5 15V5a2 2 0 0 1 2-2h10" />
-                </svg>
-                {copied ? tx('Copied', 'Đã chép') : null}
-              </button>
-            </div>
-          </div>
-
-          <div className="flex w-full items-center gap-3.5 rounded-[12px] bg-[#111318]/75 py-3 pl-2.5 pr-4 md:ml-auto md:w-auto">
-            {crest ? (
-              <img src={crest} alt="" className="h-14 w-14 shrink-0 object-contain md:h-[72px] md:w-[72px]" />
-            ) : null}
-            <div className="min-w-0 flex-1">
-              <div className="font-tft-display text-[22px] leading-tight text-[#F3F4F6]">
-                {unranked ? tx('Unranked', 'Chưa xếp hạng') : locTierName(profile.tierName)}
-              </div>
-              {!unranked && (
-                <div className="mt-0.5 text-[13px] text-[#9CA3AF]">
-                  <b className="font-semibold text-[#E9C86F]">
-                    {profile.lp} {lpUnit}
-                  </b>
-                  {!apex && <> · {tx('{lp} LP to the next division', 'còn {lp} ĐNG lên bậc', { lp: lpToNext })}</>}
-                </div>
-              )}
-              {!unranked && !apex && (
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-[3px] bg-[#0B0C10] md:w-[190px]">
-                  <div className="anim-fill-x h-full rounded-[3px] bg-[#D4A853]" style={{ width: `${Math.min(100, profile.lp)}%` }} />
-                </div>
-              )}
-            </div>
+            </p>
+            <p className="mt-0.5 text-[12px] leading-[18px] text-[#9CA3AF] md:text-[13px]">
+              {facts.join(' · ')}
+              {/* Phones: the button is an icon, its answer is read here */}
+              {refreshed && <span className="md:hidden"> · {refreshed}</span>}
+            </p>
           </div>
         </div>
 
-        <dl className="mt-3 grid grid-cols-4 md:mt-5 md:grid-cols-7">
-          {kpis.map((k) => (
-            <div key={k.label} className="py-2.5 md:pb-[18px] md:pt-3.5">
-              <dd className="m-0 font-display-num text-[20px] leading-none text-[#F3F4F6] md:text-[26px]">{k.node}</dd>
-              <dt className="mt-1 text-[12px] text-[#9CA3AF]">{k.label}</dt>
+        <div className="flex shrink-0 gap-6 max-lg:order-3 max-lg:basis-full md:gap-10 lg:gap-7 xl:gap-10">
+          {recent > 0 && (
+            <div>
+              <p className="text-[12px] text-[#8B919C]">{tx('Last {n} games', '{n} trận gần nhất', { n: recent })}</p>
+              <dl className="mt-2 flex gap-5 md:gap-7 lg:gap-5 xl:gap-7">
+                <Kpi label={tx('Avg place', 'Hạng TB')}>
+                  <KpiNumber value={profile.avgPlace} decimals={2} good={profile.avgPlace <= 4.15} />
+                </Kpi>
+                <Kpi label="Top 4">
+                  <KpiNumber value={profile.top4Rate} decimals={0} suffix="%" />
+                </Kpi>
+                <Kpi label={tx('Win rate', 'Top 1')}>
+                  <KpiNumber value={profile.winRate} decimals={0} suffix="%" />
+                </Kpi>
+              </dl>
             </div>
-          ))}
-        </dl>
-        {/* The rates read the recent games only, next to a season total: say which sample (audit P2-17) */}
-        {hasGames && (
-          <p className="pb-3 text-[12px] text-[#848B98] md:-mt-2">
-            {tx('Avg place, Top 4 and Top 1: last {n} games', 'Hạng TB, Top 4, Top 1: {n} trận gần nhất', {
-              n: profile.recentPlacements.length,
-            })}
-          </p>
-        )}
+          )}
+          <div>
+            <p className="text-[12px] text-[#8B919C]">{tx('This set', 'Cả mùa')}</p>
+            <dl className="mt-2 flex gap-5 md:gap-7 lg:gap-5 xl:gap-7">
+              <Kpi label={tx('Games', 'Số trận')}>
+                <KpiNumber value={profile.gamesPlayed} decimals={0} />
+              </Kpi>
+              {serverRank && serverRank.wins + serverRank.losses > 0 && (
+                <Kpi label="Top 4">
+                  <KpiNumber value={(serverRank.wins / (serverRank.wins + serverRank.losses)) * 100} decimals={0} suffix="%" />
+                </Kpi>
+              )}
+            </dl>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 gap-1.5 max-md:self-start">
+          <button
+            type="button"
+            onClick={copyLink}
+            aria-label={copied ?? tx('Copy link', 'Sao chép liên kết')}
+            title={copied ?? tx('Copy link', 'Sao chép liên kết')}
+            className={`${action} w-8 bg-[#262A34] text-[#E5E7EB] hover:bg-[#2F3440]`}
+          >
+            {copied ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34D399" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m5 12.5 4.5 4.5L19 7.5" />
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+                <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+              </svg>
+            )}
+          </button>
+          {profile.source !== 'demo' && (
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={refreshing}
+              aria-busy={refreshing}
+              aria-label={tx('Update', 'Cập nhật')}
+              className={`${action} bg-[#262A34] text-[#E5E7EB] hover:bg-[#2F3440] max-md:w-8 md:px-3`}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className={`md:hidden ${refreshing ? 'invisible' : ''}`}
+              >
+                <path d="M20 11a8 8 0 0 0-14.3-4L3 9.5M4 13a8 8 0 0 0 14.3 4l2.7-2.5" />
+                <path d="M3 4.5v5h5M21 19.5v-5h-5" />
+              </svg>
+              <span aria-live="polite" className={`max-md:hidden ${refreshing ? 'invisible' : ''}`}>
+                {refreshed ?? tx('Update', 'Cập nhật')}
+              </span>
+              {refreshing && (
+                <span className="absolute inset-0 grid place-items-center">
+                  <ButtonSpinner />
+                </span>
+              )}
+            </button>
+          )}
+          <span className="sr-only" aria-live="polite">
+            {copied}
+          </span>
+        </div>
       </div>
     </section>
   );
