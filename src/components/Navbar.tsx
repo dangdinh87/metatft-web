@@ -103,6 +103,7 @@ export const DEFAULT_RANK_FLOOR = 'GOLD';
 const ROLL_ACADEMY_NEW_UNTIL = '2026-12-31';
 /** Emblem Lab rebuilt with "Tự xếp đội" (22/12/2026): "Mới" on its entry and on the Công Cụ menu for two weeks */
 const EMBLEM_LAB_NEW_UNTIL = '2027-01-05';
+const CHEAT_SHEET_NEW_UNTIL = '2027-01-11';
 
 /** Locales whose nav labels fit in one row next to the search box at 1280px+. */
 const INLINE_NAV_LOCALES: ReadonlySet<SiteLang> = new Set<SiteLang>(['vi', 'en', 'ko', 'ja', 'zh-tw']);
@@ -284,6 +285,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const onPage = !newsActive && !set19Active;
   const rollAcademyNew = isNewBadgeActive(ROLL_ACADEMY_NEW_UNTIL);
   const emblemLabNew = isNewBadgeActive(EMBLEM_LAB_NEW_UNTIL);
+  const cheatSheetNew = isNewBadgeActive(CHEAT_SHEET_NEW_UNTIL);
   // "Bài Dị" is tagged Mới while a comp added in the last 3 days is on it (Định 10/12/2026)
   const offbeatNew = OFFBEAT_COMPS.some((c) => isOffbeatNew(c));
   // A new patch or mid-patch marks Tin tức "Mới" until the reader opens its notes (max 14 days)
@@ -329,7 +331,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           { key: 'items', label: tx('Items', 'Trang Bị'), icon: <ContentIcon kind="item" className="size-4" />, route: { tab: 'database', detail: null, hub: 'items' }, active: onPage && activeTab === 'database' && dbHub === 'items', open: go('database', { hub: 'items' }), preload: () => onPreloadTab?.('database') },
           { key: 'traits', label: tx('Traits', 'Tộc/Hệ'), icon: <ContentIcon kind="trait" className="size-4" />, route: { tab: 'database', detail: null, hub: 'traits' }, active: onPage && activeTab === 'database' && dbHub === 'traits', open: go('database', { hub: 'traits' }), preload: () => onPreloadTab?.('database') },
           { key: 'augments', label: tx('Augments', 'Lõi Nâng Cấp'), icon: <ContentIcon kind="augment" className="size-4" />, route: { tab: 'database', detail: null, hub: 'augments' }, active: onPage && activeTab === 'database' && dbHub === 'augments', open: go('database', { hub: 'augments' }), preload: () => onPreloadTab?.('database') },
-          { key: 'cheat-sheet', label: tx('Cheat sheet', 'Cheat Sheet'), icon: <GridIcon className="size-4" />, route: { tab: 'database', detail: null, hub: 'cheat-sheet' }, active: onPage && activeTab === 'database' && dbHub === 'cheat-sheet', open: go('database', { hub: 'cheat-sheet' }), preload: () => onPreloadTab?.('database') },
+          { key: 'cheat-sheet', label: tx('Cheat sheet', 'Sổ Tay'), isNew: cheatSheetNew, icon: <GridIcon className="size-4" />, route: { tab: 'database', detail: null, hub: 'cheat-sheet' }, active: onPage && activeTab === 'database' && dbHub === 'cheat-sheet', open: go('database', { hub: 'cheat-sheet' }), preload: () => onPreloadTab?.('database') },
           // MetaTFT lists its Tacticians page in the menu too (owner 21/12/2026: "sao ko có chỗ vào từ header?")
           { key: 'universe', label: tx('Universe', 'Vũ Trụ ĐTCL'), icon: <ContentIcon kind="tactician" className="size-4" />, route: { tab: 'database', detail: null, hub: 'universe' }, active: onPage && activeTab === 'database' && dbHub === 'universe', open: go('database', { hub: 'universe' }), preload: () => onPreloadTab?.('database') },
         ],
@@ -343,7 +345,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           // pages still open by URL, the set overview also from the "Mùa N" chip in the header
           ...(emblemLabAvailable ? [{ key: 'emblemLab', label: EMBLEM_LAB_NAV_LABEL[locale], isNew: emblemLabNew, icon: <ContentIcon kind="emblem" className="size-4" />, route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') } satisfies NavLink] : []),
           // The same page as under Database: players look for a cheat sheet in either menu. Never `active` here, or both groups light up
-          { key: 'cheat-sheet', label: tx('Cheat sheet', 'Cheat Sheet'), icon: <GridIcon className="size-4" />, route: { tab: 'database', detail: null, hub: 'cheat-sheet' }, active: false, open: go('database', { hub: 'cheat-sheet' }), preload: () => onPreloadTab?.('database') },
+          { key: 'cheat-sheet', label: tx('Cheat sheet', 'Sổ Tay'), isNew: cheatSheetNew, icon: <GridIcon className="size-4" />, route: { tab: 'database', detail: null, hub: 'cheat-sheet' }, active: false, open: go('database', { hub: 'cheat-sheet' }), preload: () => onPreloadTab?.('database') },
           // Roll Academy is desktop-only: no entry on phones
           ...(isPhone ? [] : [{ key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, icon: <ContentIcon kind="reroll" className="size-4" />, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') } satisfies NavLink]),
         ],

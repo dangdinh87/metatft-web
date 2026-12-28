@@ -151,7 +151,7 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
     ...(UNIQUE_WISPS.length > 0
       ? [{ value: 'wisps' as const, label: IS_INSTRUMENT_SET ? tx('Instruments', 'Nhạc cụ') : tx('Forest wisps', 'Bùa Rừng'), count: UNIQUE_WISPS.length }]
       : []),
-    { value: 'cheat-sheet', label: tx('Cheat sheet', 'Cheat Sheet'), icon: <GridIcon className="size-4" /> },
+    { value: 'cheat-sheet', label: tx('Cheat sheet', 'Sổ Tay'), icon: <GridIcon className="size-4" /> },
     { value: 'universe', label: tx('Universe', 'Vũ Trụ ĐTCL'), icon: <ContentIcon kind="tactician" className="size-4" /> },
   ];
 
@@ -165,7 +165,7 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
       ? tx('TFT Set {set} instruments', 'Nhạc cụ ĐTCL Mùa {set}', { set })
       : tx('TFT Set {set} forest wisps', 'Bùa Rừng ĐTCL Mùa {set}', { set }),
     augments: tx('TFT Set {set} augments', 'Lõi Nâng Cấp ĐTCL Mùa {set}', { set }),
-    'cheat-sheet': tx('TFT Set {set} cheat sheet', 'Cheat sheet ĐTCL Mùa {set}', { set: CHEAT_SHEET_SET }),
+    'cheat-sheet': tx('TFT Set {set} cheat sheet', 'Sổ tay ĐTCL Mùa {set}', { set: CHEAT_SHEET_SET }),
     universe: tx('TFT universe', 'Vũ trụ ĐTCL'),
   };
   // The cheat sheet's drop tables are checked by hand per patch: it names the patch they were checked for, not the live one

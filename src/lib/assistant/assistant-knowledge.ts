@@ -29,7 +29,7 @@ export const ASSISTANT_PAGE_DIRECTORY: Array<{ path: string; vi: string; en: str
   { path: '/team-builder', vi: 'Xếp bài — tự dựng đội hình, xem tộc hệ kích hoạt', en: 'Team builder' },
   { path: '/players', vi: 'Tra cứu hồ sơ kỳ thủ theo Riot ID (Tên#TAG)', en: 'Player lookup by Riot ID' },
   { path: '/database', vi: 'Dữ liệu mùa: tướng, trang bị, tộc hệ, lõi nâng cấp', en: 'Set database: champions, items, traits, augments' },
-  { path: '/cheat-sheet', vi: 'Cheat sheet: tỉ lệ ra tướng, XP, vàng, máu mất, lịch vòng, bậc Lõi, bảng ghép đồ, Kỳ Ngộ, đồ trong cầu', en: 'Cheat sheet: shop odds, XP, gold, health lost, rounds, augment tiers, item recipes, encounters, orb loot' },
+  { path: '/cheat-sheet', vi: 'Sổ tay (cheat sheet): tỉ lệ ra tướng, XP, vàng, máu mất, lịch vòng, bậc Lõi, bảng ghép đồ, Kỳ Ngộ, đồ trong cầu', en: 'Cheat sheet: shop odds, XP, gold, health lost, rounds, augment tiers, item recipes, encounters, orb loot' },
   { path: '/tools', vi: 'Công cụ: tính xác suất roll ra tướng, phân tích tình huống, bắt bệnh 20 trận, tính vàng', en: 'Tools: rolldown odds calculator, spot analyzer, leak finder, gold calculator' },
 ];
 
@@ -274,7 +274,7 @@ export function buildFallbackReply(question: string, comps: MetaComp[], lang: La
     lines.push('AI chưa trả lời được lúc này. Đây là những gì có sẵn trên site:');
   }
   if (asksCheatSheet([{ role: 'user', content: question }])) {
-    lines.push(lang === 'en' ? '- [Cheat sheet](/cheat-sheet): shop odds, XP, gold, encounters, orb and monster loot' : '- [Cheat sheet](/cheat-sheet): tỉ lệ ra tướng, XP, vàng, Kỳ Ngộ, đồ rơi trong cầu và khi đánh quái');
+    lines.push(lang === 'en' ? '- [Cheat sheet](/cheat-sheet): shop odds, XP, gold, encounters, orb and monster loot' : '- [Sổ tay](/cheat-sheet): tỉ lệ ra tướng, XP, vàng, Kỳ Ngộ, đồ rơi trong cầu và khi đánh quái');
   }
   for (const h of hits) lines.push(`- [${h.label}](${h.path}) — ${h.hint}`);
   if (top.length) {

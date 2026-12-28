@@ -361,7 +361,7 @@ const OneSheet: React.FC = () => (
     <div data-cheat-sheet className="[[data-capture]_&]:bg-[#111318] [[data-capture]_&]:p-4">
       <div className="mb-3 hidden items-center justify-between gap-3 [[data-capture]_&]:flex">
         <span className="font-tft-display text-[20px] leading-tight text-[#F3F4F6]">
-          {tx('TFT Set {set} cheat sheet', 'Cheat sheet ĐTCL Mùa {set}', { set: CHEAT_SHEET_SET })}
+          {tx('TFT Set {set} cheat sheet', 'Sổ tay ĐTCL Mùa {set}', { set: CHEAT_SHEET_SET })}
           <span className="ml-2 text-[13px] font-normal text-[#9CA3AF]">{tx('patch {patch}', 'bản {patch}', { patch: CHEAT_SHEET_PATCH })}</span>
         </span>
         <span className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-semibold text-[#F5C451]">

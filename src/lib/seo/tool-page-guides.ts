@@ -125,7 +125,7 @@ const VI: Record<ToolGuideKey, ToolPageGuide> = {
   cheatSheet: {
     sections: [
       {
-        heading: 'Dùng cheat sheet thế nào',
+        heading: 'Dùng sổ tay thế nào',
         text: 'Mở trang này cạnh trận đấu, hoặc tải ảnh về điện thoại. Trước khi roll, nhìn hàng cấp hiện tại xem giá tướng bạn tìm có tỉ lệ bao nhiêu. Trước khi mua XP, nhìn cột cuối để biết còn thiếu bao nhiêu.',
       },
     ],

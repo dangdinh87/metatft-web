@@ -54,7 +54,7 @@ test('/cheat-sheet is served with its tables, indexed and listed in VI and EN on
   const vi = buildPageSeo({ pathname: '/cheat-sheet', origin });
   assert.equal(vi.status, 200);
   assert.match(vi.robots, /^index/);
-  assert.match(vi.title, /Cheat Sheet ĐTCL Mùa 19/);
+  assert.match(vi.title, /Sổ Tay ĐTCL Mùa 19 \(Cheat Sheet/);
   for (const text of ['Khúc Cao Trào Nâng Cấp', '4,5%', 'từ 2 trận +1 vàng', 'giai đoạn 5: 10', 'Hỏi nhanh']) assert.ok(vi.bodyHtml.includes(text), text);
   assert.match(buildPageSeo({ pathname: '/en/cheat-sheet', origin }).bodyHtml, /Augment Crescendo/);
   assert.match(buildPageSeo({ pathname: '/ko/cheat-sheet', origin }).robots, /noindex/);
