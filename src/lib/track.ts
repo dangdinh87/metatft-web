@@ -19,6 +19,8 @@ export const TRACK_EVENTS = [
   'comp_patch_notes', 'comp_pin',
   // A comp picked from "Vừa xem" in the empty search box
   'comp_recent_open',
+  // The cheat sheet saved as a picture (`shape`: wide / tall)
+  'cheat_sheet_image',
   // A search no listed comp answers: how often the box fails its user (what was typed is never sent)
   'comp_search_empty',
   'filter_region', 'filter_rank', 'filter_playstyle', 'filter_trait', 'filter_item',

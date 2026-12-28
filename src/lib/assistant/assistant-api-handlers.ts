@@ -12,6 +12,7 @@
 import type { EntityStatRow, MetaComp, StatsRegion } from '../../types/tft';
 import { parseStatsRegion } from '../riot/client';
 import type { UnitItemInsight } from '../stats/insights-types';
+import { buildCheatSheetFocus } from './assistant-cheat-sheet';
 import { buildAssistantKnowledge, buildFallbackReply, champName, itemName } from './assistant-knowledge';
 import {
   asksExodia,
@@ -407,6 +408,7 @@ export function buildFocusText(
     buildTraitFocusBlock(withPage(findFocusTraits(windowed), 'trait', 2), lang, comps),
     buildAugmentFocusBlock(withPage(findFocusAugments(windowed), 'augment', 2), lang, augmentStats, comps),
     asksExodia(windowed) ? buildExodiaBlock(comps, lang) : '',
+    buildCheatSheetFocus(windowed, lang),
     page ? `- ${lang === 'vi' ? 'trang đang xem' : 'page the reader is on'}: ${path} → ${pageEntityLabel(page, lang)}` : '',
   ]
     .filter(Boolean)

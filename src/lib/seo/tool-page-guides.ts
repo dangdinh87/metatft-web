@@ -1,4 +1,5 @@
 import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL, XP_PURCHASE, XP_TO_NEXT_LEVEL } from '../tft-shop';
+import { SET19_ECONOMY } from '../roll-academy/rules';
 import type { SiteLang } from './site-config';
 
 /**
@@ -7,7 +8,7 @@ import type { SiteLang } from './site-config';
  * reads text a visitor cannot see. Numbers come from lib/tft-shop, the table the tools use. vi/en; other locales
  * show no guide.
  */
-export type ToolGuideKey = 'rollAcademy' | 'tools' | 'builder' | 'players' | 'universe';
+export type ToolGuideKey = 'rollAcademy' | 'tools' | 'builder' | 'players' | 'cheatSheet' | 'universe';
 
 export interface ToolPageGuide {
   sections: Array<{ heading: string; text: string }>;
@@ -118,6 +119,29 @@ const VI: Record<ToolGuideKey, ToolPageGuide> = {
       {
         question: 'Vì sao không tìm thấy kỳ thủ?',
         answer: 'Thường do thiếu thẻ sau dấu # hoặc chọn sai máy chủ. Người chưa đánh trận Xếp hạng nào ở mùa này cũng chưa có số liệu.',
+      },
+    ],
+  },
+  cheatSheet: {
+    sections: [
+      {
+        heading: 'Dùng cheat sheet thế nào',
+        text: 'Mở trang này cạnh trận đấu, hoặc tải ảnh về điện thoại. Trước khi roll, nhìn hàng cấp hiện tại xem giá tướng bạn tìm có tỉ lệ bao nhiêu. Trước khi mua XP, nhìn cột cuối để biết còn thiếu bao nhiêu.',
+      },
+    ],
+    faqHeading: 'Hỏi nhanh',
+    faq: [
+      {
+        question: 'Nên roll tìm tướng 4 vàng ở cấp mấy?',
+        answer: `Cấp 7 mỗi ô có ${odds(7, 4)}% ra tướng 4 vàng, cấp 8 là ${odds(8, 4)}%, cấp 9 là ${odds(9, 4)}%. Vì vậy đa số đội hình 4 vàng chờ tới cấp 8 mới roll mạnh.`,
+      },
+      {
+        question: 'Giữ bao nhiêu vàng thì được lợi tức tối đa?',
+        answer: `${SET19_ECONOMY.interestMax * SET19_ECONOMY.interestStepGold} vàng. Mỗi ${SET19_ECONOMY.interestStepGold} vàng cho thêm 1 vàng mỗi vòng, tối đa ${SET19_ECONOMY.interestMax}.`,
+      },
+      {
+        question: 'Lên cấp 8 tốn bao nhiêu XP?',
+        answer: `Từ cấp 7 cần ${XP_TO_NEXT_LEVEL[7]} XP, tức ${levelGold(7)} vàng nếu mua hết. Mỗi vòng tự được 2 XP nên thực tế tốn ít hơn.`,
       },
     ],
   },
@@ -236,6 +260,29 @@ const EN: Record<ToolGuideKey, ToolPageGuide> = {
       {
         question: 'Why is a player not found?',
         answer: 'Usually the tag after # is missing or the server is wrong. Players with no Ranked game this set have no numbers yet.',
+      },
+    ],
+  },
+  cheatSheet: {
+    sections: [
+      {
+        heading: 'How to use the cheat sheet',
+        text: 'Keep this page open next to your game, or save the image to your phone. Before you roll, read the row of your level to see the odds of the cost you need. Before you buy XP, read the last column to see what is missing.',
+      },
+    ],
+    faqHeading: 'Quick answers',
+    faq: [
+      {
+        question: 'At what level should I roll for 4-cost units?',
+        answer: `Each shop slot has a ${odds(7, 4)}% chance of a 4-cost at level 7, ${odds(8, 4)}% at level 8 and ${odds(9, 4)}% at level 9. That is why most 4-cost comps wait for level 8 to roll down.`,
+      },
+      {
+        question: 'How much gold gives maximum interest?',
+        answer: `${SET19_ECONOMY.interestMax * SET19_ECONOMY.interestStepGold} gold. Every ${SET19_ECONOMY.interestStepGold} gold saved pays 1 gold a round, up to ${SET19_ECONOMY.interestMax}.`,
+      },
+      {
+        question: 'How much XP is level 8?',
+        answer: `${XP_TO_NEXT_LEVEL[7]} XP from level 7, or ${levelGold(7)} gold if you buy all of it. Every round gives 2 XP, so it costs less in practice.`,
       },
     ],
   },

@@ -11,6 +11,7 @@ import { entitySlugFromId, slugify } from '../seo/entity-slugs';
 import type { EntityStatRow, MetaComp, TierRank } from '../../types/tft';
 import { OFFBEAT_COMPS } from '../../data/metaComps';
 import { hasObservedSample } from '../observed-stats';
+import { asksCheatSheet, buildGameNumbers } from './assistant-cheat-sheet';
 import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL } from '../tft-shop';
 
 type Lang = 'vi' | 'en';
@@ -28,6 +29,7 @@ export const ASSISTANT_PAGE_DIRECTORY: Array<{ path: string; vi: string; en: str
   { path: '/team-builder', vi: 'Xếp bài — tự dựng đội hình, xem tộc hệ kích hoạt', en: 'Team builder' },
   { path: '/players', vi: 'Tra cứu hồ sơ kỳ thủ theo Riot ID (Tên#TAG)', en: 'Player lookup by Riot ID' },
   { path: '/database', vi: 'Dữ liệu mùa: tướng, trang bị, tộc hệ, lõi nâng cấp', en: 'Set database: champions, items, traits, augments' },
+  { path: '/cheat-sheet', vi: 'Cheat sheet: tỉ lệ ra tướng, XP, vàng, máu mất, lịch vòng, bậc Lõi, bảng ghép đồ, Kỳ Ngộ, đồ trong cầu', en: 'Cheat sheet: shop odds, XP, gold, health lost, rounds, augment tiers, item recipes, encounters, orb loot' },
   { path: '/tools', vi: 'Công cụ: tính xác suất roll ra tướng, phân tích tình huống, bắt bệnh 20 trận, tính vàng', en: 'Tools: rolldown odds calculator, spot analyzer, leak finder, gold calculator' },
 ];
 
@@ -188,6 +190,9 @@ export function buildAssistantKnowledge(comps: MetaComp[], lang: Lang, augmentSt
     `SHOP ODDS (% chance per shop slot of a 1/2/3/4/5-cost champion, by player level): ${odds.join('; ')}`,
     `POOL SIZE (copies of each champion in the shared pool, by cost): ${pool.join(', ')}`,
     '',
+    'GAME NUMBERS (same as /cheat-sheet):',
+    buildGameNumbers(lang),
+    '',
     `CHAMPIONS (name (cost, traits) path): ${champions.join('; ')}`,
     '',
     `CRAFTABLE ITEMS (name = recipe path): ${items.join('; ')}`,
@@ -267,6 +272,9 @@ export function buildFallbackReply(question: string, comps: MetaComp[], lang: La
     lines.push("The AI can't answer right now. Here's what the site has:");
   } else {
     lines.push('AI chưa trả lời được lúc này. Đây là những gì có sẵn trên site:');
+  }
+  if (asksCheatSheet([{ role: 'user', content: question }])) {
+    lines.push(lang === 'en' ? '- [Cheat sheet](/cheat-sheet): shop odds, XP, gold, encounters, orb and monster loot' : '- [Cheat sheet](/cheat-sheet): tỉ lệ ra tướng, XP, vàng, Kỳ Ngộ, đồ rơi trong cầu và khi đánh quái');
   }
   for (const h of hits) lines.push(`- [${h.label}](${h.path}) — ${h.hint}`);
   if (top.length) {

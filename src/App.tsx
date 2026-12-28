@@ -910,7 +910,9 @@ export function App() {
         ? 'players'
         : activeTab === 'database' && dbHub === 'universe'
           ? 'universe'
-          : null;
+          : activeTab === 'database' && dbHub === 'cheat-sheet'
+            ? 'cheatSheet'
+            : null;
 
   return (
     <div className="relative isolate min-h-screen flex flex-col text-[#E4E7EC]">

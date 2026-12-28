@@ -15,7 +15,7 @@ import { TftSelect } from './primitives/TftSelect';
 import { ACTIVE_SET } from '../data/set-registry';
 import { supportsEmblemLab } from '../data/set19-verified-rules';
 import { useActiveSetNumber } from '../lib/sets/use-active-set';
-import { GlobeIcon } from './common/ui-icons';
+import { GlobeIcon, GridIcon } from './common/ui-icons';
 import { NavTabIndicator, navTabClass } from './common/nav-tab-style';
 import { ContentIcon } from './database/collection-ui';
 import { MobileBottomNav, type BottomNavEntry } from './mobile-bottom-nav';
@@ -329,6 +329,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           { key: 'items', label: tx('Items', 'Trang Bị'), icon: <ContentIcon kind="item" className="size-4" />, route: { tab: 'database', detail: null, hub: 'items' }, active: onPage && activeTab === 'database' && dbHub === 'items', open: go('database', { hub: 'items' }), preload: () => onPreloadTab?.('database') },
           { key: 'traits', label: tx('Traits', 'Tộc/Hệ'), icon: <ContentIcon kind="trait" className="size-4" />, route: { tab: 'database', detail: null, hub: 'traits' }, active: onPage && activeTab === 'database' && dbHub === 'traits', open: go('database', { hub: 'traits' }), preload: () => onPreloadTab?.('database') },
           { key: 'augments', label: tx('Augments', 'Lõi Nâng Cấp'), icon: <ContentIcon kind="augment" className="size-4" />, route: { tab: 'database', detail: null, hub: 'augments' }, active: onPage && activeTab === 'database' && dbHub === 'augments', open: go('database', { hub: 'augments' }), preload: () => onPreloadTab?.('database') },
+          { key: 'cheat-sheet', label: tx('Cheat sheet', 'Cheat Sheet'), icon: <GridIcon className="size-4" />, route: { tab: 'database', detail: null, hub: 'cheat-sheet' }, active: onPage && activeTab === 'database' && dbHub === 'cheat-sheet', open: go('database', { hub: 'cheat-sheet' }), preload: () => onPreloadTab?.('database') },
           // MetaTFT lists its Tacticians page in the menu too (owner 21/12/2026: "sao ko có chỗ vào từ header?")
           { key: 'universe', label: tx('Universe', 'Vũ Trụ ĐTCL'), icon: <ContentIcon kind="tactician" className="size-4" />, route: { tab: 'database', detail: null, hub: 'universe' }, active: onPage && activeTab === 'database' && dbHub === 'universe', open: go('database', { hub: 'universe' }), preload: () => onPreloadTab?.('database') },
         ],
@@ -341,6 +342,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           // "Tỉ Lệ Roll & Chọn Nâng Cấp" and "Tổng Quan Mùa N" removed from the menu (Định 08/12/2026); both
           // pages still open by URL, the set overview also from the "Mùa N" chip in the header
           ...(emblemLabAvailable ? [{ key: 'emblemLab', label: EMBLEM_LAB_NAV_LABEL[locale], isNew: emblemLabNew, icon: <ContentIcon kind="emblem" className="size-4" />, route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') } satisfies NavLink] : []),
+          // The same page as under Database: players look for a cheat sheet in either menu. Never `active` here, or both groups light up
+          { key: 'cheat-sheet', label: tx('Cheat sheet', 'Cheat Sheet'), icon: <GridIcon className="size-4" />, route: { tab: 'database', detail: null, hub: 'cheat-sheet' }, active: false, open: go('database', { hub: 'cheat-sheet' }), preload: () => onPreloadTab?.('database') },
           // Roll Academy is desktop-only: no entry on phones
           ...(isPhone ? [] : [{ key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, icon: <ContentIcon kind="reroll" className="size-4" />, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') } satisfies NavLink]),
         ],

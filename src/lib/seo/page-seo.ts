@@ -44,6 +44,9 @@ import { articlesInLang, midpatchUpdatedOn } from '../articles/midpatch-addendum
 import { homeMetaGuide } from './home-meta-guide';
 import { homeWhy } from './home-why';
 import { toolPageGuide, type ToolGuideKey } from './tool-page-guides';
+import { ENCOUNTERS, ORBS, STAGE_DAMAGE, rewardText } from '../cheat-sheet/cheat-sheet-data';
+import { SET19_ECONOMY } from '../roll-academy/rules';
+import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL, XP_TO_NEXT_LEVEL } from '../tft-shop';
 import { getEmblemRules } from '../emblem-lab/emblem-rules';
 import { findEmblemComps } from '../emblem-lab/emblem-finder';
 import { compsForHandedItem } from '../../components/comps/comp-item-signals';
@@ -347,6 +350,8 @@ function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly strin
   // /universe (tacticians, arenas, booms) carries Riot's own names in every site language (cosmetics-i18n/*.json),
   // its copy and UI are translated too: indexed everywhere, unlike the set-entity pages (owner 21/12/2026)
   if (route.hub === 'universe') return INDEXABLE_LANGS;
+  // /cheat-sheet: its drop tables and guide are written in VI and EN
+  if (route.hub === 'cheat-sheet') return INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l));
   if (route.detail || route.hub || route.tab === 'database') return INDEXABLE_LANGS.filter(localeHasSetEntities);
   return INDEXABLE_LANGS;
 }
@@ -621,6 +626,7 @@ function pagesOutsideTabs(lang: SiteLang): string {
   return (
     (OFFBEAT_COMPS.length ? to({ tab: 'comps', offbeat: true }, OFFBEAT_NAV_LABEL[lang]) : '') +
     to({ tab: 'players', leaderboard: true }, LEADERBOARD_NAV_LABEL[lang]) +
+    to({ tab: 'database', hub: 'cheat-sheet' }, HUB_COPY[lang](COPY_CTX)['cheat-sheet'].h1) +
     to({ tab: 'database', hub: 'universe' }, HUB_COPY[lang](COPY_CTX).universe.h1) +
     to({ tab: 'comps', contact: true }, INFO_PAGE_COPY[lang].contact.h1) +
     to({ tab: 'comps', legal: true }, INFO_PAGE_COPY[lang].legal.title)
@@ -1381,12 +1387,62 @@ function buildCompPage(
 // Assembly
 // ---------------------------------------------------------------------------
 
+/** The cheat sheet's tables as text (vi/en, the languages its page is indexed in): the same data the app draws. */
+function cheatSheetHtml(lang: SiteLang): string {
+  if (lang !== 'vi' && lang !== 'en') return '';
+  const say = (vi: string, en: string) => (lang === 'vi' ? vi : en);
+  const pct = (n: number) => `${lang === 'vi' ? String(n).replace('.', ',') : n}%`;
+  const table = (heads: string[], rows: string[][]) =>
+    `<table class="mt-2 text-[13px]"><thead><tr>${heads.map((h) => `<th scope="col" class="pr-4 text-left">${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows
+      .map((r) => `<tr>${r.map((c) => `<td class="pr-4">${escapeHtml(c)}</td>`).join('')}</tr>`)
+      .join('')}</tbody></table>`;
+  const costs = [1, 2, 3, 4, 5];
+  const { interestStepGold, interestMax, streak } = SET19_ECONOMY;
+  return (
+    section(
+      say('Tỉ lệ ra tướng và XP', 'Shop odds and XP'),
+      table(
+        [say('Cấp', 'Level'), ...costs.map((c) => say(`${c} vàng`, `${c}-cost`)), say('XP lên cấp', 'XP to level up')],
+        [
+          ...Object.entries(SHOP_ODDS_BY_LEVEL).map(([level, odds]) => [level, ...odds.map((o) => pct(o)), String(XP_TO_NEXT_LEVEL[Number(level)] ?? '–')]),
+          [say('Số bản', 'Pool'), ...costs.map((c) => String(POOL_SIZE_BY_COST[c])), ''],
+        ]
+      )
+    ) +
+    section(
+      say('Vàng và máu', 'Gold and health'),
+      para(say(`Lợi tức: mỗi ${interestStepGold} vàng đang giữ được thêm 1 vàng, tối đa ${interestMax}.`, `Interest: 1 gold per ${interestStepGold} saved, up to ${interestMax}.`)) +
+        para(
+          say('Chuỗi thắng hoặc thua: ', 'Win or loss streak: ') +
+            streak.map((s) => say(`từ ${s.minStreak} trận +${s.gold} vàng`, `${s.minStreak} or more +${s.gold} gold`)).join(', ') + '.'
+        ) +
+        para(
+          say('Máu mất khi thua (cộng 1 cho mỗi tướng địch còn sống): ', 'Health lost on a defeat (plus 1 per enemy left): ') +
+            STAGE_DAMAGE.map((s) => say(`giai đoạn ${s.stage}: ${s.hp}`, `stage ${s.stage}: ${s.hp}`)).join(', ') + '.'
+        )
+    ) +
+    section(
+      say('Kỳ ngộ mở màn', 'Encounter odds'),
+      table([say('Kỳ ngộ', 'Encounter'), say('Tỉ lệ', 'Chance'), say('Tác dụng', 'Effect')], ENCOUNTERS.map((e) => [e.name[lang], pct(e.pct), e.effect[lang]]))
+    ) +
+    section(
+      say('Trong quả cầu có gì', 'Loot orbs'),
+      ORBS.map((o) => {
+        const name = { silver: say('Cầu bạc', 'Silver orb'), blue: say('Cầu xanh', 'Blue orb'), gold: say('Cầu vàng', 'Gold orb'), prismatic: say('Cầu kim cương', 'Prismatic orb') }[o.orb];
+        return para(`${name}, ${o.when[lang].toLowerCase()}: ${o.rewards.map(([p, r]) => `${rewardText(r, lang)} (${pct(p)})`).join('; ')}.`);
+      }).join('')
+    ) +
+    `<p class="mt-3 text-[13px]">${link(buildSitePath({ lang, tab: 'database', detail: null, hub: 'items' }).pathname, HUB_COPY[lang](COPY_CTX).items.h1)}</p>`
+  );
+}
+
 /** /champions, /items, /traits, /augments: crawlable list pages linking every entity page; /universe: its description. */
 function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
   const copy = copyOf(lang);
   const hc = HUB_COPY[lang](COPY_CTX)[hub];
   let body = para(hc.description);
   if (hub === 'universe') body += toolGuideHtml(lang, 'universe');
+  if (hub === 'cheat-sheet') body += cheatSheetHtml(lang) + toolGuideHtml(lang, 'cheatSheet');
 
   if (hub === 'champions') {
     for (const cost of [...new Set(playableChampions.map((c) => c.cost))].sort((a, b) => a - b)) {
@@ -2561,6 +2617,7 @@ export function buildLlmsTxt(
     items: 'recipes and stats',
     traits: 'breakpoints and champions',
     augments: 'descriptions by tier',
+    'cheat-sheet': 'shop odds, XP, gold, stage damage, item recipes, augment tiers, encounter odds and orb loot on one page',
     universe: 'tacticians, arenas, booms and game modes',
   };
   const lines = [

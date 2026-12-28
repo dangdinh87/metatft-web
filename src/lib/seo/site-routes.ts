@@ -8,6 +8,7 @@
  *   /players                player lookup            /en/players
  *   /leaderboards           Challenger ladder        /en/leaderboards
  *   /database               database                 /en/database
+ *   /cheat-sheet            odds, XP, gold, recipes  /en/cheat-sheet
  *   /tools                  tools                    /en/tools
  *   /roll-academy           roll training            /en/roll-academy
  *   /emblem-lab             emblem team planner      /en/emblem-lab
@@ -66,9 +67,9 @@ export interface SiteRoute {
   offbeat?: boolean;
 }
 
-/** Entity list pages, each a sub-tab of the database page (/universe: tacticians, arenas, booms, game modes). */
-export type EntityHub = 'champions' | 'items' | 'traits' | 'augments' | 'universe';
-export const ENTITY_HUBS: readonly EntityHub[] = ['champions', 'items', 'traits', 'augments', 'universe'];
+/** Entity list pages, each a sub-tab of the database page (/cheat-sheet: odds, XP, gold, recipes on one screen; /universe: tacticians, arenas, booms, game modes). */
+export type EntityHub = 'champions' | 'items' | 'traits' | 'augments' | 'cheat-sheet' | 'universe';
+export const ENTITY_HUBS: readonly EntityHub[] = ['champions', 'items', 'traits', 'augments', 'cheat-sheet', 'universe'];
 
 function isEntityHub(segment: string): segment is EntityHub {
   return (ENTITY_HUBS as readonly string[]).includes(segment);
