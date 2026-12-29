@@ -6,12 +6,15 @@ import { COPIED_MS } from '../../lib/ui/copy-text';
 import { track } from '../../lib/track';
 import type { BoardUnit } from '../../types/tft';
 import { hintStore } from '../primitives/hint-tooltip-store';
-import { CheckIcon, CloseIcon, CopyIcon, ImportIcon, LinkIcon } from './ui-icons';
+import { ButtonSpinner, LoadingStatus } from '../primitives/loading-states';
+import { CheckIcon, CloseIcon, CopyIcon, ImportIcon, LinkIcon, ShareIcon } from './ui-icons';
 import { ShareCardPreview } from './share-card-preview';
 
 const BTN =
   'h-9 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] text-xs font-semibold text-[#E5E7EB] whitespace-nowrap inline-flex items-center justify-center gap-1.5 cursor-pointer transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:cursor-default disabled:opacity-50 disabled:active:scale-100 motion-reduce:active:scale-100';
-const BTN_PRIMARY = 'btn-primary h-9 px-3.5 text-xs disabled:cursor-default disabled:opacity-50';
+const BTN_PRIMARY = 'btn-primary h-9 px-3.5 text-xs disabled:cursor-default';
+/** While it waits for the picture the button stays readable, spinner included; off for good, it fades like the others */
+const primaryClass = (waiting: boolean) => `${BTN_PRIMARY} ${waiting ? 'disabled:opacity-80' : 'disabled:opacity-50'}`;
 
 /** Phones hand the picture to another app (Zalo, Messenger…) through the system's share sheet; desktops paste it. */
 function canSendPicture(): boolean {
@@ -47,6 +50,10 @@ export const ShareCardDialog: React.FC<{
 }> = ({ title, units, carryId, imageUrl, fileName, linkUrl, linkCopied, onCopyLink, onClose, place, children }) => {
   const [picture, setPicture] = useState<Blob | null>(null);
   const [failed, setFailed] = useState(false);
+  /** The picture is on screen but its bytes could not be read: saved by hand, the buttons stay off */
+  const [unread, setUnread] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const waiting = !picture && !failed && !unread;
   const [copied, setCopied] = useState(false);
   const [sends] = useState(canSendPicture);
   const [copies] = useState(canCopyPicture);
@@ -76,9 +83,10 @@ export const ShareCardDialog: React.FC<{
     try {
       const res = await fetch(imageUrl, { cache: 'force-cache' });
       const blob = await res.blob();
-      if (res.ok && blob.type === 'image/png') setPicture(blob);
+      if (!res.ok || blob.type !== 'image/png') throw new Error('not a picture');
+      setPicture(blob);
     } catch {
-      /* the picture is on screen: saving it by hand still works */
+      setUnread(true);
     }
   };
 
@@ -144,10 +152,7 @@ export const ShareCardDialog: React.FC<{
       >
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="truncate text-[15px] font-semibold leading-tight text-[#F3F4F6]">{title}</h2>
-          {/* Up here, so the dialog keeps its height when the picture is ready */}
-          <span role="status" className="ml-auto shrink-0 text-[12px] text-[#9CA3AF]">
-            {picture || failed ? '' : tx('Creating image', 'Đang tạo ảnh')}
-          </span>
+          <LoadingStatus label={waiting ? tx('Creating image', 'Đang tạo ảnh') : picture ? tx('Image ready', 'Ảnh đã xong') : ''} />
           <button
             type="button"
             onClick={onClose}
@@ -159,7 +164,7 @@ export const ShareCardDialog: React.FC<{
         </div>
 
         <ShareCardPreview
-          key={imageUrl}
+          key={`${imageUrl}#${attempt}`}
           imageUrl={imageUrl}
           alt={title}
           units={units}
@@ -170,8 +175,23 @@ export const ShareCardDialog: React.FC<{
         />
 
         {failed && (
-          <p role="alert" className="mt-3 text-[12px] text-[#F3B4B4]">
-            {tx('The image could not be created. The link still works.', 'Chưa tạo được ảnh. Link vẫn dùng được.')}
+          <p role="alert" className="mt-3 flex items-center justify-between gap-3 text-[13px] text-[#F3B4B4]">
+            <span>{tx('The image could not be created. The link still works.', 'Chưa tạo được ảnh. Link vẫn dùng được.')}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setFailed(false);
+                setAttempt((n) => n + 1);
+              }}
+              className={BTN}
+            >
+              {tx('Try again', 'Thử lại')}
+            </button>
+          </p>
+        )}
+        {unread && (
+          <p role="status" className="mt-3 text-[13px] text-[#9CA3AF]">
+            {tx('Press and hold or right-click the image to save it.', 'Nhấn giữ hoặc bấm chuột phải vào ảnh để lưu.')}
           </p>
         )}
         <div className="mt-3 flex flex-wrap items-center justify-end gap-1.5">
@@ -182,13 +202,14 @@ export const ShareCardDialog: React.FC<{
           </button>
           {saveBtn}
           {sends ? (
-            <button type="button" onClick={() => void sendPicture()} disabled={!picture} className={BTN_PRIMARY}>
-              {tx('Send image', 'Gửi ảnh')}
+            <button type="button" onClick={() => void sendPicture()} disabled={!picture} aria-busy={waiting} className={primaryClass(waiting)}>
+              {waiting ? <ButtonSpinner className="h-3.5 w-3.5" /> : <ShareIcon className="h-3.5 w-3.5" />}
+              <span>{tx('Send image', 'Gửi ảnh')}</span>
             </button>
           ) : (
             copies && (
-              <button type="button" onClick={() => void copyPicture()} disabled={!picture} className={BTN_PRIMARY}>
-                {copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
+              <button type="button" onClick={() => void copyPicture()} disabled={!picture} aria-busy={waiting} className={primaryClass(waiting)}>
+                {waiting ? <ButtonSpinner className="h-3.5 w-3.5" /> : copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
                 <span>{copied ? tx('Image copied', 'Đã chép ảnh') : tx('Copy image', 'Chép ảnh')}</span>
               </button>
             )
