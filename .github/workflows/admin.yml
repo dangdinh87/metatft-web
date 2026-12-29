@@ -1,0 +1,37 @@
+# The owner's admin (admin/, docs/admin.md): types and the sign-in check, when something it is made of changes.
+# A run of its own: it never holds back a deploy of the site, and it deploys nothing itself.
+name: Admin
+
+on:
+  push:
+    branches: ['**']
+    paths: ['admin/**', 'src/lib/track*.ts', 'scripts/test-admin.ts', '.github/workflows/admin.yml']
+
+concurrency:
+  group: admin-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            admin/package-lock.json
+      # The admin borrows React, Hono and Vite from the site
+      - run: npm ci
+      - run: npm ci
+        working-directory: admin
+      - run: npm run typecheck
+        working-directory: admin
+      - run: npm test
+        working-directory: admin

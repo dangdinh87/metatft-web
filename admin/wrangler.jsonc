@@ -1,0 +1,20 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // The owner's admin. Before the first deploy: docs/admin.md. Never turn workers_dev or preview_urls on: both are
+  // addresses that go around the sign-in in front of admin.metatft.cc.
+  "name": "metatft-admin",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "admin.metatft.cc", "custom_domain": true }],
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": true },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "metatft-admin", "database_id": "TO_BE_CREATED", "migrations_dir": "migrations" },
+    // The site's own database: SELECT only (server/site.ts)
+    { "binding": "SITE_DB", "database_name": "metatft-db", "database_id": "b1866522-82d7-44f2-aea9-9d89587403a2" }
+  ]
+  // Secrets: CF_API_TOKEN (Account Analytics: Read), CF_ACCOUNT_ID, ACCESS_TEAM (xxx.cloudflareaccess.com), ACCESS_AUD, OWNER_EMAIL
+}

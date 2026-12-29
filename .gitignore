@@ -18,3 +18,6 @@ plans/**/*.sql
 # Internal planning notes and third-party reference screenshots: local only
 plans/
 docs/blitz-reference/
+
+# The admin run locally: its numbers and its bundle
+admin/.data/

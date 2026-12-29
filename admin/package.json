@@ -1,0 +1,26 @@
+{
+  "name": "metatft-admin",
+  "private": true,
+  "type": "module",
+  "description": "The owner's admin at admin.metatft.cc. React, Hono, Tailwind and Vite come from the site's own node_modules; only what the site does not use is listed here.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json",
+    "local": "node dev/run.mjs",
+    "test": "esbuild worker/test-access.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.data/test-access.mjs && node --test .data/test-access.mjs"
+  },
+  "dependencies": {
+    "@number-flow/react": "^0.5.10",
+    "@tanstack/react-query": "^5.90.0",
+    "d3-array": "^3.2.4",
+    "d3-scale": "^4.0.2",
+    "d3-shape": "^3.2.0",
+    "jose": "^6.1.0"
+  },
+  "devDependencies": {
+    "@types/d3-array": "^3.2.1",
+    "@types/d3-scale": "^4.0.8",
+    "@types/d3-shape": "^3.1.7"
+  }
+}

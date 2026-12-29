@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* Same surfaces, inks and accents as metatft.cc (DESIGN.md) */
+@theme {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --color-page: #0b0c10;
+  --color-panel: #111318;
+  --color-raised: #181b22;
+  --color-line: #232731;
+  --color-ink: #f2f4f8;
+  --color-soft: #b4bac6;
+  --color-dim: #848b98;
+  --color-gold: #f5a623;
+  --color-gold-soft: #f5c451;
+  --color-teal: #2dd4bf;
+  --color-good: #34d399;
+  --color-bad: #fb7185;
+}
+
+@layer base {
+  html { color-scheme: dark; scrollbar-gutter: stable; }
+  body { @apply bg-page font-sans text-ink antialiased; font-variant-numeric: tabular-nums; overflow-x: clip; }
+  button, a, summary, [tabindex] { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
+  * { scrollbar-width: thin; scrollbar-color: #2c313c transparent; }
+  ::view-transition-old(root) { animation: 110ms ease-in both page-out; }
+  ::view-transition-new(root) { animation: 180ms cubic-bezier(.2, .8, .2, 1) both page-in; }
+}
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  *, ::before, ::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+
+/* Art behind the header: fades into the page on the reading side and at the bottom */
+.art-fade { mask-image: linear-gradient(to right, transparent 4%, #000 58%), linear-gradient(to bottom, #000 45%, transparent 96%); mask-composite: intersect; }
+@media (max-width: 767px) { .art-fade { mask-image: linear-gradient(to bottom, #000 10%, transparent 92%); } }
