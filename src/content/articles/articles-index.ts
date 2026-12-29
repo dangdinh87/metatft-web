@@ -267,10 +267,12 @@ export const orderDate = (a: ArticleMeta) => a.coversDate || a.publishedAt;
 
 /** Newest first (by the date the article covers); ties keep their input order. */
 function sortArticles(list: readonly ArticleMeta[]): ArticleMeta[] {
-  return list
-    .map((a, i) => ({ a, i }))
-    .sort((x, y) => orderDate(y.a).localeCompare(orderDate(x.a)) || x.i - y.i)
-    .map(({ a }) => a);
+  // ISO dates order as plain text; this runs while the app loads, and localeCompare set up a collator for it
+  return [...list].sort((x, y) => {
+    const a = orderDate(x);
+    const b = orderDate(y);
+    return a === b ? 0 : a < b ? 1 : -1;
+  });
 }
 
 /** Hand-written articles shipped with the site. */

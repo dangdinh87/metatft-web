@@ -1,4 +1,4 @@
-import { Fragment, StrictMode, type ReactNode } from 'react';
+import { Fragment, StrictMode, startTransition, useEffect, type ReactNode } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -128,9 +128,30 @@ function appStylesReady(): Promise<void> {
   });
 }
 
+/** The boot splash runs its logo progress to 100%, then fades (index.html). The fallback covers a cached HTML without it. */
+function finishBoot(): void {
+  const w = window as Window & { __bootDone?: () => void };
+  if (w.__bootDone) return w.__bootDone();
+  document.documentElement.classList.add('app-ready'); // reveals #root (hidden in index.html)
+  const splash = document.getElementById('boot-splash');
+  if (!splash) return;
+  splash.classList.add('is-done');
+  window.setTimeout(() => splash.remove(), 320);
+}
+
+/** Ends the boot splash once the app is really in the page: two frames after its first commit, so it is painted. */
+function BootEnd(): null {
+  useEffect(() => {
+    requestAnimationFrame(() => requestAnimationFrame(finishBoot));
+  }, []);
+  return null;
+}
+
 if (!ipRedirect) void Promise.all([loadPhrasebook(initialLocale), loadExtraDictionary(initialLocale), applyEntityLocale(initialLocale), appStylesReady()]).finally(() => {
-  createRoot(document.getElementById('root')!).render(
+  // A transition: React builds the first page in short slices. In one go it froze a slow PC for ~400 ms (29/12/2026)
+  startTransition(() => createRoot(document.getElementById('root')!).render(
     <StrictMode>
+      <BootEnd />
       {/* framer-motion follows the OS "reduce motion" setting everywhere (transforms off, fades kept) */}
       <MotionConfig reducedMotion="user">
         <ActiveSetScope>
@@ -144,18 +165,5 @@ if (!ipRedirect) void Promise.all([loadPhrasebook(initialLocale), loadExtraDicti
         </ActiveSetScope>
       </MotionConfig>
     </StrictMode>
-  );
-  // React has painted: the boot splash runs its logo progress to 100%, then fades (index.html).
-  // Two frames so the first app frame is on screen; the fallback covers a cached HTML without it.
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      const w = window as Window & { __bootDone?: () => void };
-      if (w.__bootDone) return w.__bootDone();
-      document.documentElement.classList.add('app-ready'); // reveals #root (hidden in index.html)
-      const splash = document.getElementById('boot-splash');
-      if (!splash) return;
-      splash.classList.add('is-done');
-      window.setTimeout(() => splash.remove(), 320);
-    })
-  );
+  ));
 });

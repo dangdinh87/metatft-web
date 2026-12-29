@@ -31,14 +31,34 @@ export interface NameParts {
   champions: string[];
 }
 
-const norm = (s: string) => s.trim().toLocaleLowerCase('vi');
+// Vietnamese has no casing rules of its own, so the plain call gives the same text and skips the locale lookup
+const norm = (s: string) => s.trim().toLowerCase();
+
+interface VocabularyIndex {
+  traits: ReadonlyMap<string, string>;
+  champions: ReadonlyMap<string, string>;
+  /** Words in the longest known name */
+  longest: number;
+}
+
+/** One index per vocabulary: a tier list splits hundreds of names with the same two word lists */
+const indexes = new WeakMap<NameVocabulary, VocabularyIndex>();
+
+function indexOfVocabulary(vocab: NameVocabulary): VocabularyIndex {
+  const known = indexes.get(vocab);
+  if (known) return known;
+  const traits = new Map(vocab.traits.map((t) => [norm(t), t] as const));
+  const champions = new Map(vocab.champions.map((c) => [norm(c), c] as const));
+  const longest = Math.max(1, ...[...traits.keys(), ...champions.keys()].map((k) => k.split(/\s+/).length));
+  const index = { traits, champions, longest };
+  indexes.set(vocab, index);
+  return index;
+}
 
 /** Splits a name into known traits and champions, longest match first; null when a word is unknown. */
 export function parseCompName(name: string, vocab: NameVocabulary): NameParts | null {
   const words = name.trim().split(/\s+/).filter(Boolean);
-  const traits = new Map(vocab.traits.map((t) => [norm(t), t] as const));
-  const champs = new Map(vocab.champions.map((c) => [norm(c), c] as const));
-  const longest = Math.max(1, ...[...traits.keys(), ...champs.keys()].map((k) => k.split(/\s+/).length));
+  const { traits, champions: champs, longest } = indexOfVocabulary(vocab);
   const out: NameParts = { traits: [], champions: [] };
   let i = 0;
   while (i < words.length) {
@@ -152,10 +172,25 @@ function withRealCarriesLine<T extends MetaComp>(comp: T): T {
   return { ...comp, subtitle, subtitleEn } as T;
 }
 
+let setWords: { of: typeof tftData; vi: NameVocabulary; en: NameVocabulary } | undefined;
+
+/** The active set's trait and champion names in both languages, rebuilt only when the set changes */
+export function setVocabulary(): { vi: NameVocabulary; en: NameVocabulary } {
+  if (!setWords || setWords.of !== tftData) {
+    const traits = tftData?.traits ?? [];
+    const champions = tftData?.champions ?? [];
+    setWords = {
+      of: tftData,
+      vi: { traits: traits.map((t) => t.name), champions: champions.map((c) => c.name) },
+      en: { traits: traits.map((t) => t.nameEn || t.name), champions: champions.map((c) => c.nameEn || c.name) },
+    };
+  }
+  return setWords;
+}
+
 /** Same, with the active set's traits, champions and real carries. */
 export function tidyCompNames<T extends MetaComp>(comps: T[]): T[] {
-  const traits = tftData?.traits ?? [];
-  const champions = tftData?.champions ?? [];
+  const { vi, en } = setVocabulary();
   const carryOf: CarryOf = (comp) => {
     const ch = champById.get(headlineCarryId(comp) ?? '');
     return ch ? { vi: ch.name, en: ch.nameEn || ch.name } : undefined;
@@ -167,14 +202,5 @@ export function tidyCompNames<T extends MetaComp>(comps: T[]): T[] {
       .filter((ch): ch is NonNullable<typeof ch> => !!ch);
     return { vi: chs.map((ch) => ch.name), en: chs.map((ch) => ch.nameEn || ch.name) };
   };
-  return tidyCompNamesWith(
-    comps,
-    { traits: traits.map((t) => t.name), champions: champions.map((c) => c.name) },
-    {
-      traits: traits.map((t) => t.nameEn || t.name),
-      champions: champions.map((c) => c.nameEn || c.name),
-    },
-    carryOf,
-    builtUpOf
-  ).map(withRealCarriesLine);
+  return tidyCompNamesWith(comps, vi, en, carryOf, builtUpOf).map(withRealCarriesLine);
 }

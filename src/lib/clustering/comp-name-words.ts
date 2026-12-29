@@ -1,10 +1,10 @@
 /** The words of a comp name: its traits and champions, and the same name in another language. */
 import { tftData } from '../../data/gameData';
-import { parseCompName, type NameParts } from './comp-name-tidy';
+import { parseCompName, setVocabulary, type NameParts } from './comp-name-tidy';
 
 /** Vietnamese name split into the set's traits and champions; null for a name with any other word in it */
 export function readCompName(name: string): NameParts | null {
-  return parseCompName(name, { traits: tftData.traits.map((t) => t.name), champions: tftData.champions.map((c) => c.name) });
+  return parseCompName(name, setVocabulary().vi);
 }
 
 /** "Biên Đạo Sona" → the page's language: a comp name is made of the set's own trait and champion names. Null = unknown word. */

@@ -10,11 +10,22 @@ import { sameUnits } from '../../lib/clustering/real-board';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import type { BoardUnit, Champion, MetaComp } from '../../types/tft';
 
-/** Whole-word, case-insensitive match of a champion name inside a comp title ("Vi" must not hit "Vladimir"). */
-function titleNamesChampion(title: string, champName: string | undefined): boolean {
+const WORD_CHAR = /[\p{L}\p{N}']/u;
+
+/**
+ * Whole-word, case-insensitive match of a champion name inside a comp title ("Vi" must not hit "Vladimir").
+ * Plain search, one shared pattern: a `\p{L}` RegExp built per call was 40% of the tier list's first render
+ * (29/12/2026), thousands of them per page load.
+ */
+export function titleNamesChampion(title: string, champName: string | undefined): boolean {
   if (!title || !champName) return false;
-  const escaped = champName.toLocaleLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(^|[^\\p{L}\\p{N}'])${escaped}($|[^\\p{L}\\p{N}'])`, 'u').test(title.toLocaleLowerCase());
+  const text = title.toLocaleLowerCase();
+  const name = champName.toLocaleLowerCase();
+  for (let at = text.indexOf(name); at !== -1; at = text.indexOf(name, at + 1)) {
+    const end = at + name.length;
+    if ((at === 0 || !WORD_CHAR.test(text[at - 1])) && (end === text.length || !WORD_CHAR.test(text[end]))) return true;
+  }
+  return false;
 }
 
 /** Units the comp is named after ("Cổ Điển Jhin Vladimir" → Jhin, Vladimir), in either language's title. */
