@@ -268,7 +268,10 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
           <div className="-mr-1 flex shrink-0 items-center gap-1 self-start" onClick={(e) => e.stopPropagation()}>
             {/* Bài dị: the heart, without its count (owner 27/12/2026: "mobile cần show tym, ko show số liệu vì khá ít") */}
             {onToggleLike && <OffbeatLikeButton count={likeCount} liked={liked} onToggle={() => onToggleLike(comp.id)} compact />}
-            <CopyTeamCodeButton units={headerUnits} place={copyPlace} compId={comp.id} variant="icon" />
+            {/* Open: the gold button in the bar takes over. By CSS, so opening a row does not draw its face again */}
+            <span className="inline-flex transition-[opacity,visibility] duration-150 [[data-open=true]_&]:invisible [[data-open=true]_&]:opacity-0">
+              <CopyTeamCodeButton units={headerUnits} place={copyPlace} compId={comp.id} variant="icon" primary />
+            </span>
           </div>
         )}
       </div>

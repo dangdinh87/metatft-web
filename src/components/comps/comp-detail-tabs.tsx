@@ -48,6 +48,10 @@ import {
 } from './comp-detail-data';
 
 
+/** The quiet buttons beside the gold "Chép mã game": no tile of their own, so the bar has one thing that stands out */
+const BAR_BTN =
+  'h-8 px-2.5 max-sm:px-2 rounded-[8px] text-[13px] font-semibold text-[#C3C8D0] hover:bg-white/[0.06] hover:text-white active:scale-[0.97] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-[background-color,color,transform] duration-150 ease-out outline-none focus-visible:bg-white/[0.08]';
+
 type DrawerTab = 'quickstart' | 'bis' | 'units' | 'board' | 'augments';
 
 export interface CompDetailTabsProps {
@@ -221,15 +225,15 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 pb-1.5 max-sm:gap-1">
+        <div className="flex flex-wrap items-center gap-0.5 pb-1.5">
           {/* A "bài dị" has no detail page (that page is built around tier and stats): its drawer is the guide */}
           {!comp.offbeat && (
           <EntityLink
             kind="comp"
             id={comp.id}
-            className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className={BAR_BTN}
           >
-            <GuideIcon className="w-3 h-3 shrink-0 text-[#9CA3AF]" />
+            <GuideIcon className="size-3.5 shrink-0 opacity-70" />
             <span className="max-sm:sr-only">{tx('Full guide', 'Hướng dẫn chi tiết')}</span>
           </EntityLink>
           )}
@@ -239,12 +243,12 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
           <button
             type="button"
             onClick={() => onShareLink(comp)}
-            className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className={BAR_BTN}
           >
             {isShareCopied ? (
-              <CheckIcon className="w-3 h-3 text-[#F5A623] shrink-0" />
+              <CheckIcon className="size-3.5 text-[#F5A623] shrink-0" />
             ) : (
-              <ShareIcon className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
+              <ShareIcon className="size-3.5 opacity-70 shrink-0" />
             )}
             <span className="max-sm:sr-only">{tx('Share', 'Chia sẻ')}</span>
           </button>
@@ -254,9 +258,7 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
               aria-pressed={isPinned}
               aria-label={isPinned ? tx('Unpin', 'Bỏ ghim') : tx('Pin to top', 'Ghim lên đầu')}
               onClick={() => onTogglePin(comp.id)}
-              className={`h-7 px-2.5 rounded-[6px] shrink-0 inline-flex items-center justify-center cursor-pointer transition-colors sm:hidden ${
-                isPinned ? 'bg-[#F5A623]/[0.14] text-[#F5A623]' : 'bg-[#1F222B] text-[#9CA3AF]'
-              }`}
+              className={`${BAR_BTN} sm:hidden ${isPinned ? 'bg-[#F5A623]/[0.14] text-[#F5A623]' : ''}`}
             >
               <PinIcon className="w-3.5 h-3.5" filled={isPinned} />
             </button>
@@ -264,13 +266,13 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
           <button
             type="button"
             onClick={() => onOpenInBuilder(displayedBoard, localized.name)}
-            className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className={BAR_BTN}
           >
-            <ExternalLinkIcon className="w-3 h-3 shrink-0 text-[#9CA3AF]" />
+            <ExternalLinkIcon className="size-3.5 shrink-0 opacity-70" />
             <span className="max-[389px]:sr-only">{t('comps.action.openBuilder')}</span>
           </button>
           {copyUnits && (
-            <CopyTeamCodeButton units={copyUnits} place="drawer" compId={comp.id} primary className="h-7 px-3 text-xs" iconClassName="h-3.5 w-3.5" />
+            <CopyTeamCodeButton units={copyUnits} place="drawer" compId={comp.id} primary className="ml-1 h-8 px-3.5 text-[13px] max-sm:grow" iconClassName="h-3.5 w-3.5" />
           )}
         </div>
       </div>

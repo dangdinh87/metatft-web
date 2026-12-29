@@ -2,6 +2,7 @@ import { ChampionImage } from '../common/ChampionImage';
 import { compCoachingLines } from './comp-coaching-lines';
 import React, {
   useCallback,
+  startTransition,
   useDeferredValue,
   useEffect,
   useLayoutEffect,
@@ -375,30 +376,34 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     fetchMetaComps({ region, tier: rankFilter, lang })
       .then((payload) => {
         if (cancelled) return;
-        // fetchMetaComps never throws: a failed request answers with the bundled guides themselves.
-        // On the PBE / an archive set those guides are the only data, so they count as the list there.
-        const baselineOnly = !payload?.comps?.length || payload.comps === META_COMPS;
-        if (baselineOnly && ACTIVE_SET.status === 'live') {
-          fail();
-        } else if (payload?.comps && payload.comps.length > 0) {
-          shownPayloadRef.current = payload;
-          setLiveKey(key);
-          show(disambiguateCompNames(mergeStaticAndLiveComps(payload.comps)));
-          // The PBE / an archive set's guides are a list, not ranked boards: Emblem Lab has no answer there either
-          setEmblemPool(payload.failure || payload.comps === META_COMPS ? null : emblemLabPool(payload.comps));
-        }
-        // A failed request carries a placeholder sync status (bootstrap): keep the last real one
-        if (payload?.sync && !payload.failure) {
-          setSyncStatus(payload.sync);
-          adoptPatch(payload.sync);
-        }
+        // One transition for all of it: React builds the new list in short slices and the page still answers taps.
+        // In one go the list froze a slow PC for ~600 ms (29/12/2026).
+        startTransition(() => {
+          setLiveLoading(false);
+          // fetchMetaComps never throws: a failed request answers with the bundled guides themselves.
+          // On the PBE / an archive set those guides are the only data, so they count as the list there.
+          const baselineOnly = !payload?.comps?.length || payload.comps === META_COMPS;
+          if (baselineOnly && ACTIVE_SET.status === 'live') {
+            fail();
+          } else if (payload?.comps && payload.comps.length > 0) {
+            shownPayloadRef.current = payload;
+            setLiveKey(key);
+            show(disambiguateCompNames(mergeStaticAndLiveComps(payload.comps)));
+            // The PBE / an archive set's guides are a list, not ranked boards: Emblem Lab has no answer there either
+            setEmblemPool(payload.failure || payload.comps === META_COMPS ? null : emblemLabPool(payload.comps));
+          }
+          // A failed request carries a placeholder sync status (bootstrap): keep the last real one
+          if (payload?.sync && !payload.failure) {
+            setSyncStatus(payload.sync);
+            adoptPatch(payload.sync);
+          }
+        });
       })
       .catch(() => {
         // Offline / blocked: as a failed answer above
-        if (!cancelled) fail();
-      })
-      .finally(() => {
-        if (!cancelled) setLiveLoading(false);
+        if (cancelled) return;
+        fail();
+        setLiveLoading(false);
       });
     return () => {
       cancelled = true;
@@ -1858,6 +1863,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
     'touch-hit w-8 h-8 rounded-[8px] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors duration-150 outline-none focus-visible:bg-white/[0.08]';
   const squareIdle = 'text-[#8B919C] hover:bg-white/[0.06] hover:text-white';
 
+  // The open comp's bar has both by name (gold "Chép mã game", "Chia sẻ"): two of each a finger apart read as clutter
+  // (owner 29/12/2026: "UI chỗ này tệ quá"). They fade and keep their room, so the pin and the arrow stay put
+  const barHasIt = `inline-flex transition-[opacity,visibility] duration-150 ${isOpen ? 'invisible opacity-0' : ''}`;
   // The board the row shows
   const copyProps = {
     units: headerUnits,
@@ -1867,6 +1875,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
   return (
     <article
+      data-copy-lineup
       id={`comp-row-${comp.id}`}
       data-open={isOpen}
       // Open comp: lighter surface + full amber ring. While one comp is open the others' content dims
@@ -1909,7 +1918,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           buttons, so it is not itself a role=button (that flattened them for screen readers); keyboard
           users toggle with the chevron button, which carries aria-expanded / aria-controls. */}
       <div
-        data-copy-scope
+        data-copy-scope="team"
         onClick={generated ? undefined : () => onToggle(comp.id)}
         // Left padding clears the tier strip (w-8 / sm:w-9) plus the usual 12px
         className={`relative isolate py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} ${generated ? '' : 'cursor-pointer'}`}
@@ -1955,6 +1964,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             )}
             {/* Copy the Team Planner code: paste it in game (Team Planner → paste). Phones have it beside the name */}
             {!isPhone && (
+            <span className={barHasIt}>
             <HintTooltip
               label={tx('Copy game code', 'Chép mã game')}
               description={tx(
@@ -1962,13 +1972,15 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 'Mở game, vào Chuẩn Bị Đội Hình rồi bấm Dán Đội.'
               )}
             >
-              <CopyTeamCodeButton {...copyProps} variant="icon" />
+              <CopyTeamCodeButton {...copyProps} variant="icon" primary />
             </HintTooltip>
+            </span>
             )}
             {/* Phones: link and pin are hidden so the stats and buttons share one line (the open row has "Chép link") */}
             {/* A generated comp has no page to link to and no drawer to open */}
             {!generated && (
             <span className="max-sm:hidden contents">
+            <span className={barHasIt}>
             <HintTooltip
               label={isShareCopied ? tx('Link copied', 'Đã chép link') : tx('Share', 'Chia sẻ')}
               description={tx("This comp's image and link, to send to friends.", 'Ảnh và link đội hình này, để gửi cho bạn bè.')}
@@ -1982,6 +1994,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 {isShareCopied ? <CheckIcon className="w-4 h-4" /> : <ShareIcon className="w-4 h-4" />}
               </button>
             </HintTooltip>
+            </span>
             {!offbeat && onTogglePin && (
             <HintTooltip
               label={isPinned ? tx('Unpin', 'Bỏ ghim') : tx('Pin to top', 'Ghim lên đầu')}

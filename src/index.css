@@ -1249,7 +1249,62 @@ html[data-nav-pending] #main-content {
 .copy-code--icon[data-copied='true'] .copy-code__done {
   clip-path: circle(75% at 50% 50%);
 }
+/* Gold button of an open comp: never leaves its gold face. The label rolls up and the answer follows it in; both are
+   transitions, so a second press or the way back picks up from wherever the letters are. */
+.copy-code--primary[data-copied='true'] {
+  background-color: #f5dd9b;
+}
+.copy-code--primary .copy-code__rest,
+.copy-code--primary .copy-code__done {
+  clip-path: none;
+  transition:
+    transform 320ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 200ms ease;
+}
+.copy-code--primary .copy-code__done {
+  transform: translateY(75%);
+}
+.copy-code--primary[data-copied='true'] .copy-code__rest {
+  transform: translateY(-75%);
+  filter: none;
+}
+.copy-code--primary[data-copied='true'] .copy-code__done {
+  clip-path: none;
+  transform: none;
+  transition:
+    transform 320ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 200ms ease;
+}
+/* A closed row's square: gold ink only, so forty of them down the list stay quiet (owner 29/12/2026: "đang highlight
+   lên quá" of a filled one); the press fills it, and from there it is the open comp's button in small. Not
+   `btn-primary`: that one clips, and with it the 44px touch area */
+.copy-code--primary.copy-code--icon { color: #e0c274; }
+@media (hover: hover) {
+  .copy-code--primary.copy-code--icon:hover { background-color: rgb(233 200 111 / 0.14); color: #f3d88e; }
+}
+.copy-code--primary.copy-code--icon[data-copied='true'] { background-color: #f5dd9b; }
+/* Nothing clips the square, so its icons roll a shorter way and fade before they would leave it */
+.copy-code--primary.copy-code--icon .copy-code__done { transform: translateY(30%); }
+.copy-code--primary.copy-code--icon[data-copied='true'] .copy-code__rest { transform: translateY(-30%); }
+.copy-code--primary.copy-code--icon[data-copied='true'] .copy-code__done { transform: none; }
+/* One sweep of light as the comp opens: this is the thing to press */
+.copy-code--primary.btn-primary::before {
+  animation: copy-code-hello 900ms cubic-bezier(0.45, 0, 0.2, 1) 420ms backwards;
+}
+@keyframes copy-code-hello {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(110%); }
+}
 @media (prefers-reduced-motion: reduce) {
+  .copy-code--primary .copy-code__rest,
+  .copy-code--primary .copy-code__done,
+  .copy-code--primary[data-copied='true'] .copy-code__rest,
+  .copy-code--primary[data-copied='true'] .copy-code__done,
+  .copy-code--primary.copy-code--icon .copy-code__done,
+  .copy-code--primary.copy-code--icon[data-copied='true'] .copy-code__rest {
+    transform: none;
+    transition: opacity 180ms ease;
+  }
   .copy-code:active:not(:disabled) {
     transform: none;
   }
@@ -1263,28 +1318,30 @@ html[data-nav-pending] #main-content {
   }
 }
 
-/* Share dialog, while the picture is drawn (common/share-card-preview.tsx): a wave over the empty hexes and a slow
-   pulse where text will be; once it is there, one band of light crosses the card. */
+/* Share dialog, while the picture is drawn (common/share-card-preview.tsx): a wave over the empty hexes and a bar
+   that slows down as it goes (a first drawing takes ~5 s) and never claims to be done; once the picture is there, one
+   band of light crosses the card. */
 @keyframes share-card-wave {
   0%, 60%, 100% { opacity: 1; }
   25% { opacity: 0.45; }
 }
-@keyframes share-card-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
+@keyframes share-card-progress {
+  0% { transform: scaleX(0.04); }
+  35% { transform: scaleX(0.55); }
+  100% { transform: scaleX(0.94); }
 }
 @keyframes share-card-sheen {
   from { transform: translateX(-120%) skewX(-18deg); }
   to { transform: translateX(420%) skewX(-18deg); }
 }
 .share-card-wave { animation: share-card-wave 1.8s linear infinite; }
-.share-card-pulse { animation: share-card-pulse 1.6s ease-in-out infinite; }
+.share-card-progress { animation: share-card-progress 7s cubic-bezier(0.23, 1, 0.32, 1) both; }
 .share-card-sheen {
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16) 50%, transparent);
   animation: share-card-sheen 900ms cubic-bezier(0.77, 0, 0.175, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .share-card-wave, .share-card-pulse { animation: none; }
+  .share-card-wave { animation: none; }
 }
 
 /* Pinning a comp: the tack drops in once (it mounts with the class). None under reduced motion. */

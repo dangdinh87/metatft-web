@@ -236,7 +236,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
         <div className="relative">
         <div
           // What "Chép mã game" flies into its button (lib/ui/fly-faces.ts)
-          data-face
+          data-face={champ.apiName}
           // Circle (comp rows) has no hover effect at all: the row's gold ring is the only hover cue
           className={`${SIZE_MAP[size]} overflow-hidden relative bg-[#181B22] ${
             circle ? 'rounded-full' : 'rounded-[6px] group-hover:brightness-110 transition-[filter] duration-150'

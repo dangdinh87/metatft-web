@@ -459,7 +459,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   });
 
   return (
-    <div className="space-y-3">
+    <div data-copy-lineup className="space-y-3">
       {/* Top row: back, comp switcher, actions */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -599,7 +599,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           {/* Phones: the lineup the way the big sites open a comp (portrait, name, items; carry first) and
               one line of trait crests, before the board. The board's small hexes alone said too little. */}
           <div className="mt-3 sm:hidden">
-            <div className="flex flex-wrap gap-x-1 gap-y-2">
+            <div data-copy-scope="team" className="flex flex-wrap gap-x-1 gap-y-2">
               {phoneLineup.map((u) => (
                 <ChampPortrait
                   key={`${u.champId}-${u.row}-${u.col}`}
@@ -682,7 +682,11 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                 </div>
               </div>
 
-              <div className={`${WELL} flex justify-center overflow-x-auto p-1.5 sm:p-3`}>
+              {/* The code is the final board's: only that one flies into the copy button */}
+              <div
+                data-copy-scope={stageTab === 'final' ? 'team' : undefined}
+                className={`${WELL} flex justify-center overflow-x-auto p-1.5 sm:p-3`}
+              >
                 <HexBoard
                   units={displayedBoard}
                   onHexClick={(row, col) => {

@@ -381,6 +381,8 @@ export const HexBoard: React.FC<HexBoardProps> = ({
 
             const hexPolygon = champ ? (
               <div
+                // What "Chép mã game" flies into its button (lib/ui/fly-faces.ts)
+                data-face={champ.apiName}
                 className="w-full h-full hex-clip flex items-center justify-center transition-[background-color] duration-150 group-data-[drop]/hex:!bg-[#F3F4F6]"
                 style={{
                   // The frame always says the cost. "Selected" is the white ring outside it: gold read as a 5-cost
