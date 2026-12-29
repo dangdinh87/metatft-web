@@ -145,7 +145,7 @@ export async function visitorsView(db: Db, now: number, range: Range) {
     now, range, from: days[0], to: last,
     days: days.map((day) => ({ day, visits: got(day) ? d.total('rum.visits', day) : null, views: got(day) ? d.total('rum.views', day) : null, state: d.state('rum', day) as DayState | null, estimate: d.total('rum.estimate', day) !== null, patch: patchOn(day) })),
     average: { visits: daily('rum.visits', days), before: prevWhole ? daily('rum.visits', prev) : null, views: daily('rum.views', days), viewsBefore: prevWhole ? daily('rum.views', prev) : null },
-    people: lastDays(last, range).map((day) => ({ day, total: d.total('own.people', day) ?? d.total('ga.people', day), fresh: d.of('ga.users', day).get('first_visit') ?? null })).filter((x) => x.total !== null),
+    people: lastDays(last, range).map((day) => ({ day, total: sourceOn(d, day) === 'own' ? d.total('own.people', day) : d.total('ga.people', day), fresh: d.of('ga.users', day).get('first_visit') ?? null })).filter((x) => x.total !== null),
     hours: Array.from({ length: 24 }, (_, h) => (hours.get(String(h)) ?? 0) / Math.max(1, days.filter(got).length)),
     sources: table('rum.visits.source'), pages: table('rum.views.page'), devices: table('rum.visits.device'), countries: table('rum.visits.country'),
   };

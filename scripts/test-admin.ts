@@ -9,6 +9,7 @@ import { billingStart, sampling, type CloudflareState } from '../admin/server/cl
 import { gscPages, importGoogle } from '../admin/server/import';
 import { missingComps } from '../admin/server/rivals';
 import type { PipelineState, SiteHealth } from '../admin/server/site';
+import { countedWholeDay } from '../admin/server/site-events';
 import { buildStatus, projectCost, type StatusInput } from '../admin/server/status';
 import { addDays, DAY, lastDays, readSnapshots, saveDay, saveSnapshot, vnDate, type Snapshot } from '../admin/server/store';
 import { TRACK_EVENTS } from '../src/lib/track';
@@ -22,6 +23,15 @@ const never = { body: null, at: 0, error: null };
 test('every action the site counts has a Vietnamese name, once', () => {
   assert.deepEqual([...ACTIONS.map((a) => a.id)].sort(), [...TRACK_EVENTS].sort());
   assert.equal(new Set(ACTIONS.map((a) => a.name)).size, ACTIONS.length);
+});
+
+test('the day the counter went live is never taken for a whole day', () => {
+  const at = (t: string) => Date.parse(`${t}+07:00`);
+  const later = at('2026-12-31T09:00:00');
+  assert.equal(countedWholeDay('2026-12-29', at('2026-12-29T12:57:55'), later), false);
+  assert.equal(countedWholeDay('2026-12-30', at('2026-12-30T00:01:10'), later), true);
+  assert.equal(countedWholeDay('2026-12-31', at('2026-12-31T00:01:10'), later), false, 'today is still running');
+  assert.equal(countedWholeDay('2026-12-30', 0, later), false, 'no visit at all');
 });
 
 test('Vietnamese days', () => {
