@@ -117,7 +117,7 @@ const DIFFICULTY: Record<MetaComp['difficulty'], { bg: string; label: () => stri
     hint: () => tx('Simple plan and forgiving items: a good pick while learning the set.', 'Lối chơi đơn giản, đồ dễ ghép: hợp khi mới làm quen mùa.'),
   },
   'Trung bình': {
-    bg: '#207AC7',
+    bg: '#1E76C1',
     label: () => tx('Medium', 'Trung bình'),
     title: () => tx('Difficulty: Medium', 'Độ khó: Trung bình'),
     hint: () => tx('Needs the right items or timing, but the plan is clear.', 'Cần đúng đồ hoặc đúng thời điểm, nhưng hướng đi rõ ràng.'),

@@ -56,26 +56,26 @@ const HomeMetaGuideComponent: React.FC<{ comps: MetaComp[]; patch: string | null
       <div>
         <h2 className={H2}>{guide.summaryHeading}</h2>
         <p className="mt-1.5 max-w-[760px] text-[14px] leading-relaxed text-[#9CA3AF]">{guide.summary}</p>
-        <dl className="mt-4 grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
+        <ul className="mt-4 grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
           {guide.picks.map((p) => {
             const carry = carryOf(p.comp);
             return (
-              <div key={p.label} className={`${PANEL} flex flex-col items-start gap-2 px-3 py-3 sm:flex-row sm:items-center sm:gap-3 sm:px-3.5`}>
+              <li key={p.label} className={`${PANEL} flex flex-col items-start gap-2 px-3 py-3 sm:flex-row sm:items-center sm:gap-3 sm:px-3.5`}>
                 {carry && <ChampPortrait champId={carry} size="sm" shape="circle" />}
                 <div className="min-w-0 w-full">
-                  <dt className="text-[12px] text-[#8B919C]">{p.label}</dt>
-                  <dd className="mt-0.5 font-tft-display text-[22px] leading-none text-[#F3F4F6]">{p.value}</dd>
-                  {p.note && <dd className="mt-1 text-[12px] text-[#8B919C]">{p.note}</dd>}
-                  <dd className="mt-1 truncate text-[13px]">
+                  <p className="text-[12px] text-[#8B919C]">{p.label}</p>
+                  <p className="mt-0.5 font-tft-display text-[22px] leading-none text-[#F3F4F6]">{p.value}</p>
+                  {p.note && <p className="mt-1 text-[12px] text-[#8B919C]">{p.note}</p>}
+                  <p className="mt-1 truncate text-[13px]">
                     <EntityLink kind="comp" id={p.comp.id} className="font-medium text-[#F5C451] hover:underline cursor-pointer">
                       {p.comp.name}
                     </EntityLink>
-                  </dd>
+                  </p>
                 </div>
-              </div>
+              </li>
             );
           })}
-        </dl>
+        </ul>
       </div>
 
       {/* Which comp for which play style: one row each, comps as chips */}
