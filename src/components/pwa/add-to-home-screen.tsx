@@ -221,7 +221,7 @@ function stepsFor(guide: InstallGuide): Step[] {
           note: tx('Or copy the link below and paste it into Safari or Chrome.', 'Hoặc chép link bên dưới rồi dán vào Safari, Chrome.'),
         },
         {
-          text: tx('In the browser, open {btn} in the bottom bar and choose Add to home screen', 'Trong trình duyệt, mở {btn} ở thanh dưới cùng rồi chọn Thêm vào màn hình chính'),
+          text: tx('In the browser, open {btn} in the bottom bar and choose Add to home screen', 'Trong trình duyệt, mở {btn} ở thanh dưới cùng rồi chọn Thêm app vào màn hình chính'),
           btn: <Key label={tx('More', 'Thêm')} />,
         },
       ];
@@ -262,15 +262,15 @@ export const AddToHomeSheet: React.FC<{ a2h: AddToHome }> = ({ a2h }) => {
     <MobileSheet
       open={a2h.sheetOpen}
       onClose={a2h.closeSheet}
-      title={tx('Add to home screen', 'Thêm vào màn hình chính')}
+      title={tx('Add to home screen', 'Thêm app vào màn hình chính')}
       footer={a2h.guide === 'in-app' ? <CopyLinkButton /> : undefined}
     >
       <div className="flex items-center gap-3 pt-1 pb-4">
         <SiteAppIcon className="size-12 rounded-[11px]" />
         <p className="text-[14px] leading-snug text-[#C9CDD4]">
           {a2h.guide === 'in-app'
-            ? tx('This app cannot add icons to the home screen. Open MetaTFT.cc in your browser first.', 'Ứng dụng này không thêm được biểu tượng. Hãy mở MetaTFT.cc bằng trình duyệt trước.')
-            : tx('A MetaTFT.cc icon on your home screen, for quick access.', 'Biểu tượng MetaTFT.cc sẽ nằm trên màn hình chính để bạn truy cập nhanh.')}
+            ? tx('This app cannot add icons to the home screen. Open MetaTFT.cc in your browser first.', 'Facebook, TikTok, Zalo chưa cho thêm app. Mở bằng Safari hoặc Chrome trước.')
+            : tx('A MetaTFT.cc icon on your home screen, for quick access.', 'Lần sau chạm icon là vào thẳng MetaTFT.cc, khỏi tìm lại.')}
         </p>
       </div>
       <ol className="flex flex-col gap-3.5 pb-2">
@@ -298,7 +298,7 @@ export const AddToHomeRow: React.FC<{ onClick: () => void }> = ({ onClick }) => 
     className="flex w-[calc(100%+8px)] items-center gap-3 h-12 px-3 -mx-1 rounded-[8px] font-tft-display text-[16px] font-medium text-left text-[#D1D5DB] active:bg-white/[0.06] cursor-pointer transition-colors"
   >
     <span className="inline-flex size-5 opacity-80 [&>*]:!size-5"><PhoneGlyph /></span>
-    <span className="flex-1 min-w-0 truncate">{tx('Add to home screen', 'Thêm vào màn hình chính')}</span>
+    <span className="flex-1 min-w-0 truncate">{tx('Add to home screen', 'Thêm app vào màn hình chính')}</span>
   </button>
 );
 
@@ -333,21 +333,21 @@ export const AddToHomeStrip: React.FC<{ a2h: AddToHome; enabled: boolean }> = ({
       {visible && (
         <motion.aside
           key="install-strip"
-          aria-label={tx('Add to home screen', 'Thêm vào màn hình chính')}
+          aria-label={tx('Add to home screen', 'Thêm app vào màn hình chính')}
           initial={reduce ? { opacity: 0 } : { y: '100%', opacity: 0 }}
           animate={{ y: 0, opacity: 1, transition: { duration: 0.24, ease: [0.23, 1, 0.32, 1] } }}
           exit={reduce ? { opacity: 0 } : { y: '100%', opacity: 0, transition: { duration: 0.16 } }}
           // z-39: slides out from behind the tab bar (z-40)
           className="md:hidden fixed inset-x-0 bottom-[calc(57px+var(--bottom-nav-inset))] z-[39] h-16 bg-[#1A1D24] border-t border-white/[0.08]"
         >
-          <div className="flex h-full max-w-[560px] mx-auto items-center gap-3 pl-4 pr-1.5">
+          <div className="flex h-full max-w-[560px] mx-auto items-center gap-2.5 pl-3.5 pr-1">
             {/* Narrow phones: the words need its room */}
-            <SiteAppIcon className="size-10 rounded-[9px] max-[379px]:hidden" />
-            <p className="flex-1 min-w-0 text-[14px] font-semibold leading-snug text-balance text-[#F3F4F6]">
-              {tx('Add MetaTFT.cc to your home screen', 'Thêm MetaTFT.cc vào màn hình chính')}
+            <SiteAppIcon className="size-10 rounded-[9px] max-[411px]:size-9 max-[379px]:hidden" />
+            <p className="flex-1 min-w-0 text-[14px] max-[411px]:text-[13px] max-[411px]:tracking-[-0.01em] font-semibold leading-snug text-balance text-[#F3F4F6]">
+              {tx('Add MetaTFT.cc to your home screen', 'Thêm app vào màn hình chính')}
               <span className="block text-[12px] font-normal text-[#A6ADB8] max-[339px]:hidden">{tx('Free, no ads', 'Miễn phí, không quảng cáo')}</span>
             </p>
-            <button type="button" onClick={() => { markAnswered(); setOpen(false); a2h.start('strip'); }} className="btn-primary h-9 shrink-0 px-4 text-[13px]">
+            <button type="button" onClick={() => { markAnswered(); setOpen(false); a2h.start('strip'); }} className="btn-primary h-9 shrink-0 px-3 text-[13px]">
               {a2h.oneTap ? tx('Add', 'Thêm') : tx('See how', 'Xem cách')}
             </button>
             <button
@@ -358,7 +358,7 @@ export const AddToHomeStrip: React.FC<{ a2h: AddToHome; enabled: boolean }> = ({
                 setOpen(false);
               }}
               aria-label={tx('Close', 'Đóng')}
-              className="touch-hit grid size-9 shrink-0 place-items-center rounded-[8px] text-[#9CA3AF] active:bg-white/[0.06] cursor-pointer"
+              className="touch-hit -ml-2 grid size-9 shrink-0 place-items-center rounded-[8px] text-[#9CA3AF] active:bg-white/[0.06] cursor-pointer"
             >
               <CloseIcon className="size-4" />
             </button>
