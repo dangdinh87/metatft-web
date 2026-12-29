@@ -1953,7 +1953,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <OffbeatLikeButton count={likeCount} liked={liked} onToggle={() => onToggleLike(comp.id)} />
               </span>
             )}
-            {/* Copy the Team Planner code: paste it in game (Team Planner → paste) */}
+            {/* Copy the Team Planner code: paste it in game (Team Planner → paste). Phones have it beside the name */}
+            {!isPhone && (
             <HintTooltip
               label={tx('Copy game code', 'Chép mã game')}
               description={tx(
@@ -1963,6 +1964,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             >
               <CopyTeamCodeButton {...copyProps} variant="icon" />
             </HintTooltip>
+            )}
             {/* Phones: link and pin are hidden so the stats and buttons share one line (the open row has "Chép link") */}
             {/* A generated comp has no page to link to and no drawer to open */}
             {!generated && (
@@ -2051,6 +2053,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               isPinned={isPinned}
               onTogglePin={offbeat ? undefined : onTogglePin}
               onOpenInBuilder={onOpenInBuilder}
+              copyUnits={headerUnits}
               openAt={found?.openAt}
             />
           </motion.div>

@@ -392,7 +392,7 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
               </div>
 
               <motion.span variants={rise} custom={4} className="shrink-0">
-                <CopyTeamCodeButton units={defaultBoardUnits(comp)} place="list" compId={comp.id} iconClassName="h-4 w-4 text-[#9CA3AF]" />
+                <CopyTeamCodeButton units={defaultBoardUnits(comp)} place="list" compId={comp.id} primary className="h-9 px-4 text-[13px]" />
               </motion.span>
             </motion.section>
           </div>

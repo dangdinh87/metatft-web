@@ -10,6 +10,8 @@
  *   3. after COPIED_MS the button is itself again.
  * At rest it looks like the button that was there before: a bare icon in a row, a quiet label elsewhere. The motion is
  * the whole of the change (owner 27/12/2026: "phải như cũ, thêm animation thôi"), so no notice, no bigger button.
+ * An open comp is the exception: there it is the page's one gold button (`primary`, owner 29/12/2026) and the builder is
+ * a quiet one beside it.
  * Clicking again restarts all of it: no stacked timers, the button is never disabled. A blocked clipboard opens the
  * manual-copy sheet and nothing says "copied". Reduced motion: fades only, no flight.
  */
@@ -34,6 +36,8 @@ export interface CopyTeamCodeButtonProps {
   variant?: 'label' | 'icon';
   /** false: the label alone at rest (the tick still shows after a copy) */
   showIcon?: boolean;
+  /** The gold button of an open comp (at most one on screen per comp); size it with `className` */
+  primary?: boolean;
   disabled?: boolean;
   /** Runs after a real copy, in place of the default counting (the builder has its own event) */
   onCopied?: () => void;
@@ -53,7 +57,7 @@ const Tick: React.FC<{ className?: string; pathRef: React.Ref<SVGPathElement> }>
 );
 
 export const CopyTeamCodeButton = React.forwardRef<HTMLButtonElement, CopyTeamCodeButtonProps & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'>>(
-  ({ units, place, compId, variant = 'label', showIcon = true, disabled, onCopied, className, iconClassName, ...rest }, ref) => {
+  ({ units, place, compId, variant = 'label', showIcon = true, primary = false, disabled, onCopied, className, iconClassName, ...rest }, ref) => {
     const own = useRef<HTMLButtonElement | null>(null);
     const tick = useRef<SVGPathElement | null>(null);
     const timer = useRef(0);
@@ -106,7 +110,7 @@ export const CopyTeamCodeButton = React.forwardRef<HTMLButtonElement, CopyTeamCo
           e.stopPropagation();
           void copy();
         }}
-        className={`copy-code ${variant === 'icon' ? 'copy-code--icon' : ''} relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap outline-none focus-visible:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.55)] disabled:cursor-default disabled:opacity-40 ${
+        className={`copy-code ${primary ? 'btn-primary' : ''} ${variant === 'icon' ? 'copy-code--icon' : ''} relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center whitespace-nowrap outline-none focus-visible:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.55)] disabled:cursor-default disabled:opacity-40 ${
           className ?? (variant === 'icon' ? ICON_LOOK : LABEL_LOOK)
         }`}
       >
@@ -120,7 +124,7 @@ export const CopyTeamCodeButton = React.forwardRef<HTMLButtonElement, CopyTeamCo
             </span>
           )}
         </span>
-        <span aria-hidden="true" className="copy-code__done absolute inset-0 inline-flex rounded-[inherit] items-center justify-center gap-2 bg-[#F5A623]/[0.14] text-[#F5A623]">
+        <span aria-hidden="true" className={`copy-code__done absolute inset-0 inline-flex rounded-[inherit] items-center justify-center gap-2 text-[#F5A623] ${primary ? 'bg-[#2A2314]' : 'bg-[#F5A623]/[0.14]'}`}>
           <Tick pathRef={tick} className={`${icon} shrink-0`} />
           {variant === 'label' && <span className="font-bold">{tx('Code copied', 'Đã chép mã')}</span>}
         </span>

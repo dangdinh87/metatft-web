@@ -77,8 +77,6 @@ const WELL = 'rounded-[8px] bg-[#111318]';
 const SECTION_TITLE = 'text-[13px] font-semibold leading-tight text-[#F3F4F6]';
 const BTN =
   'h-8 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] text-xs font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer';
-const BTN_PRIMARY =
-  'btn-primary h-8 px-3.5 text-xs shrink-0';
 const TOGGLE_BASE =
   'h-7 px-2.5 rounded-[8px] text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer';
 const TOGGLE_ON = 'bg-[#2B303C] text-[#F3F4F6]';
@@ -494,8 +492,9 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
               units={defaultBoardUnits(comp)}
               place="comp_page"
               compId={comp.id}
-              className={BTN}
-              iconClassName="h-3.5 w-3.5 text-[#9CA3AF]"
+              primary
+              className="h-8 px-3.5 text-xs"
+              iconClassName="h-3.5 w-3.5"
             />
           </HintTooltip>
           <button type="button" onClick={() => setShareOpen(true)} className={BTN}>
@@ -505,7 +504,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           <button
             type="button"
             onClick={() => onOpenInBuilder(displayedBoard, localized.name)}
-            className={BTN_PRIMARY}
+            className={BTN}
           >
             {tx('Open builder', 'Mở Xếp bài')}
           </button>

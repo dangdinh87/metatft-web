@@ -15,6 +15,7 @@ import type {
   TftWisp,
 } from '../../types/tft';
 import { EntityLink } from '../common/EntityLink';
+import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { CompQuickStartPanel } from './CompQuickStartPanel';
 import type { BoardSpot } from './comp-search-board';
 import { buildOpenerBoard } from './comp-stage-boards';
@@ -63,6 +64,8 @@ export interface CompDetailTabsProps {
   /** Phones pin from here: a closed row has no room for the button. Absent: nothing to pin */
   onTogglePin?: (id: string) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
+  /** The board the row shows, for the gold "Chép mã game". Absent in full screen: its header has the button */
+  copyUnits?: readonly BoardUnit[];
   /** 'fullscreen' prefixes ids so the same comp can be open inline and full screen at once. */
   variant?: 'drawer' | 'fullscreen';
   /** The board a search drew on the row: the quick start opens on it */
@@ -81,6 +84,7 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
   isPinned = false,
   onTogglePin,
   onOpenInBuilder,
+  copyUnits,
   variant = 'drawer',
   openAt,
 }) => {
@@ -217,7 +221,7 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 pb-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 pb-1.5 max-sm:gap-1">
           {/* A "bài dị" has no detail page (that page is built around tier and stats): its drawer is the guide */}
           {!comp.offbeat && (
           <EntityLink
@@ -260,11 +264,14 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
           <button
             type="button"
             onClick={() => onOpenInBuilder(displayedBoard, localized.name)}
-            className="btn-primary h-7 px-3 text-xs shrink-0"
+            className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <ExternalLinkIcon className="w-3 h-3 shrink-0" />
-            <span>{t('comps.action.openBuilder')}</span>
+            <ExternalLinkIcon className="w-3 h-3 shrink-0 text-[#9CA3AF]" />
+            <span className="max-[389px]:sr-only">{t('comps.action.openBuilder')}</span>
           </button>
+          {copyUnits && (
+            <CopyTeamCodeButton units={copyUnits} place="drawer" compId={comp.id} primary className="h-7 px-3 text-xs" iconClassName="h-3.5 w-3.5" />
+          )}
         </div>
       </div>
 
