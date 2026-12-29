@@ -72,8 +72,16 @@
       "name": "LIKE_RATE_LIMITER",
       "namespace_id": "1003",
       "simple": { "limit": 20, "period": 60 }
+    },
+    {
+      // POST /api/e (action counter): a page sends one batch every 4 s at most
+      "name": "EVENT_RATE_LIMITER",
+      "namespace_id": "1005",
+      "simple": { "limit": 60, "period": 60 }
     }
   ],
+  // The site's own action counter (worker/event-counter.ts), well inside the 10M points a month of Workers Paid
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "metatft_events" }],
   "triggers": {
     // Every 10 min: paced crawl + running totals + scheduled rebuilds (worker/index.ts CRON_TICK_MS)
     "crons": ["*/10 * * * *"]

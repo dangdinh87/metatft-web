@@ -8,6 +8,8 @@
 //   notes never listed, numbers that change with star level, and augments the snapshot lacks (`addedAugments`).
 // - scripts/data/set19-placeholder-fixes.json: PBE text with a lone "?" where the client fills a value
 //   at run time; reworded without inventing a number.
+// - scripts/data/set19-patch-19-3-corrections.json, 19-4, …: each later patch, found by its name and applied last,
+//   because its `from` strings are read off the dataset with everything above already in it.
 // - `aliasOf` in scripts/data/set19-riot-ddragon-corrections.json: the PBE snapshot named some augments
 //   differently from Riot (DA_BlindBox is Riot's DA_VIPAccess). Matched by identical Riot text, renamed
 //   to Riot's code so match data, Data Dragon and the site agree.
@@ -26,8 +28,20 @@ export const TEXT_CORRECTION_FILES = [
 
 const COLLECTIONS = { champion: 'champions', trait: 'traits', item: 'items', augment: 'augments' };
 
+/** Every reviewed file in the order it is applied: the list above, then the later patches, oldest first */
+export function textCorrectionFiles(root) {
+  const dir = path.join(root, 'scripts/data');
+  const patchOf = (rel) => Number(/set19-patch-19-(\d+)-corrections\.json$/.exec(rel)?.[1]);
+  const later = (fs.existsSync(dir) ? fs.readdirSync(dir) : [])
+    .map((name) => `scripts/data/${name}`)
+    .filter((rel) => patchOf(rel) && !TEXT_CORRECTION_FILES.includes(rel))
+    .sort((a, b) => patchOf(a) - patchOf(b));
+  return [...TEXT_CORRECTION_FILES, ...later];
+}
+
 export function readSet19TextCorrections(root) {
-  return TEXT_CORRECTION_FILES.map((rel) => path.join(root, rel))
+  return textCorrectionFiles(root)
+    .map((rel) => path.join(root, rel))
     .filter((file) => fs.existsSync(file))
     .map((file) => JSON.parse(fs.readFileSync(file, 'utf-8')));
 }

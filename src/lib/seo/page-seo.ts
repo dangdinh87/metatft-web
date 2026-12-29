@@ -46,6 +46,7 @@ import { homeMetaGuide } from './home-meta-guide';
 import { homeWhy } from './home-why';
 import { toolPageGuide, type ToolGuideKey } from './tool-page-guides';
 import { ENCOUNTERS, ORBS, STAGE_DAMAGE, rewardText } from '../cheat-sheet/cheat-sheet-data';
+import { rankableItems } from '../stats/special-item-tiers';
 import { SET19_ECONOMY } from '../roll-academy/rules';
 import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL, XP_TO_NEXT_LEVEL } from '../tft-shop';
 import { getEmblemRules } from '../emblem-lab/emblem-rules';
@@ -627,6 +628,8 @@ function pagesOutsideTabs(lang: SiteLang): string {
   return (
     (OFFBEAT_COMPS.length ? to({ tab: 'comps', offbeat: true }, OFFBEAT_NAV_LABEL[lang]) : '') +
     to({ tab: 'players', leaderboard: true }, LEADERBOARD_NAV_LABEL[lang]) +
+    to({ tab: 'database', hub: 'artifacts' }, HUB_COPY[lang](COPY_CTX).artifacts.h1) +
+    to({ tab: 'database', hub: 'radiant-items' }, HUB_COPY[lang](COPY_CTX)['radiant-items'].h1) +
     to({ tab: 'database', hub: 'cheat-sheet' }, HUB_COPY[lang](COPY_CTX)['cheat-sheet'].h1) +
     to({ tab: 'database', hub: 'universe' }, HUB_COPY[lang](COPY_CTX).universe.h1) +
     to({ tab: 'comps', contact: true }, INFO_PAGE_COPY[lang].contact.h1) +
@@ -1439,7 +1442,7 @@ function cheatSheetHtml(lang: SiteLang): string {
   );
 }
 
-/** /champions, /items, /traits, /augments: crawlable list pages linking every entity page; /universe: its description. */
+/** /champions, /items, /traits, /augments, /tao-tac, /anh-sang: crawlable list pages linking every entity page; /universe: its description. */
 function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
   const copy = copyOf(lang);
   const hc = HUB_COPY[lang](COPY_CTX)[hub];
@@ -1504,6 +1507,15 @@ function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
         .map((a) => ({ href: pathFor(lang, 'database', { kind: 'augment', id: a.apiName }), text: loc(lang, a) }));
       if (list.length) body += section(copy.augmentTier[tier], linkList(list));
     }
+  } else if (hub === 'artifacts' || hub === 'radiant-items') {
+    // The order is live and drawn by the app; the served text is every item of the group with what it does
+    const kind = hub === 'artifacts' ? 'artifact' : 'radiant';
+    const items = rankableItems(listCanonicalEntityIds('item').map((id) => itemById.get(id)).filter(nonNull), kind)
+      .sort((a, b) => loc(lang, a).localeCompare(loc(lang, b)));
+    body += section(copy.itemCategory[kind], linkList(items.map((it) => ({ ...itemLink(lang, it.apiName)!, note: locDesc(lang, it) }))));
+    body += toolGuideHtml(lang, kind === 'artifact' ? 'artifacts' : 'radiantItems');
+    const other = hub === 'artifacts' ? 'radiant-items' : 'artifacts';
+    body += `<p class="mt-3 text-[13px]">${link(buildSitePath({ lang, tab: 'database', detail: null, hub: other }).pathname, HUB_COPY[lang](COPY_CTX)[other].h1)}</p>`;
   }
 
   return { title: hc.title, description: hc.description, h1: hc.h1, body };
@@ -2620,6 +2632,8 @@ export function buildLlmsTxt(
     items: 'recipes and stats',
     traits: 'breakpoints and champions',
     augments: 'descriptions by tier',
+    artifacts: 'artifact tier list from ranked games, with the champions that hold each one best',
+    'radiant-items': 'radiant item tier list from ranked games, with the champions that hold each one best',
     'cheat-sheet': 'shop odds, XP, gold, stage damage, item recipes, augment tiers, encounter odds and orb loot on one page',
     universe: 'tacticians, arenas, booms and game modes',
   };

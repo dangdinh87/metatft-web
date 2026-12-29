@@ -9,6 +9,8 @@
  *   /leaderboards           Challenger ladder        /en/leaderboards
  *   /database               database                 /en/database
  *   /cheat-sheet            odds, XP, gold, recipes  /en/cheat-sheet
+ *   /tao-tac                artifact tier list       /en/artifacts
+ *   /anh-sang               radiant item tier list   /en/radiant-items
  *   /tools                  tools                    /en/tools
  *   /roll-academy           roll training            /en/roll-academy
  *   /emblem-lab             emblem team planner      /en/emblem-lab
@@ -67,13 +69,21 @@ export interface SiteRoute {
   offbeat?: boolean;
 }
 
-/** Entity list pages, each a sub-tab of the database page (/cheat-sheet: odds, XP, gold, recipes on one screen; /universe: tacticians, arenas, booms, game modes). */
-export type EntityHub = 'champions' | 'items' | 'traits' | 'augments' | 'cheat-sheet' | 'universe';
-export const ENTITY_HUBS: readonly EntityHub[] = ['champions', 'items', 'traits', 'augments', 'cheat-sheet', 'universe'];
+/**
+ * Entity list pages, each a sub-tab of the database page (/artifacts and /radiant-items: tier lists of the two item
+ * groups a round offers; /cheat-sheet: odds, XP, gold, recipes on one screen; /universe: tacticians, arenas, booms, game modes).
+ */
+export type EntityHub = 'champions' | 'items' | 'traits' | 'augments' | 'artifacts' | 'radiant-items' | 'cheat-sheet' | 'universe';
+export const ENTITY_HUBS: readonly EntityHub[] = ['champions', 'items', 'traits', 'augments', 'artifacts', 'radiant-items', 'cheat-sheet', 'universe'];
 
-function isEntityHub(segment: string): segment is EntityHub {
-  return (ENTITY_HUBS as readonly string[]).includes(segment);
+/** Vietnamese addresses a video can say out loud; both spellings parse in every locale (like /lien-he, /bai-di) */
+const VI_HUB_SEGMENTS: Partial<Record<EntityHub, string>> = { artifacts: 'tao-tac', 'radiant-items': 'anh-sang' };
+
+function hubFromSegment(segment: string): EntityHub | undefined {
+  return ENTITY_HUBS.find((hub) => hub === segment || VI_HUB_SEGMENTS[hub] === segment);
 }
+
+const hubSegment = (hub: EntityHub, lang: SiteLang): string => (lang === 'vi' && VI_HUB_SEGMENTS[hub]) || hub;
 
 const REGION_SEGMENT = /^[a-z]{2,4}\d?$/;
 const TAG_LINE = /^[\p{L}\p{N}]{2,8}$/u;
@@ -206,9 +216,8 @@ export function parseSitePath(rawPathname: string): SiteRoute | null {
   if (segments.length === 1 && segments[0] === 'leaderboards') {
     return { lang, tab: 'players', detail: null, leaderboard: true };
   }
-  if (segments.length === 1 && isEntityHub(segments[0])) {
-    return { lang, tab: 'database', detail: null, hub: segments[0] };
-  }
+  const hub = segments.length === 1 ? hubFromSegment(segments[0]) : undefined;
+  if (hub) return { lang, tab: 'database', detail: null, hub };
 
   if (segments.length === 1) {
     const tab = findKey(TAB_SEGMENTS, segments[0]) ?? LEGACY_TAB_SEGMENTS[segments[0]];
@@ -291,7 +300,7 @@ export function buildSitePath(route: SiteRoute): { pathname: string; fallbackDet
     return { pathname: `${prefix}/leaderboards`, fallbackDetail: false };
   }
   if (route.hub && route.tab === 'database' && !route.detail) {
-    return { pathname: `${prefix}/${route.hub}`, fallbackDetail: false };
+    return { pathname: `${prefix}/${hubSegment(route.hub, route.lang)}`, fallbackDetail: false };
   }
   const tabSeg = TAB_SEGMENTS[route.tab];
   const pathname = tabSeg ? `${prefix}/${tabSeg}` : prefix || '/';
@@ -333,6 +342,13 @@ const SEGMENT_ALIASES: Record<string, string> = {
   baidi: 'bai-di',
   'giao-an-di': 'bai-di',
   offbeat: 'offbeat-comps',
+  taotac: 'tao-tac',
+  artifact: 'artifacts',
+  'do-anh-sang': 'anh-sang',
+  'trang-bi-anh-sang': 'anh-sang',
+  anhsang: 'anh-sang',
+  radiant: 'radiant-items',
+  radiants: 'radiant-items',
   'season-19': 'set-19',
   'tin-tuc': 'news',
   leaderboard: 'leaderboards',

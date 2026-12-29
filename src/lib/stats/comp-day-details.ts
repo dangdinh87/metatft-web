@@ -114,10 +114,13 @@ export async function foldNewMatchesIntoDetails(
   const today = Math.floor(nowMs / DAY_MS);
   // Per (region, set): a range on the primary key's prefix, so the delete reads only the old rows (no extra
   // index on day: every upsert would write it too, doubling the D1 rows written)
-  const sets = await db.queryAll<{ set_number: number }>('SELECT DISTINCT set_number FROM comp_day_details');
+  // The sets are found by stepping along that same key: SELECT DISTINCT set_number read the whole table every time
   for (const region of SUPPORTED_REGIONS) {
-    for (const { set_number } of sets) {
-      await db.execute('DELETE FROM comp_day_details WHERE region = ? AND set_number = ? AND day < ?', [region, set_number, today - KEEP_DAYS]);
+    for (let after = -1; ; ) {
+      const next = await db.queryFirst<{ set_number: number | null }>('SELECT MIN(set_number) AS set_number FROM comp_day_details WHERE region = ? AND set_number > ?', [region, after]);
+      if (next?.set_number == null) break;
+      after = next.set_number;
+      await db.execute('DELETE FROM comp_day_details WHERE region = ? AND set_number = ? AND day < ?', [region, after, today - KEEP_DAYS]);
     }
   }
 

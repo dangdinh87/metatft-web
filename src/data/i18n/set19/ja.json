@@ -1144,7 +1144,7 @@
    "name": "リデンプションの魂"
   },
   "DA_SpreadingRoots": {
-   "name": "広がる根+"
+   "name": "広がる根"
   },
   "DA_SpreadingRootsPlus": {
    "name": "広がる根+"
@@ -1505,6 +1505,12 @@
   },
   "DA_19_PentakillPrismaticTour": {
    "name": "Pentakill プリズムツアー"
+  },
+  "DA_BonusGift": {
+   "name": "ボーナスギフト"
+  },
+  "DA_BonusGiftPlus": {
+   "name": "ボーナスギフト+"
   }
  }
 }

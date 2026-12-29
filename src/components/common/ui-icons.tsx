@@ -47,6 +47,7 @@ import { MagnifierIcon as MagnifierLine } from '@solar-icons/react/line-duotone/
 import { NotebookMinimalisticIcon as NotebookBold } from '@solar-icons/react/bold-duotone/notebook-minimalistic';
 import { PenNewSquareIcon as PenNewSquareBold } from '@solar-icons/react/bold-duotone/pen-new-square';
 import { QrCodeIcon as QrCodeBold } from '@solar-icons/react/bold-duotone/qr-code';
+import { RankingIcon as RankingBold } from '@solar-icons/react/bold-duotone/ranking';
 import { RefreshIcon as RefreshBold } from '@solar-icons/react/bold-duotone/refresh';
 import { RefreshIcon as RefreshLine } from '@solar-icons/react/line-duotone/refresh';
 import { RestartIcon as RestartLine } from '@solar-icons/react/line-duotone/restart';
@@ -139,6 +140,7 @@ export const GuideIcon = bold(NotebookBold, 'GuideIcon');
 export const GridIcon = bold(WidgetBold, 'GridIcon');
 /** "All servers" (Global) in a region picker. */
 export const GlobeIcon = bold(GlobusBold, 'GlobeIcon');
+export const RankingIcon = bold(RankingBold, 'RankingIcon');
 
 /* ---------- Direction ---------- */
 const CHEVRONS = {

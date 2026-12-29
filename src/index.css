@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The owner's admin has a stylesheet of its own */
+@source not "../admin";
 
 @layer base {
   :root {

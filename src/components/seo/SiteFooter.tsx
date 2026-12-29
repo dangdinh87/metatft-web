@@ -324,6 +324,8 @@ export const SiteFooter: React.FC = () => {
     { href: href({ tab: 'database', detail: null, hub: 'items' }), label: tx('Item recipes', 'Bảng ghép đồ') },
     { href: href({ tab: 'database', detail: null, hub: 'traits' }), label: tx('Traits', 'Tộc/hệ') },
     { href: href({ tab: 'database', detail: null, hub: 'augments' }), label: tx('Augments', 'Lõi Nâng Cấp') },
+    { href: href({ tab: 'database', detail: null, hub: 'artifacts' }), label: tx('Artifacts', 'Tạo tác') },
+    { href: href({ tab: 'database', detail: null, hub: 'radiant-items' }), label: tx('Radiant items', 'Đồ Ánh Sáng') },
     { href: href({ tab: 'database', detail: null, hub: 'cheat-sheet' }), label: tx('Cheat sheet', 'Sổ tay') },
     { href: href({ tab: 'database', detail: null, hub: 'universe' }), label: tx('Universe', 'Vũ Trụ ĐTCL') },
   ];

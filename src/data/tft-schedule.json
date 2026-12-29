@@ -1,0 +1,21 @@
+{
+  "about": "Dates the site plans by. `sure`: Riot has stated the date. Patches in order; scripts/patch-check.ts picks its default patch here. Days are Riot's; a patch can reach Vietnam a day later.",
+  "checkedAt": "2026-12-29",
+  "patches": [
+    { "patch": "19.1", "date": "2026-12-02", "sure": true },
+    { "patch": "19.2", "date": "2026-12-16", "sure": true, "source": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/" },
+    { "patch": "19.3", "date": "2027-01-06", "sure": true, "noteVi": "Có thể tới Việt Nam ngày 7/1. Lõi Sức Mạnh Siêu Sao (Star Power) quay lại với bản làm mới.", "source": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/" },
+    { "patch": "19.4", "date": "2027-01-27", "sure": false, "noteVi": "Dự kiến, Riot chưa xác nhận" },
+    { "patch": "19.5", "date": "2027-02-10", "sure": false, "noteVi": "Dự kiến, Riot chưa xác nhận" },
+    { "patch": "19.6", "date": "2027-02-24", "sure": false, "noteVi": "Dự kiến, Riot chưa xác nhận" },
+    { "patch": "19.7", "date": "2027-03-10", "sure": false, "noteVi": "Dự kiến, Riot chưa xác nhận" }
+  ],
+  "events": [
+    { "id": "ladder-snapshot-1", "titleVi": "Chốt bảng xếp hạng để lấy suất thi đấu", "date": "2027-01-05", "sure": false, "noteVi": "Theo Riot, chưa kiểm lại" },
+    { "id": "tacticians-trials-1", "titleVi": "Tactician's Trials 1", "date": "2027-01-09", "end": "2027-01-17", "sure": false, "noteVi": "Theo Riot, chưa kiểm lại" },
+    { "id": "true-damage-cup", "titleVi": "True Damage Cup", "date": "2027-01-22", "end": "2027-01-24", "sure": false, "noteVi": "Theo Riot, chưa kiểm lại" },
+    { "id": "pass-chapter-1-end", "titleVi": "Hết chương 1 của Vé sự kiện", "date": "2027-01-25", "sure": false, "noteVi": "Theo Riot, chưa kiểm lại" },
+    { "id": "world-championship", "titleVi": "Chung kết thế giới Mùa 19", "date": "2027-04-02", "end": "2027-04-04", "sure": false, "noteVi": "Theo Riot, chưa kiểm lại" },
+    { "id": "set-20", "titleVi": "Mùa 20 ra mắt (khoảng tháng 4 đến tháng 5)", "date": "2027-04-01", "end": "2027-05-31", "sure": false, "noteVi": "Dự đoán, Riot chưa báo ngày" }
+  ]
+}

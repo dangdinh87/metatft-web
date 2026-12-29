@@ -1,6 +1,7 @@
 import React from 'react';
 import { tx } from '../../lib/i18n/tx';
 import { isChunkLoadError, reloadOnceForChunkError } from '../../lib/chunk-reload';
+import { countPageError } from '../../lib/track-beacon';
 import { Mascot } from './mascot';
 
 /**
@@ -29,6 +30,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('[MetaTFT] page crashed', error, info.componentStack);
     if (isChunkLoadError(error)) reloadOnceForChunkError();
+    else countPageError(error, 'page');
   }
 
   private reset = () => {

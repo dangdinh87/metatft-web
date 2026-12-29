@@ -1,6 +1,8 @@
+import { countEvent } from './track-beacon';
+
 /**
  * Counts what visitors do (buttons, copies, filters) as Google Analytics 4 events, next to the page views
- * index.html already sends. GA4 → Reports → Engagement → Events lists each name with its count and its number of
+ * index.html already sends, and in the site's own counter (track-beacon.ts), which is readable the same day. GA4 → Reports → Engagement → Events lists each name with its count and its number of
  * people, so every action has its own name; `params` only add detail (GA shows those once registered as custom
  * dimensions).
  *
@@ -44,6 +46,7 @@ type Gtag = (command: 'event', name: TrackEvent, params?: Record<string, string>
 export function track(name: TrackEvent, params?: Record<string, string>): void {
   if (typeof window === 'undefined') return;
   try {
+    countEvent(name, params);
     (window as Window & { gtag?: Gtag }).gtag?.('event', name, params);
   } catch {
     /* a counter must never break the button */

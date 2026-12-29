@@ -91,14 +91,15 @@ test('a newer patch label (registry bump or adopted from live games) keeps the S
   const before = getAcademyRoster().map(({ id }) => id);
   const live = SETS.find((s) => s.setNumber === 19)!;
   const registryPatch = live.patch;
+  const next = `19.${Number(registryPatch.split('.')[1]) + 1}`;
   const labels = [tftData.patchLabel, tftData.patchLabelEn];
   try {
-    // The deploy that bumps SETS to the next patch (current label 19.2 since 16/12/2026)…
-    (live as { patch: string }).patch = '19.3';
+    // The deploy that bumps SETS to the next patch, whatever the current one is…
+    (live as { patch: string }).patch = next;
     assert.deepEqual(getAcademyRoster().map(({ id }) => id), before);
     // …and the label the server adopts from ranked games
-    assert.equal(adoptObservedPatch('19.3'), true);
-    assert.match(tftData.patchLabel, /19\.3/);
+    assert.equal(adoptObservedPatch(next), true);
+    assert.ok(tftData.patchLabel.includes(next));
     assert.deepEqual(getAcademyRoster().map(({ id }) => id), before);
     assert.equal(before.length, 62);
   } finally {

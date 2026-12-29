@@ -66,6 +66,8 @@ import { canonicalApiUrl, canonicalPageUrl } from './edge-cache-key';
 import { alertCronProblems, cronProblem, rebuildProblem, RIOT_KEY_REPEAT_MS, riotKeyRejectedProblem, type CronProblem } from './cron-alerts';
 import { computeHealth, type HealthReport } from './health-check';
 import { cspReportOnlyFor } from './csp-report-only';
+import { isBot, MAX_COUNT_BODY_BYTES, readCountBody, sourceOf, writeCounts, type AnalyticsEngineLike, type Visitor } from './event-counter';
+import { readVideoTarget, videoLocation, VIDEO_LINK_PREFIX } from './video-links';
 import { ladderPlaceholders, shouldSaveLadder } from './ladder-snapshot-policy';
 import {
   setEntityDataProbe,
@@ -204,6 +206,9 @@ export interface WorkerEnv {
   PLAYER_LOOKUP_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   /** POST /api/tft/offbeat-likes: per IP, so one script cannot flood the likes table */
   LIKE_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  /** Action counter (POST /api/e, /v/<slug>): where counts go, and how many requests one IP may send */
+  EVENTS?: AnalyticsEngineLike;
+  EVENT_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   /** Canonical public origin, e.g. https://example.vn (falls back to the request origin) */
   SITE_URL?: string;
 }
@@ -670,6 +675,39 @@ app.post(OFFBEAT_LIKES_PATH, async (c) => {
     legacySalts: [c.env.ADMIN_SYNC_TOKEN],
   });
   return c.json(out.body, out.status as 200);
+});
+
+const visitorOf = (req: Request): Visitor => ({
+  ip: workerClientIp(req),
+  userAgent: req.headers.get('User-Agent') ?? '',
+  country: req.headers.get('CF-IPCountry') ?? '',
+});
+
+// The site's own count of what visitors do (event-counter.ts). Always 204: a counter has nothing to tell the page.
+app.post('/api/e', async (c) => {
+  const done = () => c.body(null, 204);
+  if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return done();
+  const visitor = visitorOf(c.req.raw);
+  if (await overLimit(c.env.EVENT_RATE_LIMITER, `e:${clientIpKey(visitor.ip)}`)) return done();
+  const read = await readCappedJson(c.req.raw, MAX_COUNT_BODY_BYTES);
+  const body = read.ok ? readCountBody(read.body) : null;
+  if (body) await writeCounts(c.env.EVENTS, body.rows, { path: body.path, referrer: body.referrer, visitor, salt: visitorHashSalt(c.env) });
+  return done();
+});
+
+// metatft.cc/v/<slug>: the link of one video (video-links.ts)
+app.get(`${VIDEO_LINK_PREFIX}:slug`, async (c) => {
+  const target = await readVideoTarget(createD1Adapter(c.env.DB), c.req.param('slug'));
+  const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
+  if (!target) return c.body(null, 302, { ...headers, Location: '/' });
+  const visitor = visitorOf(c.req.raw);
+  const referrer = c.req.header('Referer') ?? '';
+  // Over the limit the link still works, it is only not counted
+  if (!isBot(visitor.userAgent) && !(await overLimit(c.env.EVENT_RATE_LIMITER, `v:${clientIpKey(visitor.ip)}`))) {
+    const row = { name: 'video_open' as const, item: target.slug, place: '', detail: '' };
+    await writeCounts(c.env.EVENTS, [row], { path: target.to, referrer, visitor, salt: visitorHashSalt(c.env) });
+  }
+  return c.body(null, 302, { ...headers, Location: videoLocation(target, sourceOf(referrer, visitor.userAgent)) });
 });
 
 // Augments Riot switched off in the current patch notes (read by the patch-notes cron): pages mark them
@@ -2175,6 +2213,12 @@ async function remindRiotKeyExpiry(env: WorkerEnv, scheduledTime: number): Promi
   if (env.RIOT_KEY_TIER === 'prod') return;
   const setAt = Number(env.RIOT_KEY_SET_AT);
   if (!Number.isFinite(setAt) || setAt <= 0) return;
+  // For the owner's admin, which reads D1 and cannot read this Worker's secrets. Written once per key
+  await env.DB.prepare(
+    `INSERT INTO api_snapshots (key, body_json, updated_at) VALUES ('riot-key-set-at', ?, ?)
+     ON CONFLICT(key) DO UPDATE SET body_json = excluded.body_json, updated_at = excluded.updated_at
+     WHERE api_snapshots.body_json <> excluded.body_json`
+  ).bind(JSON.stringify({ at: setAt }), scheduledTime).run().catch(cronStepFailed('riot key time'));
   const age = scheduledTime - setAt;
   const tick = CRON_TICK_MS;
   if (!RIOT_KEY_REMIND_AT_MS.some((at) => age >= at && age < at + tick)) return;

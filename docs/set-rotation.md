@@ -6,7 +6,7 @@ How metatft.cc keeps working, and keeps its rankings, across patches and sets.
 
 | When | What happens | Where |
 |---|---|---|
-| New patch inside a set (18.7 → 18.8) | The newest crawled ranked game of the live set reports the patch (`game_version`). The live dataset adopts it in place, so titles, H1, FAQ and JSON-LD say "18.8" within one cron run (15 min), with no deploy. Only a newer patch is adopted. | `adoptObservedPatch` in `src/data/gameData.ts`, called from `getMetaSyncStatus` (server) and the comps fetch (browser) |
+| New patch inside a set (18.7 → 18.8) | **Not in Set 19: follow [patch-day.md](patch-day.md).** Games of the Unreal client report no version, so the patch number has to be changed by hand. When games do report one (`game_version`), the live dataset adopts it in place, so titles, H1, FAQ and JSON-LD say "18.8" within one cron run (15 min), with no deploy. Only a newer patch is adopted. | `adoptObservedPatch` in `src/data/gameData.ts`, called from `getMetaSyncStatus` (server) and the comps fetch (browser) |
 | New set released on live servers before our deploy | Ranked games of any set ≥ the live set are stored. Analytics stay scoped to the live set, so the new set's games wait in D1 and its tier list has data from the first hour after the switch deploy. | crawl loop in `src/lib/clustering/meta-engine.ts` |
 | Champion / trait / augment leaves the game | Its old URL 301s to the hub (`/champions`, `/traits`…), so backlinks and rankings pass on instead of a 404. | `retiredDetailFallbackPath` in `src/lib/seo/site-routes.ts` |
 | Comp drops out of the meta | Its URL 302s to the tier list (it can come back). | same |

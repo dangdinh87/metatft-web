@@ -3,11 +3,11 @@
 # Run by crontab (see `crontab -l`, marker "metatft-check-set19").
 #
 # 1) Cross-checks the dataset against the League of Legends Wiki (notifies when the difference count changes).
-# 2) Data Dragon: TFT ships inside the LoL Data Dragon versions (16.x; there is no "19.1.0" build, that URL
-#    answers 403). Finds the newest 16.x version that carries Set 19 (DA_19_Ahri) and compares its
-#    tft-augments.json (en_US, vi_VN) with the version the dataset is pinned to (DDRAGON_VERSION in
-#    scripts/fix-set19-from-riot.mjs). A difference means Riot changed augment text: review it, bump the pin
-#    and run `npm run fix:set19-riot -- --refresh`. Notifies once per new version.
+# 2) Data Dragon: TFT ships inside the LoL Data Dragon versions (16.x in 2026, 17.x in 2027; there is no "19.1.0"
+#    build, that URL answers 403). Finds the newest version that carries Set 19 (DA_19_Ahri) and compares its
+#    tft-augments.json (en_US, vi_VN) with the version last reviewed (`source` of
+#    scripts/data/set19-riot-ddragon-corrections.json). A difference means Riot changed augment text: review it and
+#    run `npm run fix:set19-riot -- --refresh`. Notifies once per new version.
 #    Mid-patch balance changes (champions, traits, items) are NOT in Data Dragon: they come from the patch
 #    notes into scripts/data/set19-midpatch-corrections.json.
 # Stops on its own once Set 19 is no longer the live set in src/data/set-registry.ts.
@@ -40,11 +40,11 @@ if [ -x "$NODE" ]; then
   fi
 fi
 
-# 1) Data Dragon 16.x
-pinned=$(sed -nE "s/^const DDRAGON_VERSION = '([0-9.]+)';.*/\1/p" "$ROOT/scripts/fix-set19-from-riot.mjs" | head -1)
+# 1) Data Dragon
+pinned=$(sed -nE 's/.*"source": "Riot Data Dragon ([0-9.]+).*/\1/p' "$ROOT/scripts/data/set19-riot-ddragon-corrections.json" | head -1)
 latest=$(curl -sf -m 30 https://ddragon.leagueoflegends.com/api/versions.json | python3 -I -c '
 import json, re, sys
-versions = [v for v in json.load(sys.stdin) if re.fullmatch(r"16\.\d+\.\d+", v)]
+versions = [v for v in json.load(sys.stdin) if re.fullmatch(r"\d+\.\d+\.\d+", v)]
 print(versions[0] if versions else "")
 ' 2>/dev/null)
 if [ -z "$pinned" ] || [ -z "$latest" ]; then

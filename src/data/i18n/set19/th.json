@@ -1144,7 +1144,7 @@
    "name": "Spirit Of Redemption"
   },
   "DA_SpreadingRoots": {
-   "name": "Spreading Roots+"
+   "name": "Spreading Roots"
   },
   "DA_SpreadingRootsPlus": {
    "name": "Spreading Roots+"
@@ -1505,6 +1505,12 @@
   },
   "DA_19_PentakillPrismaticTour": {
    "name": "Pentakill Prismatic Tour"
+  },
+  "DA_BonusGift": {
+   "name": "Bonus Gifts"
+  },
+  "DA_BonusGiftPlus": {
+   "name": "Bonus Gifts+"
   }
  }
 }

@@ -40,8 +40,10 @@ import { setActiveSetCommitRenderer } from './data/set-registry';
 import { useActiveSetNumber } from './lib/sets/use-active-set';
 import { isWarmingChunks, reloadOnceForChunkError } from './lib/chunk-reload';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { installEventCounter } from './lib/track-beacon';
 
 installNativeTitleHints();
+installEventCounter();
 
 // The "Đang chơi" strip is gone (27/12/2026): the comp it had saved leaves the device too
 try {

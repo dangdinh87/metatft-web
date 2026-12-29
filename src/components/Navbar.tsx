@@ -15,7 +15,7 @@ import { TftSelect } from './primitives/TftSelect';
 import { ACTIVE_SET } from '../data/set-registry';
 import { supportsEmblemLab } from '../data/set19-verified-rules';
 import { useActiveSetNumber } from '../lib/sets/use-active-set';
-import { GlobeIcon, GridIcon } from './common/ui-icons';
+import { GlobeIcon, GridIcon, RankingIcon } from './common/ui-icons';
 import { NavTabIndicator, navTabClass } from './common/nav-tab-style';
 import { ContentIcon } from './database/collection-ui';
 import { MobileBottomNav, type BottomNavEntry } from './mobile-bottom-nav';
@@ -107,6 +107,8 @@ const ROLL_ACADEMY_NEW_UNTIL = navNewUntil('2026-12-01');
 /** Emblem Lab rebuilt with "Tự xếp đội" (22/12/2026): "Mới" on its entry and on the Công Cụ menu */
 const EMBLEM_LAB_NEW_UNTIL = navNewUntil('2026-12-22');
 const CHEAT_SHEET_NEW_UNTIL = navNewUntil('2026-12-28');
+/** Artifact and radiant tier lists (/tao-tac, /anh-sang) */
+const SPECIAL_ITEMS_NEW_UNTIL = navNewUntil('2026-12-29');
 
 /** Locales whose nav labels fit in one row next to the search box at 1280px+. */
 const INLINE_NAV_LOCALES: ReadonlySet<SiteLang> = new Set<SiteLang>(['vi', 'en', 'ko', 'ja', 'zh-tw']);
@@ -293,6 +295,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const smeechNew = isNewBadgeActive(SMEECH_NAV_NEW_UNTIL);
   const emblemLabNew = isNewBadgeActive(EMBLEM_LAB_NEW_UNTIL);
   const cheatSheetNew = isNewBadgeActive(CHEAT_SHEET_NEW_UNTIL);
+  const specialItemsNew = isNewBadgeActive(SPECIAL_ITEMS_NEW_UNTIL);
   // "Bài Dị" is tagged Mới while a comp added in the last 3 days is on it (Định 10/12/2026)
   const offbeatNew = OFFBEAT_COMPS.some((c) => isOffbeatNew(c));
   // A new patch or mid-patch marks Tin tức "Mới" until the reader opens its notes (max 3 days)
@@ -338,6 +341,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           { key: 'items', label: tx('Items', 'Trang Bị'), icon: <ContentIcon kind="item" className="size-4" />, route: { tab: 'database', detail: null, hub: 'items' }, active: onPage && activeTab === 'database' && dbHub === 'items', open: go('database', { hub: 'items' }), preload: () => onPreloadTab?.('database') },
           { key: 'traits', label: tx('Traits', 'Tộc/Hệ'), icon: <ContentIcon kind="trait" className="size-4" />, route: { tab: 'database', detail: null, hub: 'traits' }, active: onPage && activeTab === 'database' && dbHub === 'traits', open: go('database', { hub: 'traits' }), preload: () => onPreloadTab?.('database') },
           { key: 'augments', label: tx('Augments', 'Lõi Nâng Cấp'), icon: <ContentIcon kind="augment" className="size-4" />, route: { tab: 'database', detail: null, hub: 'augments' }, active: onPage && activeTab === 'database' && dbHub === 'augments', open: go('database', { hub: 'augments' }), preload: () => onPreloadTab?.('database') },
+          { key: 'artifacts', label: tx('Artifacts & radiants', 'Tạo Tác & Ánh Sáng'), isNew: specialItemsNew, icon: <RankingIcon className="size-4" />, route: { tab: 'database', detail: null, hub: 'artifacts' }, active: onPage && activeTab === 'database' && (dbHub === 'artifacts' || dbHub === 'radiant-items'), open: go('database', { hub: 'artifacts' }), preload: () => onPreloadTab?.('database') },
           { key: 'cheat-sheet', label: tx('Cheat sheet', 'Sổ Tay'), isNew: cheatSheetNew, icon: <GridIcon className="size-4" />, route: { tab: 'database', detail: null, hub: 'cheat-sheet' }, active: onPage && activeTab === 'database' && dbHub === 'cheat-sheet', open: go('database', { hub: 'cheat-sheet' }), preload: () => onPreloadTab?.('database') },
           // MetaTFT lists its Tacticians page in the menu too (owner 21/12/2026: "sao ko có chỗ vào từ header?")
           { key: 'universe', label: tx('Universe', 'Vũ Trụ ĐTCL'), icon: <ContentIcon kind="tactician" className="size-4" />, route: { tab: 'database', detail: null, hub: 'universe' }, active: onPage && activeTab === 'database' && dbHub === 'universe', open: go('database', { hub: 'universe' }), preload: () => onPreloadTab?.('database') },

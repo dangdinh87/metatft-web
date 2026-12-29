@@ -5,6 +5,11 @@
   "checkedAt": "2026-12-23",
   "notApplied": [
     {
+      "entity": "DA_Manager19_Emblem",
+      "riot": "Missing from Data Dragon",
+      "reason": "still in the game: units keep holding it in 19.2 matches (checked 29/12/2026)"
+    },
+    {
       "entity": "Ashe / Graves",
       "riot": "On-hit effectiveness",
       "reason": "not stated in the tooltip"

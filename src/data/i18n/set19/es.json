@@ -1144,7 +1144,7 @@
    "name": "Espíritu de Redención"
   },
   "DA_SpreadingRoots": {
-   "name": "Raíces Propagadoras +"
+   "name": "Raíces Propagadoras"
   },
   "DA_SpreadingRootsPlus": {
    "name": "Raíces Propagadoras +"
@@ -1505,6 +1505,12 @@
   },
   "DA_19_PentakillPrismaticTour": {
    "name": "Tour Prismático de Pentakill"
+  },
+  "DA_BonusGift": {
+   "name": "Regalos Adicionales"
+  },
+  "DA_BonusGiftPlus": {
+   "name": "Regalos Adicionales+"
   }
  }
 }

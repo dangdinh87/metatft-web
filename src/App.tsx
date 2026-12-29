@@ -915,7 +915,11 @@ export function App() {
           ? 'universe'
           : activeTab === 'database' && dbHub === 'cheat-sheet'
             ? 'cheatSheet'
-            : null;
+            : activeTab === 'database' && dbHub === 'artifacts'
+              ? 'artifacts'
+              : activeTab === 'database' && dbHub === 'radiant-items'
+                ? 'radiantItems'
+                : null;
 
   return (
     <div className="relative isolate min-h-screen flex flex-col text-[#E4E7EC]">

@@ -27,7 +27,7 @@ export const CONTACT_TELEGRAM_URL = 'https://t.me/dangdinh87';
 export const CONTACT_TELEGRAM_LABEL = 't.me/dangdinh87';
 
 /** Date shown as "last updated" on the legal page (YYYY-MM-DD). */
-export const LEGAL_UPDATED = '2026-12-28';
+export const LEGAL_UPDATED = '2026-12-29';
 
 /**
  * Reader support buttons (Buy Me a Coffee, MoMo) on /legal and /lien-he. Hidden by audit P0-1 (Riot
@@ -78,6 +78,7 @@ const vi: LegalCopy = {
       paragraphs: [
         'MetaTFT.cc không có tài khoản và không quảng cáo. Chúng tôi không bán dữ liệu của bạn.',
         'Trang dùng Google Analytics 4 để đếm lượt xem, trang được xem nhiều và các nút được bấm (ví dụ chép mã đội hình, dùng bộ lọc, mở Choncc). Câu bạn chat với Choncc không được gửi tới Google Analytics. Google Analytics đặt cookie (_ga) trên trình duyệt để nhận ra lượt truy cập lặp lại; chúng tôi chỉ xem số liệu tổng hợp, không gắn với tên hay tài khoản. Với khách truy cập từ Khu vực kinh tế châu Âu (EEA), Vương quốc Anh và Thụy Sĩ, Google Analytics mặc định chạy không cookie.',
+        'Trang cũng tự đếm các nút được bấm và bấm ở trang nào, video đưa bạn tới trang và lỗi làm hỏng trang, để biết phần nào cần sửa. Với trang của một người chơi, bộ đếm không ghi Riot ID. Bộ đếm này không đặt cookie và không lưu địa chỉ IP: để không đếm một người nhiều lần, máy chủ tạo một mã từ IP và trình duyệt, mã đổi mỗi ngày và không đổi ngược lại được. Khách từ EEA, Vương quốc Anh và Thụy Sĩ không có mã này. Số liệu gốc tự xóa sau ba tháng.',
         'Trình duyệt của bạn tự lưu ngôn ngữ, mùa giải đang xem và một bản lịch sử chat với Choncc để hiện lại khi bạn quay lại. Nút "Cuộc trò chuyện mới" xóa bản này. Trình duyệt cũng giữ 10 kỳ thủ bạn xem gần nhất ở trang Tra cứu; danh sách này không gửi đi đâu, bạn xóa được bằng nút "Xóa lịch sử".',
         `Câu hỏi bạn gửi Choncc và câu trả lời của Choncc được lưu trên máy chủ ${DAYS} ngày, kèm trang bạn đang xem, ngôn ngữ và máy chủ ĐTCL đang chọn, để chủ trang đọc lại và sửa câu trả lời sai; quá ${DAYS} ngày thì tự xóa.`,
         'Chúng tôi không lưu địa chỉ IP, tên hay thông tin trình duyệt cùng các câu chat. Đừng gửi thông tin cá nhân trong khung chat.',
@@ -136,6 +137,7 @@ const en: LegalCopy = {
       paragraphs: [
         'MetaTFT.cc has no accounts and no ads. We do not sell your data.',
         'The site uses Google Analytics 4 to count visits, popular pages and the buttons people use (for example copying a team code, filtering, opening Choncc). What you write to Choncc is never sent to Google Analytics. Google Analytics sets cookies (_ga) in your browser to recognise repeat visits; we only look at aggregate numbers, not tied to your name or any account. For visitors from the European Economic Area (EEA), the United Kingdom and Switzerland, Google Analytics runs without cookies by default.',
+        'The site also counts by itself the buttons people press and on which page, the video that brought them here and errors that break a page, to know what needs fixing. On the page of a player, the Riot ID is not recorded. This counter sets no cookie and stores no IP address: so that one person is not counted many times, the server makes a code from the IP and the browser that changes every day and cannot be turned back. Visitors from the EEA, the United Kingdom and Switzerland get no such code. The raw counts are deleted after three months.',
         'Your browser saves your language, the set you are viewing and a copy of your chat with Choncc so it is there when you come back. The "New chat" button clears it. It also keeps the last 10 players you viewed on the lookup page; that list is sent nowhere and "Clear history" removes it.',
         `Questions you send to Choncc and Choncc's answers are stored on our server for ${DAYS} days, with the page you were on, the language and the TFT server you selected, so the site owner can review them and fix wrong answers; they are deleted after ${DAYS} days.`,
         'We do not store your IP address, name or browser details with the chat. Please do not share personal information in the chat.',

@@ -933,6 +933,76 @@
         "pt-br": "Dueto Estranho III",
         "es": "Dúo Extraño III"
       }
+    },
+    "DA_PartialAscension": {
+      "name": "Bán Thăng Hoa",
+      "nameEn": "Partial Ascension",
+      "desc": "Sau 12 giây giao tranh, đội của bạn nhận 20% Khuếch Đại Sát Thương.",
+      "descEn": "After 12 seconds of combat, your team gains 20% Damage Amp.",
+      "locales": {
+        "ko": "불완전한 초월",
+        "ja": "不完全アセンション",
+        "zh-tw": "不完全飛昇",
+        "th": "Partial Ascension",
+        "pt-br": "Ascensão Parcial",
+        "es": "Ascensión parcial"
+      }
+    },
+    "DA_Ascension": {
+      "name": "Thăng Hoa",
+      "nameEn": "Ascension",
+      "desc": "Sau 12 giây giao tranh, đội của bạn nhận 35% Khuếch Đại Sát Thương.",
+      "descEn": "After 12 seconds of combat, your team gains 35% Damage Amp.",
+      "locales": {
+        "ko": "초월",
+        "ja": "アセンション",
+        "zh-tw": "飛昇",
+        "th": "Ascension",
+        "pt-br": "Ascensão",
+        "es": "Ascensión"
+      }
+    },
+    "DA_BonusGift": {
+      "name": "Quà Tặng Thêm",
+      "nameEn": "Bonus Gifts",
+      "desc": "Bất cứ khi nào bạn mở hộp vật phẩm, bạn có 35% cơ hội nhận được 1 hộp vật phẩm xám. Nhận 1 hộp vật phẩm xám.\n\nTỉ lệ xuất hiện của các hộp vật phẩm không rơi ra từ quái bị giảm.",
+      "descEn": "Whenever you open a loot orb, you have a 35% chance to gain a gray loot orb. Gain 1 gray loot orbs.\n\nLoot orbs not dropped by monsters have reduced odds.",
+      "locales": {
+        "ko": "추가 선물",
+        "ja": "ボーナスギフト",
+        "zh-tw": "額外禮物",
+        "th": "Bonus Gifts",
+        "pt-br": "Presentes Adicionais",
+        "es": "Regalos Adicionales"
+      }
+    },
+    "DA_BonusGiftPlus": {
+      "name": "Quà Tặng Thêm+",
+      "nameEn": "Bonus Gifts+",
+      "desc": "Bất cứ khi nào bạn mở hộp vật phẩm, bạn có 35% cơ hội nhận được 1 hộp vật phẩm xám. Nhận 2 hộp vật phẩm xám.\n\nTỉ lệ xuất hiện của các hộp vật phẩm không rơi ra từ quái bị giảm.",
+      "descEn": "Whenever you open a loot orb, you have a 35% chance to gain a gray loot orb. Gain 2 gray loot orbs.\n\nLoot orbs not dropped by monsters have reduced odds.",
+      "locales": {
+        "ko": "추가 선물+",
+        "ja": "ボーナスギフト+",
+        "zh-tw": "額外禮物+",
+        "th": "Bonus Gifts+",
+        "pt-br": "Presentes Adicionais+",
+        "es": "Regalos Adicionales+"
+      }
+    },
+    "DA_SpreadingRoots": {
+      "name": "Cắm Rễ Phân Tán",
+      "nameEn": "Spreading Roots",
+      "desc": "Nhận 1 Ấn ngẫu nhiên. Sau 3 giao tranh, nhận thêm 1 Ấn nữa.",
+      "descEn": "Gain a random Emblem. After 3 combats, gain another.",
+      "locales": {
+        "ko": "뻗어가는 뿌리",
+        "ja": "広がる根",
+        "zh-tw": "荊棘蔓延",
+        "th": "Spreading Roots",
+        "pt-br": "Raízes Alastradas",
+        "es": "Raíces Propagadoras"
+      }
     }
   },
   "augmentsNotInGame": [

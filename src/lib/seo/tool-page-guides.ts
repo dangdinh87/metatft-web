@@ -1,5 +1,6 @@
 import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL, XP_PURCHASE, XP_TO_NEXT_LEVEL } from '../tft-shop';
 import { SET19_ECONOMY } from '../roll-academy/rules';
+import { MIN_GRADED_GAMES, MIN_HOLDER_GAMES, MIN_HOLDER_SERVERS } from '../stats/special-item-tiers';
 import type { SiteLang } from './site-config';
 
 /**
@@ -8,7 +9,7 @@ import type { SiteLang } from './site-config';
  * reads text a visitor cannot see. Numbers come from lib/tft-shop, the table the tools use. vi/en; other locales
  * show no guide.
  */
-export type ToolGuideKey = 'rollAcademy' | 'tools' | 'builder' | 'players' | 'cheatSheet' | 'universe';
+export type ToolGuideKey = 'rollAcademy' | 'tools' | 'builder' | 'players' | 'artifacts' | 'radiantItems' | 'cheatSheet' | 'universe';
 
 export interface ToolPageGuide {
   sections: Array<{ heading: string; text: string }>;
@@ -119,6 +120,44 @@ const VI: Record<ToolGuideKey, ToolPageGuide> = {
       {
         question: 'Vì sao không tìm thấy kỳ thủ?',
         answer: 'Thường do thiếu thẻ sau dấu # hoặc chọn sai máy chủ. Người chưa đánh trận Xếp hạng nào ở mùa này cũng chưa có số liệu.',
+      },
+    ],
+  },
+  artifacts: {
+    sections: [
+      {
+        heading: 'Chọn tạo tác thế nào',
+        text: 'Nhìn tướng mình đang có trước, rồi mới nhìn bậc. Bấm vào tướng ở đầu trang để xem món nào hợp với nó, hoặc bấm vào một món để xem công dụng và tướng cầm tốt nhất.',
+      },
+    ],
+    faqHeading: 'Hỏi nhanh',
+    faq: [
+      {
+        question: 'Bậc của tạo tác tính thế nào?',
+        answer: `Lấy hạng trung bình của các đội có món đó trong những trận xếp hạng gần nhất rồi so với các tạo tác khác. Món càng ít trận càng được kéo về mức giữa, để vài trận may mắn không đẩy nó lên bậc S. Dưới ${MIN_GRADED_GAMES} trận thì không xếp bậc.`,
+      },
+      {
+        question: 'Tướng hợp cầm chọn ra sao?',
+        answer: `Là những tướng đạt hạng tốt hơn mức chung của món đó, có từ ${MIN_HOLDER_GAMES} trận trở lên và ở ít nhất ${MIN_HOLDER_SERVERS} máy chủ.`,
+      },
+    ],
+  },
+  radiantItems: {
+    sections: [
+      {
+        heading: 'Chọn Đồ Ánh Sáng thế nào',
+        text: 'Đồ Ánh Sáng là bản mạnh hơn của món thường cùng tên, nên tướng hay cầm món thường thì cũng hợp với bản Ánh Sáng. Chọn món mà tướng chủ lực của bạn đang thiếu, rồi mới nhìn bậc.',
+      },
+    ],
+    faqHeading: 'Hỏi nhanh',
+    faq: [
+      {
+        question: 'Bậc của Đồ Ánh Sáng tính thế nào?',
+        answer: `Lấy hạng trung bình của các đội có món đó trong những trận xếp hạng gần nhất rồi so với các món Ánh Sáng khác. Các món này chênh nhau ít hơn tạo tác, nên hơn kém một bậc không phải là khác biệt lớn. Dưới ${MIN_GRADED_GAMES} trận thì không xếp bậc.`,
+      },
+      {
+        question: 'Vì sao có món tính tướng cầm theo bản thường?',
+        answer: 'Nhiều món Ánh Sáng chưa đủ trận cho từng tướng. Khi đó trang lấy những tướng có hạng tốt lên rõ nhất khi cầm bản thường của món đó.',
       },
     ],
   },
@@ -260,6 +299,44 @@ const EN: Record<ToolGuideKey, ToolPageGuide> = {
       {
         question: 'Why is a player not found?',
         answer: 'Usually the tag after # is missing or the server is wrong. Players with no Ranked game this set have no numbers yet.',
+      },
+    ],
+  },
+  artifacts: {
+    sections: [
+      {
+        heading: 'How to pick an artifact',
+        text: 'Look at the champions you have first, then at the tier. Tap a champion at the top of the page to see what suits it, or tap an item to read what it does and who holds it best.',
+      },
+    ],
+    faqHeading: 'Quick answers',
+    faq: [
+      {
+        question: 'How are artifact tiers worked out?',
+        answer: `From the average place of teams that had the item in the latest ranked games, compared with the other artifacts. The fewer games an item has, the more it is pulled toward the middle, so a few lucky games cannot make it S tier. Under ${MIN_GRADED_GAMES} games an item gets no tier.`,
+      },
+      {
+        question: 'How are the best holders chosen?',
+        answer: `They are the champions that place better with the item than its usual holder does, over at least ${MIN_HOLDER_GAMES} games on at least ${MIN_HOLDER_SERVERS} servers.`,
+      },
+    ],
+  },
+  radiantItems: {
+    sections: [
+      {
+        heading: 'How to pick a radiant item',
+        text: 'A radiant item is a stronger version of the normal item with the same name, so it suits the champions that already like the normal one. Take the item your main carry or tank is missing, then look at the tier.',
+      },
+    ],
+    faqHeading: 'Quick answers',
+    faq: [
+      {
+        question: 'How are radiant item tiers worked out?',
+        answer: `From the average place of teams that had the item in the latest ranked games, compared with the other radiant items. They sit closer together than artifacts do, so one tier apart is not a big gap. Under ${MIN_GRADED_GAMES} games an item gets no tier.`,
+      },
+      {
+        question: 'Why are some holders taken from the normal version?',
+        answer: 'Many radiant items have too few games per champion. The page then lists the champions that gain the most from the normal version of that item.',
       },
     ],
   },

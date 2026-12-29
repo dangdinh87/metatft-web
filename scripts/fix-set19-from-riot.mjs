@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Corrects the provisional Set 19 dataset against Riot's official Data Dragon (16.23.1).
+ * Corrects the provisional Set 19 dataset against Riot's official Data Dragon.
  *
  *   node scripts/fix-set19-from-riot.mjs                 # apply the committed corrections files
- *   node scripts/fix-set19-from-riot.mjs --refresh       # rebuild the Data Dragon corrections file, then apply
+ *   node scripts/fix-set19-from-riot.mjs --refresh       # rebuild the corrections file from the newest Data Dragon, then apply
+ *   node scripts/fix-set19-from-riot.mjs --refresh --ddragon 16.24.1   # …from an older release
  *   node scripts/fix-set19-from-riot.mjs --skip-locales  # patch src/data/tft-set19.json only
  *
  * The corrections file (scripts/data/set19-riot-ddragon-corrections.json) is the reviewed source of truth:
@@ -17,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DDRAGON, fetchDdragonReleases, riotText } from './lib/riot-ddragon.mjs';
 import {
   CORRECTIONS_FILE,
   applySet19RiotCorrections,
@@ -32,7 +34,6 @@ import {
 } from './lib/set19-text-corrections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DDRAGON_VERSION = '16.24.1';
 const DATASET = path.join(ROOT, 'src/data/tft-set19.json');
 const LOCALE_DIR = path.join(ROOT, 'src/data/i18n/set19');
 /** Site locale → Data Dragon locale (same mapping as build-set19-entity-locales.mjs). */
@@ -120,6 +121,12 @@ const RIOT_TEXT = {
   DA_DangerousDuet: { aliasOf: 'DA_StrangeDuet' },
   DA_DangerousDuetII: { aliasOf: 'DA_StrangeDuetII' },
   DA_DangerousDuetIII: { aliasOf: 'DA_StrangeDuetIII' },
+  // Reworded by patch 19.2 (Data Dragon, 29/12/2026)
+  DA_PartialAscension: {}, // Partial Ascension
+  DA_Ascension: {}, // Ascension
+  DA_BonusGift: {}, // Bonus Gifts
+  DA_BonusGiftPlus: {}, // Bonus Gifts+
+  DA_SpreadingRoots: {}, // Spreading Roots
 };
 
 /**
@@ -133,35 +140,28 @@ const NOT_IN_GAME = [
   { apiName: 'DA_PartnersUnited_III', nameEn: 'Partners United III' },
 ];
 
-/** Riot's text → the site's: \r\n paragraphs, tags and the tournament credit line dropped (as the build does). */
-function riotText(raw) {
-  return String(raw || '')
-    .replace(/\r\n/g, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/\n\n[^\n]*\b(19|20)\d{2}\s*$/, '') // "…\n\nSpace Gods Tactician's Crown, 2026"
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/[ \t]{2,}/g, ' ')
-    .trim();
-}
-
-async function ddragon(locale) {
-  const url = `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VERSION}/data/${locale}/tft-augments.json`;
+async function ddragon(version, locale) {
+  const url = `${DDRAGON}/cdn/${version}/data/${locale}/tft-augments.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`);
   return (await res.json()).data;
 }
 
 async function refresh() {
-  const [vi, en] = await Promise.all([ddragon('vi_VN'), ddragon('en_US')]);
+  // The newest release, not a number kept here: a pinned one kept writing last patch's text and called it done
+  const asked = process.argv.indexOf('--ddragon');
+  const version = asked >= 0 ? process.argv[asked + 1] : (await fetchDdragonReleases())[0];
+  const [vi, en] = await Promise.all([ddragon(version, 'vi_VN'), ddragon(version, 'en_US')]);
   const loc = Object.fromEntries(await Promise.all(Object.entries(LOCALES).map(async ([site, dd]) => {
-    // Riot does not publish every locale for every version (id_ID: 403 on 16.24.1): keep what was reviewed before
-    const data = await ddragon(dd).catch((e) => (console.warn(`skipped ${site}: ${e.message}`), {}));
+    // Riot stopped publishing some locales (id_ID: 403 since 16.24.1): keep what was reviewed before
+    const data = await ddragon(version, dd).catch((e) => (console.warn(`skipped ${site}: ${e.message}`), {}));
     return [site, data];
   })));
   const previous = readSet19RiotCorrections(ROOT)?.augments ?? {};
+  const gone = Object.keys(RIOT_TEXT).filter((apiName) => !vi[apiName] || !en[apiName]);
+  if (gone.length) throw new Error(`not in Data Dragon ${version}: ${gone.join(', ')}. Removed or renamed by the patch? Update RIOT_TEXT in this script`);
   const augments = {};
   for (const [apiName, opts] of Object.entries(RIOT_TEXT)) {
-    if (!vi[apiName] || !en[apiName]) throw new Error(`${apiName} is not in Data Dragon ${DDRAGON_VERSION}`);
     augments[apiName] = {
       ...opts,
       name: vi[apiName].name.trim(),
@@ -174,7 +174,7 @@ async function refresh() {
   // Match by name before dropping: a PBE augment whose name Riot ships under another code is an alias, not gone
   const ddNames = new Set(Object.values(en).map((a) => a.name.trim().toLowerCase()));
   for (const { apiName, nameEn } of NOT_IN_GAME) {
-    if (vi[apiName]) throw new Error(`${apiName} IS in Data Dragon ${DDRAGON_VERSION}; remove it from NOT_IN_GAME`);
+    if (vi[apiName]) throw new Error(`${apiName} IS in Data Dragon ${version}; remove it from NOT_IN_GAME`);
     if (ddNames.has(nameEn.toLowerCase())) {
       throw new Error(`${apiName} ("${nameEn}") has a Data Dragon namesake; review it as an aliasOf entry, not NOT_IN_GAME`);
     }
@@ -183,13 +183,13 @@ async function refresh() {
     if (opts.aliasOf && riotText(en[apiName].description) === '') throw new Error(`${apiName}: empty Data Dragon text`);
   }
   const out = {
-    source: `Riot Data Dragon ${DDRAGON_VERSION} (tft-augments.json: vi_VN, en_US, ${Object.values(LOCALES).join(', ')})`,
+    source: `Riot Data Dragon ${version} (tft-augments.json: vi_VN, en_US, ${Object.values(LOCALES).join(', ')})`,
     checkedAt: new Date().toISOString().slice(0, 10),
     augments,
     augmentsNotInGame: NOT_IN_GAME.map(({ apiName, nameEn }) => ({
       apiName,
       nameEn,
-      reason: `not in Data Dragon ${DDRAGON_VERSION} (by code or by name) nor the PBE 19.1.0 client tables`,
+      reason: `not in Data Dragon ${version} (by code or by name) nor the PBE 19.1.0 client tables`,
     })),
   };
   fs.writeFileSync(path.join(ROOT, CORRECTIONS_FILE), JSON.stringify(out, null, 2) + '\n');

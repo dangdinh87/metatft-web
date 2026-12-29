@@ -1144,7 +1144,7 @@
    "name": "Espírito de Redenção"
   },
   "DA_SpreadingRoots": {
-   "name": "Raízes Alastradas+"
+   "name": "Raízes Alastradas"
   },
   "DA_SpreadingRootsPlus": {
    "name": "Raízes Alastradas+"
@@ -1505,6 +1505,12 @@
   },
   "DA_19_PentakillPrismaticTour": {
    "name": "Turnê Prismática do Pentakill"
+  },
+  "DA_BonusGift": {
+   "name": "Presentes Adicionais"
+  },
+  "DA_BonusGiftPlus": {
+   "name": "Presentes Adicionais+"
   }
  }
 }

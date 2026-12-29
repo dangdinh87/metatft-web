@@ -922,7 +922,7 @@
    "name": "奧術：維克特必勝"
   },
   "DA_Ascension": {
-   "name": "英雄飛昇"
+   "name": "飛昇"
   },
   "DA_BacklineBlueprint": {
    "name": "後排藍圖"
@@ -1144,7 +1144,7 @@
    "name": "靈魂救贖"
   },
   "DA_SpreadingRoots": {
-   "name": "荊棘蔓延+"
+   "name": "荊棘蔓延"
   },
   "DA_SpreadingRootsPlus": {
    "name": "荊棘蔓延+"
@@ -1505,6 +1505,12 @@
   },
   "DA_19_PentakillPrismaticTour": {
    "name": "殺五社稜鏡巡演"
+  },
+  "DA_BonusGift": {
+   "name": "額外禮物"
+  },
+  "DA_BonusGiftPlus": {
+   "name": "額外禮物+"
   }
  }
 }

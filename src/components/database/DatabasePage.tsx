@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   playableChampions,
   tftData,
@@ -20,7 +20,7 @@ import { ContentIcon, GameTabs, type GameTab } from './collection-ui';
 import { UniverseTab } from './universe-tab';
 import { CheatSheetTab } from './cheat-sheet-tab';
 import { CHEAT_SHEET_PATCH, CHEAT_SHEET_SET } from '../../lib/cheat-sheet/cheat-sheet-data';
-import { GridIcon } from '../common/ui-icons';
+import { GridIcon, RankingIcon } from '../common/ui-icons';
 import { buildSitePath } from '../../lib/seo/site-routes';
 import { followSiteLink } from '../../lib/ui/follow-site-link';
 import { ItemCatalogGrid } from './item-catalog-grid';
@@ -30,8 +30,18 @@ import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { tx } from '../../lib/i18n/tx';
 import { rankBySearch, searchRank } from '../../lib/search/fold-search';
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
+import { preloadQuietly } from '../../lib/chunk-reload';
+import { loadSpecialItems } from '../../lib/stats/special-items-client';
 
-export type DbSubTab = 'champions' | 'traits' | 'items' | 'wisps' | 'augments' | 'cheat-sheet' | 'universe';
+const loadSpecialItemsTab = () => import('./special-items/special-items-tab');
+// Straight to /tao-tac or /anh-sang: ask for the chunk and the numbers while the page shell is still drawing
+if (typeof window !== 'undefined' && /\/(tao-tac|anh-sang|artifacts|radiant-items)\/?$/.test(window.location.pathname)) {
+  preloadQuietly(loadSpecialItemsTab);
+  void loadSpecialItems();
+}
+const SpecialItemsTab = lazy(loadSpecialItemsTab);
+
+export type DbSubTab = 'champions' | 'traits' | 'items' | 'wisps' | 'augments' | 'artifacts' | 'radiant-items' | 'cheat-sheet' | 'universe';
 
 export interface DatabasePageProps {
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
@@ -151,6 +161,8 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
     ...(UNIQUE_WISPS.length > 0
       ? [{ value: 'wisps' as const, label: IS_INSTRUMENT_SET ? tx('Instruments', 'Nhạc cụ') : tx('Forest wisps', 'Bùa Rừng'), count: UNIQUE_WISPS.length }]
       : []),
+    // One entry for both groups; the switch between them is on the page
+    { value: 'artifacts', label: tx('Artifacts & radiants', 'Tạo Tác & Ánh Sáng'), icon: <RankingIcon className="size-4" /> },
     { value: 'cheat-sheet', label: tx('Cheat sheet', 'Sổ Tay'), icon: <GridIcon className="size-4" /> },
     { value: 'universe', label: tx('Universe', 'Vũ Trụ ĐTCL'), icon: <ContentIcon kind="tactician" className="size-4" /> },
   ];
@@ -165,6 +177,8 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
       ? tx('TFT Set {set} instruments', 'Nhạc cụ ĐTCL Mùa {set}', { set })
       : tx('TFT Set {set} forest wisps', 'Bùa Rừng ĐTCL Mùa {set}', { set }),
     augments: tx('TFT Set {set} augments', 'Lõi Nâng Cấp ĐTCL Mùa {set}', { set }),
+    artifacts: tx('TFT Set {set} artifact tier list', 'Xếp hạng Tạo tác ĐTCL Mùa {set}', { set }),
+    'radiant-items': tx('TFT Set {set} radiant item tier list', 'Xếp hạng Đồ Ánh Sáng ĐTCL Mùa {set}', { set }),
     'cheat-sheet': tx('TFT Set {set} cheat sheet', 'Sổ tay ĐTCL Mùa {set}', { set: CHEAT_SHEET_SET }),
     universe: tx('TFT universe', 'Vũ trụ ĐTCL'),
   };
@@ -177,8 +191,8 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
   return (
     <div className="space-y-3">
       {/* Title left, the section tabs in the right corner on one row (owner 21/12/2026: "chưa có gì mà xuống nửa màn
-          hình rồi"); phones put the tabs under the title, scrolling sideways. Tablets too: beside the tabs "Lõi Nâng Cấp ĐTCL Mùa 19" broke into three lines at 820px */}
-      <header className="flex flex-col gap-1 pt-1 lg:flex-row lg:items-end lg:justify-between lg:gap-4">
+          hình rồi"); under 1280px the tabs go under the title, scrolling sideways on phones: beside them "Lõi Nâng Cấp ĐTCL Mùa 19" broke into two or three lines */}
+      <header className="flex flex-col gap-1 pt-1 xl:flex-row xl:items-end xl:justify-between xl:gap-4">
         <div className="min-w-0">
           <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">{heading[subTab]}</h1>
           <p className="text-[12px] text-[#9CA3AF] mt-0.5">
@@ -187,7 +201,7 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
             {patchLabel.replace(/\s*[•·].*$/, '').replace(/^(Bản|Patch)\s*/i, (m) => m.toLowerCase())}.
           </p>
         </div>
-        <GameTabs<DbSubTab> value={subTab} onChange={setSubTab} tabs={tabs} ariaLabel={tx('Database sections', 'Mục dữ liệu')} className="-mx-2 lg:mx-0 lg:shrink-0" />
+        <GameTabs<DbSubTab> value={subTab === 'radiant-items' ? 'artifacts' : subTab} onChange={setSubTab} tabs={tabs} ariaLabel={tx('Database sections', 'Mục dữ liệu')} className="-mx-2 xl:mx-0 xl:shrink-0" />
       </header>
 
       {subTab === 'champions' && <ChampionsTab />}
@@ -195,6 +209,14 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
       {subTab === 'items' && <ItemsTab />}
       {subTab === 'wisps' && <WispsTab />}
       {subTab === 'augments' && <AugmentsTab />}
+      {(subTab === 'artifacts' || subTab === 'radiant-items') && (
+        <Suspense fallback={<div className="min-h-svh" />}>
+          <SpecialItemsTab
+            kind={subTab === 'artifacts' ? 'artifact' : 'radiant'}
+            onKindChange={(kind) => setSubTab(kind === 'artifact' ? 'artifacts' : 'radiant-items')}
+          />
+        </Suspense>
+      )}
       {subTab === 'cheat-sheet' && <CheatSheetTab />}
       {subTab === 'universe' && <UniverseTab />}
     </div>

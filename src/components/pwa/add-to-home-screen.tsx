@@ -341,9 +341,11 @@ export const AddToHomeStrip: React.FC<{ a2h: AddToHome; enabled: boolean }> = ({
           className="md:hidden fixed inset-x-0 bottom-[calc(57px+var(--bottom-nav-inset))] z-[39] h-16 bg-[#1A1D24] border-t border-white/[0.08]"
         >
           <div className="flex h-full max-w-[560px] mx-auto items-center gap-3 pl-4 pr-1.5">
-            <SiteAppIcon className="size-10 rounded-[9px]" />
+            {/* Narrow phones: the words need its room */}
+            <SiteAppIcon className="size-10 rounded-[9px] max-[379px]:hidden" />
             <p className="flex-1 min-w-0 text-[14px] font-semibold leading-snug text-balance text-[#F3F4F6]">
               {tx('Add MetaTFT.cc to your home screen', 'Thêm MetaTFT.cc vào màn hình chính')}
+              <span className="block text-[12px] font-normal text-[#A6ADB8] max-[339px]:hidden">{tx('Free, no ads', 'Miễn phí, không quảng cáo')}</span>
             </p>
             <button type="button" onClick={() => { markAnswered(); setOpen(false); a2h.start('strip'); }} className="btn-primary h-9 shrink-0 px-4 text-[13px]">
               {a2h.oneTap ? tx('Add', 'Thêm') : tx('See how', 'Xem cách')}

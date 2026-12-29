@@ -10,7 +10,7 @@ import patch192 from './data/set19-patch-19-2-corrections.json';
 import audit from './data/set19-client-audit-corrections.json';
 import placeholders from './data/set19-placeholder-fixes.json';
 import riot from './data/set19-riot-ddragon-corrections.json';
-import { addSet19Augments, applySet19AugmentAliases, applySet19TextCorrections, applySet19TextCorrectionsToLocale, readSet19TextCorrections } from './lib/set19-text-corrections.mjs';
+import { addSet19Augments, applySet19AugmentAliases, applySet19TextCorrections, applySet19TextCorrectionsToLocale, readSet19TextCorrections, TEXT_CORRECTION_FILES } from './lib/set19-text-corrections.mjs';
 import ko from '../src/data/i18n/set19/ko.json';
 import ja from '../src/data/i18n/set19/ja.json';
 import es from '../src/data/i18n/set19/es.json';
@@ -31,12 +31,16 @@ const field = (e: Entity, path: string) => path.split('.').reduce<unknown>((o, k
 const texts = (e: Entity) => [e.name, e.nameEn, e.desc, e.descEn, e.ability?.desc, e.ability?.descEn].filter((s): s is string => typeof s === 'string');
 const allEntities = () => Object.values(collections).flat();
 
-const RIOT_NOTES = /^https:\/\/teamfighttactics\.leagueoflegends\.com\/en-us\/news\/game-updates\/teamfight-tactics-patch-19-[12]\/$/;
+const RIOT_NOTES = /^https:\/\/teamfighttactics\.leagueoflegends\.com\/en-us\/news\/game-updates\/teamfight-tactics-patch-19-\d+\/$/;
 // Oldest first, as scripts/lib/set19-text-corrections.mjs applies them
-const riotPatches = [midpatch, patch192] as unknown as { sourceUrl: string; changes: Change[] }[];
-const patches = [...riotPatches, audit as unknown as { changes: Change[] }];
+type PatchDoc = { sourceUrl: string; changes: Change[] };
+/** 19.3 and later (set19-patch-19-N-corrections.json): picked up by name, so a new patch needs no edit here */
+const later = readSet19TextCorrections(process.cwd()).slice(TEXT_CORRECTION_FILES.length) as PatchDoc[];
+const riotPatches = [midpatch, patch192, ...later] as unknown as PatchDoc[];
+const patches = [midpatch, patch192, audit, ...later] as unknown as PatchDoc[];
+const pipeline = [midpatch, patch192, audit, placeholders, ...later] as unknown as PatchDoc[];
 
-test('every 19.1 mid-patch and 19.2 change is traceable to the Riot patch notes', () => {
+test('every change since the 19.1 mid-patches is traceable to the Riot patch notes', () => {
   for (const doc of riotPatches) {
     assert.match(doc.sourceUrl, RIOT_NOTES);
     for (const change of doc.changes) {
@@ -53,7 +57,7 @@ test('every live-client audit change says what the client shows', () => {
   }
 });
 
-test('the dataset carries Riot\'s current numbers (19.1 mid-patches, then 19.2)', () => {
+test('the dataset carries Riot\'s current numbers (19.1 mid-patches, 19.2, then each later patch)', () => {
   const all = patches.flatMap((doc) => doc.changes);
   all.forEach((change, i) => {
     const entity = find(change.kind, change.apiName);
@@ -89,7 +93,7 @@ test('re-applying every reviewed correction to the committed dataset changes not
   const copy = structuredClone(dataset);
   const aliases = applySet19AugmentAliases(copy, riot);
   assert.deepEqual(addSet19Augments(copy, [audit]), { added: 0 });
-  const counts = applySet19TextCorrections(copy, [midpatch, patch192, audit, placeholders]);
+  const counts = applySet19TextCorrections(copy, pipeline);
   assert.deepEqual(aliases, { renamed: 0, dropped: 0 });
   assert.equal(counts.text, 0);
   assert.equal(counts.stats, 0);
@@ -98,7 +102,7 @@ test('re-applying every reviewed correction to the committed dataset changes not
 
 test('the pipeline applies the reviewed files in the order these tests use', () => {
   const names = readSet19TextCorrections(process.cwd()).map((doc) => doc.changes);
-  assert.deepEqual(names, [midpatch, patch192, audit, placeholders].map((doc) => doc.changes));
+  assert.deepEqual(names, pipeline.map((doc) => doc.changes));
 });
 
 test('augments a later patch added sit after their neighbour, with real art and text', () => {

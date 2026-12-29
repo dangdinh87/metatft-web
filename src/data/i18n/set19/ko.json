@@ -1144,7 +1144,7 @@
    "name": "구원의 영혼"
   },
   "DA_SpreadingRoots": {
-   "name": "뻗어가는 뿌리+"
+   "name": "뻗어가는 뿌리"
   },
   "DA_SpreadingRootsPlus": {
    "name": "뻗어가는 뿌리+"
@@ -1505,6 +1505,12 @@
   },
   "DA_19_PentakillPrismaticTour": {
    "name": "펜타킬 프리즘 투어"
+  },
+  "DA_BonusGift": {
+   "name": "추가 선물"
+  },
+  "DA_BonusGiftPlus": {
+   "name": "추가 선물+"
   }
  }
 }
