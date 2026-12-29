@@ -60,23 +60,26 @@ function Figures({ d }: { d: Data }) {
   const { visits: v, actions: a } = d;
   const same = v.sameHours;
   const week = d.week.slice(0, 7).map((w) => w.visits);
-  const on = a ? `ngày ${dayMonth(a.day)}` : '';
+  const live = a !== null && a.day === d.today;
+  const on = !a ? '' : live ? `hôm nay, tới ${clock(a.at || d.now)}` : a.day === vnDate(d.now - 86_400_000) ? 'hôm qua' : `ngày ${dayMonth(a.day)}`;
+  // Part of a day never stands alone: the whole day before it is named beside it
+  const of = (n: number, before: number | undefined) => (a?.people ? `${pct(n / a.people)} số người vào web${live && before ? `. Cả hôm qua: ${num(before)} người` : ''}` : null);
   return (
     <Panel>
       <div className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-4">
         <Figure label={`Lượt vào hôm nay, tới ${clock(d.readAt || d.now)}`} value={v.today} sub={<Delta change={same && d.hour > 0 ? change(same.today, same.yesterday, `hôm qua, tính tới ${d.hour}:00`) : null} />} />
         <Figure label="Lượt vào hôm qua" value={v.yesterday} spark={<span className="hidden sm:block"><Spark values={week} color="#f5a623" /></span>} sub={<Delta change={v.yesterday === null ? null : change(v.yesterday, v.dayBefore, 'hôm kia')} />} />
-        <Figure label={`Người mở đội hình ${on}`} value={a?.opened ?? null} sub={a?.people ? `${pct(a.opened / a.people)} số người vào web` : null} />
-        <Figure label={`Người chép mã ${on}`} value={a?.copied ?? null} sub={a?.people ? `${pct(a.copied / a.people)} số người vào web` : null} />
+        <Figure label={`Người mở đội hình ${on}`} value={a?.opened ?? null} sub={a && of(a.opened, a.before?.opened)} />
+        <Figure label={`Người chép mã ${on}`} value={a?.copied ?? null} sub={a && of(a.copied, a.before?.copied)} />
       </div>
-      {a?.source === 'ga' && <p className="mt-6 text-[13px] leading-5 text-dim">Số người mở đội hình và chép mã theo Google Analytics, thường trễ 1–2 ngày. Khi bản web mới lên, hai số này là của hôm nay.</p>}
+      {a?.source === 'ga' && <p className="mt-6 text-[13px] leading-5 text-dim">Số người mở đội hình và chép mã theo Google Analytics, thường trễ 1–2 ngày. Từ 30/12 hai số này là của hôm nay.</p>}
     </Panel>
   );
 }
 
 function TopComps({ d }: { d: Data }) {
   return (
-    <Panel title="Đội được mở nhiều nhất" note={d.actions ? `Ngày ${dayMonth(d.actions.day)}, tính theo người` : undefined} right={<Link to="/doi-hinh" className="text-[14px] font-semibold text-gold-soft hover:text-gold">Xem cả bảng</Link>}>
+    <Panel title="Đội được mở nhiều nhất" note={d.topDay ? `Ngày ${dayMonth(d.topDay)}, tính theo người` : undefined} right={<Link to="/doi-hinh" className="text-[14px] font-semibold text-gold-soft hover:text-gold">Xem cả bảng</Link>}>
       {d.topComps.length ? (
         <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
           {d.topComps.map((c, i) => (

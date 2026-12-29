@@ -42,7 +42,7 @@ function Table({ d, group }: { d: Data; group: string }) {
                     <td className="py-1 pr-2 leading-[18px] font-medium"><button type="button" aria-expanded={on} className="text-left">{r.name}</button></td>
                     {days.map((day, i) => {
                       const v = r.daily[from + i];
-                      return <td key={day} className={cx('px-0.5', i < days.length - 3 && 'hidden sm:table-cell')}><div className="grid h-9 place-items-center rounded-md font-semibold" style={{ background: v ? `rgb(245 166 35 / ${0.06 + 0.24 * (v / best)})` : '#15181e' }}>{v === null ? <span className="text-[#4a5160]">{r.since && day < r.since ? '–' : '?'}</span> : v === 0 ? <span className="text-dim">0</span> : num(v)}</div></td>;
+                      return <td key={day} className={cx('px-0.5', i < days.length - 3 && 'hidden sm:table-cell')}><div className="grid h-9 place-items-center rounded-md font-semibold" style={{ background: v && day !== today ? `rgb(245 166 35 / ${0.06 + 0.24 * (v / best)})` : '#15181e' }}>{v === null ? <span className="text-[#4a5160]">{r.since && day < r.since ? '–' : '?'}</span> : v === 0 ? <span className="text-dim">0</span> : num(v)}</div></td>;
                     })}
                     <td className="hidden text-right font-semibold md:table-cell">{dec(r.people, r.people < 10 ? 1 : 0)}</td>
                     <td><AltArrowDownIcon className={cx('ml-auto size-4 text-dim transition-transform duration-200 group-hover:text-ink', on && 'rotate-180')} aria-hidden /></td>
@@ -88,7 +88,7 @@ export function Actions() {
           {(d) => (
             <>
               <p className="text-[13px] leading-5 text-dim">
-                {d.days.length ? `Bắt đầu đếm từ ${dayMonth(d.days[0])}. ` : ''}Ô càng đậm là ngày càng nhiều người dùng, dấu – là trước ngày đầu tiên có người dùng. {d.sources.every((s) => s !== 'own') && 'Số theo Google Analytics, trễ 1–2 ngày nên ngày gần nhất có thể còn tăng.'}
+                {d.days.length ? `Bắt đầu đếm từ ${dayMonth(d.days[0])}. ` : ''}Ô càng đậm là ngày càng nhiều người dùng, dấu – là trước ngày đầu tiên có người dùng. {d.days.at(-1) === vnDate(d.now) && 'Cột Hôm nay còn đang đếm nên không tô màu. '}{d.sources.every((s) => s !== 'own') && 'Số theo Google Analytics, trễ 1–2 ngày nên ngày gần nhất có thể còn tăng.'}
               </p>
               {ACTION_GROUPS.map((g) => <Table key={g} d={d} group={g} />)}
             </>

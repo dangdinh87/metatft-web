@@ -4,7 +4,8 @@ export interface Db {
   batch(statements: Array<[string, unknown[]]>): Promise<void>;
 }
 
-export type DayState = 'full' | 'partial' | 'failed';
+/** late = counted, but the counter started hours into the day: its numbers never stand for that day */
+export type DayState = 'full' | 'partial' | 'late' | 'failed';
 export type Source = 'rum' | 'ga' | 'own' | 'video' | 'gsc';
 export type Rows = Array<[key: string, value: number]>;
 

@@ -52,7 +52,7 @@ export async function collectDue({ db, site, cf }: Sources, now = Date.now(), fo
   const open = lastDays(addDays(today, -1), count).reverse().filter((day) => known.get(`rum|${day}`)?.state !== 'full' && dayAge('rum', day) > 30 * MIN);
   for (const day of open.slice(0, 8)) jobs.push([`rum ${day}`, () => collectRumDay(cf, db, day, now)]);
   const yesterday = addDays(today, -1);
-  if (known.has(`own|${yesterday}`) && known.get(`own|${yesterday}`)?.state !== 'full') jobs.push([`own ${yesterday}`, () => collectOwnDay(cf, db, yesterday, now)]);
+  if (['partial', 'failed'].includes(known.get(`own|${yesterday}`)?.state ?? '')) jobs.push([`own ${yesterday}`, () => collectOwnDay(cf, db, yesterday, now)]);
 
   const done: string[] = [];
   await Promise.all(Array.from({ length: 5 }, async () => {

@@ -4,7 +4,7 @@
  * Rows are sampled when there are many: a count is SUM(_sample_interval), never COUNT().
  */
 import type { CloudflareAccess } from './cloudflare';
-import { DAY, dayStart, saveDay, type Db, type Rows } from './store';
+import { DAY, dayStart, saveDay, type DayState, type Db, type Rows } from './store';
 
 async function sql(cf: CloudflareAccess, query: string): Promise<Array<Record<string, string | number>>> {
   const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${cf.account}/analytics_engine/sql`, {
@@ -19,9 +19,9 @@ const N = 'SUM(_sample_interval) AS n';
 const PEOPLE = "COUNT(DISTINCT blob5) - MAX(IF(blob5 = '', 1, 0)) AS people";
 const day_ = (day: string) => `blob11 = '${day}'`;
 
-/** The day the counter went live has only its later hours: such a day never counts as whole, Google Analytics keeps it. */
-export const countedWholeDay = (day: string, firstVisit: number, now: number): boolean =>
-  dayStart(day) + DAY <= now && firstVisit > 0 && firstVisit < dayStart(day) + 2 * 3_600_000;
+/** The day the counter went live has only its later hours: they must never sit beside a whole day as if equal. */
+export const countedState = (day: string, firstVisit: number, now: number): DayState =>
+  !firstVisit || firstVisit >= dayStart(day) + 2 * 3_600_000 ? 'late' : dayStart(day) + DAY <= now ? 'full' : 'partial';
 
 /** One day of actions. Nothing counted at all = the counter is not live yet, or broke: never stored as zeros. */
 export async function collectOwnDay(cf: CloudflareAccess, db: Db, day: string, now = Date.now()): Promise<boolean> {
@@ -34,10 +34,9 @@ export async function collectOwnDay(cf: CloudflareAccess, db: Db, day: string, n
       sql(cf, `SELECT blob2 AS slug, blob10 AS source, ${N} FROM metatft_events WHERE ${day_(day)} AND blob1 = 'video_open' GROUP BY slug, source ORDER BY n DESC LIMIT 300`),
     ]);
     if (!names.length) return false;
-    const whole = countedWholeDay(day, Number(all[0]?.first ?? 0) * 1000, now);
     const pick = (rows: Array<Record<string, string | number>>, key: (r: Record<string, string | number>) => string, v: string): Rows => rows.map((r) => [key(r), Number(r[v])]);
     const item = (r: Record<string, string | number>) => `${r.name}|${r.item}`;
-    await saveDay(db, 'own', day, whole ? 'full' : 'partial', {
+    await saveDay(db, 'own', day, countedState(day, Number(all[0]?.first ?? 0) * 1000, now), {
       'own.count': pick(names, (r) => String(r.name), 'n'),
       'own.users': pick(names, (r) => String(r.name), 'people'),
       'own.people': [['', Number(all[0]?.people ?? 0)]],

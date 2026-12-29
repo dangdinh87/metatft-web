@@ -88,6 +88,8 @@ export async function todayView(db: Db, now: number) {
     const users = d.of(`${src}.users`, day);
     return { people: d.total(`${src}.people`, day), opened: users.get('comp_open') ?? 0, copied: users.get('comp_copy_code') ?? 0, source: src };
   };
+  // Before 6:00 a handful of people decide the order: yesterday's list says more
+  const topDay = actionDay === today && vnHour(now) < 6 && sourceOn(d, yesterday) ? yesterday : actionDay;
   const status = buildStatus(await statusInput(db, d, today), now);
   return {
     now, today, patch: nextPatch(now), readAt, hour,
@@ -99,8 +101,8 @@ export async function todayView(db: Db, now: number) {
       hoursToday: has(today) ? hours(today).map((v, h) => (h < hour ? v : null)) : [], hoursYesterday: has(yesterday) ? hours(yesterday) : [],
     },
     week: lastDays(today, 8).map((day) => ({ day, visits: d.total('rum.visits', day) })),
-    actions: actionDay ? { day: actionDay, ...act(actionDay)!, before: act(addDays(actionDay, -1)) } : null,
-    topComps: actionDay ? compTotals(d, [actionDay], comps.body ?? {}).slice(0, 6) : [],
+    actions: actionDay ? { day: actionDay, at: d.readAt('own', actionDay), ...act(actionDay)!, before: act(addDays(actionDay, -1)) } : null,
+    topDay, topComps: topDay ? compTotals(d, [topDay], comps.body ?? {}).slice(0, 6) : [],
     sources: { day: hour >= 6 && has(today) ? today : yesterday, rows: share(d.of('rum.visits.source', hour >= 6 && has(today) ? today : yesterday)).slice(0, 6) },
     status: { counts: status.counts, issues: status.issues },
   };
