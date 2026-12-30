@@ -1,9 +1,16 @@
-/** An AP-only / AD-only emblem goes to a carry of that damage (emblem-rules suitsEmblemDamage). Run: npm run test:emblem-damage */
+/** Who wears an emblem (emblem-holder-fit.ts): the damage its bonus feeds, never a tank for a damage dealer's emblem. Run: npm run test:emblem-damage */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LIVE_SET_NUMBER } from '../src/data/set-registry';
-import { placeCopies, type Slot } from '../src/lib/emblem-lab/emblem-autobuild';
+import { emblemLabPool } from '../src/components/comps/emblem-pool';
+import { champById } from '../src/data/gameData';
+import { autoBuildComps, placeCopies, type Slot } from '../src/lib/emblem-lab/emblem-autobuild';
+import { findEmblemComps } from '../src/lib/emblem-lab/emblem-finder';
+import { HOLDER_FIT, holderFitOf, isDamageEmblem } from '../src/lib/emblem-lab/emblem-holder-fit';
 import { getEmblemRules, suitsEmblemDamage } from '../src/lib/emblem-lab/emblem-rules';
+import type { MetaComp } from '../src/types/tft';
+import vn2 from './fixtures/emblem-autobuild-VN2.json';
+import global from './fixtures/emblem-autobuild-GLOBAL.json';
 
 const rules = getEmblemRules(LIVE_SET_NUMBER)!;
 const ARCANIST = 'DA_Arcanist19_Emblem';
@@ -35,4 +42,42 @@ test('Ấn Pháp Sư: the AP carry, not the AD one listed first', () => {
 test('players\' own holder (data) still wins', () => {
   const { copies } = placeCopies(rules, heartsteel, [ARCANIST], ['DA_Aphelios19'], new Map([[ARCANIST, ['DA_Aphelios19']]]));
   assert.equal(copies[0].holderId, 'DA_Aphelios19');
+});
+
+/** Owner 31/12/2026, "tank mà đeo ấn dame": Ấn Hitmaker on Lillia (the cheapest free unit), Ấn Ngoại Đạo on Kennen */
+const RENEGADE = 'DA_Renegade19_Emblem';
+const BODYGUARD = 'DA_Bodyguard19_Emblem';
+const pools = [vn2, global].map((file) => emblemLabPool(file.comps as unknown as MetaComp[]));
+const isTank = (id: string) => champById.get(id)?.role === 'Tank';
+
+test('a damage emblem is one no tank has by trait', () => {
+  const damage = rules.emblems.filter((emblem) => isDamageEmblem(rules, emblem.id)).map((emblem) => emblem.id);
+  for (const id of [HITMAKER, RENEGADE, 'DA_Mosher19_Emblem', 'DA_Swiftstriker19_Emblem']) assert.ok(damage.includes(id), id);
+  for (const id of [BODYGUARD, 'DA_Frontman19_Emblem', 'DA_Juggernaut19_Emblem']) assert.ok(!damage.includes(id), id);
+});
+
+test('bonuses that need the trait on: Big Shot, Spotlight, Captivated, Heartsteel; nobody else', () => {
+  const needs = rules.emblems.filter((emblem) => emblem.ownNeedsTrait).map((emblem) => emblem.id).sort();
+  assert.deepEqual(needs, ['DA_Heartsteel19_Emblem', HITMAKER, 'DA_Manager19_Emblem', 'DA_Virtuosos19_Emblem']);
+});
+
+test('no suggestion puts an emblem on a unit it is wasted on; a damage emblem on a tank only where players do it', () => {
+  const E = rules.emblems.map((emblem) => emblem.id);
+  const picks = [...E.map((id) => [id]), ...E.flatMap((a, i) => E.slice(i).map((b) => [a, b])), [HITMAKER, RENEGADE, BODYGUARD]];
+  for (const pool of pools) {
+    const fit = holderFitOf(rules, pool);
+    const check = (emblemId: string, holderId: string, label: string) => {
+      assert.ok(fit(emblemId, holderId) >= HOLDER_FIT.wrong, `${label}: ${emblemId} on ${holderId}`);
+      if (!isDamageEmblem(rules, emblemId) || !isTank(holderId)) return;
+      const worn = pool.reduce((sum, comp) => sum + (comp.emblemUse ?? []).filter((use) => use.itemId === emblemId)
+        .flatMap((use) => use.holders).filter((holder) => holder.unitId === holderId).reduce((n, holder) => n + holder.copies, 0), 0);
+      assert.ok(worn >= HOLDER_FIT.minUnitCopies, `${label}: ${emblemId} on the tank ${holderId}, worn ${worn} times`);
+    };
+    for (const picked of picks) {
+      for (const comp of autoBuildComps(pool, rules, picked).comps) for (const copy of comp.copies) check(copy.emblemId, copy.holderId!, `builder ${picked.join('+')}`);
+    }
+    for (const id of E) {
+      for (const row of findEmblemComps(pool, rules, [id]).suggestions) for (const f of row.fits) if (f.source === 'rule') check(id, f.holderId!, 'tab 1');
+    }
+  }
 });

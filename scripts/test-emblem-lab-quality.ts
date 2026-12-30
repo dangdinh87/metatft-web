@@ -129,7 +129,8 @@ test('golden VN2: a late-game holder is flagged with a holder for the boards bef
   const row = find(VN2.comps, EMBLEM.juggernaut).rows.find((entry) => entry.comp.id === 's19-swiftstriker19-jazz19-zeri19')!;
   assert.equal(row.fits[0].holderId, 'DA_Smeech19');
   assert.equal(row.fits[0].lateGame, true);
-  assert.equal(row.fits[0].earlyHolderId, 'DA_Zeri19', 'the emblem has a bonus of its own: the carry');
+  // Unstoppable and damage per max Health: a frontliner's or a fighter's (players put 13% of them on a carry), not Zeri's
+  assert.equal(row.fits[0].earlyHolderId, 'DA_Leona19');
 });
 
 test('golden VN2: no chip wearer → the unit the tier list\'s board shows wearing it; a second copy needs a second holder', { skip }, () => {
@@ -172,7 +173,9 @@ test('golden VN2 and GLOBAL: every first row has a reason players or the board g
   // Arcanist has no comp of its trait.
   const empty = rules!.emblems.filter((emblem) => find(VN2.comps, emblem.id).status === 'empty').map((emblem) => emblem.id);
   assert.deepEqual(empty.sort(), [
-    'DA_Arcanist19_Emblem', 'DA_Frontman19_Emblem', 'DA_GlitterBomb19_Emblem', 'DA_Manager19_Emblem', 'DA_Prodigy19_Emblem', 'DA_TrueDamage19_Emblem',
+    'DA_Arcanist19_Emblem', 'DA_Frontman19_Emblem', 'DA_GlitterBomb19_Emblem', 'DA_Manager19_Emblem', 'DA_Prodigy19_Emblem',
+    // Its one suggestion wore it on Galio, a tank (owner 31/12/2026: "tank mà đeo ấn dame")
+    'DA_Swiftstriker19_Emblem', 'DA_TrueDamage19_Emblem',
   ]);
   // Choreographer: 9% of Heartsteel Alune's boards, on Leona (under the old 30-board floor, a hit for the tier list)
   const choreographer = find(VN2.comps, 'DA_Choreographer19_Emblem').rows[0];

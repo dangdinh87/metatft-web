@@ -1,134 +1,106 @@
 /**
- * Emblem Lab "AI ráp" (POST /api/emblem-lab/ai-build) without a model: the parse and repair of model answers
+ * Emblem Lab "AI gợi ý" (POST /api/emblem-lab/ai-build) without a model: the boards offered, the reading of model answers
  * (src/lib/emblem-lab/ai-build.ts) on fixture answers, and the handler (ai-build-handler.ts) with a stand-in model:
- * cache, limits, deadline, refusal. The model's numbers are never trusted: traits are recounted here from the raw set
- * data, independently of emblem-rules.ts.
+ * cache, limits, deadline, refusal. Whatever the model says, the comp returned is one the builder made or scored: every
+ * emblem works, nothing on the page is repeated (owner 31/12/2026: the AI row was the first suggestion made worse).
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LIVE_SET_NUMBER } from '../src/data/set-registry';
-import { loadedSetBundle } from '../src/data/set-datasets';
-import { aiBuildPool, buildAiPrompt, cleanExplain, parseAiAnswer, parsePicks, repairAiAnswer, type AiBuildResponse } from '../src/lib/emblem-lab/ai-build';
+import { champById } from '../src/data/gameData';
+import { aiBuildOptions, aiBuildPool, buildAiPrompt, cleanExplain, parseAiAnswer, parsePicks, readAiAnswer, type AiBuildResponse } from '../src/lib/emblem-lab/ai-build';
 import { handleEmblemAiBuild, parseAiRank, resetAiBuildState, type AiBuildEnv, type AiBuildRank } from '../src/lib/emblem-lab/ai-build-handler';
+import { sharedUnits } from '../src/lib/emblem-lab/emblem-autobuild';
 import { getEmblemRules } from '../src/lib/emblem-lab/emblem-rules';
 import type { MetaComp } from '../src/types/tft';
 import vn2 from './fixtures/emblem-autobuild-VN2.json';
 
 const rules = getEmblemRules(LIVE_SET_NUMBER)!;
-const data = loadedSetBundle(LIVE_SET_NUMBER)!.data;
 const live = vn2.comps as unknown as MetaComp[];
 const pool = aiBuildPool(live);
 const PENTAKILL = 'DA_Pentakill19_Emblem';
 const ROCK = 'DA_DemonVision19_Emblem';
 const JAZZ = 'DA_Jazz19_Emblem';
+/** The owner's three emblems of 31/12/2026 */
+const PICKS = ['DA_Hitmaker19_Emblem', 'DA_Renegade19_Emblem', 'DA_Bodyguard19_Emblem'];
+const offered = aiBuildOptions(rules, pool, PICKS);
 
-const idOf = (nameEn: string) => data.champions.find((c) => c.nameEn === nameEn && !c.isSummon)!.apiName;
-const traitId = (nameEn: string) => data.traits.find((t) => t.nameEn === nameEn)!.apiName;
-const traitOfEmblem = (id: string) => {
-  const item = data.items.find((i) => i.apiName === id)!;
-  return data.traits.find((t) => t.name === item.emblemTraitName || t.nameEn === item.emblemTraitNameEn)!.apiName;
-};
-function recount(units: Array<{ champId: string }>, holders: Array<{ emblemId: string; holderId: string }>): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const unit of units) {
-    const champ = data.champions.find((c) => c.apiName === unit.champId)!;
-    const own = champ.traits.map((name) => data.traits.find((t) => t.name === name)!.apiName);
-    const granted = holders.filter((h) => h.holderId === unit.champId).map((h) => traitOfEmblem(h.emblemId)).filter((t) => !own.includes(t));
-    for (const t of new Set([...own, ...granted])) out.set(t, (out.get(t) ?? 0) + 1);
-  }
-  return out;
-}
-
+const nameOf = (id: string) => champById.get(id)!.name;
+const labels = (i: number) => offered.options[i].board.map((unit) => nameOf(unit.champId));
 const answer = (comps: unknown[]) => JSON.stringify({ comps });
+const read = (comps: unknown[]) => readAiAnswer(rules, pool, PICKS, offered, answer(comps));
 
 test('the picks: known emblem ids only, three at most, a repeat kept', () => {
   assert.deepEqual(parsePicks(rules, [PENTAKILL, PENTAKILL, 'nope', '../x', ROCK, JAZZ]), [PENTAKILL, PENTAKILL, ROCK]);
   assert.deepEqual(parsePicks(rules, 'DA_Pentakill19_Emblem'), []);
 });
 
-test('the prompt names the emblems, the rules and real comps, never a stat', () => {
-  const { system, user } = buildAiPrompt(rules, pool, [PENTAKILL, ROCK], 'vi');
-  assert.match(user, /Emblems held: Pentakill, Rock/);
-  assert.match(user, /Mordekaiser 5: Pentakill/);
+test('the boards offered are the next ones, none on the page already', () => {
+  assert.equal(offered.shown.length, 3);
+  assert.ok(offered.options.length >= 4, `${offered.options.length} boards`);
+  for (const option of offered.options) {
+    for (const shown of offered.shown) assert.ok(sharedUnits(option.board, shown.board) <= 6, option.seed.name);
+    for (const copy of option.copies) assert.notEqual(copy.effect, 'none');
+  }
+});
+
+test('the prompt lists the boards and the emblems in the page language, never a stat', () => {
+  const { system, user } = buildAiPrompt(rules, offered, PICKS, 'vi');
+  assert.match(user, /Emblems held: Hitmaker, Ngoại Đạo, Vệ Sĩ/);
+  assert.match(user, /\nA: .*\| carry .*\| emblems .*Hitmaker on /);
   assert.match(user, /Smeech 7 L9/);
-  assert.match(system, /must not already have that trait/);
   assert.match(system, /Never write numbers/);
   assert.doesNotMatch(user, /avg|top ?4|%/i);
   assert.ok(user.length < 9000, `prompt ${user.length} chars`);
+  assert.match(buildAiPrompt(rules, offered, PICKS, 'en').user, /Emblems held: Hitmaker, Renegade, Bodyguard/);
 });
 
 test('a model answer is found inside a code fence or prose; garbage gives nothing', () => {
-  const comp = { units: ['Kayle'], emblems: [] };
+  const comp = { board: 'A', units: ['Kayle'] };
   assert.equal(parseAiAnswer('```json\n' + answer([comp]) + '\n```').length, 1);
   assert.equal(parseAiAnswer('Here you go: ' + answer([comp, comp, comp]) + ' enjoy').length, 2);
   assert.deepEqual(parseAiAnswer('no json here'), []);
   assert.deepEqual(parseAiAnswer('{"comps": [oops'), []);
 });
 
-test('a good answer passes with the traits counted by code, not by the model', () => {
-  const text = answer([{
-    base: 'Pentakill Kayle',
-    units: ['Kayle', 'Yorick', 'Olaf', 'Mel', 'Locke', 'Swain', 'Galio', 'Karthus'],
-    emblems: [{ emblem: 'Pentakill', holder: 'Galio' }],
-    carries: ['Kayle', 'Mel'],
-    why: 'Giữ khung Kayle, thêm Karthus cho đủ Pentakill. Top 4 tới 99% luôn!',
-  }]);
-  const [comp] = repairAiAnswer(rules, pool, [PENTAKILL], text);
-  assert.ok(comp);
-  assert.equal(comp.units.length, 8);
-  assert.deepEqual(comp.emblems, [{ emblemId: PENTAKILL, holderId: idOf('Galio') }]);
-  assert.ok(comp.units.find((u) => u.champId === idOf('Galio'))!.items.includes(PENTAKILL), 'the holder wears it');
-  assert.equal(recount(comp.units, comp.emblems).get(traitId('Pentakill')), 5);
-  assert.deepEqual(comp.steps, [{ traitId: traitId('Pentakill'), from: 3, to: 5 }]);
-  assert.equal(comp.explain, 'Giữ khung Kayle, thêm Karthus cho đủ Pentakill.', 'the sentence with a number is gone');
-  assert.ok(comp.baseCompId);
-  assert.ok(comp.units.find((u) => u.champId === idOf('Kayle'))!.items.length >= 2, 'a carry gets real items');
+test('a board kept as listed: the builder\'s holders and items, the model\'s words without numbers', () => {
+  const carry = nameOf(offered.options[1].carries[0]);
+  const [comp] = read([{ board: 'B', units: labels(1), why: `${carry} gánh sát thương chính. Top 4 tới 99% luôn!` }]);
+  assert.equal(comp.baseCompId, offered.options[1].seed.id);
+  assert.deepEqual(comp.units.map((unit) => unit.champId), offered.options[1].board.map((unit) => unit.champId));
+  assert.deepEqual(comp.emblems.map((e) => e.holderId), offered.options[1].copies.map((copy) => copy.holderId));
+  for (const e of comp.emblems) assert.ok(comp.units.find((u) => u.champId === e.holderId)!.items.includes(e.emblemId), 'the holder wears it');
+  assert.equal(comp.explain, `${carry} gánh sát thương chính.`);
 });
 
-test('unknown, repeated and level-9 units are dropped, the lineup filled back to 8', () => {
-  const text = answer([{
-    units: ['Kayle', 'kayle', 'Yorick', 'Olaf', 'Teemo Supreme', 'Smeech', 'Mel', 'Locke', 'Karthus'],
-    emblems: [{ emblem: 'Ấn Pentakill', holder: 'Mel' }],
-    carries: ['Kayle'],
-  }]);
-  const [comp] = repairAiAnswer(rules, pool, [PENTAKILL], text);
-  assert.ok(comp);
-  assert.equal(comp.units.length, 8);
-  const ids = comp.units.map((u) => u.champId);
-  assert.equal(new Set(ids).size, 8);
-  assert.ok(!ids.includes(idOf('Smeech')));
-  for (const repair of ['unit-unknown', 'unit-duplicate', 'unit-late', 'unit-filled'] as const) assert.ok(comp.repairs.includes(repair), repair);
+test('an edit that makes the board worse is refused: the listed board, without the words about the other one', () => {
+  const items = new Set(offered.options[0].board.filter((unit) => unit.items.length).map((unit) => unit.champId));
+  const broken = offered.options[0].board.map((unit) => unit.champId).filter((id) => !items.has(id));
+  const units = [...labels(0).filter((name) => name !== nameOf(broken[0])), 'Kobuko'];
+  const [comp] = read([{ board: 'A', units, why: 'Kobuko đỡ đòn tốt.' }]);
+  assert.deepEqual(comp.units.map((unit) => unit.champId), offered.options[0].board.map((unit) => unit.champId));
+  assert.equal(comp.explain, undefined);
+  // Unknown, repeated or level-9 units, a missing carry: the same
+  for (const bad of [['Teemo Supreme', ...labels(0).slice(1)], [labels(0)[1], ...labels(0).slice(1)], ['Smeech', ...labels(0).slice(1)], ['Kayle']]) {
+    assert.equal(read([{ board: 'A', units: bad }])[0].baseCompId, offered.options[0].seed.id);
+  }
 });
 
-test('an illegal holder is moved to a legal one; a holder already in the trait never keeps it', () => {
-  const text = answer([{
-    units: ['Kayle', 'Yorick', 'Olaf', 'Mel', 'Locke', 'Swain', 'Galio', 'Karthus'],
-    emblems: [{ emblem: 'Pentakill', holder: 'Yorick' }],
-    carries: ['Kayle'],
-  }]);
-  const [comp] = repairAiAnswer(rules, pool, [PENTAKILL], text);
-  assert.ok(comp);
-  assert.notEqual(comp.emblems[0].holderId, idOf('Yorick'));
-  assert.ok(comp.repairs.includes('holder-moved'));
-  const holder = data.champions.find((c) => c.apiName === comp.emblems[0].holderId)!;
-  assert.ok(!holder.traitsEn?.includes('Pentakill'));
+test('a sentence about a unit that is not on the board goes', () => {
+  const [comp] = read([{ board: 'A', units: labels(0), why: 'Kobuko đỡ đòn cho cả đội. Đội này dễ chơi.' }]);
+  assert.equal(comp.explain, 'Đội này dễ chơi.');
 });
 
-test('a copy that does nothing gets one swap toward its trait, or the comp is refused', () => {
-  // Rock 0 here: one Rock unit plus the emblem is still under Rock's first tier (3), so a Rock unit comes in
-  const text = answer([{
-    units: ['Jinx', 'Lucian', 'Galio', 'Shyvana', 'Yuumi', 'Annie', 'Braum', 'Olaf'],
-    emblems: [{ emblem: 'Rock', holder: 'Annie' }],
-    carries: ['Jinx'],
-    why: 'Annie cầm ấn Rock cho đủ tộc.',
-  }]);
-  const [comp] = repairAiAnswer(rules, pool, [ROCK], text);
-  assert.ok(comp, 'repaired by one swap');
-  assert.ok(comp.repairs.includes('unit-swapped'));
-  assert.equal(comp.explain, undefined, 'the model\'s words no longer describe a comp the server changed');
-  assert.ok((recount(comp.units, comp.emblems).get(traitId('Rock')) ?? 0) >= 3);
-  // Four units named right: no comp is rebuilt from that
-  assert.deepEqual(repairAiAnswer(rules, pool, [ROCK], answer([{ units: ['Jinx', 'Lucian', 'Foo', 'Bar', 'Baz', 'Galio'] }])), []);
+test('a sentence saying what an emblem or a trait does goes: the models make it up', () => {
+  const why = (text: string) => read([{ board: 'A', units: labels(0), why: text }])[0].explain;
+  assert.equal(why('Hitmaker giúp bắn nhanh hơn. Đội này dễ chơi.'), 'Đội này dễ chơi.');
+  assert.equal(why('Huy hiệu này tăng độ sống. Ấn giúp hồi máu. Ngoại Đạo hút máu.'), undefined);
+});
+
+test('no board of the list named, or the same one twice: dropped', () => {
+  assert.deepEqual(read([{ board: 'Z', units: labels(0) }, { units: labels(0) }]), []);
+  assert.equal(read([{ board: 'A', units: labels(0) }, { board: 'Board A', units: labels(0) }]).length, 1);
+  assert.equal(read([{ board: 'A', units: labels(0) }, { board: 'C' }]).length, 2);
 });
 
 test('the explanation keeps plain sentences without numbers, links or em dashes', () => {
@@ -138,13 +110,7 @@ test('the explanation keeps plain sentences without numbers, links or em dashes'
 });
 
 // ---- the handler, with a stand-in model ----
-const good = answer([{
-  base: 'Pentakill Kayle',
-  units: ['Kayle', 'Yorick', 'Olaf', 'Mel', 'Locke', 'Swain', 'Galio', 'Karthus'],
-  emblems: [{ emblem: 'Pentakill', holder: 'Galio' }],
-  carries: ['Kayle'],
-  why: 'Giữ khung Kayle.',
-}]);
+const good = answer([{ board: 'A', why: 'Đội này dễ lên.' }]);
 function env(complete: AiBuildEnv['complete'], extra: Partial<AiBuildEnv> = {}): AiBuildEnv & { calls: () => number } {
   let calls = 0;
   return {

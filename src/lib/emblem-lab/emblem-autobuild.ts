@@ -21,7 +21,6 @@
  * Pure: the page runs it in the browser (lazy chunk); the AI endpoint's repair reuses its placement and checks.
  */
 import { compItemUsage, ITEM_HIT_SHARE, namedHolders } from '../../components/comps/comp-item-signals';
-import { champById } from '../../data/gameData';
 import { rankCarries } from '../clustering/comp-real-carry';
 import { isHeroCompId } from '../hero-comp-id';
 import type { BoardUnit, MetaComp } from '../../types/tft';
@@ -35,8 +34,8 @@ import {
   traitCounts,
   type EmblemRules,
   type PlacedUnit,
-  suitsEmblemDamage,
 } from './emblem-rules';
+import { HOLDER_FIT, holderFitOf, isDamageEmblem, roleRankOf, type HolderFit } from './emblem-holder-fit';
 import type { EmblemBoardUnit, EmblemTraitStep } from './types';
 
 export const AUTOBUILD = {
@@ -72,6 +71,10 @@ export const AUTOBUILD_WEIGHTS = {
   /** A copy whose own bonus sits on a unit built for it, lifting nothing: it counts as doing something, but a stat
    *  stick ("Ấn Pháp Sư on Jinx") is the answer a player takes only when no comp lifts a tier with it */
   ownBonus: -0.3,
+  /** A copy on a unit the emblem does not suit, times 1 − its fit (emblem-holder-fit.ts) */
+  misfit: 0.35,
+  /** ...and flat when it is the wrong holder: the board is refused, the beam may still walk through it */
+  wrongHolder: 0.4,
   /** Players already wear the emblem on this comp (tab 1 data) */
   usedBonus: 0.45,
   /** A copy lifting one of the seed's own traits (going deeper into the comp's vertical) */
@@ -361,14 +364,6 @@ function clampStars(stars: number): 1 | 2 | 3 {
   return stars >= 3 ? 3 : stars <= 1 ? 1 : 2;
 }
 
-/** 0 = tank, 1 = fighter, 2 = carry/caster (the set's champion roles) */
-export function roleRankOf(champId: string): number {
-  const role = champById.get(champId)?.role;
-  if (role === 'ADCarry' || role === 'APCaster') return 2;
-  if (role === 'ADFighter' || role === 'APFighter') return 1;
-  return 0;
-}
-
 /** A free hex for a unit with no seed position: tanks front row, fighters second, carries back */
 export function freeHex(champId: string, taken: ReadonlySet<string>): { row: number; col: number } {
   const rows = [[0, 1, 2, 3], [1, 0, 2, 3], [3, 2, 1, 0]][roleRankOf(champId)];
@@ -378,27 +373,10 @@ export function freeHex(champId: string, taken: ReadonlySet<string>): { row: num
 
 // ---- emblem placement ----
 
-const roleCache = new WeakMap<EmblemRules, Map<string, 'carry' | 'tank'>>();
-
-/** 'carry': the emblem's own bonus is a damage dealer's (its trait's units are mostly carries); 'tank': a frontliner's */
-export function emblemRole(rules: EmblemRules, emblemId: string): 'carry' | 'tank' {
-  let byEmblem = roleCache.get(rules);
-  if (!byEmblem) roleCache.set(rules, (byEmblem = new Map()));
-  const hit = byEmblem.get(emblemId);
-  if (hit) return hit;
-  const traitId = rules.emblemById.get(emblemId)?.traitId;
-  const natives = [...rules.units.values()].filter((unit) => traitId && unit.traitIds.includes(traitId));
-  const mean = natives.reduce((sum, unit) => sum + roleRankOf(unit.id), 0) / Math.max(1, natives.length);
-  const role = mean < 0.75 ? 'tank' : 'carry';
-  byEmblem.set(emblemId, role);
-  return role;
-}
-
-/** Whether `slot` is built for the emblem's own bonus: an item holder of the bonus' role */
-export function suitsOwnBonus(rules: EmblemRules, slot: Pick<Slot, 'champId' | 'items'>, emblemId: string): boolean {
+/** Whether `slot` makes use of the emblem's own bonus: an item holder of the kind that wears it (HOLDER_FIT.good) */
+export function suitsOwnBonus(rules: EmblemRules, slot: Pick<Slot, 'champId' | 'items'>, emblemId: string, fit: HolderFit = holderFitOf(rules)): boolean {
   if (!rules.emblemById.get(emblemId)?.ownEffect || slot.items.filter((id) => !isEmblemItem(rules, id)).length < 2) return false;
-  const role = roleRankOf(slot.champId);
-  return emblemRole(rules, emblemId) === 'tank' ? role === 0 : role >= 1 && suitsEmblemDamage(rules, slot.champId, emblemId);
+  return fit(emblemId, slot.champId) >= HOLDER_FIT.good;
 }
 
 export interface PlacedCopies {
@@ -410,9 +388,10 @@ export interface PlacedCopies {
 /**
  * Puts each copy on a legal holder of `slots` (not in the trait, never two of one trait, ≤ 3 emblems, no Thief's
  * Gloves wearer): copies players give to a unit of this lineup first (`preferred`, also the AI's pick), then
- * own-bonus emblems on an item holder of their role (carry order, one bonus per unit first), then a unit with a free
- * slot that is no item holder, cheapest first (no item given up). Trait counts do not depend on which legal unit
- * holds a trait-only copy (K/DA aside: a higher star level counts more). Then says what each copy does.
+ * own-bonus emblems on an item holder that uses them (carry order, one bonus per unit first), then the unit the emblem
+ * fits best (emblem-holder-fit.ts), one with a free slot before one that gives an item up, the stronger one on a tie.
+ * Trait counts do not depend on which legal unit holds a trait-only copy (K/DA aside: a higher star level counts
+ * more). Then says what each copy does.
  */
 export function placeCopies(
   rules: EmblemRules,
@@ -420,9 +399,10 @@ export function placeCopies(
   picked: readonly string[],
   carries: readonly string[] = [],
   preferred: ReadonlyMap<string, readonly string[]> = new Map(),
+  fit: HolderFit = holderFitOf(rules),
 ): PlacedCopies {
   const fast = fastRules(rules);
-  const holders = placeFast(rules, fast, slots, picked, carries, preferred);
+  const holders = placeFast(rules, fast, slots, picked, carries, preferred, fit);
   const counts = baseCounts(fast, slots);
   addCopies(fast, slots, picked, holders, counts);
   const held = new Map<string, string[]>();
@@ -430,7 +410,7 @@ export function placeCopies(
     const at = holders[i];
     if (at < 0) return { emblemId, effect: 'none' };
     held.set(slots[at].champId, [...(held.get(slots[at].champId) ?? []), emblemId]);
-    return { emblemId, holderId: slots[at].champId, effect: copyEffect(rules, fast, slots, picked, holders, counts, i) };
+    return { emblemId, holderId: slots[at].champId, effect: copyEffect(rules, fast, slots, picked, holders, counts, i, fit) };
   });
   return { copies, held };
 }
@@ -454,6 +434,7 @@ function placeFast(
   picked: readonly string[],
   carries: readonly string[],
   preferred: ReadonlyMap<string, readonly string[]>,
+  fit: HolderFit,
 ): number[] {
   const holders = picked.map(() => -1);
   const heldTraits = slots.map(() => [] as number[]);
@@ -475,19 +456,23 @@ function placeFast(
       const slot = slots[s];
       if ((fast.unitTraits.get(slot.champId) ?? []).includes(t) || heldTraits[s].includes(t) || heldTraits[s].length >= ITEM_SLOTS) continue;
       if (wearsAllSlots(rules, slot.items)) continue;
-      // Lower key = better: players' holder, own bonus on a unit built for it, then a free slot on a cheap non-holder
+      // Lower key = better: players' holder, own bonus on a unit built for it, then the unit it fits
       const wanted = wants.indexOf(slot.champId);
       const alreadyThisEmblem = holders.some((h, j) => h === s && picked[j] === emblemId);
       let key: number;
-      if (wanted >= 0 && !alreadyThisEmblem) key = wanted;
-      else if (own && suitsOwnBonus(rules, slot, emblemId)) {
+      // Players' tank for a damage emblem waits: a damage dealer on this board comes first (Senna before Ekko, Ngoại Đạo)
+      const lastResort = roleRankOf(slot.champId) === 0 && isDamageEmblem(rules, emblemId);
+      if (wanted >= 0 && !alreadyThisEmblem && !lastResort) key = wanted;
+      else if (own && suitsOwnBonus(rules, slot, emblemId, fit)) {
         const carry = carries.indexOf(slot.champId);
-        key = 100 + heldTraits[s].length * 20 + (carry < 0 ? 10 : carry);
+        // Ấn Vệ Sĩ to the tank before the fighter who carries: the fit first, the carry order on a near tie
+        key = 100 + heldTraits[s].length * 20 + (1 - fit(emblemId, slot.champId)) * 60 + (carry < 0 ? 10 : carry);
       } else {
         const full = Number(slot.items.length + heldTraits[s].length >= ITEM_SLOTS);
         const holder = Number(slot.items.length >= 2);
-        const cost = rules.units.get(slot.champId)?.cost ?? 0;
-        key = 1000 + (fast.starCounted[t] ? (3 - slot.stars) * 100 : 0) + full * 40 + holder * 20 + cost;
+        const suits = fit(emblemId, slot.champId);
+        key = 1000 + (suits < HOLDER_FIT.wrong ? 5000 : 0) + (1 - suits) * 150 + (fast.starCounted[t] ? (3 - slot.stars) * 100 : 0)
+          + full * 40 + holder * 20 - 8 * Math.log(unitPower(rules, slot.champId, slot.stars));
       }
       if (key < bestKey) {
         bestKey = key;
@@ -524,13 +509,16 @@ function copyEffect(
   holders: readonly number[],
   counts: Int16Array,
   i: number,
+  fit: HolderFit,
 ): AutoCopyEffect {
   if (holders[i] < 0) return 'none';
   const t = fast.emblemTrait.get(picked[i])!;
   const slot = slots[holders[i]];
   const contribution = fast.starCounted[t] ? slot.stars : 1;
   if (tierOf(fast, t, counts[t]) > tierOf(fast, t, counts[t] - contribution)) return 'breakpoint';
-  return suitsOwnBonus(rules, slot, picked[i]) ? 'own' : 'none';
+  // Hitmaker's Big Shot, Quản Lý's Spotlight: a bonus made of the trait does nothing while the trait is off
+  if (rules.emblemById.get(picked[i])?.ownNeedsTrait && tierOf(fast, t, counts[t]) === 0) return 'none';
+  return suitsOwnBonus(rules, slot, picked[i], fit) ? 'own' : 'none';
 }
 
 /** Units still missing for trait t to reach its next tier at `count` */
@@ -553,6 +541,7 @@ interface SeedContext {
   rules: EmblemRules;
   fast: FastRules;
   evidence: AutoBuildEvidence;
+  fit: HolderFit;
   comp: MetaComp;
   picked: string[];
   base: number;
@@ -572,7 +561,7 @@ interface SeedContext {
 
 function evaluate(ctx: SeedContext, slots: Slot[], swaps: AutoSwap[]): Candidate {
   const { rules, fast, evidence, picked } = ctx;
-  const holders = placeFast(rules, fast, slots, picked, ctx.carries, ctx.preferred);
+  const holders = placeFast(rules, fast, slots, picked, ctx.carries, ctx.preferred, ctx.fit);
   const counts = baseCounts(fast, slots);
   addCopies(fast, slots, picked, holders, counts);
   // The emblems' traits count in full. Another trait counts what the swaps lose, and what they open when a unit that
@@ -592,12 +581,16 @@ function evaluate(ctx: SeedContext, slots: Slot[], swaps: AutoSwap[]): Candidate
   const credited = new Set<string>();
   picked.forEach((emblemId, i) => {
     const t = fast.emblemTrait.get(emblemId)!;
-    const effect = copyEffect(rules, fast, slots, picked, holders, counts, i);
+    const effect = copyEffect(rules, fast, slots, picked, holders, counts, i, ctx.fit);
     if (effect === 'none') {
       valid = false;
       score -= W.deadFlat + W.deadPerMissing * (holders[i] >= 0 ? missingForNextTier(rules, fast, t, counts[t]) : 3);
       return;
     }
+    // A damage emblem on a tank opens the tier and wastes the rest: never an answer (owner: "tank mà đeo ấn dame")
+    const suits = ctx.fit(emblemId, slots[holders[i]].champId);
+    if (suits < HOLDER_FIT.wrong) valid = false;
+    score -= W.misfit * (1 - suits) + (suits < HOLDER_FIT.wrong ? W.wrongHolder : 0);
     // A tier the holder carries alone (Heartsteel 1 from the emblem on Jinx) is a stat stick too
     const alone = effect === 'breakpoint' && counts[t] === (fast.starCounted[t] ? slots[holders[i]].stars : 1);
     score += effect === 'breakpoint' && !alone ? W.liftBonus : W.ownBonus;
@@ -626,7 +619,7 @@ function evaluate(ctx: SeedContext, slots: Slot[], swaps: AutoSwap[]): Candidate
   return { slots, swaps, score, holders, valid };
 }
 
-function seedContext(rules: EmblemRules, evidence: AutoBuildEvidence, comp: MetaComp, picked: string[], slots: Slot[]): SeedContext {
+function seedContext(rules: EmblemRules, evidence: AutoBuildEvidence, fit: HolderFit, comp: MetaComp, picked: string[], slots: Slot[]): SeedContext {
   const fast = fastRules(rules);
   const usage = compItemUsage(comp);
   const usedShare = new Map<string, number>();
@@ -642,6 +635,7 @@ function seedContext(rules: EmblemRules, evidence: AutoBuildEvidence, comp: Meta
     rules,
     fast,
     evidence,
+    fit,
     comp,
     picked,
     base: 4.5 - shrunkAvgPlace(comp),
@@ -741,21 +735,22 @@ function searchSeed(ctx: SeedContext, seed: Slot[]): Candidate | undefined {
 
 /**
  * Comps for the picked emblems (≤ 3 ids, a repeat = a second copy; aliases resolved, unknown ids dropped), best
- * first, at most AUTOBUILD.maxComps, each from a different real comp and with a different lineup. Every copy of
+ * first, at most `maxComps`, each from a different real comp and with a different lineup. Every copy of
  * every comp does something (copy.effect ≠ 'none'); no such board at all = status 'none'.
  */
-export function autoBuildComps(pool: readonly MetaComp[], rules: EmblemRules, selection: readonly string[]): AutoBuildResult {
+export function autoBuildComps(pool: readonly MetaComp[], rules: EmblemRules, selection: readonly string[], maxComps: number = AUTOBUILD.maxComps): AutoBuildResult {
   const picked = selection.flatMap((id) => canonicalEmblemId(rules, id) ?? []).slice(0, 3);
   const seeds = autoBuildSeeds(pool);
   if (!seeds.length) return { comps: [], status: 'no-data' };
   if (!picked.length) return { comps: [], status: 'ok' };
   const evidence = buildEvidence(pool, rules);
+  const fit = holderFitOf(rules, pool);
 
   const found: Array<{ cand: Candidate; ctx: SeedContext }> = [];
   for (const comp of seeds) {
     const seed = seedLineup(rules, comp);
     if (seed.length < 5) continue;
-    const ctx = seedContext(rules, evidence, comp, picked, seed);
+    const ctx = seedContext(rules, evidence, fit, comp, picked, seed);
     const top = searchSeed(ctx, seed);
     if (top) found.push({ cand: top, ctx });
   }
@@ -763,7 +758,7 @@ export function autoBuildComps(pool: readonly MetaComp[], rules: EmblemRules, se
 
   const chosen: typeof found = [];
   for (const entry of found) {
-    if (chosen.length >= AUTOBUILD.maxComps) break;
+    if (chosen.length >= maxComps) break;
     const ids = new Set(entry.cand.slots.map((slot) => slot.champId));
     // Two frames ending on (almost) the same lineup are one answer
     if (chosen.some((other) => other.cand.slots.filter((slot) => ids.has(slot.champId)).length >= AUTOBUILD.level - 1)) continue;
@@ -771,6 +766,35 @@ export function autoBuildComps(pool: readonly MetaComp[], rules: EmblemRules, se
   }
   const comps = chosen.map(({ cand, ctx }) => toComp(ctx, cand));
   return { comps, status: comps.length ? 'ok' : 'none' };
+}
+
+/**
+ * A lineup someone else proposes (the AI) on the frame of `seed`, scored by the rules above: undefined when it is no
+ * answer (wrong size, a unit unknown, twice or level 9+, an item holder of the frame gone, a copy that does nothing or
+ * sits on the wrong holder).
+ */
+export function buildLineup(pool: readonly MetaComp[], rules: EmblemRules, picked: readonly string[], seed: MetaComp, unitIds: readonly string[]): AutoBuildComp | undefined {
+  const units = unitIds.map((id) => rules.units.get(id));
+  if (units.length !== AUTOBUILD.level || units.some((unit) => !unit || unit.lateGame)) return undefined;
+  if (new Set(units.map((unit) => unit!.rosterKey)).size !== units.length) return undefined;
+  const frame = seedLineup(rules, seed);
+  const ctx = seedContext(rules, buildEvidence(pool, rules), holderFitOf(rules, pool), seed, [...picked], frame);
+  if ([...ctx.locked].some((id) => !unitIds.includes(id))) return undefined;
+  const outs = frame.filter((slot) => !unitIds.includes(slot.champId)).map((slot) => slot.champId);
+  const ins = unitIds.filter((id) => !frame.some((slot) => slot.champId === id));
+  let slots = frame;
+  const swaps = ins.map((inId, i): AutoSwap => {
+    slots = swapIn(slots, outs[i], inId, rules);
+    return outs[i] ? { outId: outs[i], inId } : { inId };
+  });
+  const cand = evaluate(ctx, slots, swaps);
+  return cand.valid && cand.slots.length === AUTOBUILD.level ? toComp(ctx, cand) : undefined;
+}
+
+/** Units two boards share */
+export function sharedUnits(a: readonly { champId: string }[], b: readonly { champId: string }[]): number {
+  const ids = new Set(a.map((unit) => unit.champId));
+  return b.filter((unit) => ids.has(unit.champId)).length;
 }
 
 // ---- output ----
@@ -817,7 +841,7 @@ function toComp(ctx: SeedContext, cand: Candidate): AutoBuildComp {
     held.set(holderId, [...(held.get(holderId) ?? []), emblemId]);
     const counts = baseCounts(ctx.fast, cand.slots);
     addCopies(ctx.fast, cand.slots, picked, cand.holders, counts);
-    return { emblemId, holderId, effect: copyEffect(rules, ctx.fast, cand.slots, picked, cand.holders, counts, i) };
+    return { emblemId, holderId, effect: copyEffect(rules, ctx.fast, cand.slots, picked, cand.holders, counts, i, ctx.fit) };
   });
   const carries = [
     ...ctx.carries.filter((id) => cand.slots.some((slot) => slot.champId === id && slot.items.length >= 2)),

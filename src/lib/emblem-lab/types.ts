@@ -18,6 +18,8 @@ export interface EmblemDefinition {
   descriptionEn?: string;
   /** The holder gets a bonus of its own beyond the trait (Ấn Đồ Tể's damage, Ấn Heartsteel's Bias…) */
   ownEffect: boolean;
+  /** That bonus does nothing until the trait is active (Hitmaker's Big Shot, Quản Lý's Spotlight Hex) */
+  ownNeedsTrait?: true;
   /**
    * Damage the trait's bonus scales: 'ap' when its text names Ability Power only (Pháp Sư), 'ad' when Attack Damage
    * only (Hitmaker); undefined for anything else. A carry of the other damage type gains nothing from it (owner

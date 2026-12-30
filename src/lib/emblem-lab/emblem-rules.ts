@@ -199,6 +199,7 @@ function buildRules(setNumber: number, indexes: SetIndexes): EmblemRules | null 
       description: effectText(item.desc),
       descriptionEn: item.descEn ? effectText(item.descEn) : undefined,
       ownEffect: hasOwnEffect(item),
+      ...(hasOwnEffect(item) && ownEffectNeedsTrait(item, trait) ? { ownNeedsTrait: true as const } : {}),
       ...(traitDamage(trait) ? { damage: traitDamage(trait) } : {}),
     });
   }
@@ -299,10 +300,34 @@ export function suitsEmblemDamage(rules: EmblemRules, champId: string, emblemId:
   return !damage || unitDamage(champId) === damage;
 }
 
-function hasOwnEffect(item: TftItem): boolean {
-  const text = item.descEn || item.desc;
-  return plainText(text)
+/** The sentences of the emblem's text that are a bonus of its own */
+function ownSentences(item: TftItem): string[] {
+  return plainText(item.descEn || item.desc)
     .split(/\n+|(?<=\.)\s+(?=\p{Lu})/u)
     .map((sentence) => sentence.trim())
-    .some((sentence) => sentence && !TRAIT_GRANT.test(sentence) && !ELUSIVE.test(sentence));
+    .filter((sentence) => sentence && !TRAIT_GRANT.test(sentence) && !ELUSIVE.test(sentence));
+}
+
+function hasOwnEffect(item: TftItem): boolean {
+  return ownSentences(item).length > 0;
+}
+
+/** Stats and plain game words a bonus and a trait may both name without one needing the other */
+const STAT_WORDS = /^(Attack|Damage|Ability|Power|Armor|Magic|Resist|Health|Mana|Regen|Critical|Strikes?|Chance|Speed|Amp|Durability|Stage|Combat|Abilit(?:y|ies)|Shield)$/;
+
+/**
+ * The bonus only works through the trait: it speaks of the trait itself ("every Heartsteel bonus") or of something the
+ * trait makes ("Become an additional Big Shot", "the Spotlight Hex"). Below the trait's first tier it does nothing, so
+ * Ấn Hitmaker alone on Qiyana is a wasted item (owner 31/12/2026).
+ */
+function ownEffectNeedsTrait(item: TftItem, trait: Trait): boolean {
+  const traitText = plainText(trait.descEn ?? '').toLowerCase();
+  const traitName = (trait.nameEn ?? '').toLowerCase();
+  return ownSentences(item).some((sentence) => {
+    if (/^the holder gains the /i.test(sentence)) return false;
+    if (traitName && sentence.toLowerCase().includes(traitName)) return true;
+    // Capitalised terms past the sentence's first word
+    const terms = sentence.split(/\s+/).slice(1).map((word) => word.replace(/[^\p{L}]/gu, '')).filter((word) => /^\p{Lu}\p{Ll}{2,}/u.test(word) && !STAT_WORDS.test(word));
+    return terms.some((term) => traitText.includes(term.toLowerCase()));
+  });
 }

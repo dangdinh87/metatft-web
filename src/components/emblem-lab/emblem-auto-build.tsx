@@ -10,7 +10,7 @@
  * built from (owner: a "Gợi ý" label says its source).
  */
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { champById, itemById, traitById } from '../../data/gameData';
+import { champById, itemById, traitById, traitByName } from '../../data/gameData';
 import type { AiBuildResponse, AiBuiltComp } from '../../lib/emblem-lab/ai-build';
 import { autoBuildComps, type AutoBuildComp, type AutoCopyEffect, type AutoSwap } from '../../lib/emblem-lab/emblem-autobuild';
 import type { EmblemRules } from '../../lib/emblem-lab/emblem-rules';
@@ -42,13 +42,17 @@ interface GeneratedRow {
 /** The client gives the AI this long, a little over the server's own deadline */
 const AI_TIMEOUT_MS = 32_000;
 
+/** Units of a tier from which a lifted trait names the comp */
+const NAMING_TIER = 4;
+
 /**
- * The row's comp: a MetaComp the tier list row can draw, named after the trait the emblems lift (else the frame's first
- * trait) and the first carry, so it never reads as the real comp it came from. No numbers: it has no games.
+ * The row's comp: a MetaComp the tier list row can draw, named after the biggest trait the emblems lift when it
+ * is a main one (Ngoại Đạo 5; NAMING_TIER), else the frame's first trait (Cổ Điển Jhin with a Hitmaker 2 on the side) and the first carry, so it never reads as the real comp it came from. No numbers: it has no games.
  */
 function generatedComp(id: string, board: readonly EmblemBoardUnit[], steps: readonly EmblemTraitStep[], carries: readonly string[], seed?: MetaComp): MetaComp {
-  const traitId = steps[0]?.traitId;
-  const trait = traitId ? traitById.get(traitId) : undefined;
+  const lifted = [...steps].sort((a, b) => b.to - a.to)[0];
+  const main = seed?.tags[0] ? traitByName.get(seed.tags[0]) : undefined;
+  const trait = lifted && (lifted.to >= NAMING_TIER || !main) ? traitById.get(lifted.traitId) : main;
   const carryId = carries.find((c) => board.some((u) => u.champId === c))
     ?? [...board].sort((a, b) => (champById.get(b.champId)?.cost ?? 0) - (champById.get(a.champId)?.cost ?? 0))[0]?.champId;
   const carry = carryId ? champById.get(carryId) : undefined;
@@ -83,7 +87,7 @@ function generatedComp(id: string, board: readonly EmblemBoardUnit[], steps: rea
  * The full board a suggestion ends on: the level-8 plan plus the unit it adds at 9, on the first free hex (owner
  * 22/12/2026: "ở gợi ý nên cần show đội hình khi full form chứ nhỉ"). The emblems stay where the plan put them.
  */
-function fullBoard(comp: AutoBuildComp): EmblemBoardUnit[] {
+function fullBoard(comp: Pick<AutoBuildComp, 'board' | 'addAt9'>): EmblemBoardUnit[] {
   if (!comp.addAt9 || comp.board.some((unit) => unit.champId === comp.addAt9!.champId)) return comp.board;
   const taken = new Set(comp.board.map((unit) => `${unit.row}:${unit.col}`));
   const cells = [2, 1, 3, 0].flatMap((row) => Array.from({ length: 7 }, (_, col) => ({ row, col })));
@@ -105,23 +109,23 @@ function machineRow(comp: AutoBuildComp): GeneratedRow {
   };
 }
 
-function aiRow(comp: AiBuiltComp, i: number, pool: readonly MetaComp[], rules: EmblemRules): GeneratedRow {
+function aiRow(comp: AiBuiltComp, i: number, pool: readonly MetaComp[]): GeneratedRow {
   const held = new Map<string, string[]>();
   for (const { emblemId, holderId } of comp.emblems) held.set(holderId, [...(held.get(holderId) ?? []), emblemId]);
-  const board: EmblemBoardUnit[] = comp.units.map((unit) => ({ ...unit, emblemIds: held.get(unit.champId) ?? [] }));
-  const lifted = new Set(comp.steps.map((step) => step.traitId));
-  const seed = comp.baseCompId ? pool.find((c) => c.id === comp.baseCompId) : undefined;
+  const board = fullBoard({
+    board: comp.units.map((unit) => ({ ...unit, emblemIds: held.get(unit.champId) ?? [] })),
+    addAt9: comp.addAt9,
+  });
+  const seed = pool.find((c) => c.id === comp.baseCompId);
   return {
     by: 'ai',
     comp: generatedComp(`ai-${i}-${comp.units.map((u) => u.champId).join('-')}`, board, comp.steps, comp.carries, seed),
     board,
-    copies: comp.emblems.map(({ emblemId, holderId }) => ({
-      emblemId,
-      holderId,
-      effect: lifted.has(rules.emblemById.get(emblemId)?.traitId ?? '') ? 'breakpoint' : 'own',
-    })),
+    copies: comp.emblems,
     steps: comp.steps,
     seedName: seed?.name,
+    swaps: comp.swaps,
+    addAt9: comp.addAt9,
     explain: comp.explain,
   };
 }
@@ -182,7 +186,8 @@ const AutoRowNote: React.FC<{ row: GeneratedRow; rules: EmblemRules; onOpenInBui
             );
           })}
         </ul>
-        {row.by === 'machine' && (
+        {row.explain && <p className="text-[13px] leading-snug text-[#E5E7EB]">{row.explain}</p>}
+        {(swaps.length > 0 || row.by === 'machine') && (
           <p className="text-[12.5px] leading-snug text-[#C3C8D0]">
             {swaps.length
               ? swaps.map((swap) =>
@@ -200,7 +205,6 @@ const AutoRowNote: React.FC<{ row: GeneratedRow; rules: EmblemRules; onOpenInBui
             )}
           </p>
         )}
-        {row.explain && <p className="text-[12.5px] leading-snug text-[#C3C8D0]">{row.explain}</p>}
       </div>
       <button
         type="button"
@@ -288,7 +292,7 @@ function aiErrorText(error: string, retryAfter?: number): string {
     case 'timeout':
       return tx('The AI took too long. Try again.', 'AI trả lời lâu quá, thử lại nha.');
     case 'invalid':
-      return tx("The AI's comp broke the game rules. Try again, or use Auto build above.", 'AI xếp sai luật game, thử lại hoặc xem đội gợi ý ở trên.');
+      return tx('The AI found nothing better than the comps above. Try again, or play one of those.', 'AI chưa tìm được đội nào hơn gợi ý ở trên. Thử lại hoặc chơi đội ở trên nhé.');
     default:
       return tx('Could not reach the AI. Try again later.', 'Chưa gọi được AI, thử lại sau.');
   }
@@ -331,7 +335,7 @@ const AiBlock: React.FC<{
       const body = (await res.json().catch(() => null)) as AiBuildResponse | null;
       // A newer question owns the state
       if (abort.current !== controller) return;
-      if (body?.ok) setState({ status: 'done', rows: body.comps.map((comp, i) => aiRow(comp, i, pool, rules)) });
+      if (body?.ok) setState({ status: 'done', rows: body.comps.map((comp, i) => aiRow(comp, i, pool)) });
       else setState({ status: 'error', message: aiErrorText(body?.ok === false ? body.error : 'unavailable', body?.ok === false ? body.retryAfter : undefined) });
     } catch {
       // Left the page / picked again: the new block owns the state
@@ -346,7 +350,7 @@ const AiBlock: React.FC<{
   return (
     <section className="space-y-2" aria-busy={loading}>
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <SectionHead title={tx('AI suggestion', 'AI gợi ý')} hint={tx('The AI picks the units, the site checks the rules and counts the traits.', 'AI chọn tướng, web kiểm luật và tự đếm tộc hệ.')} />
+        <SectionHead title={tx('AI suggestion', 'AI gợi ý')} hint={tx('More comps, different from the ones above: the AI picks, the site checks every emblem.', 'Thêm đội khác với gợi ý ở trên: AI chọn, web kiểm lại từng ấn.')} />
         <button
           type="button"
           onClick={() => void ask()}

@@ -42,8 +42,8 @@ import {
   ITEM_SLOTS,
   traitCounts,
   type EmblemRules,
-  suitsEmblemDamage,
 } from './emblem-rules';
+import { HOLDER_FIT, holderFitOf, type HolderFit } from './emblem-holder-fit';
 import type {
   EmblemBoardUnit,
   EmblemCompRow,
@@ -86,12 +86,13 @@ export function findEmblemComps(comps: readonly MetaComp[], rules: EmblemRules, 
   }
 
   const usageById = new Map(listed.map((comp) => [comp.id, compItemUsage(comp)]));
-  const { rows, fits } = dataRows(rules, listed, usageById, picked);
+  const holderFit = holderFitOf(rules, comps);
+  const { rows, fits } = dataRows(rules, holderFit, listed, usageById, picked);
   // A comp using a pick without a tier-list level is no answer (the tier list hides it too), never a "Gợi ý"; nor is
   // a comp few players play (a hero comp on 0.1% of boards at 5.27 is no advice, even listed)
   const suggestions = listed
     .filter((comp) => !fits.has(comp.id) && !picked.some((emblemId) => usedBy(usageById.get(comp.id)!, emblemId)) && !rarelyPlayed(comp))
-    .map((comp) => planRow(rules, comp, picked, usageById.get(comp.id)!))
+    .map((comp) => planRow(rules, holderFit, comp, picked, usageById.get(comp.id)!))
     .filter((row) => row.fits.some((fit) => fit.source === 'rule'))
     // `usable` puts the suggestions that reach a new breakpoint before those kept only for the emblem's own bonus
     .sort((a, b) => b.usable - a.usable || a.comp.avgPlace - b.comp.avgPlace || b.comp.pickRate - a.comp.pickRate || a.comp.id.localeCompare(b.comp.id))
@@ -177,7 +178,7 @@ function soloEmblemFits(pool: readonly MetaComp[], rules: EmblemRules, emblemId:
   }
   let fits = cached.byEmblem.get(emblemId);
   if (!fits) {
-    fits = new Map(dataRows(rules, cached.listed, cached.usageById, [emblemId]).rows.map((row) => [row.comp.id, row.fits[0]]));
+    fits = new Map(dataRows(rules, holderFitOf(rules, pool), cached.listed, cached.usageById, [emblemId]).rows.map((row) => [row.comp.id, row.fits[0]]));
     cached.byEmblem.set(emblemId, fits);
   }
   return fits;
@@ -197,6 +198,7 @@ export function builderBoard(row: EmblemCompRow): BoardUnit[] {
  */
 function dataRows(
   rules: EmblemRules,
+  holderFit: HolderFit,
   listed: readonly MetaComp[],
   usageById: ReadonlyMap<string, Map<string, ItemUse>>,
   picked: readonly string[],
@@ -205,7 +207,7 @@ function dataRows(
   const rows = listed
     .filter((comp) => fits.has(comp.id))
     .sort((a, b) => compareItemFit(a, b, fits))
-    .map((comp) => planRow(rules, comp, picked, usageById.get(comp.id)!, fits.get(comp.id)));
+    .map((comp) => planRow(rules, holderFit, comp, picked, usageById.get(comp.id)!, fits.get(comp.id)));
   return { rows, fits };
 }
 
@@ -246,6 +248,8 @@ function usedBy(usage: ReadonlyMap<string, ItemUse>, emblemId: string): ItemUse 
 
 interface CompContext {
   rules: EmblemRules;
+  /** Who each emblem belongs on, from the whole pool (emblem-holder-fit.ts) */
+  holderFit: HolderFit;
   /** The representative board as the tier list row shows it, its own emblems on (Ấn Beach Pop on Pyke and Yuumi):
    *  the row's crests, items and order stay the tier list's */
   board: BoardUnit[];
@@ -257,13 +261,14 @@ interface CompContext {
   carries: string[];
 }
 
-function compContext(rules: EmblemRules, comp: MetaComp): CompContext {
+function compContext(rules: EmblemRules, holderFit: HolderFit, comp: MetaComp): CompContext {
   const board = comp.units;
   const byId = new Map<string, BoardUnit>();
   for (const unit of board) if (!byId.has(unit.champId)) byId.set(unit.champId, unit);
   const ranked = rankCarries(comp).map((unit) => unit.champId);
   return {
     rules,
+    holderFit,
     board,
     byId,
     mainTraits: new Set(comp.tags.flatMap((tag) => rules.traitByName.get(tag)?.apiName ?? [])),
@@ -360,12 +365,13 @@ function wornEmblems(ctx: CompContext, plan: Plan, unit: BoardUnit): string[] {
  */
 function planRow(
   rules: EmblemRules,
+  holderFit: HolderFit,
   comp: MetaComp,
   picked: readonly string[],
   usage: ReadonlyMap<string, ItemUse>,
   itemFit?: CompItemFit,
 ): EmblemCompRow {
-  const ctx = compContext(rules, comp);
+  const ctx = compContext(rules, holderFit, comp);
   const plan = newPlan(ctx);
   /** Holders whose shown build comes from emblemUse (their most common build with the emblem) */
   const builds = new Map<string, string[]>();
@@ -533,22 +539,24 @@ function canTake(ctx: CompContext, plan: Plan, unitId: string, emblemId: string,
  * The rules' holder (a "Gợi ý" copy, or a late-game holder's stand-in before level 9), never a late-game unit: an
  * emblem with a bonus of its own goes to the carry; a trait-only emblem to a unit with a free slot first (no item
  * given up: the representative boards' own emblem holders are mostly such units), then one that is not a carry
- * (its three slots are spoken for), then the cheapest and the fewest items.
+ * (its three slots are spoken for), then the unit it fits best, then the strongest. A unit the emblem is wasted on
+ * (HOLDER_FIT.wrong: Ấn Hitmaker on a tank) is never picked: no holder is a better answer.
  */
 function rulePick(ctx: CompContext, plan: Plan, emblem: EmblemDefinition, exclude?: string): string | undefined {
   const { rules } = ctx;
   const legal = [...ctx.byId.values()].filter((unit) => unit.champId !== exclude && !isLateGameOnly(rules, unit.champId)
-    && canTake(ctx, plan, unit.champId, emblem.id));
+    && ctx.holderFit(emblem.id, unit.champId) >= HOLDER_FIT.wrong && canTake(ctx, plan, unit.champId, emblem.id));
   if (emblem.ownEffect) {
     // The first carry its bonus helps: an AP emblem (Pháp Sư) skips an AD carry (Aphelios) for an AP one (Alune)
-    const carry = ctx.carries.find((id) => legal.some((unit) => unit.champId === id) && suitsEmblemDamage(rules, id, emblem.id));
+    const carry = ctx.carries.find((id) => legal.some((unit) => unit.champId === id));
     if (carry) return carry;
   }
   const isCarry = (unit: BoardUnit) => Number(ctx.carries.includes(unit.champId));
   const full = (unit: BoardUnit) =>
     Number(freeItemSlots(rules, [...unit.items.filter((id) => !isEmblemItem(rules, id)), ...wornEmblems(ctx, plan, unit)]) === 0);
   const cost = (unit: BoardUnit) => rules.units.get(unit.champId)?.cost ?? 0;
-  return [...legal].sort((a, b) => full(a) - full(b) || isCarry(a) - isCarry(b) || cost(a) - cost(b) || a.items.length - b.items.length)[0]
+  const suits = (unit: BoardUnit) => ctx.holderFit(emblem.id, unit.champId);
+  return [...legal].sort((a, b) => full(a) - full(b) || isCarry(a) - isCarry(b) || suits(b) - suits(a) || cost(b) - cost(a) || a.items.length - b.items.length)[0]
     ?.champId;
 }
 

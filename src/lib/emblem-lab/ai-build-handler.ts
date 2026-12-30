@@ -2,8 +2,8 @@
  * POST /api/emblem-lab/ai-build: Emblem Lab "Tự xếp đội" › "AI ráp". Body `{ emblems: string[] (≤ 3), region, tier, lang }`.
  *
  * Same model plumbing as the assistant Choncc (src/lib/assistant): Workers AI (Gemma, AI Gateway) first, then VietAPI
- * when configured, else Gemini, each a stream read to its end. What the model says is only a proposal: ai-build.ts
- * maps it back to the set's units, fixes or refuses illegal holders and counts the traits by code.
+ * when configured, else Gemini, each a stream read to its end. The model chooses among boards the site's builder found
+ * (ai-build.ts): holders, traits and items are always the builder's.
  *
  * Neurons: an identical request (same emblems in any order, server, patch, language) is answered from this isolate's
  * cache for CACHE_MS, before any limit; a new one passes the edge limiter (the assistant's binding, its own key), the
@@ -19,7 +19,7 @@ import { LIVE_SET_NUMBER } from '../../data/set-registry';
 import { parseStatsRegion } from '../riot/client';
 import { rankQuery } from '../rank-set';
 import type { MetaComp, StatsRegion } from '../../types/tft';
-import { aiBuildPool, buildAiPrompt, parsePicks, repairAiAnswer, type AiBuildError, type AiBuildResponse, type AiBuiltComp } from './ai-build';
+import { aiBuildOptions, aiBuildPool, buildAiPrompt, parsePicks, readAiAnswer, type AiBuildError, type AiBuildResponse, type AiBuiltComp } from './ai-build';
 import { getEmblemRules } from './emblem-rules';
 
 export interface AiBuildEnv {
@@ -201,7 +201,9 @@ export async function handleEmblemAiBuild(body: unknown, meta: AiBuildMeta, env:
     console.warn('[emblem-ai] comps unavailable:', err instanceof Error ? err.message : err);
     return fail(503, 'unavailable');
   }
-  const { system, user } = buildAiPrompt(rules, pool, picked, lang);
+  const options = aiBuildOptions(rules, pool, picked);
+  if (!options.options.length) return fail(422, 'invalid');
+  const { system, user } = buildAiPrompt(rules, options, picked, lang);
 
   const deadline = new AbortController();
   const timer = setTimeout(() => deadline.abort(), env.deadlineMs ?? AI_BUILD_LIMITS.deadlineMs);
@@ -220,7 +222,7 @@ export async function handleEmblemAiBuild(body: unknown, meta: AiBuildMeta, env:
   if (deadline.signal.aborted && !text) return fail(504, 'timeout');
   if (text === null) return fail(503, 'unavailable');
 
-  const comps = repairAiAnswer(rules, pool, picked, text);
+  const comps = readAiAnswer(rules, pool, picked, options, text);
   if (!comps.length) return fail(422, 'invalid');
   if (cache.size >= AI_BUILD_LIMITS.cacheEntries) cache.delete(cache.keys().next().value!);
   cache.set(key, { at: Date.now(), comps });

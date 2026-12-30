@@ -114,7 +114,7 @@ emblems' traits and only as losses for the others (a swap never "improves" a rea
 for a stat stick (a tier the holder carries alone counts as one), +0.45 when players wear the emblem on the comp
 (emblemUse), +0.3 when a lift deepens one of the comp's own traits; swaps cost 0.09 + 0.12 × the unit's presence ± its
 unit edge; 5-costs over two and fewer than two tanks cost too. Holders: players' holder first, then own-bonus emblems on
-an item holder (one bonus per unit first), then a free slot, cheapest. Level 9: the first unit of the seed's real level-9
+an item holder (one bonus per unit first), then the unit the emblem fits best (below). Level 9: the first unit of the seed's real level-9
 lineup missing from the board. Three answers, each from another comp and another lineup.
 
 `npm run test:emblem-autobuild` (fixtures `scripts/fixtures/emblem-autobuild-{VN2,GLOBAL}.json`, built by
@@ -123,17 +123,25 @@ pair, 40 seeded triples; an independent legality check from the raw set data; no
 singles (0.3 of pairs, 0.35 of triples); a single emblem's first comp shares ≥ 5 units with tab 1's first data row for
 at least half the emblems tab 1 answers.
 
-**AI ráp** (POST `/api/emblem-lab/ai-build`, `ai-build-handler.ts` + pure `ai-build.ts`): on a button only. Choncc's
-providers (Workers AI Gemma via the gateway, then VietAPI or Gemini), English names in a compact prompt (traits and
-tiers, units with cost and traits, the emblem rules, the server's 8 best real comps), strict JSON asked, "never write
-numbers". The server maps names back (unknown, repeated, level-9 units dropped; filled to 8 from the named base comp or
-by trait gain), moves an illegal holder (`placeCopies`), gives a dead copy one swap toward its trait or refuses the comp,
-counts the traits itself and keeps no explanation sentence with a digit (and no explanation at all once it changed a
-unit or a holder: the words describe the model's comp). Identical requests (picks in any order, server,
+**Who wears it** (`emblem-holder-fit.ts`, both tabs, owner 31/12/2026: "tank mà đeo ấn dame"): a copy that only opens a
+tier went to the cheapest unit with a free slot (Ấn Hitmaker on Lillia). Now each emblem × unit has a fit 0..1 from who
+wears the emblem in the pool's `emblemUse` (role shares, one unit counting for ≤ 10%; units with ≥ 10% of the copies fit by
+themselves; the roles of the trait's own units as the prior; AP/AD-only bonuses never on the other damage). Under 0.25
+the board is refused. A damage emblem (no tank has its trait: Ngoại Đạo, Đồ Tể, Tốc Kích, Hitmaker) goes on a tank only
+where players put it on that tank and no damage dealer on the board can take it (Ekko). A bonus made of the trait (Big
+Shot, Spotlight Hex, Captivated: `ownNeedsTrait`) counts for nothing while the trait is off. Every single, pair and 120
+triples on VN2 + GLOBAL, 31/12/2026: damage emblems on a tank 206 → 11 copies, all Ekko; every pick still answered.
+
+**AI gợi ý** (POST `/api/emblem-lab/ai-build`, `ai-build-handler.ts` + pure `ai-build.ts`): on a button only. Choncc's
+providers (Workers AI Gemma via the gateway, then VietAPI or Gemini). The model used to invent eight units: it returned
+the first suggestion made worse, two of three emblems doing nothing. Now it gets the generator's next 8 boards (never the
+3 on the page) and picks 2, changing at most a couple of units; an edit stands only when `buildLineup` scores it within
+0.05 of the board it started from and it repeats nothing, else the listed board is the answer. Holders, items and traits
+are always the generator's. The explanation keeps no sentence with a digit, a unit off the board, an emblem or a trait
+(models make the effects up), and goes when it described a refused edit. Identical requests (picks in any order, server,
 patch, language) come from the isolate cache for 6 h before any limit; new ones pass the edge limiter
 (`ASSISTANT_RATE_LIMITER`, key `emblem-ai:<ip>`), 2/10 s, 5/min, 20/h, 40/day per IP, 30/min and 400/day per isolate;
-25 s deadline. Errors are short Vietnamese lines in the block. `npm run test:emblem-ai-build` tests all of it with fixture
-answers and a stand-in model (no model call).
+25 s deadline. `npm run test:emblem-ai-build` tests all of it with fixture answers and a stand-in model (no model call).
 
 ## Game rules (all read from data)
 
