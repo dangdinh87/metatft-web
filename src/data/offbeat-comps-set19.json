@@ -2,13 +2,13 @@
   "comps": [
     {
       "id": "baidi-vladimir-smeech",
-      "name": "Vladimir Mở Smeech",
-      "nameEn": "Vladimir into Smeech",
+      "name": "Vladimir Cấp 9",
+      "nameEn": "Level 9 Vladimir",
       "subtitle": "Chủ lực: Vladimir 2 sao cầm 2 Shojin + Găng Bảo Thạch · Thresh đỡ đòn",
       "subtitleEn": "Carry: 2-star Vladimir with 2 Shojin + Jeweled Gauntlet · Thresh tanks",
       "offbeat": {
-        "hook": "Cứ 5 chiêu, Vladimir 2 sao thả một đèn chùm 640 sát thương lên cả đội địch",
-        "hookEn": "Every 5th cast, a 2-star Vladimir drops a 640-damage chandelier on the whole enemy team",
+        "hook": "Thách đấu Nhật: 20 ván về nhất 9 lần, lần nào cũng có Vladimir 2 sao",
+        "hookEn": "A Japanese Challenger won 9 of his last 20 games, every one with a 2-star Vladimir",
         "addedPatch": "19.2",
         "addedAt": "2026-12-30T18:00",
         "signature": {
