@@ -16,7 +16,97 @@
           "item": "TFT_Item_SpearOfShojin"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7725057571316436231",
-        "fbUrl": "https://www.facebook.com/reel/1171067815527734"
+        "fbUrl": "https://www.facebook.com/reel/1171067815527734",
+        "opening": {
+          "carry": [
+            "DA_Jax19",
+            "DA_Bard19",
+            "DA_Katarina19"
+          ],
+          "tank": [
+            "DA_Nasus19",
+            "DA_KSante19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Jax19",
+                "DA_Nasus19",
+                "DA_Katarina19",
+                "DA_Kayn19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Jax19",
+                "DA_Nasus19",
+                "DA_Katarina19",
+                "DA_Kayn19",
+                "DA_KSante19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Jax19",
+                "DA_Galio19",
+                "DA_Bard19",
+                "DA_KSante19",
+                "DA_Swain19",
+                "DA_Ziggs19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Jax19",
+                "DA_Galio19",
+                "DA_Bard19",
+                "DA_KSante19",
+                "DA_Nasus19",
+                "DA_Swain19",
+                "DA_Ziggs19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Thresh19",
+                "DA_Galio19",
+                "DA_Swain19",
+                "DA_Nunu19",
+                "DA_Vladimir19",
+                "DA_Bard19",
+                "DA_Jax19",
+                "DA_KSante19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Con nào 2 sao trước thì ra con đó, cố thắng chuỗi để giữ máu. Dễ gom nhất: Nasus, Katarina, Kayn, Jax. Đồ sát thương đưa Jax (chưa có thì Bard), đồ đỡ đòn đưa Nasus.",
+              "en": "Field whatever hits 2 stars first and streak to save HP. Easiest to find: Nasus, Katarina, Kayn, Jax. Damage items go on Jax (Bard until he shows up), tank items on Nasus."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2, cấp 7 ở 3-5. Đổi dần sang Jax, Bard, Galio, K'Sante: bốn con này giữ tới lúc mở khóa xong. Lõi 3-2 lấy Lõi cho vàng.",
+              "en": "Level 6 at 3-2, level 7 at 3-5. Move onto Jax, Bard, Galio and K'Sante: all four stay until the unlocks are done. Take an economy augment at 3-2."
+            },
+            {
+              "stage": 4,
+              "vi": "Lên cấp 8 ở 4-2 và giữ vàng, đừng roll cạn. Mở khóa Vladimir trước, Thresh sau. Không mở được thì xoay qua Ahri với Yuumi hoặc Aurora.",
+              "en": "Level 8 at 4-2 and keep your gold. Unlock Vladimir first, Thresh second. If Vladimir will not unlock, pivot to Ahri with Yuumi or Aurora."
+            },
+            {
+              "stage": 5,
+              "vi": "Lên cấp 9 trong khoảng 4-5 tới 4-7 để mở Smeech, xong mới roll Vladimir 2 sao.",
+              "en": "Level 9 between 4-5 and 4-7 to unlock Smeech, and only then roll for a 2-star Vladimir."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Fast 9",
@@ -118,7 +208,7 @@
         "Đầu trận có Jax, Galio, Bard, K'Sante: cả bốn con giữ được tới lúc mở khóa xong"
       ],
       "guide": [
-        "Lên cấp: Cấp 8 @ 4-2, Cấp 9 @ 4-7",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 4-7",
         "Cấp 8, bước 1: chỉ để đúng 1 tướng ở 2 hàng trên là mở được Vladimir (5 vàng)",
         "Cấp 8, bước 2: có Vladimir rồi mới mở Thresh. Thresh cần địch bị Mê Hoặc đủ 250 giây, mà mỗi chiêu Vladimir Mê Hoặc 3 con. Thêm Nasus cho đủ 2 Cổ Điển",
         "Muốn mở Thresh nhanh hơn: Bard cầm Quỷ Thư + Trượng Hư Vô, ai dính hiệu ứng bất lợi là Vladimir tự Mê Hoặc",
@@ -150,7 +240,91 @@
           "unit": "DA_Senna19",
           "item": "DA_Artifact_SilvermereDawn"
         },
-        "fbUrl": "https://www.facebook.com/reel/29714855808179344"
+        "fbUrl": "https://www.facebook.com/reel/29714855808179344",
+        "opening": {
+          "carry": [
+            "DA_Senna19",
+            "DA_Qiyana19"
+          ],
+          "tank": [
+            "DA_Ekko19",
+            "DA_Kennen19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Kennen19",
+                "DA_Qiyana19",
+                "DA_Senna19",
+                "DA_Ekko19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Kennen19",
+                "DA_Qiyana19",
+                "DA_Senna19",
+                "DA_Ekko19",
+                "DA_Lucian19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Kennen19",
+                "DA_Qiyana19",
+                "DA_Senna19",
+                "DA_Ekko19",
+                "DA_Lucian19",
+                "DA_KSante19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Senna19",
+                "DA_Amumu19",
+                "DA_Braum19",
+                "DA_Ekko19",
+                "DA_Kennen19",
+                "DA_Leona19",
+                "DA_Lucian19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Ekko19",
+                "DA_Amumu19",
+                "DA_Leona19",
+                "DA_DrMundo19",
+                "DA_Braum19",
+                "DA_Kennen19",
+                "DA_MissFortune19",
+                "DA_Senna19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Kennen, Qiyana, Ekko là đủ 3 True Damage để đánh đầu trận. Có Senna thì đưa Chùy Bạch Ngân luôn, Ekko hoặc Kennen cầm đồ đỡ đòn.",
+              "en": "Kennen, Qiyana and Ekko give 3 True Damage for the early fights. Put Silvermere Dawn on Senna as soon as she shows up; Ekko or Kennen takes the tank items."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2, thêm Lucian (2 Hitmaker) và K'Sante. 3-5 lên cấp 7, bắt đầu gom Amumu, Braum, Ekko.",
+              "en": "Level 6 at 3-2 with Lucian (2 Hitmaker) and K'Sante. Level 7 at 3-5 and start collecting Amumu, Braum and Ekko."
+            },
+            {
+              "stage": 4,
+              "vi": "Đứng ở cấp 7 roll tới khi Senna 3 sao rồi mới lên cấp 8.",
+              "en": "Stay on level 7 and roll until Senna is 3 stars, then go to level 8."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Slow Roll 7",
@@ -262,7 +436,8 @@
         "Đừng ghép đồ tốc đánh cho Senna (đã bị khóa)",
         "Amumu 3 sao đứng riêng, không ai bên cạnh để được cộng giáp và kháng phép",
         "Braum và Ekko đứng giữa (2 Dũng Sĩ), Leona và Dr. Mundo đỡ phụ; Kennen để đủ 3 True Damage, Miss Fortune cho 2 Hitmaker",
-        "Senna giá 3 vàng: ở cấp 7 roll tới khi Senna 3 sao rồi mới lên cấp 8, cấp 9 thêm Twisted Fate"
+        "Senna giá 3 vàng: ở cấp 7 roll tới khi Senna 3 sao rồi mới lên cấp 8, cấp 9 thêm Twisted Fate",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 5-1, Cấp 9 @ 6-1"
       ],
       "tags": [
         "Bài dị",
@@ -286,7 +461,79 @@
           "item": "TFT_Item_HextechGunblade"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7723204984627612936",
-        "fbUrl": "https://www.facebook.com/reel/29537218985959966"
+        "fbUrl": "https://www.facebook.com/reel/29537218985959966",
+        "opening": {
+          "carry": [
+            "DA_Zoe19",
+            "DA_Syndra19"
+          ],
+          "tank": [
+            "DA_Braum19",
+            "DA_Annie19",
+            "DA_Taric19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Annie19",
+                "DA_Taric19",
+                "DA_Zoe19",
+                "DA_Renekton19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Annie19",
+                "DA_Taric19",
+                "DA_Zoe19",
+                "DA_Renekton19",
+                "DA_Sett19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Annie19",
+                "DA_Braum19",
+                "DA_Olaf19",
+                "DA_Syndra19",
+                "DA_Taric19",
+                "DA_Zoe19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Annie19",
+                "DA_Braum19",
+                "DA_Ekko19",
+                "DA_Gragas19",
+                "DA_Taric19",
+                "DA_Zac19",
+                "DA_Zoe19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Zoe cầm tạm đồ của Yuumi, Annie với Taric đứng trước (2 Dũng Sĩ, 2 Pháp Sư). Thêm Renekton là đủ 3 Beach Pop.",
+              "en": "Zoe holds Yuumi’s items for now, with Annie and Taric in front (2 Juggernaut, 2 Arcanist). Renekton makes 3 Beach Pop."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2, gom Dũng Sĩ: Annie, Taric, Olaf, Braum. 3-5 lên cấp 7, đủ 5 Dũng Sĩ khác nhau ra sân là mở được Zac.",
+              "en": "Level 6 at 3-2 and collect Juggernauts: Annie, Taric, Olaf, Braum. Level 7 at 3-5: five different Juggernauts on board unlock Zac."
+            },
+            {
+              "stage": 4,
+              "vi": "Lên cấp 8 ở 4-2 tìm Yuumi rồi chuyển đồ của Zoe sang. Zac 2 sao là thôi roll, để vàng lên cấp 9.",
+              "en": "Level 8 at 4-2, find Yuumi and hand her Zoe’s items. Stop rolling at a 2-star Zac and save for level 9."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Fast 9",
@@ -386,7 +633,8 @@
         "Zac phải mở khóa: lên cấp 7, cho 5 tướng Dũng Sĩ khác nhau ra sân",
         "Zac lên 2 sao là thôi roll, để tiền lên cấp 9",
         "Gặp Lõi Vũ Trang Và Hào Phóng thì lấy luôn: Kiếm Súng hồi được hai con một lúc",
-        "Yuumi đứng góc sau, đối diện tướng mạnh nhất bên kia để nó ăn đòn trước"
+        "Yuumi đứng góc sau, đối diện tướng mạnh nhất bên kia để nó ăn đòn trước",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-2"
       ],
       "tags": [
         "Bài dị",
@@ -409,7 +657,96 @@
           "unit": "DA_Aphelios19",
           "item": "TFT_Item_GuinsoosRageblade"
         },
-        "fbUrl": "https://www.facebook.com/reel/1193672023189870"
+        "fbUrl": "https://www.facebook.com/reel/1193672023189870",
+        "opening": {
+          "carry": [
+            "DA_Ezreal19"
+          ],
+          "tank": [
+            "DA_Leona19",
+            "DA_KSante19",
+            "DA_Sett19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Elise19",
+                "DA_Ezreal19",
+                "DA_Kayn19",
+                "DA_Sett19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Elise19",
+                "DA_Ezreal19",
+                "DA_Kayn19",
+                "DA_Sett19",
+                "DA_KSante19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Elise19",
+                "DA_Ezreal19",
+                "DA_Kayn19",
+                "DA_Sett19",
+                "DA_KSante19",
+                "DA_Yone19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Alune19",
+                "DA_Ezreal19",
+                "DA_KSante19",
+                "DA_Kayn19",
+                "DA_Leona19",
+                "DA_Sett19",
+                "DA_Yone19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Alune19",
+                "DA_Aphelios19",
+                "DA_Ezreal19",
+                "DA_KSante19",
+                "DA_Kayn19",
+                "DA_Leona19",
+                "DA_Sett19",
+                "DA_Yone19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Ezreal cầm Cuồng Đao, Sett với Elise đứng trước, Kayn thêm cho đủ 3 Heartsteel. Có K'Sante thì đưa đồ đỡ đòn.",
+              "en": "Ezreal holds Guinsoo's, Sett and Elise stand in front, Kayn makes 3 Heartsteel. K'Sante takes the tank items once you have him."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2 thêm Yone, cấp 7 ở 3-5. Ở cấp 7 có 4 tướng Heartsteel khác nhau là mở khóa Alune.",
+              "en": "Level 6 at 3-2 with Yone, level 7 at 3-5. At level 7, four different Heartsteel champions unlock Alune."
+            },
+            {
+              "stage": 4,
+              "vi": "Để dành vàng, 4-2 lên cấp 8. Alune hoặc Yone 2 sao là mở khóa Aphelios, roll tìm Aphelios 2 sao. Máu đã thấp thì đừng cố.",
+              "en": "Save up and level 8 at 4-2. A 2-star Alune or Yone unlocks Aphelios: roll for him at 2 stars. Do not force it on low HP."
+            },
+            {
+              "stage": 5,
+              "vi": "5-2 lên cấp 9 thêm Nunu. Dư vàng thì lên cấp 10 thêm Dr. Mundo.",
+              "en": "Level 9 at 5-2 and add Nunu. With gold to spare, level 10 for Dr. Mundo."
+            }
+          ]
+        }
       },
       "tier": "A",
       "playstyle": "Fast 9",
@@ -522,7 +859,8 @@
         "Aphelios đứng góc cuối bàn, Alune đứng ngay cạnh",
         "Đồ Aphelios: Cuồng Đao Guinsoo + Vô Cực Kiếm + Chùy Đoản Côn (thiếu thì Kiếm Tử Thần hoặc Diệt Khổng Lồ)",
         "Đỡ đòn chính: Leona 2 sao cầm Giáp Vai Nguyệt Thần + Giáp Tâm Linh + Vương Miện Hoàng Gia; đừng đưa Thú Tượng Thạch Giáp",
-        "Vào giai đoạn 4 mà máu đã thấp thì đừng cố, vòng mở khóa Aphelios hay phải chịu thua"
+        "Vào giai đoạn 4 mà máu đã thấp thì đừng cố, vòng mở khóa Aphelios hay phải chịu thua",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-2"
       ],
       "tags": [
         "Bài hot",
@@ -546,7 +884,92 @@
           "item": "TFT_Item_InfinityEdge"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7721643899323780359",
-        "fbUrl": "https://www.facebook.com/reel/1740453464339368"
+        "fbUrl": "https://www.facebook.com/reel/1740453464339368",
+        "opening": {
+          "carry": [
+            "DA_Viego19",
+            "DA_Kayn19"
+          ],
+          "tank": [
+            "DA_KSante19",
+            "DA_Garen19",
+            "DA_Sett19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Kayn19",
+                "DA_Katarina19",
+                "DA_Sett19",
+                "DA_Elise19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Kayn19",
+                "DA_Katarina19",
+                "DA_Sett19",
+                "DA_Elise19",
+                "DA_Viego19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Kayn19",
+                "DA_Katarina19",
+                "DA_Sett19",
+                "DA_Elise19",
+                "DA_Viego19",
+                "DA_KSante19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Yasuo19",
+                "DA_Garen19",
+                "DA_KSante19",
+                "DA_Nasus19",
+                "DA_Kayn19",
+                "DA_Viego19",
+                "DA_Katarina19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Garen19",
+                "DA_KSante19",
+                "DA_Ahri19",
+                "DA_Viego19",
+                "DA_Kayn19",
+                "DA_Yasuo19",
+                "DA_Leona19",
+                "DA_Yone19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "2 Đồ Tể (Kayn, Katarina) đánh, 2 Hát Chính (Sett, Elise) đỡ. Kayn cầm tạm Vô Cực Kiếm, có Viego thì chuyển sang Viego.",
+              "en": "2 Slayers (Kayn, Katarina) hit, 2 Frontmans (Sett, Elise) tank. Kayn holds Infinity Edge until Viego takes it."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2 thêm K'Sante, cấp 7 ở 3-5. Đủ 6 cấp sao từ tướng Đồ Tể hoặc True Damage là mở khóa Yasuo.",
+              "en": "Level 6 at 3-2 with K'Sante, level 7 at 3-5. Six star levels of Slayer or True Damage champions unlock Yasuo."
+            },
+            {
+              "stage": 4,
+              "vi": "4-2 lên cấp 8, roll cho cả đội 2 sao. Garen cầm đồ đỡ đòn, chưa có thì đưa Leona.",
+              "en": "Level 8 at 4-2 and roll the whole team to 2 stars. Garen takes the tank items, or Leona until you find him."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Fast 8",
@@ -662,7 +1085,8 @@
         "Yasuo + Yone đứng phía bên kia, đối diện hàng sau của đối thủ",
         "4 Biên Đạo: hai hàng trên có lá chắn, hàng cuối thêm 15% sát thương",
         "Đồ: Yasuo Vô Cực Kiếm + Bàn Tay Công Lý + Áo Choàng Bóng Tối · Yone Vô Cực Kiếm + Cung Xanh + Áo Choàng Lửa · Garen Thú Tượng Thạch Giáp + Vương Miện Hoàng Gia + Móng Vuốt Sterak",
-        "Mất Garen thì cho Leona 2 sao đỡ đòn thay"
+        "Mất Garen thì cho Leona 2 sao đỡ đòn thay",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-5"
       ],
       "tags": [
         "Bài dị",
@@ -685,7 +1109,96 @@
           "unit": "DA_Yuumi19",
           "item": "TFT_Item_StatikkShiv"
         },
-        "fbUrl": "https://www.facebook.com/reel/1780157893718242"
+        "fbUrl": "https://www.facebook.com/reel/1780157893718242",
+        "opening": {
+          "carry": [
+            "DA_Zoe19"
+          ],
+          "tank": [
+            "DA_Illaoi19",
+            "DA_Annie19",
+            "DA_KSante19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Zoe19",
+                "DA_Annie19",
+                "DA_Taric19",
+                "DA_Renekton19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Zoe19",
+                "DA_Annie19",
+                "DA_Taric19",
+                "DA_Renekton19",
+                "DA_Illaoi19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Zoe19",
+                "DA_Annie19",
+                "DA_Taric19",
+                "DA_Illaoi19",
+                "DA_Lucian19",
+                "DA_Galio19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Zoe19",
+                "DA_Yuumi19",
+                "DA_Illaoi19",
+                "DA_Lucian19",
+                "DA_Galio19",
+                "DA_KSante19",
+                "DA_Leona19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Garen19",
+                "DA_Illaoi19",
+                "DA_Leona19",
+                "DA_KSante19",
+                "DA_Galio19",
+                "DA_Lucian19",
+                "DA_Yuumi19",
+                "DA_Ahri19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Dồn đồ phép cho Zoe, Annie với Taric đứng trước. Thêm Renekton là đủ 3 Beach Pop, cố giữ chuỗi thắng.",
+              "en": "Stack AP items on Zoe with Annie and Taric in front. Renekton makes 3 Beach Pop. Try to keep a win streak."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2, cấp 7 ở 3-5. Thêm Illaoi, Lucian, Galio, K'Sante: bốn con này nằm trong đội cuối. Lõi: 1 Lõi tiền, 2 Lõi trang bị.",
+              "en": "Level 6 at 3-2, level 7 at 3-5. Add Illaoi, Lucian, Galio and K'Sante: all four are in the final team. Augments: 1 economy, 2 item."
+            },
+            {
+              "stage": 4,
+              "vi": "Thắng chuỗi thì 4-2 lên cấp 8, thua chuỗi thì 4-1. Ahri hay Yuumi lên 2 sao trước thì nhận đồ của Zoe.",
+              "en": "Level 8 at 4-2 on a win streak, 4-1 on a loss streak. Whichever of Ahri and Yuumi hits 2 stars first takes Zoe’s items."
+            },
+            {
+              "stage": 5,
+              "vi": "Giữ sẵn 1 Senna dưới hàng chờ, lên cấp 9 thả ra là đủ 9 tộc/hệ để mở Smeech.",
+              "en": "Keep a Senna on the bench: dropping her in at level 9 makes the 9 traits that unlock Smeech."
+            }
+          ]
+        }
       },
       "tier": "A",
       "playstyle": "Fast 9",
@@ -797,7 +1310,8 @@
         "Luôn giữ 1 Senna dưới hàng chờ: lên cấp 9 đặt Senna ra là đủ 9 tộc/hệ, Smeech mở khóa",
         "Smeech tặng Ấn của tộc chưa kích hoạt; đội này thiếu đúng Hitmaker, Quản Lý, Đồ Tể nên Ấn luôn rơi đúng chỗ: Ấn Hitmaker cho Smeech, Ấn Quản Lý hoặc Đồ Tể cho Yuumi",
         "Yuumi chồng đủ 5 đĩa là sập lên đầu địch, Ahri mỗi lần tung chiêu thêm lửa hồ ly: trận càng dài càng khỏe",
-        "Đồ: Ahri Găng Bảo Thạch + Ngọn Giáo Shojin + Mũ Phù Thủy · Yuumi Trượng Hư Vô + Quỷ Thư Morello + Bùa Xanh · Garen Thú Tượng Thạch Giáp + Móng Vuốt Sterak + Vương Miện Hoàng Gia"
+        "Đồ: Ahri Găng Bảo Thạch + Ngọn Giáo Shojin + Mũ Phù Thủy · Yuumi Trượng Hư Vô + Quỷ Thư Morello + Bùa Xanh · Garen Thú Tượng Thạch Giáp + Móng Vuốt Sterak + Vương Miện Hoàng Gia",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-2"
       ],
       "tags": [
         "Bài dị",
@@ -820,7 +1334,95 @@
           "unit": "DA_Mordekaiser19",
           "item": "DA_Mosher19_Emblem"
         },
-        "fbUrl": "https://www.facebook.com/reel/30273393408930193"
+        "fbUrl": "https://www.facebook.com/reel/30273393408930193",
+        "opening": {
+          "carry": [
+            "DA_Gnar19"
+          ],
+          "tank": [
+            "DA_Yorick19",
+            "DA_Olaf19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Gnar19",
+                "DA_Karthus19",
+                "DA_Olaf19",
+                "DA_Annie19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Gnar19",
+                "DA_Karthus19",
+                "DA_Olaf19",
+                "DA_Annie19",
+                "DA_Viego19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Gnar19",
+                "DA_Karthus19",
+                "DA_Olaf19",
+                "DA_Annie19",
+                "DA_Viego19",
+                "DA_Kayn19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Gnar19",
+                "DA_Karthus19",
+                "DA_Olaf19",
+                "DA_Annie19",
+                "DA_Viego19",
+                "DA_Garen19",
+                "DA_Yorick19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Mordekaiser19",
+                "DA_Gnar19",
+                "DA_Olaf19",
+                "DA_Viego19",
+                "DA_Karthus19",
+                "DA_Yorick19",
+                "DA_Garen19",
+                "DA_Mel19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Gnar, Olaf, Karthus là đủ 3 Pentakill, thêm Annie cho 2 Pháp Sư và 2 Dũng Sĩ. Đồ để tạm cho Gnar. Lõi đầu lấy Lõi kinh tế.",
+              "en": "Gnar, Olaf and Karthus make 3 Pentakill, and Annie adds 2 Arcanist and 2 Juggernaut. Gnar holds the items for now. Take an economy augment first."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2, cấp 7 ở 3-5. Thêm Viego, tới Yorick là đủ 5 Pentakill, Garen đứng đỡ đòn cùng.",
+              "en": "Level 6 at 3-2, level 7 at 3-5. Add Viego, then Yorick for 5 Pentakill, with Garen tanking beside him."
+            },
+            {
+              "stage": 4,
+              "vi": "4-2 lên cấp 8, roll cho đủ 9 cấp sao Pentakill là Mordekaiser mở khóa. Bị tranh bài thì đổi sang Kayle Tốc Kích.",
+              "en": "Level 8 at 4-2 and roll to 9 Pentakill star levels to unlock Mordekaiser. If contested, switch to Swiftstriker Kayle."
+            },
+            {
+              "stage": 5,
+              "vi": "Lên cấp 9 tìm Mordekaiser 2 sao.",
+              "en": "Go to level 9 for a 2-star Mordekaiser."
+            }
+          ]
+        }
       },
       "tier": "A",
       "playstyle": "Fast 8",
@@ -937,7 +1539,8 @@
         "Lối dị mở khóa 3-1: trước cấp 5 roll Gnar 3 sao + Olaf 3 sao, thêm Karthus 2 sao + 1 Viego = đủ 9 sao, Mordekaiser hiện trong shop ở 3-1",
         "Lối cầm toàn Ấn: Ấn Dũng Sĩ + Ấn Tốc Kích (thay Cuồng Đao) + Ấn Đồ Tể, cuối trận mở 6 Dũng Sĩ 4 Tốc Kích",
         "Lối Lõi Mã Gian Lận: làm đúng chuỗi mua, bán, roll mỗi vòng để nhận thưởng, dư vàng ra Mordekaiser 2 sao sớm",
-        "Bị tranh bài thì đổi sang Kayle Tốc Kích; cẩn thận đội Xayah phá giáp"
+        "Bị tranh bài thì đổi sang Kayle Tốc Kích; cẩn thận đội Xayah phá giáp",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-2"
       ],
       "tags": [
         "Bài hot",
@@ -961,7 +1564,65 @@
           "item": "DA_Artifact_LudensTempest"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7718986310874090760",
-        "fbUrl": "https://www.facebook.com/reel/1018874274623314"
+        "fbUrl": "https://www.facebook.com/reel/1018874274623314",
+        "opening": {
+          "carry": [
+            "DA_Zoe19"
+          ],
+          "tank": [
+            "DA_Taric19",
+            "DA_Renekton19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Zoe19",
+                "DA_Taric19",
+                "DA_Annie19",
+                "DA_Renekton19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Zoe19",
+                "DA_Taric19",
+                "DA_Annie19",
+                "DA_Renekton19",
+                "DA_Swain19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Zoe19",
+                "DA_Taric19",
+                "DA_Annie19",
+                "DA_Renekton19",
+                "DA_Swain19",
+                "DA_Karthus19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Gặp Zoe là mua, đồ phép đưa Zoe luôn. Taric, Renekton, Annie đứng trước: đủ 3 Beach Pop, 2 Pháp Sư, 2 Dũng Sĩ.",
+              "en": "Buy every Zoe and give her the AP items right away. Taric, Renekton and Annie in front: 3 Beach Pop, 2 Arcanist, 2 Juggernaut."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2, thêm Swain với Karthus là 4 Pháp Sư.",
+              "en": "Level 6 at 3-2; Swain and Karthus make 4 Arcanist."
+            },
+            {
+              "stage": 4,
+              "vi": "Lên cấp 7 thêm Mel rồi đứng đó roll Zoe 3 sao.",
+              "en": "Level 7 with Mel, then stay there and roll for a 3-star Zoe."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Slow Roll 7",
@@ -1050,7 +1711,8 @@
         "Đội cấp 7: 5 Pháp Sư, 3 Beach Pop, 2 Hát Chính, 2 Dũng Sĩ",
         "Hàng đầu Renekton, Taric, Annie, Swain đỡ đòn; Karthus + Mel cho đủ 5 Pháp Sư",
         "Đặt Zoe đứng cạnh nhạc cụ Beach Pop để thêm Tốc Độ Đánh và năng lượng",
-        "Hết trận Zoe 3 sao gây 9.221 sát thương, đứng đầu cả đội"
+        "Hết trận Zoe 3 sao gây 9.221 sát thương, đứng đầu cả đội",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 4-1, Cấp 8 @ 5-1"
       ],
       "tags": [
         "Bài dị",
@@ -1074,7 +1736,92 @@
           "item": "DA_Artifact_Dawncore"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7718986130628037895",
-        "fbUrl": "https://www.facebook.com/reel/1880274366443461"
+        "fbUrl": "https://www.facebook.com/reel/1880274366443461",
+        "opening": {
+          "carry": [
+            "DA_Samira19",
+            "DA_Katarina19"
+          ],
+          "tank": [
+            "DA_Thresh19",
+            "DA_Nasus19"
+          ],
+          "carryOf": "DA_Jhin19",
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Katarina19",
+                "DA_Nasus19",
+                "DA_RenataGlasc19",
+                "DA_Kayn19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Katarina19",
+                "DA_Nasus19",
+                "DA_RenataGlasc19",
+                "DA_Samira19",
+                "DA_KSante19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Galio19",
+                "DA_KSante19",
+                "DA_Nasus19",
+                "DA_RenataGlasc19",
+                "DA_Samira19",
+                "DA_Thresh19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Galio19",
+                "DA_Jhin19",
+                "DA_KSante19",
+                "DA_Lucian19",
+                "DA_Nasus19",
+                "DA_RenataGlasc19",
+                "DA_Thresh19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Thresh19",
+                "DA_KSante19",
+                "DA_Nasus19",
+                "DA_Vladimir19",
+                "DA_Galio19",
+                "DA_Mel19",
+                "DA_Lucian19",
+                "DA_Jhin19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Chơi Cổ Điển từ đầu: Nasus đỡ đòn, Katarina với Renata phía sau. Đưa 2 món cho một tướng Cổ Điển là mở khóa Samira, Samira cầm tạm đồ của Jhin.",
+              "en": "Play Classical from the start: Nasus tanks, Katarina and Renata behind. Two items on a Classical champion unlock Samira, who holds Jhin’s items for now."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2, cấp 7 khoảng 3-5. K'Sante, Galio đứng trước cùng Nasus. Thresh mở khóa khi địch bị Cổ Điển Mê Hoặc đủ 250 giây, nên giữ Cổ Điển trên sân từ sớm.",
+              "en": "Level 6 at 3-2, level 7 around 3-5. K'Sante and Galio join Nasus in front. Thresh unlocks after 250 seconds of Classical Captivate, so keep Classical active early."
+            },
+            {
+              "stage": 4,
+              "vi": "4-2 lên cấp 8, để đúng 1 tướng ở 2 hàng trên là mở được Vladimir. Có Jhin thì bán Samira, chuyển đồ sang.",
+              "en": "Level 8 at 4-2; leave only 1 champion in the 2 front rows to unlock Vladimir. Once you have Jhin, sell Samira and move her items."
+            }
+          ]
+        }
       },
       "tier": "S",
       "playstyle": "Fast 9",
@@ -1188,7 +1935,8 @@
         "Jhin là chủ lực vật lý: Vô Cực Kiếm, Cung Xanh, Kiếm Tử Thần",
         "Thresh đứng một mình hàng trên: Thú Tượng Thạch Giáp, Giáp Tâm Linh, Vương Miện Hoàng Gia",
         "Cấp 9: 4 Cổ Điển, 3 Jazz, 2 Encore, 2 Vệ Sĩ, 2 Hát Chính, 2 Pháp Sư",
-        "Một trận Vladimir 2 sao gây 13.261 sát thương, gấp đôi người đứng thứ hai"
+        "Một trận Vladimir 2 sao gây 13.261 sát thương, gấp đôi người đứng thứ hai",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-2"
       ],
       "tags": [
         "Bài dị",
@@ -1212,7 +1960,92 @@
           "item": "DA_Prodigy19_Emblem"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7718729782262828309",
-        "fbUrl": "https://www.facebook.com/reel/2405899270156146"
+        "fbUrl": "https://www.facebook.com/reel/2405899270156146",
+        "opening": {
+          "carry": [
+            "DA_Yunara19"
+          ],
+          "tank": [
+            "DA_Leona19",
+            "DA_Sett19",
+            "DA_Elise19"
+          ],
+          "carryOf": "DA_Xayah19",
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Annie19",
+                "DA_Elise19",
+                "DA_Yunara19",
+                "DA_Ziggs19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Annie19",
+                "DA_Elise19",
+                "DA_Yunara19",
+                "DA_Ziggs19",
+                "DA_Sett19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Annie19",
+                "DA_Elise19",
+                "DA_Yunara19",
+                "DA_Ziggs19",
+                "DA_Sett19",
+                "DA_Xayah19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Xayah19",
+                "DA_Wukong19",
+                "DA_Leona19",
+                "DA_KSante19",
+                "DA_Annie19",
+                "DA_Elise19",
+                "DA_Yunara19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_KSante19",
+                "DA_DrMundo19",
+                "DA_LeeSin19",
+                "DA_Wukong19",
+                "DA_Leona19",
+                "DA_Alune19",
+                "DA_Janna19",
+                "DA_Xayah19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Đánh tạm 3 Ionic Spark: Yunara cầm đồ sát thương, Elise với Annie đứng trước. Đi chợ lấy Chảo Vàng hoặc Nước Mắt.",
+              "en": "Open on 3 Ionic Spark: Yunara holds the damage items, Elise and Annie in front. Take a Golden Pan or a Tear from the carousel."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2, cấp 7 ở 3-5. Thấy Xayah là cho ra sân ngay: đồng đội gây đủ 25.000 sát thương thì Ngộ Không mở khóa.",
+              "en": "Level 6 at 3-2, level 7 at 3-5. Field Xayah the moment you see her: allies dealing 25,000 damage unlocks Wukong."
+            },
+            {
+              "stage": 4,
+              "vi": "4-2 lên cấp 8. Xayah nhận đồ của Yunara, Ngộ Không cầm Ấn Phi Thường. Leona, K'Sante thay Elise, Annie.",
+              "en": "Level 8 at 4-2. Xayah takes Yunara's items, Wukong the Prodigy Emblem. Leona and K'Sante replace Elise and Annie."
+            }
+          ]
+        }
       },
       "tier": "A",
       "playstyle": "Fast 9",
@@ -1326,7 +2159,8 @@
         "Ấn cho Ngộ Không thêm hệ Phi Thường: cùng Alune + Janna bật 3 Phi Thường, cả đội hồi năng lượng",
         "Xayah là chủ lực: Vô Cực Kiếm, Giáo Shojin, Cung Xanh; Janna cầm Quỷ Thư Morello, Giáo Shojin",
         "Lên cấp 9: 4 Cổ Phong (chọn Cuộn ở mốc 4, Lee Sin cầm Cuộn + Móng Vuốt Sterak), 3 Quản Lý, 3 Phi Thường",
-        "Ngộ Không đứng giữa hàng đầu: một trận máu tối đa từ 2.993 lên 5.831, đỡ hơn 20.000 sát thương"
+        "Ngộ Không đứng giữa hàng đầu: một trận máu tối đa từ 2.993 lên 5.831, đỡ hơn 20.000 sát thương",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-2"
       ],
       "tags": [
         "Bài dị",
@@ -1351,7 +2185,65 @@
           "item": "DA_Prodigy19_Emblem"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7717704202901884181",
-        "fbUrl": "https://www.facebook.com/reel/1040597151662022"
+        "fbUrl": "https://www.facebook.com/reel/1040597151662022",
+        "opening": {
+          "carry": [
+            "DA_Lux19"
+          ],
+          "tank": [
+            "DA_Illaoi19"
+          ],
+          "carryOf": "DA_Malzahar19",
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Illaoi19",
+                "DA_Elise19",
+                "DA_Sett19",
+                "DA_Lux19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Illaoi19",
+                "DA_Elise19",
+                "DA_Sett19",
+                "DA_Lux19",
+                "DA_Malzahar19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Illaoi19",
+                "DA_Elise19",
+                "DA_Sett19",
+                "DA_Lux19",
+                "DA_Malzahar19",
+                "DA_Neeko19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Illaoi, Elise, Sett là Hát Chính đỡ đòn, Lux đánh phía sau. Đi chợ lấy Chảo Vàng hoặc Nước Mắt để ghép Ấn Phi Thường cho Illaoi.",
+              "en": "Illaoi, Elise and Sett tank as Frontmans with Lux behind. Take a Golden Pan or a Tear from the carousel for Illaoi’s Prodigy Emblem."
+            },
+            {
+              "stage": 3,
+              "vi": "Lên cấp 6, Malzahar nhận đồ phép của Lux. Giữ 50 vàng, phần dư mới roll Illaoi và Malzahar.",
+              "en": "Go to level 6 and move Lux’s AP items to Malzahar. Hold 50 gold and roll only the excess for Illaoi and Malzahar."
+            },
+            {
+              "stage": 4,
+              "vi": "Đủ Illaoi 3 sao thì lên cấp 7: có 4 tướng Phi Thường hoặc Heartsteel khác nhau là mở khóa Alune.",
+              "en": "Go to level 7 once Illaoi is 3 stars: four different Prodigy or Heartsteel champions unlock Alune."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Slow Roll 6",
@@ -1442,7 +2334,8 @@
         "Cấp 7 đủ 4 tướng Phi Thường hoặc Heartsteel khác nhau là mở khóa Alune",
         "Illaoi cầm Ấn Phi Thường, Quyền Trượng Thiên Thần, Quyền Năng Khổng Lồ (thay được Giáp Máu Warmog, Thú Tượng); Malzahar cầm Găng Bảo Thạch, Mũ Phù Thủy Rabadon, Diệt Khổng Lồ",
         "Lõi nên lấy: Quỹ Phòng Hộ, Đầu Tư++, Túi Đồ Siêu Hùng",
-        "Dư vàng thì lên cấp 9–10 mở Baron, cấp 10 thêm Mundo, săn tướng 5 vàng 3 sao"
+        "Dư vàng thì lên cấp 9–10 mở Baron, cấp 10 thêm Mundo, săn tướng 5 vàng 3 sao",
+        "Lên cấp: Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 4-5, Cấp 8 @ 5-5"
       ],
       "tags": [
         "Bài dị",
@@ -1467,7 +2360,76 @@
           "item": "TFT_Item_BlueBuff"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7717012112500935957",
-        "fbUrl": "https://www.facebook.com/reel/2180835732536302"
+        "fbUrl": "https://www.facebook.com/reel/2180835732536302",
+        "opening": {
+          "carry": [
+            "DA_Ezreal19"
+          ],
+          "tank": [
+            "DA_Illaoi19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Ezreal19",
+                "DA_Lucian19",
+                "DA_Sett19",
+                "DA_Illaoi19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Ezreal19",
+                "DA_Lucian19",
+                "DA_Sett19",
+                "DA_Illaoi19",
+                "DA_KSante19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Ezreal19",
+                "DA_Lucian19",
+                "DA_Sett19",
+                "DA_Illaoi19",
+                "DA_KSante19",
+                "DA_Nasus19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Ezreal19",
+                "DA_Lucian19",
+                "DA_Sett19",
+                "DA_Illaoi19",
+                "DA_KSante19",
+                "DA_Nasus19",
+                "DA_Jhin19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Ezreal cầm đồ sát thương, Illaoi cầm đồ đỡ đòn ngay từ đầu. Lucian cho 2 Encore, Sett cho 2 Hát Chính và 2 Heartsteel.",
+              "en": "Ezreal holds the damage items and Illaoi the tank items from the start. Lucian adds 2 Encore, Sett 2 Frontman and 2 Heartsteel."
+            },
+            {
+              "stage": 3,
+              "vi": "3-2 lên cấp 6 với K'Sante và Nasus (3 Heartsteel, 2 Vệ Sĩ). Đứng ở cấp 6 roll Ezreal và Illaoi 3 sao.",
+              "en": "Level 6 at 3-2 with K'Sante and Nasus (3 Heartsteel, 2 Bodyguard). Stay on 6 and roll for 3-star Ezreal and Illaoi."
+            },
+            {
+              "stage": 4,
+              "vi": "Lên 3 sao xong mới lên cấp 7 rồi cấp 8, thêm Jhin và Yuumi cho đủ 4 Encore.",
+              "en": "Only level to 7 and 8 after the 3-stars; Jhin and Yuumi make 4 Encore."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Slow Roll 6",
@@ -1564,7 +2526,8 @@
         "Jhin 2 sao mạnh hơn Lucian 3 sao, có Jhin thì chuyển đồ sang; chưa có thì giữ Neeko",
         "Chọn Ezreal làm Bias của Heartsteel: phát kích nổ lan cả vùng",
         "Ezreal cầm Bùa Xanh, Vô Cực Kiếm, Cung Xanh; Illaoi cầm Giáp Máu Warmog, Giáp Tâm Linh, Thú Tượng Thạch Giáp",
-        "Lên được cấp 9 thì thêm Rell"
+        "Lên được cấp 9 thì thêm Rell",
+        "Lên cấp: Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 4-5, Cấp 8 @ 5-2"
       ],
       "tags": [
         "Bài dị",
@@ -1589,7 +2552,77 @@
           "item": "TFT_Item_ArchangelsStaff"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716674725098818837",
-        "fbUrl": "https://www.facebook.com/reel/1676037420567946"
+        "fbUrl": "https://www.facebook.com/reel/1676037420567946",
+        "opening": {
+          "carry": [
+            "DA_Nasus19",
+            "DA_Jax19"
+          ],
+          "tank": [
+            "DA_Nasus19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Jax19",
+                "DA_Kennen19",
+                "DA_Lillia19",
+                "DA_Nasus19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Jax19",
+                "DA_Kennen19",
+                "DA_Lillia19",
+                "DA_Nasus19",
+                "DA_SeraphineIndie19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Jax19",
+                "DA_Kennen19",
+                "DA_Lillia19",
+                "DA_Nasus19",
+                "DA_SeraphineIndie19",
+                "DA_RenataGlasc19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Jax19",
+                "DA_Kennen19",
+                "DA_Lillia19",
+                "DA_Nasus19",
+                "DA_SeraphineIndie19",
+                "DA_RenataGlasc19",
+                "DA_KSante19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Roll 4 lần trước vòng đi chợ giai đoạn 2 để mở khóa Seraphine. Ra Nasus, Jax, Lillia, Kennen là đủ 4 Vệ Sĩ, đồ phép đưa Nasus.",
+              "en": "Reroll 4 times before the Stage 2 carousel to unlock Seraphine. Nasus, Jax, Lillia and Kennen make 4 Bodyguard; AP items go on Nasus."
+            },
+            {
+              "stage": 3,
+              "vi": "3-2 lên cấp 6 thêm Renata, rồi roll các tướng 2 vàng lên 3 sao, ưu tiên Nasus.",
+              "en": "Level 6 at 3-2 with Renata, then roll the 2-costs to 3 stars, Nasus first."
+            },
+            {
+              "stage": 4,
+              "vi": "Có 3 sao rồi mới lên cấp 7, cấp 8. Thêm K'Sante, Leona cho đủ 6 Vệ Sĩ.",
+              "en": "Level to 7 and 8 only after the 3-stars. K'Sante and Leona make 6 Bodyguard."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Slow Roll 6",
@@ -1683,7 +2716,8 @@
         "Roll ra 4 tướng 2 vàng 3 sao (có Nasus) rồi lên cấp 8",
         "Cấp 8 đủ 6 Vệ Sĩ: Giáp và Kháng Phép rất cao",
         "Nasus cầm Quyền Năng Khổng Lồ và 2 Quyền Trượng Thiên Thần",
-        "Nasus đứng giữa hàng trước; kẻ địch có máu tối đa thấp hơn Nasus bị Mê Hoặc"
+        "Nasus đứng giữa hàng trước; kẻ địch có máu tối đa thấp hơn Nasus bị Mê Hoặc",
+        "Lên cấp: Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 4-5, Cấp 8 @ 5-3"
       ],
       "tags": [
         "Bài dị",
@@ -1708,7 +2742,90 @@
           "item": "TFT_Item_GuinsoosRageblade"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716494193446702356",
-        "fbUrl": "https://www.facebook.com/reel/1164299669302961"
+        "fbUrl": "https://www.facebook.com/reel/1164299669302961",
+        "opening": {
+          "carry": [
+            "DA_Yunara19"
+          ],
+          "tank": [
+            "DA_Nasus19",
+            "DA_Lillia19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Yunara19",
+                "DA_Lillia19",
+                "DA_Kennen19",
+                "DA_Jax19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Yunara19",
+                "DA_Lillia19",
+                "DA_Kennen19",
+                "DA_Jax19",
+                "DA_Nasus19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Yunara19",
+                "DA_Lillia19",
+                "DA_Kennen19",
+                "DA_Jax19",
+                "DA_Nasus19",
+                "DA_KSante19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Yunara19",
+                "DA_Lillia19",
+                "DA_Kennen19",
+                "DA_Jax19",
+                "DA_Nasus19",
+                "DA_KSante19",
+                "DA_Leona19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Yunara19",
+                "DA_Lillia19",
+                "DA_Kennen19",
+                "DA_Jax19",
+                "DA_Nasus19",
+                "DA_Leona19",
+                "DA_Tibbers19",
+                "DA_Shyvana19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Yunara cầm Cuồng Đao, Jax cho đủ 2 Tốc Kích, Lillia với Kennen đứng trước. Đội 1 vàng mạnh sớm, cố thắng chuỗi.",
+              "en": "Yunara holds Guinsoo’s, Jax makes 2 Swiftstriker, Lillia and Kennen in front. The 1-costs are strong early, so play for a win streak."
+            },
+            {
+              "stage": 3,
+              "vi": "Đứng ở cấp 5 (có Nasus là 4 Vệ Sĩ), roll Yunara, Lillia, Kennen lên 3 sao cùng lúc.",
+              "en": "Stay on level 5 (Nasus makes 4 Bodyguard) and roll Yunara, Lillia and Kennen to 3 stars together."
+            },
+            {
+              "stage": 4,
+              "vi": "Đủ 3 sao thì lên cấp 6, cấp 7. Thêm K'Sante, Leona cho đủ 6 Vệ Sĩ.",
+              "en": "Once they are 3 stars, go to 6 and 7. K'Sante and Leona make 6 Bodyguard."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Slow Roll 5",
@@ -1806,7 +2923,8 @@
         "Jax ghép với Yunara đủ 2 Tốc Kích, còn gánh phụ",
         "Yunara cầm Cuồng Đao Guinsoo và Ngọn Giáo Shojin: mỗi lần tung chiêu, đòn đánh bắn thêm 1 quả cầu",
         "Đội 1 vàng lên sớm, dễ thắng chuỗi: không cần giữ tiền, lấy Lõi chiến lợi phẩm",
-        "Đội hình cuối: 6 Vệ Sĩ đỡ đòn, Yunara đứng góc sau"
+        "Đội hình cuối: 6 Vệ Sĩ đỡ đòn, Yunara đứng góc sau",
+        "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 4-2, Cấp 7 @ 5-1, Cấp 8 @ 5-5"
       ],
       "tags": [
         "Bài dị",
@@ -1831,7 +2949,77 @@
           "item": "TFT_Item_GuinsoosRageblade"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716400340907691316",
-        "fbUrl": "https://www.facebook.com/reel/1034662362328191"
+        "fbUrl": "https://www.facebook.com/reel/1034662362328191",
+        "opening": {
+          "carry": [
+            "DA_Annie19"
+          ],
+          "tank": [
+            "DA_Nasus19",
+            "DA_KSante19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Annie19",
+                "DA_Lillia19",
+                "DA_Jax19",
+                "DA_Nasus19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Annie19",
+                "DA_Lillia19",
+                "DA_Jax19",
+                "DA_Nasus19",
+                "DA_Kennen19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Annie19",
+                "DA_Lillia19",
+                "DA_Jax19",
+                "DA_Nasus19",
+                "DA_KSante19",
+                "DA_Tibbers19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Annie19",
+                "DA_Lillia19",
+                "DA_Jax19",
+                "DA_Nasus19",
+                "DA_KSante19",
+                "DA_Tibbers19",
+                "DA_Leona19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Lillia, Jax, Nasus đứng trước, thêm Kennen là 4 Vệ Sĩ. Đưa Annie 1 món: Annie 2 sao cầm đồ là mở khóa Tibbers.",
+              "en": "Lillia, Jax and Nasus in front; Kennen makes 4 Bodyguard. Give Annie 1 item: a 2-star Annie holding an item unlocks Tibbers."
+            },
+            {
+              "stage": 3,
+              "vi": "3-2 lên cấp 6, roll tối đa 30 vàng tìm Annie 2 sao. Có Tibbers thì đồ sát thương dồn hết cho Tibbers, đồ đỡ đòn đưa K'Sante.",
+              "en": "Level 6 at 3-2 and spend at most 30 gold for a 2-star Annie. Once you have Tibbers he gets every damage item; K'Sante takes the tank items."
+            },
+            {
+              "stage": 4,
+              "vi": "3-5 hoặc 4-1 lên cấp 7 thêm Leona. Cấp 8 mới roll chậm Tibbers và K'Sante.",
+              "en": "Level 7 at 3-5 or 4-1 with Leona. Slow roll Tibbers and K'Sante on level 8."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Slow Roll 8",
@@ -1932,7 +3120,8 @@
         "3-5 hoặc 4-1 lên cấp 7; cấp 8 đủ 6 Vệ Sĩ, roll chậm Tibbers và K'Sante",
         "Tibbers đủ đồ thì bán Annie 2 sao, thay bằng Annie 1 sao: Annie chết sớm, Tibbers nổi điên sớm",
         "Tibbers cầm Cuồng Đao Guinsoo, Quyền Năng Khổng Lồ, Kiếm Tử Thần",
-        "Annie đứng một mình hàng đầu, ngay trước chủ lực đối thủ"
+        "Annie đứng một mình hàng đầu, ngay trước chủ lực đối thủ",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 4-1, Cấp 8 @ 4-5"
       ],
       "tags": [
         "Bài dị",
@@ -1956,7 +3145,90 @@
           "unit": "DA_Draven19",
           "item": "TFT_Item_BlueBuff"
         },
-        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716034851173928213"
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716034851173928213",
+        "opening": {
+          "carry": [
+            "DA_Gnar19"
+          ],
+          "tank": [
+            "DA_Olaf19",
+            "DA_Taric19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Gnar19",
+                "DA_Olaf19",
+                "DA_Taric19",
+                "DA_Gragas19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Gnar19",
+                "DA_Olaf19",
+                "DA_Taric19",
+                "DA_Gragas19",
+                "DA_Annie19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Annie19",
+                "DA_Braum19",
+                "DA_Draven19",
+                "DA_Gnar19",
+                "DA_Olaf19",
+                "DA_Taric19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Braum19",
+                "DA_Draven19",
+                "DA_Gnar19",
+                "DA_Olaf19",
+                "DA_Vayne19",
+                "DA_Yorick19",
+                "DA_Zac19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Draven19",
+                "DA_Vayne19",
+                "DA_Zac19",
+                "DA_Yorick19",
+                "DA_Olaf19",
+                "DA_Braum19",
+                "DA_Gnar19",
+                "DA_TwistedFate19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Gnar cầm đồ sát thương, Olaf, Taric, Gragas đứng trước. Thêm Annie ở cấp 5 là 4 Dũng Sĩ. Đi chợ ưu tiên Cung Gỗ.",
+              "en": "Gnar holds the damage items with Olaf, Taric and Gragas in front. Annie at level 5 makes 4 Juggernaut. Prioritise a Recurve Bow on the carousel."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2 thêm Draven và Braum. 3-5 lên cấp 7, roll nhẹ Draven 2 sao, mở khóa Zac và Vayne.",
+              "en": "Level 6 at 3-2 with Draven and Braum. Level 7 at 3-5, roll lightly for a 2-star Draven, and unlock Zac and Vayne."
+            },
+            {
+              "stage": 4,
+              "vi": "Không ai tranh thì đứng cấp 7 roll Draven 3 sao. Bị tranh thì 4-2 lên cấp 8 tìm Vayne và hàng trước 2 sao.",
+              "en": "Uncontested: stay on 7 and roll for a 3-star Draven. Contested: level 8 at 4-2 for Vayne and a 2-star front line."
+            }
+          ]
+        }
       },
       "tier": "B",
       "avgPlace": 0,
@@ -2066,7 +3338,8 @@
         "4-2 lên cấp 8, tìm Vayne và hàng trước 2 sao; cấp 9 thêm Rell, hoặc Pyke nếu ván mạnh",
         "Twisted Fate là món nâng cấp: bạn nhảy được tốc đánh, Vết Thương Sâu, roll ở cấp 7 dễ ra tứ quý thêm vàng và đồ",
         "Draven cầm Bùa Xanh, Vô Cực Kiếm, Cung Xanh (thay: Shojin); Vayne cầm Cuồng Đao, Thịnh Nộ Thủy Quái, Vô Cực Kiếm; Zac cầm đồ thủ, dư thì cho Yorick",
-        "Draven đứng hàng sau, Dũng Sĩ gánh đòn phía trước"
+        "Draven đứng hàng sau, Dũng Sĩ gánh đòn phía trước",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 5-1, Cấp 9 @ 5-5"
       ],
       "tags": [
         "Bài dị",
@@ -2090,7 +3363,89 @@
           "item": "TFT_Item_ArchangelsStaff"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716035023052344597",
-        "fbUrl": "https://www.facebook.com/reel/1513945187377281"
+        "fbUrl": "https://www.facebook.com/reel/1513945187377281",
+        "opening": {
+          "carry": [
+            "DA_Ziggs19"
+          ],
+          "tank": [
+            "DA_Annie19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Ziggs19",
+                "DA_Kobuko19",
+                "DA_Annie19",
+                "DA_Taric19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Annie19",
+                "DA_Ashe19",
+                "DA_Lulu19",
+                "DA_Taric19",
+                "DA_Ziggs19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Annie19",
+                "DA_Ashe19",
+                "DA_Lulu19",
+                "DA_Taric19",
+                "DA_Ziggs19",
+                "DA_Syndra19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Annie19",
+                "DA_Ashe19",
+                "DA_Lulu19",
+                "DA_Taric19",
+                "DA_Ziggs19",
+                "DA_Syndra19",
+                "DA_Zac19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Lulu19",
+                "DA_Ashe19",
+                "DA_Annie19",
+                "DA_Taric19",
+                "DA_Zac19",
+                "DA_Vi19",
+                "DA_Syndra19",
+                "DA_Ziggs19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Tìm Ziggs trước: Ziggs 2 sao cầm 1 món là mở Kobuko, có 2 Hyperpop tung chiêu đủ 10 lần thì mở Lulu. Đưa Taric 2 món để mở Ashe. Annie đỡ đòn.",
+              "en": "Find Ziggs first: a 2-star Ziggs with 1 item unlocks Kobuko, then 10 casts from 2 Hyperpop unlock Lulu. Put 2 items on Taric to unlock Ashe. Annie tanks."
+            },
+            {
+              "stage": 3,
+              "vi": "3-2 lên cấp 6 thêm Syndra, đứng đó roll Ashe, Lulu, Annie, Taric lên 3 sao. Thạch Giáp phải đưa Annie.",
+              "en": "Level 6 at 3-2 with Syndra and stay there, rolling Ashe, Lulu, Annie and Taric to 3 stars. Gargoyle Stoneplate goes on Annie."
+            },
+            {
+              "stage": 4,
+              "vi": "Đủ 3 sao mới lên cấp 7 mở khóa Zac, cấp 8 thêm Vi hoặc Yorick cho đủ 4 Dũng Sĩ.",
+              "en": "Level to 7 after the 3-stars and unlock Zac; at 8 add Vi or Yorick for 4 Juggernaut."
+            }
+          ]
+        }
       },
       "tier": "B",
       "avgPlace": 0,
@@ -2197,7 +3552,8 @@
         "Cấp 7 mở khóa Zac (5 Beach Pop hoặc Dũng Sĩ khác nhau); cấp 8 thêm Vi hoặc Yorick cho 4 Dũng Sĩ; cấp 9 Taliyah cho 5 Beach Pop (chưa có thì Graves); cấp 10 thêm Nidalee",
         "Lulu cầm Quyền Trượng Thiên Thần + 2 món năng lượng; Annie cầm Thạch Giáp (bắt buộc) + 2 món chống chịu; Ashe đồ đánh nào cũng được, cuối trận đưa Cuồng Đao cho Ziggs",
         "Không cần đồ giảm hồi máu vì Annie có sẵn Vết Thương Sâu; có Ấn Beach Pop thì đưa Lulu",
-        "Ashe đứng hàng sau cạnh Lulu; càng về cuối, đồ chí mạng cho Ashe càng mạnh"
+        "Ashe đứng hàng sau cạnh Lulu; càng về cuối, đồ chí mạng cho Ashe càng mạnh",
+        "Lên cấp: Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1, Cấp 8 @ 6-1"
       ],
       "tags": [
         "Bài dị",
@@ -2221,7 +3577,77 @@
           "item": "TFT_Item_InfinityEdge"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716033592480058676",
-        "fbUrl": "https://www.facebook.com/reel/1476266271313785"
+        "fbUrl": "https://www.facebook.com/reel/1476266271313785",
+        "opening": {
+          "carry": [
+            "DA_Senna19",
+            "DA_Qiyana19"
+          ],
+          "tank": [
+            "DA_Amumu19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Amumu19",
+                "DA_Kennen19",
+                "DA_Qiyana19",
+                "DA_Senna19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Amumu19",
+                "DA_Kennen19",
+                "DA_Qiyana19",
+                "DA_Senna19",
+                "DA_Ekko19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Amumu19",
+                "DA_Kennen19",
+                "DA_Qiyana19",
+                "DA_Senna19",
+                "DA_Ekko19",
+                "DA_Lucian19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Senna19",
+                "DA_Amumu19",
+                "DA_Kennen19",
+                "DA_Ekko19",
+                "DA_Yasuo19",
+                "DA_Jinx19",
+                "DA_Qiyana19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Senna, Kennen, Qiyana là đủ 3 True Damage. Có Senna thì ghép đồ luôn, Amumu cầm đồ đỡ đòn và đứng riêng một mình.",
+              "en": "Senna, Kennen and Qiyana make 3 True Damage. Build Senna’s items right away; Amumu takes the tank items and stands alone."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2 thêm Ekko, Lucian (2 Hitmaker). 3-5 lên cấp 7: Senna đủ 3 món thì mở khóa Jinx, đủ 6 cấp sao True Damage hoặc Đồ Tể thì mở khóa Yasuo.",
+              "en": "Level 6 at 3-2 with Ekko and Lucian (2 Hitmaker). Level 7 at 3-5: three items on Senna unlock Jinx, six star levels of True Damage or Slayer unlock Yasuo."
+            },
+            {
+              "stage": 4,
+              "vi": "Đứng ở cấp 7 roll Senna 3 sao rồi mới lên cấp 8 thêm Yone.",
+              "en": "Stay on 7 for a 3-star Senna, then level 8 with Yone."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Slow Roll 7",
@@ -2323,7 +3749,8 @@
         "Có Akali True Damage (320 Hào Nhoáng) thì thay Qiyana",
         "Giai đoạn 3-5 lên cấp 7, roll Senna 3 sao; cấp 8 thêm Yone, cấp 9 thêm K'Sante hoặc Rell",
         "True Damage chỉ chọn Mặt A; gom 400-500 Hào Nhoáng rồi quy đổi, sắp hết trận thì đổi hết",
-        "Senna cầm Vô Cực Kiếm (bắt buộc), Shojin, Kiếm Tử Thần; Yasuo cầm Áo Choàng Bóng Tối, Vô Cực Kiếm, Huyết Kiếm; Amumu cầm đồ thủ"
+        "Senna cầm Vô Cực Kiếm (bắt buộc), Shojin, Kiếm Tử Thần; Yasuo cầm Áo Choàng Bóng Tối, Vô Cực Kiếm, Huyết Kiếm; Amumu cầm đồ thủ",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 5-1, Cấp 9 @ 6-1"
       ],
       "tags": [
         "Bài dị",
@@ -2348,7 +3775,90 @@
           "item": "DA_Prodigy19_Emblem"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7715833908956237074",
-        "fbUrl": "https://www.facebook.com/reel/1768577570896535"
+        "fbUrl": "https://www.facebook.com/reel/1768577570896535",
+        "opening": {
+          "carry": [
+            "DA_Renekton19"
+          ],
+          "tank": [
+            "DA_Illaoi19",
+            "DA_Sett19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Renekton19",
+                "DA_Sett19",
+                "DA_Elise19",
+                "DA_Illaoi19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Renekton19",
+                "DA_Sett19",
+                "DA_Elise19",
+                "DA_Illaoi19",
+                "DA_Lux19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Renekton19",
+                "DA_Sett19",
+                "DA_Elise19",
+                "DA_Illaoi19",
+                "DA_Lux19",
+                "DA_Neeko19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Renekton19",
+                "DA_Sett19",
+                "DA_Illaoi19",
+                "DA_Galio19",
+                "DA_Malzahar19",
+                "DA_Neeko19",
+                "DA_Lux19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Renekton19",
+                "DA_Sett19",
+                "DA_Illaoi19",
+                "DA_Galio19",
+                "DA_Swain19",
+                "DA_Malzahar19",
+                "DA_Neeko19",
+                "DA_Lux19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Ra 4 Hát Chính rẻ: Renekton, Sett, Elise, Illaoi (có Kobuko cũng được). Đồ đưa Renekton luôn. Đi chợ lấy Chảo Vàng hoặc Xẻng Vàng.",
+              "en": "Field 4 cheap Frontmans: Renekton, Sett, Elise, Illaoi (Kobuko works too). Items go straight on Renekton. Take a Golden Pan or Spatula from the carousel."
+            },
+            {
+              "stage": 3,
+              "vi": "3-2 lên cấp 6 thêm Lux, Neeko: tính cả Ấn của Renekton là 3 Phi Thường. Đứng đó roll Renekton 3 sao.",
+              "en": "Level 6 at 3-2 with Lux and Neeko: with Renekton’s Emblem that is 3 Prodigy. Stay there and roll for a 3-star Renekton."
+            },
+            {
+              "stage": 4,
+              "vi": "Renekton 3 sao rồi mới lên cấp 7, cấp 8. Thêm Malzahar, Galio, Swain.",
+              "en": "Level to 7 and 8 only after the 3-star Renekton. Add Malzahar, Galio and Swain."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Slow Roll 6",
@@ -2449,7 +3959,8 @@
         "Chưa đủ tướng thì dùng Hát Chính rẻ (Sett, Kobuko, Elise, Illaoi), roll Renekton lên 3 sao",
         "Đội hình cuối: 6 Hát Chính, 4 Phi Thường",
         "Renekton cầm Ấn, Shojin, Quyền Trượng; Malzahar không cần đồ",
-        "Để Renekton đứng giữa hàng đầu, đừng cho bị đánh đầu tiên"
+        "Để Renekton đứng giữa hàng đầu, đừng cho bị đánh đầu tiên",
+        "Lên cấp: Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 4-5, Cấp 8 @ 5-5"
       ],
       "tags": [
         "Bài dị",
@@ -2474,7 +3985,77 @@
           "item": "TFT_Item_GuinsoosRageblade"
         },
         "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7715689827500412168",
-        "fbUrl": "https://www.facebook.com/reel/1837829000859328"
+        "fbUrl": "https://www.facebook.com/reel/1837829000859328",
+        "opening": {
+          "carry": [
+            "DA_KSante19",
+            "DA_Jax19"
+          ],
+          "tank": [
+            "DA_Nasus19"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Jax19",
+                "DA_Kennen19",
+                "DA_Lillia19",
+                "DA_Nasus19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Jax19",
+                "DA_Kennen19",
+                "DA_Lillia19",
+                "DA_Nasus19",
+                "DA_KSante19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Jax19",
+                "DA_Kennen19",
+                "DA_Lillia19",
+                "DA_Nasus19",
+                "DA_KSante19",
+                "DA_Sett19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Jax19",
+                "DA_Lillia19",
+                "DA_Nasus19",
+                "DA_KSante19",
+                "DA_Sett19",
+                "DA_Kayn19",
+                "DA_Ezreal19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "4 Vệ Sĩ rẻ đỡ đòn: Jax, Kennen, Lillia, Nasus. Jax cầm tạm Cuồng Đao, có K'Sante thì chuyển sang. Thắng chuỗi hay thua chuỗi đều được.",
+              "en": "4 cheap Bodyguards hold the line: Jax, Kennen, Lillia, Nasus. Jax holds Guinsoo’s until K'Sante takes it. Win streak or loss streak both work."
+            },
+            {
+              "stage": 3,
+              "vi": "3-2 lên cấp 6, giữ 50 vàng và roll nhẹ tìm K'Sante. Nhặt thêm Sett, Kayn, Ezreal.",
+              "en": "Level 6 at 3-2, hold 50 gold and roll lightly for K'Sante. Pick up Sett, Kayn and Ezreal."
+            },
+            {
+              "stage": 4,
+              "vi": "Cấp 7 cho đủ 4 Heartsteel (K'Sante, Sett, Kayn, Ezreal) ra sân để mở khóa Alune. Alune 2 sao mở tiếp Aphelios, rồi lên cấp 8 tìm K'Sante 3 sao.",
+              "en": "At level 7 field 4 Heartsteel (K'Sante, Sett, Kayn, Ezreal) to unlock Alune. A 2-star Alune unlocks Aphelios, then go to 8 for a 3-star K'Sante."
+            }
+          ]
+        }
       },
       "tier": "B",
       "playstyle": "Slow Roll 8",
@@ -2574,7 +4155,8 @@
         "Cấp 7: đủ 4 Heartsteel hoặc Phi Thường là mở khóa Alune",
         "Alune 2 sao mở khóa Aphelios",
         "Lên cấp 8, tìm K'Sante 3 sao",
-        "K'Sante cầm Cuồng Đao, Huyết Kiếm, Quyền Năng Khổng Lồ (hoặc Vô Cực Kiếm); Leona cầm Nguyệt Thần, Giáp Máu, Tâm Linh"
+        "K'Sante cầm Cuồng Đao, Huyết Kiếm, Quyền Năng Khổng Lồ (hoặc Vô Cực Kiếm); Leona cầm Nguyệt Thần, Giáp Máu, Tâm Linh",
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 4-1, Cấp 8 @ 4-5"
       ],
       "tags": [
         "Bài dị",

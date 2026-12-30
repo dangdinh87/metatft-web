@@ -2449,5 +2449,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Slots used / level": "ช่องที่ใช้ / เลเวล",
   "Not active yet": "ยังไม่ทำงาน",
   "Nothing missing": "ไม่ขาดอะไร",
-  "Missing: {list}": "ยังขาด: {list}"
+  "Missing: {list}": "ยังขาด: {list}",
+  "Stage {n}": "สเตจ {n}",
+  "How to play each stage": "วิธีเล่นแต่ละสเตจ"
 };

@@ -288,7 +288,11 @@ function pickOpeners(comp: MetaComp, level: number, previous: readonly string[],
 /** The board on hexes: the comp's units on their own, the others on a free one in their row */
 function placeBoard(comp: MetaComp, ids: readonly string[], level: number): BoardUnit[] {
   const rollLevel = rerollLevelOf(comp);
-  const { primaryCarry, primaryTank } = compCoreRoles(comp);
+  const roles = compCoreRoles(comp);
+  const { primaryTank } = roles;
+  // A bài dị names its item holders itself
+  const named = comp.offbeat?.opening;
+  const primaryCarry = comp.units.find((u) => u.champId === named?.carryOf) ?? roles.primaryCarry;
   const own = new Map(comp.units.map((u) => [u.champId, u] as const));
   const isTank = (id: string) => champById.get(id)?.role === 'Tank' || (champById.get(id)?.stats.range ?? 1) === 1;
   // Until the main carry / tank is on the board, a cheap unit of the same kind holds their first item: a real tank
@@ -300,7 +304,8 @@ function placeBoard(comp: MetaComp, ids: readonly string[], level: number): Boar
     const item = compItems(comp, main.champId).find(notEmblem);
     const free = ids.filter((id) => match(id) && compItems(comp, id).length === 0 && !standIn.has(id));
     const kind = main === primaryTank ? 'Ta' : kindOf(main.champId);
-    const holder = free.find((id) => kindOf(id) === kind) ?? free[0];
+    const asked = (main === primaryTank ? named?.tank : named?.carry)?.find((id) => ids.includes(id) && !standIn.has(id));
+    const holder = asked ?? free.find((id) => kindOf(id) === kind) ?? free[0];
     if (item && holder) standIn.set(holder, item);
   }
 
@@ -333,9 +338,13 @@ function placeBoard(comp: MetaComp, ids: readonly string[], level: number): Boar
 /**
  * Boards at level 4, 5, 6 and 7, each growing out of the one before. A reroll comp: its 3★ units, then its cheap units
  * (item holders first from level 6), then cheap units sharing its traits until every slot is filled. Any other comp:
- * the opener it plays up to level 6 (pickOpeners), then its own units from level 7.
+ * the opener it plays up to level 6 (pickOpeners), then its own units from level 7. A bài dị: the boards written with
+ * its guide, never guessed ones (13/12/2026: Ngộ Không stood on a guessed level-4 board, before his unlock).
  */
 export function buildStageBoards(full: MetaComp): StageBoard[] {
+  if (full.offbeat) {
+    return (full.offbeat.opening?.boards ?? []).map((b) => ({ level: b.level, units: placeBoard(full, b.units, b.level) }));
+  }
   // Grown towards the board the comp opens on (level 7–8 for a reroll), not its level-9 one
   const comp = { ...full, units: defaultBoardUnits(full) };
   const opens = rerollLevelOf(comp) === null;
@@ -382,14 +391,15 @@ export interface LevelTab {
  * A reroll comp's rows stop before the level it rolls at, its key stage (owner, same day: "bài roll cấp 6 thì đúng để
  * 1 tab cấp 6 chứ, vì đó là data quan trọng nhất"); from there up each level has a tab, a suggested board where no
  * games end. Any other comp: rows up to the first level players end on, from 7. Real boards below that (players out
- * that early) fill their row. Without level data the comp's own board is the last tab. Bài dị have no suggested
- * boards: their author gives the final one only.
+ * that early) fill their row. Without level data the comp's own board is the last tab. Bài dị show the boards
+ * written with their guide: rows up to 7 (or their roll level), a tab above that.
  */
 export function buildLevelTabs(comp: MetaComp): { early: StageBoard[]; levels: LevelTab[] } {
   const observed = observedLevels(comp.levelBoards);
-  const rows = comp.offbeat ? [] : buildStageBoards(comp);
+  const rows = buildStageBoards(comp);
   const hasRows = rows.some((b) => b.units.length >= 3);
-  const reroll = comp.offbeat ? null : rerollLevelOf(comp);
+  const reroll = comp.offbeat && !hasRows ? null : rerollLevelOf(comp);
+  const tabFrom = reroll ?? (comp.offbeat ? FIRST_LEVEL_TAB + 1 : null);
   const firstTab = hasRows ? Math.min(FIRST_LEVEL_TAB, reroll ?? FIRST_LEVEL_TAB) : 0;
 
   const levels: LevelTab[] = observed.filter((l) => l.level >= firstTab).map((l) => ({ level: l.level, share: l.share }));
@@ -400,9 +410,9 @@ export function buildLevelTabs(comp: MetaComp): { early: StageBoard[]; levels: L
   if (!hasRows) return { early: [], levels };
 
   const firstReal = Math.min(...levels.filter((l) => l.level >= FIRST_LEVEL_TAB || l.share === undefined).map((l) => l.level));
-  if (reroll !== null) {
+  if (tabFrom !== null) {
     for (const b of rows) {
-      if (b.level >= reroll && b.level < firstReal && !levels.some((l) => l.level === b.level)) {
+      if (b.level >= tabFrom && b.level < firstReal && !levels.some((l) => l.level === b.level)) {
         levels.push({ level: b.level, suggested: b.units });
       }
     }
@@ -430,7 +440,8 @@ export function buildOpenerBoard(comp: MetaComp): BoardUnit[] {
 /** "Đầu game" (level 5) and "Giữa game" (level 7) of the comp page */
 export function buildThreeStageBoards(comp: MetaComp): { stage2: BoardUnit[]; stage3: BoardUnit[] } {
   const boards = buildStageBoards(comp);
-  const at = (level: number) => boards.find((b) => b.level === level)?.units ?? [];
+  // A bài dị of seven units has no board of its own below the final one at 7: its highest one before that
+  const at = (level: number) => boards.filter((b) => b.level <= level).pop()?.units ?? [];
   return { stage2: at(5), stage3: at(7) };
 }
 

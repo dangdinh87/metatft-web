@@ -10,6 +10,7 @@ import { slugify } from '../seo/entity-slugs';
 import type { EntityStatRow, MetaComp } from '../../types/tft';
 import type { UnitItemInsight } from '../stats/insights-types';
 import { hasObservedSample } from '../observed-stats';
+import { OFFBEAT_COMPS } from '../../data/metaComps';
 import { champName, itemName, pathFor } from './assistant-knowledge';
 import { cleanTraitDescLines } from '../trait-desc-lines';
 import type { AssistantChatMessage } from './assistant-shared-types';
@@ -254,8 +255,27 @@ function championLines(id: string, comps: MetaComp[], insight: UnitItemInsight |
       }`
     );
   }
+  lines.push(...offbeatOpeningLines(id, lang));
   if (!inComps.length) lines.push(vi ? '  (không nằm trong đội hình meta nào ở DATA)' : '  (not in any meta comp in DATA)');
   return lines;
+}
+
+const MAX_OPENINGS = 2;
+
+/** "Bài Vladimir đầu game chơi gì": the opening of the bài dị named after this champion, as its panel shows it */
+export function offbeatOpeningLines(id: string, lang: Lang): string[] {
+  const vi = lang === 'vi';
+  const name = champName(id, 'vi');
+  return OFFBEAT_COMPS.filter((c) => c.offbeat?.opening && ` ${c.name} `.includes(` ${name} `))
+    .slice(0, MAX_OPENINGS)
+    .flatMap((c) => {
+      const { boards, steps } = c.offbeat!.opening!;
+      return [
+        `  ${vi ? 'đầu game của bài dị' : 'early game of the offbeat comp'} "${vi ? c.name : c.nameEn || c.name}" (/?comp=${c.id}):`,
+        ...boards.map((b) => `    ${vi ? 'cấp' : 'level'} ${b.level}: ${b.units.map((u) => champName(u, lang)).join(', ')}`),
+        ...steps.map((s) => `    ${vi ? 'giai đoạn' : 'stage'} ${s.stage}: ${vi ? s.vi : s.en}`),
+      ];
+    });
 }
 
 /** Text block for the system prompt, or '' when the question names no champion. */

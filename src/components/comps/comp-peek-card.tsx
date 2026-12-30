@@ -79,7 +79,7 @@ const CompPeekCard: React.FC<CompPeekCardProps> = ({ comp, name, whenToPlay, uni
   const { t, locName } = useLanguage();
   const lines = meaningfulWhenToPlay(whenToPlay).slice(0, 3);
   // Same level-4 board as the drawer's "Đầu game" tab
-  const early = comp.offbeat ? [] : (buildStageBoards(comp)[0]?.units ?? []).map((u) => u.champId);
+  const early = (buildStageBoards(comp)[0]?.units ?? []).map((u) => u.champId);
   const components = compCarouselPriority(comp, 3);
   const holders = units.filter((u) => u.items.length > 0 && champById.has(u.champId)).slice(0, 3);
 

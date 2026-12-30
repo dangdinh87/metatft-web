@@ -18,6 +18,7 @@ import { sameUnits } from '../../lib/clustering/real-board';
 import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
 import type { BoardSpot } from './comp-search-board';
 import { buildLevelTabs } from './comp-stage-boards';
+import { OffbeatOpeningSteps } from './offbeat-opening-steps';
 
 /**
  * "Bắt đầu nhanh" body of an open comp, laid out like MetaTFT's quick start (12/12/2026, Định: "metatft.com
@@ -324,6 +325,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
             );
           })}
         </motion.div>
+        <OffbeatOpeningSteps comp={comp} lang={lang} className="max-lg:hidden" />
       </div>
 
       {/* RIGHT: board, leveling path, carousel */}
@@ -331,6 +333,8 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
         <div className="w-full max-w-[560px] mx-auto">
           <HexBoard units={active?.units ?? comp.units} compact animateUnits />
         </div>
+        {/* Phone: under the board, so a tap on a level's lineup still shows its board next to it */}
+        <OffbeatOpeningSteps comp={comp} lang={lang} className="lg:hidden" />
 
         {timings.length > 0 && (
           <section className="space-y-2.5">

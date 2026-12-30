@@ -2449,5 +2449,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Slots used / level": "사용한 칸 / 레벨",
   "Not active yet": "아직 비활성",
   "Nothing missing": "부족한 것 없음",
-  "Missing: {list}": "부족: {list}"
+  "Missing: {list}": "부족: {list}",
+  "Stage {n}": "스테이지 {n}",
+  "How to play each stage": "단계별 운영법"
 };

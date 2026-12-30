@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import comps from '../src/data/meta-comps-set19.json';
+import offbeat from '../src/data/offbeat-comps-set19.json';
 import openers from '../src/data/openers-set19.json';
 import { champById } from '../src/data/gameData';
 import { defaultBoardUnits, defaultLevelOf } from '../src/components/comps/comp-default-board';
@@ -264,7 +265,7 @@ test('every level sits in one place, and the reroll level has a tab of its own (
   // The same real level-6 boards on a comp that does not roll there: a row, not a tab
   assert.deepEqual(at({ ...low, playstyle: 'Fast 8' } as MetaComp), [[4, 5, 6], [7, 8, 9]]);
 
-  // No level data: the comp's own board is the last tab. Bài dị: no suggested board at all
+  // No level data: the comp's own board is the last tab. Bài dị without a written opening: no board made up for it
   assert.deepEqual(at({ ...qiyana, levelBoards: [] } as MetaComp), [[4, 5], [6, 7, 8]]);
   assert.deepEqual(at({ ...qiyana, offbeat: true } as MetaComp), [[], [8, 9]]);
 
@@ -317,4 +318,46 @@ test('a reroll comp stays on its roll level long enough to roll', () => {
 test('rerollLevelOf reads only Slow Roll playstyles', () => {
   assert.equal(rerollLevelOf({ playstyle: 'Slow Roll 6' } as MetaComp), 6);
   assert.equal(rerollLevelOf({ playstyle: 'Fast 8' } as MetaComp), null);
+});
+
+const OFFBEAT_COMPS = offbeat.comps as unknown as MetaComp[];
+
+test('every bài dị tells how to play the early game (owner 31/12/2026: "user ko biết đầu game chơi gì")', () => {
+  assert.ok(OFFBEAT_COMPS.length > 0);
+  for (const comp of OFFBEAT_COMPS) {
+    const opening = comp.offbeat?.opening;
+    assert.ok(opening, `${comp.id}: no opening`);
+    const levels = opening.boards.map((b) => b.level);
+    const upTo = Math.min(8, comp.units.length - 1);
+    assert.deepEqual(levels, Array.from({ length: upTo - 3 }, (_, i) => i + 4), `${comp.id}: boards at ${levels}`);
+    for (const b of opening.boards) {
+      assert.equal(new Set(b.units).size, b.level, `${comp.id}: ${b.units.length} units at level ${b.level}`);
+      const threes = b.units.filter((id) => champById.get(id)?.cost === 3).length;
+      assert.ok(b.level > 4 || threes <= 2, `${comp.id}: ${threes} 3-costs at level 4`);
+      for (const id of b.units) {
+        const c = champById.get(id);
+        assert.ok(c, `${comp.id}: ${id} is not in the set`);
+        const gate = Number(/Lvl\s*(\d+)/i.exec(c.unlockConditionEn ?? '')?.[1] ?? 0);
+        assert.ok(gate <= b.level, `${comp.id}: ${id} at level ${b.level} unlocks at ${gate}`);
+        assert.ok(c.cost <= (b.level >= 8 ? 7 : b.level >= 6 ? 4 : 3), `${comp.id}: ${c.cost}-cost ${id} at level ${b.level}`);
+        // Thresh's quest is done by level 6 on real boards of Classical comps; no other 4-cost
+        assert.ok(b.level > 6 || c.cost < 4 || ['DA_Thresh19', 'DA_Yone19', 'DA_Xayah19'].includes(id), `${comp.id}: ${id} at ${b.level}`);
+      }
+      const units = buildStageBoards(comp).find((x) => x.level === b.level)!.units;
+      assert.equal(new Set(units.map((u) => `${u.row}-${u.col}`)).size, b.level, `${comp.id}: two units on one hex at ${b.level}`);
+      assert.ok(units.some((u) => u.items.length > 0), `${comp.id}: nobody holds an item at ${b.level}`);
+    }
+    for (const id of [...opening.carry, ...opening.tank]) {
+      assert.ok([...comp.units.map((u) => u.champId), ...opening.boards.flatMap((b) => b.units)].includes(id), `${comp.id}: holder ${id} is on no board`);
+    }
+    assert.deepEqual(opening.steps.slice(0, 3).map((s) => s.stage), [2, 3, 4], comp.id);
+    // Board and words agree: the stage-2 text names units of the level 4–5 boards
+    const early = opening.boards.filter((b) => b.level <= 5).flatMap((b) => b.units);
+    const named = early.filter((id) => opening.steps[0].vi.includes(champById.get(id)!.name.split(' ')[0]));
+    assert.ok(new Set(named).size >= 3, `${comp.id}: stage 2 names ${named}`);
+    for (const s of opening.steps) assert.ok(s.vi.length > 30 && s.en.length > 30 && s.vi !== s.en, comp.id);
+    // Its own levels, not the general template ("Cấp 7 @ 4-1" beside "3-5 lên cấp 7")
+    assert.ok(parseLevelPlan(comp.guide).length >= 4, `${comp.id}: no level plan`);
+    assert.ok(buildLevelTabs(comp).early.length > 0, `${comp.id}: no "Đầu game" tab`);
+  }
 });

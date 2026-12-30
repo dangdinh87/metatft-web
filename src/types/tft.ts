@@ -435,7 +435,23 @@ export interface MetaComp {
     videoUrl?: string;
     /** The same guide on our Facebook Page Metatft.cc (reel link); every bài dị from 10/12/2026 has one */
     fbUrl?: string;
+    /** How to get there: hand-written, every bài dị has one (test-comp-stage-boards). */
+    opening?: OffbeatOpening;
   };
+}
+
+/**
+ * The early game of a bài dị (owner 31/12/2026: "cần hướng dẫn user def đầu game, user ko biết đầu game chơi gì"):
+ * its board at each level below the final one and what to do stage by stage.
+ */
+export interface OffbeatOpening {
+  /** Who holds the carry's / main tank's items until they are on the board: the first one present does */
+  carry: string[];
+  tank: string[];
+  /** Whose items `carry` holds when it is not the comp's first carry (Samira keeps Jhin's, not Vladimir's) */
+  carryOf?: string;
+  boards: Array<{ level: number; units: string[] }>;
+  steps: Array<{ stage: number; vi: string; en: string }>;
 }
 
 export type StatsEntityType = 'units' | 'items' | 'traits' | 'augments';
