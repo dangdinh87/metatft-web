@@ -116,10 +116,10 @@
   },
   {
     "id": "s19-heavenscale19-xayah19-galio19",
-    "name": "Cổ Phong Xayah Galio",
-    "nameEn": "Gu Feng Xayah Galio",
-    "subtitle": "Chủ lực: Xayah, Ngộ Không, Lee Sin",
-    "subtitleEn": "Carries: Xayah, Wukong, Lee Sin",
+    "name": "Cổ Phong Xayah Yuumi",
+    "nameEn": "Gu Feng Xayah Yuumi",
+    "subtitle": "Chủ lực: Xayah, Yuumi, Ngộ Không",
+    "subtitleEn": "Carries: Xayah, Yuumi, Wukong",
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Khó",
@@ -128,6 +128,39 @@
     "winRate": 0,
     "pickRate": 0,
     "units": [
+      {
+        "champId": "DA_Xayah19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Yuumi19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Wukong19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption"
+        ]
+      },
       {
         "champId": "DA_Lucian19",
         "row": 3,
@@ -143,67 +176,30 @@
         "items": []
       },
       {
-        "champId": "DA_Wukong19",
+        "champId": "DA_Illaoi19",
         "row": 0,
-        "col": 3,
+        "col": 2,
         "stars": 2,
-        "items": [
-          "TFT_Item_GargoyleStoneplate",
-          "TFT_Item_Redemption",
-          "TFT_Item_WarmogsArmor"
-        ]
+        "items": []
       },
       {
-        "champId": "DA_Xayah19",
-        "row": 3,
-        "col": 0,
-        "stars": 2,
-        "items": [
-          "TFT_Item_InfinityEdge",
-          "TFT_Item_LastWhisper",
-          "TFT_Item_SpearOfShojin"
-        ]
-      },
-      {
-        "champId": "DA_Janna19",
-        "row": 3,
+        "champId": "DA_Rell19",
+        "row": 0,
         "col": 5,
         "stars": 2,
-        "items": [
-          "DA_Heavenscale19_DangerousItem",
-          "TFT_Item_JeweledGauntlet",
-          "TFT_Item_SpearOfShojin"
-        ]
+        "items": []
       },
       {
-        "champId": "DA_LeeSin19",
-        "row": 2,
-        "col": 6,
-        "stars": 2,
-        "items": [
-          "TFT_Item_Bloodthirster",
-          "DA_Heavenscale19_DangerousItem",
-          "TFT_Item_TitansResolve"
-        ]
-      },
-      {
-        "champId": "DA_Alune19",
-        "row": 3,
-        "col": 2,
+        "champId": "DA_Yone19",
+        "row": 1,
+        "col": 1,
         "stars": 2,
         "items": []
       },
       {
-        "champId": "DA_DrMundo19",
-        "row": 0,
-        "col": 2,
-        "stars": 2,
-        "items": []
-      },
-      {
-        "champId": "DA_Nunu19",
-        "row": 2,
-        "col": 3,
+        "champId": "DA_Smeech19",
+        "row": 1,
+        "col": 5,
         "stars": 2,
         "items": []
       }
@@ -217,7 +213,7 @@
     "carouselPriority": [
       "TFT_Item_BFSword",
       "TFT_Item_SparringGloves",
-      "TFT_Item_GiantsBelt"
+      "TFT_Item_TearOfTheGoddess"
     ],
     "bestAugments": [
       "DA_Heavenscale19_TheImmortalJourney"
@@ -227,7 +223,7 @@
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 4-2, rồi Cấp 9",
-      "Ưu tiên đồ: Kiếm B.F., Găng Đấu Tập, Đai Khổng Lồ"
+      "Ưu tiên đồ: Kiếm B.F., Găng Đấu Tập, Nước Mắt Nữ Thần"
     ],
     "tags": [
       "Cổ Phong",
@@ -2868,10 +2864,10 @@
   },
   {
     "id": "s19-pentakill19-kayle19",
-    "name": "Pentakill Kayle",
-    "nameEn": "Pentakill Kayle",
-    "subtitle": "Chủ lực: Kayle, Yorick, Mordekaiser",
-    "subtitleEn": "Carries: Kayle, Yorick, Mordekaiser",
+    "name": "Pentakill Mordekaiser",
+    "nameEn": "Pentakill Mordekaiser",
+    "subtitle": "Chủ lực: Mordekaiser, Yorick",
+    "subtitleEn": "Carries: Mordekaiser, Yorick",
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Khó",
@@ -2881,35 +2877,14 @@
     "pickRate": 0,
     "units": [
       {
-        "champId": "DA_Olaf19",
-        "row": 0,
-        "col": 2,
-        "stars": 2,
-        "items": []
-      },
-      {
-        "champId": "DA_Karthus19",
-        "row": 3,
-        "col": 1,
-        "stars": 2,
-        "items": []
-      },
-      {
-        "champId": "DA_Viego19",
+        "champId": "DA_Mordekaiser19",
         "row": 1,
-        "col": 1,
-        "stars": 2,
-        "items": []
-      },
-      {
-        "champId": "DA_Kayle19",
-        "row": 3,
         "col": 0,
         "stars": 2,
         "items": [
-          "TFT_Item_GuinsoosRageblade",
-          "TFT_Item_JeweledGauntlet",
-          "TFT_Item_PowerGauntlet"
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_GuinsoosRageblade"
         ]
       },
       {
@@ -2924,34 +2899,51 @@
         ]
       },
       {
-        "champId": "DA_Mordekaiser19",
+        "champId": "DA_Viego19",
         "row": 1,
-        "col": 0,
+        "col": 1,
         "stars": 2,
-        "items": [
-          "TFT_Item_Bloodthirster",
-          "TFT_Item_GuardianAngel",
-          "TFT_Item_GuinsoosRageblade"
-        ]
+        "items": []
       },
       {
-        "champId": "DA_Gnar19",
-        "row": 3,
+        "champId": "DA_Olaf19",
+        "row": 0,
         "col": 2,
         "stars": 2,
         "items": []
       },
       {
-        "champId": "DA_Swain19",
+        "champId": "DA_Garen19",
         "row": 0,
         "col": 4,
         "stars": 2,
         "items": []
       },
       {
-        "champId": "DA_Locke19",
-        "row": 2,
+        "champId": "DA_Karthus19",
+        "row": 3,
         "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Mel19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Nidalee19",
+        "row": 3,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Rell19",
+        "row": 0,
+        "col": 5,
         "stars": 2,
         "items": []
       }
@@ -2963,9 +2955,9 @@
       "DA_Olaf19"
     ],
     "carouselPriority": [
-      "TFT_Item_NeedlesslyLargeRod",
       "TFT_Item_GiantsBelt",
-      "TFT_Item_RecurveBow"
+      "TFT_Item_BFSword",
+      "TFT_Item_NegatronCloak"
     ],
     "bestAugments": [
       "DA_Pentakill19_GatheringStorm",
@@ -2977,7 +2969,7 @@
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
-      "Ưu tiên đồ: Gậy Quá Khổ, Đai Khổng Lồ, Cung Gỗ"
+      "Ưu tiên đồ: Đai Khổng Lồ, Kiếm B.F., Áo Choàng Bạc"
     ],
     "tags": [
       "Pentakill",

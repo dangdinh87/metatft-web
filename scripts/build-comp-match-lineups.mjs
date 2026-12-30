@@ -4,7 +4,7 @@
  * (meta-comps-set19.json) is no longer what players field under that id (archetype-signature-match.ts).
  *
  *   node scripts/build-comp-match-lineups.mjs                    list every comp's overlap with its seed, write nothing
- *   node scripts/build-comp-match-lineups.mjs <id> [<id> ...]    write the file with the live lineups of these comps
+ *   node scripts/build-comp-match-lineups.mjs <id> [<id> ...]    write the live lineups of these comps, keep the others
  *   --drop <id>[,<id>]                                           seeds that take no boards (default: keep the file's list)
  *   --from <file.json>                                           a saved /api/tft/comps response instead of the site
  *
@@ -42,7 +42,8 @@ if (args.length === 0) {
   process.exit(0);
 }
 
-const comps = {};
+const old = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+const comps = { ...old.comps };
 for (const id of args) {
   const c = live.find((x) => x.id === id);
   if (!c) throw new Error(`${id} is not on the live list`);
@@ -55,7 +56,7 @@ for (const id of args) {
     items: (items ?? []).filter((i) => !/_Emblem/i.test(i)),
   }));
 }
-const dropped = drop ?? JSON.parse(fs.readFileSync(OUT, 'utf8')).dropped;
+const dropped = drop ?? old.dropped;
 const day = new Date().toISOString().slice(0, 10);
-fs.writeFileSync(OUT, `${JSON.stringify({ set: 19, updated: day, dropped, comps }, null, 2)}\n`);
+fs.writeFileSync(OUT, `${JSON.stringify({ set: 19, updated: day, dropped, apart: old.apart, comps }, null, 2)}\n`);
 console.log(`${Object.keys(comps).length} lineups -> ${path.relative(process.cwd(), OUT)}`);

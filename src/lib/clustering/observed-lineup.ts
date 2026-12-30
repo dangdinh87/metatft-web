@@ -8,8 +8,11 @@
  * template only keeps its say on where units stand.
  */
 
+import { itemById } from '../../data/gameData';
 import { keepLoneUnitsApart } from '../lone-unit-positioning';
+import { radiantBaseId } from '../radiant-base';
 import { chosenItems, isFullBuild, slotsTaken } from '../three-slot-items';
+import { LOCKED_ARTIFACTS } from '../stats/special-item-tiers';
 import { CORE_SHARE } from './comp-signals';
 
 export interface ObservedUnitStats {
@@ -48,6 +51,31 @@ export const MAX_ITEM_HOLDERS = 4;
 export const THREE_STAR_SHARE = 0.4;
 
 /**
+ * The same counts in items a player can build on purpose: a radiant counts as the item it upgrades, an artifact is
+ * left out together with the builds holding it. Both are handed out by the game, so listed on a unit they read as
+ * "build this" (30/12/2026: Đồ Tể Viego listed Infinity Force on Yone, True Damage Senna a radiant Sterak's on Yasuo).
+ * Which comps an artifact belongs on is artifact-use.ts. Emblems stay (a comp is built around them), and so do the
+ * artifacts a trait or champion always gives (LOCKED_ARTIFACTS): the scrolls every Cổ Phong board holds.
+ */
+function buildableStats(input: ObservedUnitStats): ObservedUnitStats {
+  const isArtifact = (id: string) => itemById.get(id)?.category === 'artifact' && !LOCKED_ARTIFACTS.includes(id);
+  const items = new Map<string, number>();
+  for (const [id, n] of input.items) {
+    if (isArtifact(id)) continue;
+    const base = radiantBaseId(id) ?? id;
+    items.set(base, (items.get(base) ?? 0) + n);
+  }
+  const builds = new Map<string, number>();
+  for (const [build, n] of input.builds ?? []) {
+    const ids = build.split('+');
+    if (ids.some(isArtifact)) continue;
+    const key = ids.map((id) => radiantBaseId(id) ?? id).sort().join('+');
+    builds.set(key, (builds.get(key) ?? 0) + n);
+  }
+  return { ...input, items, builds };
+}
+
+/**
  * Items a unit carries in this comp: its most common full 3-item build when that build is a real pattern
  * (≥ 10% of the boards it is itemized on), otherwise the items each held on ≥ ITEM_HOLD_SHARE of its boards,
  * completed to a full build. A unit that is rarely itemized gets none (see isItemHolder).
@@ -55,9 +83,10 @@ export const THREE_STAR_SHARE = 0.4;
  * Always 3 items or none (owner 18/12/2026: "1 là hiện 2 là ko hiện, sao hiện mà đeo 2 đồ là sao ?"): Graves
  * showed Sterak's + Unstable Concoction alone because his third item varies from game to game, so none of them
  * reached the share bar. The core items stay; the third comes from the most common full build holding them, else
- * the next most held item. Too few items seen to fill three → no items.
+ * the next most held item. Too few items seen to fill three → no items. Only buildable items (buildableStats).
  */
-export function observedUnitItems(input: ObservedUnitStats): string[] {
+export function observedUnitItems(observed: ObservedUnitStats): string[] {
+  const input = buildableStats(observed);
   const itemized = input.itemized ?? input.count;
   // Thief's Gloves (three slots on their own) only when no real item is held more and they pass the item bar. Real
   // builds split over dozens of combinations, so as one more "build" the gloves would beat a carry's core items.

@@ -242,3 +242,25 @@ test("a unit's stored builds keep four real ones next to Thief's Gloves", () => 
   const rows = [['A'], ['B'], [GLOVES], ['C'], ['D'], ['E']].map((items) => ({ items }));
   assert.deepEqual(topBuilds(rows, 4).map((r) => r.items[0]), ['A', 'B', GLOVES, 'C', 'D']);
 });
+
+test('only items a player can build: artifacts are left out, a radiant counts as its base item (30/12/2026)', () => {
+  const b = (...ids: string[]) => ids.sort().join('+');
+  const [BT, STERAK, TITAN] = ['TFT_Item_Bloodthirster', 'TFT_Item_SteraksGage', 'TFT_Item_TitansResolve'];
+  const RADIANT = 'DA_SteraksGageRadiant';
+  // Yasuo: the radiant build leads each plain one until the radiant is counted as Sterak's
+  const yasuo: ObservedUnitStats = {
+    ...st(100, { [BT]: 60, [RADIANT]: 40, [STERAK]: 30, [TITAN]: 60 }),
+    builds: new Map([[b(BT, RADIANT, TITAN), 40], [b(BT, STERAK, TITAN), 20]]),
+  };
+  assert.deepEqual([...observedUnitItems(yasuo)].sort(), [BT, STERAK, TITAN]);
+  // Yone: his most common build holds an artifact
+  const yone: ObservedUnitStats = {
+    ...st(100, { DA_Artifact_InfinityForce: 40, [BT]: 50, [STERAK]: 45, [TITAN]: 20 }),
+    builds: new Map([[b('DA_Artifact_InfinityForce', BT, STERAK), 40], [b(BT, STERAK, TITAN), 15]]),
+  };
+  assert.deepEqual(observedUnitItems(yone), [BT, STERAK, TITAN]);
+  // The scroll comes with the trait on every Cổ Phong board: it stays
+  const scroll = 'DA_Heavenscale19_HeavenlyPrayer';
+  const lee: ObservedUnitStats = { ...st(100, { [scroll]: 60, [BT]: 50, [STERAK]: 45 }), builds: new Map([[b(scroll, BT, STERAK), 40]]) };
+  assert.deepEqual(observedUnitItems(lee), [scroll, BT, STERAK]);
+});

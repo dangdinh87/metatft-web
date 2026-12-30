@@ -117,6 +117,11 @@ export function buildArchetypeSignatures(comps: readonly MetaComp[]): ArchetypeS
  * `dropped` seeds take no boards: "Quản Lý Xayah" was a losing Cổ Phong Xayah board (68 of its boards sat in that
  * lineup, avg place 6.09), so the comp read 4.17 / tier S on one rebuild and 4.34 / A on another, whenever the two
  * rows' last shown unit stopped the merge. Its boards now join the Xayah comp they look like: 4.32.
+ * 30/12/2026 (27,400 boards of VN / KR / EUW / NA): the Jhin row was 40% Thresh + Vladimir boards without a Jhin, now
+ * "live-edm-vladimir" (boards of the row holding Jhin 60% → 94%, avg place 4.53 → 4.41, the new row 4.83); Pentakill
+ * Mordekaiser mixed the Nidalee board (4.19) with the Kayle one (4.73), now "live-pentakill-kayle"; 45% of "Cổ Phong
+ * Xayah Yuumi" held Yuumi, now 83% (its seed is the Yuumi lineup). MetaTFT the same day: 4.49, 4.84, 4.27, 4.78, 4.72.
+ * Pairs the merges would fold back are in `apart` (comps-kept-apart.ts).
  * Gap of a comp's shown average to those figures 0.174 → 0.073 (weighted by boards; VN2 0.187 → 0.092, the other
  * servers 0.186 → 0.091). Refresh per patch: scripts/build-comp-match-lineups.mjs. Only boards ingested from now on.
  */

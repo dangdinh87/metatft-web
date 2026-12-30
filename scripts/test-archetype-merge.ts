@@ -351,3 +351,16 @@ test('same carry and the same units at the same rates is one comp even when the 
   // The rule can be turned off (audit script: the rules before 19/12/2026)
   assert.equal(mergeSameLineupComps([leona, braum], rankTier, undefined, undefined, 1.01).length, 2);
 });
+
+test('two comps listed in `apart` stay two rows though carry, holders and most units match (Pentakill Mordekaiser, 30/12/2026)', () => {
+  const core = ['Mordekaiser', 'Yorick', 'Viego', 'Olaf', 'Karthus', 'Mel', 'Rell'];
+  const nidalee = comp('s19-pentakill19-kayle19', [...core, 'Garen', 'Nidalee'], 'Mordekaiser');
+  const kayle = comp('live-pentakill-kayle', [...core, 'Garen', 'Kayle'], 'Mordekaiser', { gamesSampled: 900, avgPlace: 4.7 });
+  const other = { ...kayle, id: 'live-other' };
+  const frames = [frame('Pentakill', core)];
+  assert.equal(mergeSameLineupComps([nidalee, kayle], rankTier).length, 2);
+  assert.equal(mergeArchetypeVariants([nidalee, kayle], frames, rankTier).length, 2);
+  // any other row that alike still folds, and a row that took one of the pair in does not take the other
+  assert.equal(mergeSameLineupComps([nidalee, other], rankTier).length, 1);
+  assert.equal(mergeSameLineupComps([{ ...nidalee, id: 'home', mergedIds: ['s19-pentakill19-kayle19'] }, kayle], rankTier).length, 2);
+});

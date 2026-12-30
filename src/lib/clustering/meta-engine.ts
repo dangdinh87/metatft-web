@@ -103,6 +103,7 @@ import { appendDerivedTags } from '../comp-derived-tags';
 import { applySplusPicks } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
 import { capRareTopTiers, fillSecondTier, fillTopTier, mergeArchetypeVariants, mergeSameLineupComps, type ArchetypeFrame } from '../consensus/archetype-merge';
+import { keptApart } from './comps-kept-apart';
 import { lineupOverlap, presenceVector, seedOfDiscoveredLineup } from './discovered-seed-fold';
 import { heroBoardClusterId, isDamageItem } from '../hero-augment';
 import { isRangedHero, keepRangedHeroesBack, RANGED_HERO_RANGE } from '../ranged-hero-positioning';
@@ -1479,7 +1480,7 @@ export async function rebuildRegionAnalytics(
     // …or on how often each unit is played, which the drifting last slots don't move (15/12)
     const seedId = seedOfDiscoveredLineup(
       new Set((built.units ?? []).map((u) => u.champId)),
-      seedLineups,
+      seedLineups.filter((s) => !keptApart(s.id, g.id)),
       undefined,
       presenceVector(built)
     );

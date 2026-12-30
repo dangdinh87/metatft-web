@@ -42,6 +42,7 @@ import { compTokens, lineupOverlap } from './consensus-splus-scoring';
 import { presenceCosine, presenceVector } from '../clustering/discovered-seed-fold';
 import { isRareComp, RARE_TIER_RULES } from './rare-comp';
 import { heroFoldKey } from '../hero-comp-id';
+import { keptApart } from '../clustering/comps-kept-apart';
 
 /** One external archetype (an Academy comp): its title (debugging only) and champion tokens */
 export interface ArchetypeFrame {
@@ -182,7 +183,7 @@ export function mergeArchetypeVariants(
     const [home, ...rest] = members;
     const homeTokens = compTokens(home);
     const variants = rest.filter(
-      (m) => lineupOverlap(homeTokens, compTokens(m)) > 0 && Math.abs(m.avgPlace - home.avgPlace) <= maxPlaceGap
+      (m) => !keptApart(home.id, m.id) && lineupOverlap(homeTokens, compTokens(m)) > 0 && Math.abs(m.avgPlace - home.avgPlace) <= maxPlaceGap
     );
     if (variants.length === 0) continue;
     for (const v of variants) foldedAway.add(v.id);
@@ -287,6 +288,7 @@ export function mergeSameLineupComps(
     let bestScore = 0;
     for (const h of homes) {
       if (heroFoldKey(c) !== heroFoldKey(h.comp)) continue;
+      if ([h.comp, ...h.variants].some((m) => [m.id, ...(m.mergedIds ?? [])].some((id) => keptApart(id, c.id)))) continue;
       const cos = lineupCosine(units, h.units);
       const sameCarry = !!carry && carry === h.carry;
       // Or the same units on the same share of boards, whatever the last shown slots (they drift between rebuilds)

@@ -1,8 +1,30 @@
 {
   "set": 19,
-  "updated": "2026-12-26",
+  "updated": "2026-12-30",
   "dropped": [
     "s19-manager19-heavenscale19-xayah19"
+  ],
+  "apart": [
+    [
+      "s19-pentakill19-kayle19",
+      "live-pentakill-kayle"
+    ],
+    [
+      "s19-pentakill19-demonvision19-kayle19",
+      "live-pentakill-kayle"
+    ],
+    [
+      "s19-virtuosos19-jhin19-vladimir19",
+      "live-edm-vladimir"
+    ],
+    [
+      "s19-heavenscale19-xayah19-galio19",
+      "s19-heavenscale19-xayah19-leona19"
+    ],
+    [
+      "s19-heavenscale19-xayah19-galio19",
+      "s19-heavenscale19-xayah19-missfortune19"
+    ]
   ],
   "comps": {
     "s19-encore19-heartsteel19-ezreal19": [
@@ -475,6 +497,156 @@
         "row": 3,
         "col": 1,
         "stars": 1,
+        "items": []
+      }
+    ],
+    "live-pentakill-kayle": [
+      {
+        "champId": "DA_Kayle19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Mordekaiser19",
+        "row": 1,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_GuinsoosRageblade"
+        ]
+      },
+      {
+        "champId": "DA_Yorick19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Viego19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Olaf19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Karthus19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Gnar19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Locke19",
+        "row": 2,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Garen19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "live-edm-vladimir": [
+      {
+        "champId": "DA_Vladimir19",
+        "row": 2,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_Leviathan",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Thresh19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption"
+        ]
+      },
+      {
+        "champId": "DA_Mel19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Bard19",
+        "row": 3,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jax19",
+        "row": 1,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Vi19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Smeech19",
+        "row": 2,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
         "items": []
       }
     ]

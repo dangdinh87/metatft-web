@@ -126,3 +126,32 @@ test('every refreshed comp takes its own board; Encore Ahri boards no longer joi
   assert.equal(matchArchetype(smeech, traitsOf(smeech), before).sig?.comp.id, 's19-ionicspark19-jazz19-jinx19');
   assert.equal(matchArchetype(smeech, traitsOf(smeech), now).sig?.comp.id, ahri);
 });
+
+test('mixed rows are split: Vladimir without Jhin, Mordekaiser with Nidalee or with Kayle, Xayah with Yuumi or Janna (30/12/2026)', () => {
+  const now = buildArchetypeSignatures(matchTemplates(META_COMPS));
+  const holds: Record<string, string[]> = {
+    Jhin: DMG,
+    Mordekaiser: ['TFT_Item_Bloodthirster', 'TFT_Item_GuardianAngel', 'TFT_Item_GuinsoosRageblade'],
+    Vladimir: ['TFT_Item_JeweledGauntlet', 'TFT_Item_SpearOfShojin', 'TFT_Item_BlueBuff'],
+    Xayah: ['TFT_Item_InfinityEdge', 'TFT_Item_LastWhisper', 'TFT_Item_SpearOfShojin'],
+  };
+  const home = (names: string) => {
+    const units: BoardUnit[] = names.split(' ').map((c, i) => ({ champId: `DA_${c}19`, row: 0, col: i % 7, stars: 2, items: holds[c] ?? [] }));
+    const traits = new Map(calculateSynergies(units).filter((s) => s.style > 0).map((s) => [s.trait.apiName, s.count] as [string, number]));
+    return matchArchetype(units, traits, now).sig?.comp.id;
+  };
+  assert.equal(home('Vladimir Mel KSante Thresh Bard Jax Vi Smeech Nunu'), 'live-edm-vladimir');
+  assert.equal(home('Jhin Thresh Vladimir Galio Lucian Nasus Mel KSante Smeech'), 's19-virtuosos19-jhin19-vladimir19');
+  assert.equal(home('Mordekaiser Yorick Viego Olaf Garen Karthus Mel Nidalee Rell'), 's19-pentakill19-kayle19');
+  assert.equal(home('Mordekaiser Kayle Yorick Olaf Viego Karthus Gnar Locke Swain'), 'live-pentakill-kayle');
+  assert.equal(home('Xayah Yuumi Wukong Lucian Galio Illaoi Rell Smeech Yone'), 's19-heavenscale19-xayah19-galio19');
+  assert.equal(home('Xayah Janna Wukong LeeSin Leona KSante Alune DrMundo MissFortune'), 's19-heavenscale19-xayah19-leona19');
+});
+
+test('comp-match-lineups: every pair kept apart names two comps boards can join', () => {
+  const ids = new Set(matchTemplates(META_COMPS).map((c) => c.id));
+  for (const pair of matchLineups.apart) {
+    assert.equal(new Set(pair).size, 2);
+    for (const id of pair) assert.ok(ids.has(id), `${id} takes no boards`);
+  }
+});
