@@ -14,7 +14,7 @@ import { TftGoldStackIcon } from '../common/TftIcons';
 import { TraitBadge } from '../common/TraitBadge';
 import { CloseIcon } from '../common/ui-icons';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
-import { DifficultyBadge, PlaystyleBadge } from './comp-badges';
+import { DifficultyBadge, ExodiaBadge, PlaystyleBadge } from './comp-badges';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { CompDetailTabs } from './comp-detail-tabs';
 import { PatchTrendChip } from './comp-signals-ui';
@@ -332,6 +332,7 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
 
                 <motion.div variants={rise} custom={1} className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
                   <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
+                  <ExodiaBadge comp={comp} />
                   <DifficultyBadge difficulty={comp.difficulty} />
                   <span
                     className="inline-flex items-center gap-1 text-[12px] font-mono-num text-[#F5C451]"

@@ -126,6 +126,11 @@ export function buildArchetypeSignatures(
  * "live-edm-vladimir" (boards of the row holding Jhin 60% → 94%, avg place 4.53 → 4.41, the new row 4.83); Pentakill
  * Mordekaiser mixed the Nidalee board (4.19) with the Kayle one (4.73), now "live-pentakill-kayle"; 45% of "Cổ Phong
  * Xayah Yuumi" held Yuumi, now 83% (its seed is the Yuumi lineup). MetaTFT the same day: 4.49, 4.84, 4.27, 4.78, 4.72.
+ * Same day, second pass (57,600 boards): the Aphelios board stacked with 5-costs (Nidalee, Twisted Fate, Dr. Mundo, Rell)
+ * sat in Heartsteel Aphelios, now "live-manager-aphelios" (4.27 VN2 / 4.49 GLOBAL; op.gg 4.31, tftdesk 4.43); the Twisted
+ * Fate + Vladimir one was spread over a dozen "live-" ids and EDM Vladimir, now "live-rnb-twistedfate"; "K/DA Neeko"
+ * counted the reroll (Seraphine, Ekko) and the Ahri + Kai'Sa board as one, 5.16 under the units of the second: now 5.04
+ * and "live-kda-ahri" 5.13 (MetaTFT 4.90 and 5.21). No `requires` for Ahri: the 52 boards it drops placed 6.08.
  * Pairs the merges would fold back are in `apart` (comps-kept-apart.ts).
  * Gap of a comp's shown average to those figures 0.174 → 0.073 (weighted by boards; VN2 0.187 → 0.092, the other
  * servers 0.186 → 0.091). Refresh per patch: scripts/build-comp-match-lineups.mjs. Only boards ingested from now on.
@@ -140,12 +145,20 @@ export interface MatchLineups {
    * before finding it (Heartsteel Aphelios without Aphelios: 7.23), and leaving them out flatters the comp.
    */
   requires?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * Added comp id → the champion its name leads with, when several units of the row hold three items (compLead). Without
+   * it the dearest holder won: "R&B Rell" after the tank of the Twisted Fate board, "K/DA Akali" for the Ahri one.
+   */
+  leads?: Readonly<Record<string, string>>;
 }
 
 const SET_MATCH_LINEUPS: MatchLineups =
   ACTIVE_SET_NUMBER === matchLineups.set
-    ? { comps: matchLineups.comps as unknown as Record<string, BoardUnit[]>, dropped: matchLineups.dropped, requires: matchLineups.requires }
+    ? { comps: matchLineups.comps as unknown as Record<string, BoardUnit[]>, dropped: matchLineups.dropped, requires: matchLineups.requires, leads: matchLineups.leads }
     : { comps: {}, dropped: [] };
+
+/** The champion an added comp is named after (`leads`), if it has one */
+export const compLead = (id: string): string | undefined => SET_MATCH_LINEUPS.leads?.[id];
 
 export function matchTemplates(comps: readonly MetaComp[], { comps: lineups, dropped }: MatchLineups = SET_MATCH_LINEUPS): MetaComp[] {
   const known = new Set(comps.map((c) => c.id));

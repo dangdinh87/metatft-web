@@ -51,6 +51,7 @@ import { OffbeatNote } from './offbeat-comp-note';
 import { isOffbeatCurrent } from '../../lib/offbeat/offbeat-current';
 import { OffbeatLikeButton, useOffbeatLikes } from './offbeat-likes';
 import { CompFullscreenView } from './comp-fullscreen-view';
+import { isExodiaComp } from '../../lib/exodia';
 import { PlaystyleBadge } from './comp-badges';
 import { useBelowSm } from '../../lib/ui/use-below-sm';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
@@ -609,6 +610,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     () =>
       comps.filter((comp) => {
         if (archetype === 'FAST') return comp.playstyle === 'Fast 8' || comp.playstyle === 'Fast 9';
+        if (archetype === 'EXODIA') return isExodiaComp(comp);
         if (archetype === 'REROLL') return comp.playstyle.startsWith('Slow Roll');
         if (archetype === 'HERO') return compHeroAugment(comp.units) !== null;
         if (archetype === 'EMBLEM') return compRequiresEmblem(comp);
@@ -1164,6 +1166,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           {
             ALL: listedComps.length,
             FAST: listedComps.filter((c) => c.playstyle === 'Fast 8' || c.playstyle === 'Fast 9').length,
+            EXODIA: listedComps.filter(isExodiaComp).length,
             REROLL: listedComps.filter((c) => c.playstyle.startsWith('Slow Roll')).length,
             HERO: listedComps.filter((c) => compHeroAugment(c.units) !== null).length,
             EMBLEM: listedComps.filter(compRequiresEmblem).length,
@@ -1174,6 +1177,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           {
             ALL: tx('All playstyles', 'Mọi lối chơi'),
             FAST: t('comps.filter.fast'),
+            EXODIA: 'Exodia',
             REROLL: t('comps.filter.reroll'),
             HERO: tx('Hero Augment', 'Lõi Anh Hùng'),
             EMBLEM: t('comps.filter.emblem'),

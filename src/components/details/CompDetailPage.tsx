@@ -36,7 +36,7 @@ import { TftSelect, type TftSelectOption } from '../primitives/TftSelect';
 import type { DetailPageCommonProps } from './detailTypes';
 import { findCompOrMergeHome } from '../../lib/comp-merge-home';
 import { placeColor, PlaceBars, SectionHead, StatBlock, SuggestedTag } from './detail-ui';
-import { DifficultyBadge, HeroAugmentChip, PlaystyleBadge } from '../comps/comp-badges';
+import { DifficultyBadge, ExodiaBadge, HeroAugmentChip, PlaystyleBadge } from '../comps/comp-badges';
 import { compHeroAugment, heroAugmentShare } from '../../lib/hero-augment';
 import { PatchTrendChip } from '../comps/comp-signals-ui';
 import { hasObservedSample } from '../../lib/observed-stats';
@@ -561,6 +561,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
+                  <ExodiaBadge comp={comp} />
                   <DifficultyBadge difficulty={comp.difficulty} />
                 </div>
               </div>

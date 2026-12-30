@@ -386,6 +386,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "No offbeat comps for this patch yet.": "이번 패치에는 아직 사파 덱이 없습니다.",
   "Playstyle": "플레이 스타일",
   "All playstyles": "모든 플레이 스타일",
+  "A board stacked with 5-cost units. It costs a lot of gold: go for it with plenty of health, and reach level 10 if you can.": "5코스트 유닛을 가득 채운 덱입니다. 골드가 많이 들어 체력이 넉넉할 때만 추천하며, 10레벨까지 가면 더 강해집니다.",
   "Hero Augment": "영웅 증강",
   "Offbeat comps": "사파 덱",
   "Sort by": "정렬 기준",

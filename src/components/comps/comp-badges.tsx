@@ -10,6 +10,7 @@ import { DIAMOND_INK, DIAMOND_TIER_BG } from '../primitives/MetallicTierBadge';
 import { champById, itemById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import type { CompHeroAugment } from '../../lib/hero-augment';
+import { isExodiaComp } from '../../lib/exodia';
 
 // The game's own HUD icons (CommunityDragon): Buy XP for fast-level plans, the shop Refresh for reroll
 const GLYPH = 'w-3.5 h-3.5 shrink-0 object-contain pointer-events-none select-none';
@@ -20,6 +21,11 @@ const RerollGlyph = ({ className = GLYPH }: { className?: string }) => (
   <img src="/art/tft-ui/reroll.png" alt="" aria-hidden="true" width={14} height={14} draggable={false} className={className} />
 );
 
+/** Five facets fitted into one gem, in the prismatic hues of 7-cost units (gameData COST7_PRISMATIC; owner 30/12/2026) */
+const ExodiaGlyph = ({ className = GLYPH }: { className?: string }) => (
+  <img src="/art/tft-ui/exodia.svg" alt="" aria-hidden="true" width={14} height={14} draggable={false} className={className} />
+);
+
 /**
  * One source of truth for playstyle colour (badges); the icons are FastGlyph / RerollGlyph below.
  * `fill` is the solid badge background (always white text, every fill passes 4.5:1).
@@ -28,8 +34,10 @@ export const PLAYSTYLE_TOKENS = {
   fast: { fill: '#1E3A5F' },
   // Dark navy / dark brass like the in-game Buy XP and Roll buttons, so the game icons stand out
   reroll: { fill: '#4A3A18' },
+  // Deep violet: the pastel gem reads on it, and white text keeps 11:1
+  exodia: { fill: '#3A2A66' },
 } as const;
-export { FastGlyph, RerollGlyph };
+export { ExodiaGlyph, FastGlyph, RerollGlyph };
 
 // Solid fill, no outline (flat game UI); text is always white
 const BADGE_INK = '#FFFFFF';
@@ -100,6 +108,25 @@ export function PlaystyleBadge({
         <RerollGlyph />
         {tx('Lv {level}', 'Cấp {level}', { level })}
         {endLevel ? ` → ${endLevel}` : ''}
+      </span>
+    </HintTooltip>
+  );
+}
+
+/** Next to the Fast 9 badge of a comp players call Exodia (lib/exodia.ts); renders nothing for the others */
+export function ExodiaBadge({ comp }: { comp: Pick<MetaComp, 'units' | 'bisDeltas' | 'playstyle'> }) {
+  if (!isExodiaComp(comp)) return null;
+  return (
+    <HintTooltip
+      title="Exodia"
+      text={tx(
+        'A board stacked with 5-cost units. It costs a lot of gold: go for it with plenty of health, and reach level 10 if you can.',
+        'Đội dồn nhiều tướng 5 vàng. Rất tốn vàng: chỉ nên theo khi còn nhiều máu, và lên được cấp 10 thì càng mạnh.'
+      )}
+    >
+      <span className={`${BADGE} font-bold`} style={{ color: BADGE_INK, backgroundColor: PLAYSTYLE_TOKENS.exodia.fill }}>
+        <ExodiaGlyph />
+        Exodia
       </span>
     </HintTooltip>
   );

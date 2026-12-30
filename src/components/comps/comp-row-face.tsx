@@ -6,6 +6,7 @@
  */
 import React, { useMemo } from 'react';
 import { calculateSynergies } from '../../data/gameData';
+import { isExodiaComp } from '../../lib/exodia';
 import { compHeroAugment, heroAugmentShare } from '../../lib/hero-augment';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -21,7 +22,7 @@ import { TftGoldStackIcon } from '../common/TftIcons';
 import { TraitBadge } from '../common/TraitBadge';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { PinIcon } from '../common/ui-icons';
-import { CuratedBadge, DifficultyBadge, HeroAugmentChip, PlaystyleBadge } from './comp-badges';
+import { CuratedBadge, DifficultyBadge, ExodiaBadge, HeroAugmentChip, PlaystyleBadge } from './comp-badges';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { ItemFitChip, TraitFitChip } from './comp-fit-chips';
 import type { CompItemFit } from './comp-item-signals';
@@ -135,6 +136,7 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
     [comp, sortedUnits, coreRoles.primaryCarry, coreRoles.primaryTank]
   );
 
+  const exodia = isExodiaComp(comp);
   const asideGroups = useMemo(() => {
     const groups = new Map<UnitPlace, string[]>();
     for (const { champId, where } of found?.extras ?? []) groups.set(where, [...(groups.get(where) ?? []), champId]);
@@ -238,7 +240,9 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
               </span>
             )}
           />
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1.5 text-[11px] text-[#8B919C] min-w-0">
+          {/* Exodia rows hold one badge more: tighter gaps keep the gold cost on the same line. With "120" the line needs
+              220px of the column's 224; at 4px gaps it needed 224.7, wrapped, and the row grew from 149 to 171px (30/12/2026) */}
+          <div className={`flex flex-wrap items-center ${exodia ? 'gap-x-[3px]' : 'gap-x-1.5'} gap-y-1 mt-1.5 text-[11px] text-[#8B919C] min-w-0`}>
             {/* Phones have no pin button on a closed row: the pin says why the comp sits on top */}
             {isPhone && isPinned && (
               <span role="img" aria-label={tx('Pinned', 'Đã ghim')} className="text-[#F5A623]">
@@ -248,9 +252,10 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
             {/* Playstyle + difficulty badges (solid fill, no outline); hover explains each */}
             {curated && <CuratedBadge />}
             <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
+            <ExodiaBadge comp={comp} />
             <DifficultyBadge difficulty={comp.difficulty} />
             <span
-              className="inline-flex items-center gap-1 font-mono-num text-[#F5C451]"
+              className={`inline-flex items-center ${exodia ? 'gap-0.5' : 'gap-1'} font-mono-num text-[#F5C451]`}
               title={tx('Total board cost: {cost} gold', 'Tổng giá đội hình: {cost} vàng', { cost: compGoldCost })}
             >
               <TftGoldStackIcon className="w-3.5 h-3.5" />

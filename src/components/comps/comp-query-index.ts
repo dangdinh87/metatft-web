@@ -8,6 +8,7 @@
 import { champById, itemById, resolveCanonicalItemId, tftData, traitByName } from '../../data/gameData';
 import { augmentsSuiting } from '../../lib/augment-fit';
 import { isThinComp } from '../../lib/consensus/rare-comp';
+import { highCostUnits, isExodiaComp } from '../../lib/exodia';
 import { compHeroAugment } from '../../lib/hero-augment';
 import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { foldSearch } from '../../lib/search/fold-search';
@@ -80,8 +81,6 @@ export function compLexicon(comps: readonly MetaComp[], localName?: (e: Named) =
   return buildLexicon(compConcepts(comps, localName), new Set(comps.flatMap((c) => [...compHits(c).keys()])));
 }
 
-const HIGH_COST = 5;
-const EXODIA_MIN = 3;
 /** A unit from this cost up is worth finding on a comp's later boards */
 const LATE_COST = 4;
 
@@ -98,8 +97,7 @@ function playHits(comp: MetaComp): Array<[string, number]> {
   if (comp.contested === 'Thấp') out.push(['open', 2]);
   if (comp.contested === 'Cao') out.push(['crowded', 2]);
   if (comp.offbeat) out.push(['offbeat', 2]);
-  const big = new Set(comp.units.map((u) => u.champId).filter((c) => (champById.get(c)?.cost ?? 0) >= HIGH_COST)).size;
-  if (big >= EXODIA_MIN) out.push(['exodia', big]);
+  if (isExodiaComp(comp)) out.push(['exodia', highCostUnits(comp).length]);
   return out;
 }
 

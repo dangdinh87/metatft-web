@@ -16,6 +16,7 @@ import { champById, tftData } from '../../data/gameData';
 import { compsForHandedItem } from '../../components/comps/comp-item-signals';
 import { slugify } from '../seo/entity-slugs';
 import type { MetaComp, Trait } from '../../types/tft';
+import { highCostUnits, isExodiaComp } from '../exodia';
 import { hasObservedSample } from '../observed-stats';
 import { champName, itemName, pathFor } from './assistant-knowledge';
 import type { AssistantChatMessage } from './assistant-shared-types';
@@ -274,23 +275,18 @@ export function asksExodia(messages: AssistantChatMessage[]): boolean {
     .some((w) => /^exo(d[iy]a*)?$/.test(w));
 }
 
-const HIGH_COST = 5;
-
-/** Meta comps with the most 5- and 7-cost units on the final board (≥3), best placement first among ties. */
+/** The comps the site badges Exodia (lib/exodia.ts), best placement first. */
 export function buildExodiaBlock(comps: MetaComp[], lang: Lang): string {
   const vi = lang === 'vi';
   const ranked = comps
-    .map((m) => {
-      const big = [...new Set(m.units.map((u) => u.champId))].filter((id) => (champById.get(id)?.cost ?? 0) >= HIGH_COST);
-      return { m, big };
-    })
-    .filter((x) => x.big.length >= 3)
-    .sort((a, b) => b.big.length - a.big.length || byPlacement(a.m, b.m))
+    .filter(isExodiaComp)
+    .map((m) => ({ m, big: highCostUnits(m) }))
+    .sort((a, b) => byPlacement(a.m, b.m))
     .slice(0, 3);
   const head = vi
-    ? '- "Exodia" / "exo" là tiếng lóng của người chơi: lên cấp 9 (Fast 9) rồi dồn bàn toàn tướng 5 vàng và tướng 7 vàng mở khóa. Không phải tên tướng hay đội hình riêng. Đội hình meta có nhiều tướng 5–7 vàng nhất:'
-    : '- "Exodia" / "exo" is player slang: go level 9 (Fast 9) and stack the board with 5-cost and unlocked 7-cost units. Not a champion or a named comp. Meta comps with the most 5–7 cost units:';
-  if (!ranked.length) return `${head}\n  ${vi ? '(không đội hình nào ở DATA có từ 3 tướng 5 vàng trở lên)' : '(no comp in DATA fields 3+ five-cost units)'}`;
+    ? '- "Exodia" / "exo" là tiếng lóng của người chơi: lên cấp 9 (Fast 9) rồi dồn bàn toàn tướng 5 vàng và tướng 7 vàng mở khóa. Không phải tên tướng hay đội hình riêng. Rất tốn vàng: hợp khi còn nhiều máu; dừng ở cấp 9 thường kém hơn đội khác, lên được cấp 10 mới dễ về nhất. Đội Exodia đang có:'
+    : '- "Exodia" / "exo" is player slang: go level 9 (Fast 9) and stack the board with 5-cost and unlocked 7-cost units. Not a champion or a named comp. It costs a lot of gold: go for it with plenty of health; stopping at level 9 usually places worse than other comps, level 10 is where it wins. Exodia comps now:';
+  if (!ranked.length) return `${head}\n  ${vi ? '(không đội hình nào ở DATA là Exodia lúc này)' : '(no comp in DATA is an Exodia one right now)'}`;
   return [
     head,
     ...ranked.map(

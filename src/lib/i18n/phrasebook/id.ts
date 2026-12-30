@@ -386,6 +386,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "No offbeat comps for this patch yet.": "Belum ada comp off-meta untuk patch ini.",
   "Playstyle": "Gaya main",
   "All playstyles": "Semua gaya main",
+  "A board stacked with 5-cost units. It costs a lot of gold: go for it with plenty of health, and reach level 10 if you can.": "Papan yang penuh unit 5-cost. Butuh banyak gold: mainkan saat HP masih banyak, dan capai level 10 kalau bisa.",
   "Hero Augment": "Augment Hero",
   "Offbeat comps": "Comp off-meta",
   "Sort by": "Urutkan",

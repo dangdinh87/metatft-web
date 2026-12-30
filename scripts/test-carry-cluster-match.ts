@@ -8,8 +8,7 @@ import {
   matchArchetype,
   matchTemplates,
   MATCH_THRESHOLD,
-  type MatchUnit,
-} from '../src/lib/clustering/archetype-signature-match';
+  type MatchUnit, compLead } from '../src/lib/clustering/archetype-signature-match';
 import matchLineups from '../src/data/comp-match-lineups-set19.json';
 import { calculateSynergies, champById } from '../src/data/gameData';
 import { META_COMPS } from '../src/data/metaComps';
@@ -186,4 +185,36 @@ test('Xayah with Jinx + Lucian is a row of its own, the other Xayah rows keep th
   assert.equal(home('Wukong Xayah Janna Galio Lucian LeeSin Jinx Shyvana'), 'live-heavenscale-xayah-jinx');
   assert.equal(home('Wukong Xayah Jinx Shyvana Janna LeeSin Gwen Elise Annie'), 's19-ionicspark19-heavenscale19-xayah19');
   assert.equal(home('Lucian Galio Wukong Xayah Yuumi Illaoi Rell Janna LeeSin'), 's19-heavenscale19-xayah19-galio19');
+});
+
+test('5-cost Aphelios, Twisted Fate + Vladimir, and the two K/DA boards are rows of their own (30/12/2026)', () => {
+  const now = buildArchetypeSignatures(matchTemplates(META_COMPS));
+  const holds: Record<string, string[]> = {
+    Aphelios: ['TFT_Item_GuinsoosRageblade', 'TFT_Item_Deathblade', 'TFT_Item_InfinityEdge'],
+    TwistedFate: ['TFT_Item_GuinsoosRageblade', 'TFT_Item_RunaansHurricane', 'TFT_Item_RabadonsDeathcap'],
+    Vladimir: ['TFT_Item_JeweledGauntlet', 'TFT_Item_SpearOfShojin', 'TFT_Item_BlueBuff'],
+    Ahri: ['TFT_Item_JeweledGauntlet', 'TFT_Item_SpearOfShojin', 'TFT_Item_BlueBuff'],
+    Seraphine: ['TFT_Item_JeweledGauntlet', 'TFT_Item_SpearOfShojin', 'TFT_Item_BlueBuff'],
+  };
+  const home = (names: string, carry: string) => {
+    const units: BoardUnit[] = names.split(' ').map((c, i) => ({ champId: c === 'Seraphine' ? 'DA_SeraphineIndie19' : `DA_${c}19`, row: 0, col: i % 7, stars: 2, items: c === carry ? holds[c] : [] }));
+    const traits = new Map(calculateSynergies(units).filter((s) => s.style > 0).map((s) => [s.trait.apiName, s.count] as [string, number]));
+    return matchArchetype(units, traits, now).sig?.comp.id;
+  };
+  assert.equal(home('Aphelios Nidalee TwistedFate DrMundo Rell Garen KSante Leona Alune', 'Aphelios'), 'live-manager-aphelios');
+  assert.equal(home('Kayn Sett KSante Alune Yone Aphelios Ezreal Leona DrMundo', 'Aphelios'), 's19-heartsteel19-aphelios19');
+  // Same board without Aphelios: another comp, not the row named after him
+  assert.notEqual(home('Ahri Nidalee TwistedFate DrMundo Rell Garen KSante Leona Alune', 'Ahri'), 'live-manager-aphelios');
+  assert.equal(home('TwistedFate Vladimir Pyke Rell DrMundo Samira Mel KSante Leona', 'TwistedFate'), 'live-rnb-twistedfate');
+  assert.equal(home('Vladimir Mel KSante Thresh Bard Jax Vi Smeech Galio', 'Vladimir'), 'live-edm-vladimir');
+  assert.equal(home('Lillia Neeko Gragas Evelynn Seraphine Ekko Leona', 'Seraphine'), 's19-kda19-neeko19');
+  assert.equal(home('Lillia Neeko Gragas Evelynn Ahri Kaisa Leona', 'Ahri'), 'live-kda-ahri');
+});
+
+test('leads: each names a unit of its own lineup that holds a build there', () => {
+  for (const [id, champId] of Object.entries(matchLineups.leads)) {
+    const unit = (matchLineups.comps as unknown as Record<string, BoardUnit[]>)[id]?.find((u) => u.champId === champId);
+    assert.ok(unit && unit.items.length >= 3, `${id}: ${champId}`);
+    assert.equal(compLead(id), champId);
+  }
 });

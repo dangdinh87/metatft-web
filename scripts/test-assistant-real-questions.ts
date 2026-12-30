@@ -22,6 +22,7 @@ import { buildFocusText } from '../src/lib/assistant/assistant-api-handlers';
 import { buildAssistantKnowledge } from '../src/lib/assistant/assistant-knowledge';
 import { buildAssistantSystemPrompt } from '../src/lib/assistant/assistant-prompt';
 import { compIdsInText, stripStandaloneCompLinks } from '../src/components/assistant/AssistantCompCard';
+import { isExodiaComp } from '../src/lib/exodia';
 import { repairCompLinks } from '../src/lib/assistant/comp-link-repair';
 import { repairCompStats } from '../src/lib/assistant/comp-stat-repair';
 
@@ -117,13 +118,22 @@ test('"Exodia" slang in its spellings', () => {
   for (const q of ['expo', 'đội hình ezreal', 'exotic']) assert.ok(!asksExodia(ask(q)), q);
 });
 
-test('the Exodia block lists comps by 5–7 cost units', () => {
-  const big = comp('big', ['Zeri', 'Vi', 'Taliyah', 'Akali', 'Jinx']);
-  const small = comp('small', ['Jinx', 'Zeri']);
-  const block = buildExodiaBlock([small, big], 'vi');
+test('the Exodia block lists the comps the site badges Exodia, nothing else', () => {
+  const carried = (c: MetaComp, name: string): MetaComp => ({
+    ...c,
+    units: c.units.map((u) => (u.champId === champ(name) ? { ...u, items: [item('Infinity Edge'), item('Last Whisper'), item('Deathblade')] } : u)),
+  });
+  const five = ['Zeri', 'Vi', 'Taliyah', 'Akali', 'Jinx'];
+  const big = carried(comp('big', five), 'Zeri');
+  // four 5-costs around a 4-cost carry (Cổ Phong Xayah), a Fast 8 board, and one with two 5-costs
+  const cheapCarry = carried(comp('cheapcarry', five), 'Jinx');
+  const fast8 = carried(comp('fasteight', five, { playstyle: 'Fast 8' }), 'Zeri');
+  const small = carried(comp('small', ['Jinx', 'Zeri']), 'Zeri');
+  assert.deepEqual([big, cheapCarry, fast8, small].map(isExodiaComp), [true, false, false, false]);
+  const block = buildExodiaBlock([small, fast8, cheapCarry, big], 'vi');
   assert.match(block, /Fast 9/);
-  assert.match(block, /big/);
-  assert.doesNotMatch(block, /small \(/);
+  assert.match(block, /big \(/);
+  assert.doesNotMatch(block, /small \(|cheapcarry \(|fasteight \(/);
 });
 
 test("Smeech's trait-count unlock points at the boards with the most active traits", () => {

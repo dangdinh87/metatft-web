@@ -40,12 +40,40 @@
     [
       "s19-ionicspark19-heavenscale19-xayah19",
       "live-heavenscale-xayah-jinx"
+    ],
+    [
+      "s19-heartsteel19-aphelios19",
+      "live-manager-aphelios"
+    ],
+    [
+      "s19-heartsteel19-alune19",
+      "live-manager-aphelios"
+    ],
+    [
+      "live-edm-vladimir",
+      "live-rnb-twistedfate"
+    ],
+    [
+      "s19-virtuosos19-jhin19-vladimir19",
+      "live-rnb-twistedfate"
+    ],
+    [
+      "s19-kda19-neeko19",
+      "live-kda-ahri"
     ]
   ],
   "requires": {
     "s19-swiftstriker19-jazz19-zeri19": [
       "DA_Zeri19"
+    ],
+    "live-manager-aphelios": [
+      "DA_Aphelios19"
     ]
+  },
+  "leads": {
+    "live-manager-aphelios": "DA_Aphelios19",
+    "live-rnb-twistedfate": "DA_TwistedFate19",
+    "live-kda-ahri": "DA_Ahri19"
   },
   "comps": {
     "s19-encore19-heartsteel19-ezreal19": [
@@ -744,6 +772,277 @@
         "champId": "DA_Janna19",
         "row": 3,
         "col": 5,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "s19-kda19-neeko19": [
+      {
+        "champId": "DA_Neeko19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Gragas19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_SeraphineIndie19",
+        "row": 3,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_BlueBuff",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Lillia19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Evelynn19",
+        "row": 1,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Ekko19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_AkaliKDA19",
+        "row": 2,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "live-manager-aphelios": [
+      {
+        "champId": "DA_Aphelios19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_Deathblade",
+          "TFT_Item_InfinityEdge"
+        ]
+      },
+      {
+        "champId": "DA_Garen19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_SpectralGauntlet",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Nidalee19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_DrMundo19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_TwistedFate19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Rell19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Alune19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "live-rnb-twistedfate": [
+      {
+        "champId": "DA_TwistedFate19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_RunaansHurricane",
+          "TFT_Item_RabadonsDeathcap"
+        ]
+      },
+      {
+        "champId": "DA_Vladimir19",
+        "row": 2,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Rell19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption"
+        ]
+      },
+      {
+        "champId": "DA_Pyke19",
+        "row": 3,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_DrMundo19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Samira19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Mel19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "live-kda-ahri": [
+      {
+        "champId": "DA_Ahri19",
+        "row": 3,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_BlueBuff",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_Leviathan"
+        ]
+      },
+      {
+        "champId": "DA_Kaisa19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_AkaliKDA19",
+        "row": 2,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption"
+        ]
+      },
+      {
+        "champId": "DA_Gragas19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Evelynn19",
+        "row": 1,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Lillia19",
+        "row": 0,
+        "col": 4,
         "stars": 2,
         "items": []
       }

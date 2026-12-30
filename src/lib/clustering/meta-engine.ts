@@ -9,7 +9,7 @@ import {
   traitById,
   traitByName,
 } from '../../data/gameData';
-import { boardCarryIds, getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
+import { boardCarryIds, compLead, getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
 import { tierFromAvgPlace } from '../stats/place-tier';
 import { buildObservedLineup, fullBuildsOnly, keepItemHolders, medianBoardSize, observedUnitItems, observedUnitStars, type ObservedUnitStats } from './observed-lineup';
 import { isFullBuild, topBuilds } from '../three-slot-items';
@@ -1073,10 +1073,13 @@ function buildDiscoveredLiveComp(
     ? metrics.representativeUnits.find((u) => heroCompIdOf(u.champId) === heroCompBaseId(clusterId))?.champId
     : undefined;
   const heroAug = heroId ? augmentById.get(`${heroId}_HeroAugment`) : undefined;
+  // An added comp says who it is built around (comp-match-lineups `leads`), while that unit holds a build on the row
+  const lead = compLead(clusterId);
+  const leadId = heroId ?? metrics.representativeUnits.find((u) => u.champId === lead && u.items.length >= 2)?.champId;
   const carries = [...metrics.representativeUnits]
     .sort((a, b) => {
-      if (a.champId === heroId) return -1;
-      if (b.champId === heroId) return 1;
+      if (a.champId === leadId) return -1;
+      if (b.champId === leadId) return 1;
       const ca = champById.get(a.champId)?.cost ?? 1;
       const cb = champById.get(b.champId)?.cost ?? 1;
       return b.items.length * 3 + cb - (a.items.length * 3 + ca);

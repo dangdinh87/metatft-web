@@ -386,6 +386,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "No offbeat comps for this patch yet.": "このパッチの変わり種構成はまだありません。",
   "Playstyle": "プレイスタイル",
   "All playstyles": "全プレイスタイル",
+  "A board stacked with 5-cost units. It costs a lot of gold: go for it with plenty of health, and reach level 10 if you can.": "5コストのユニットを詰め込んだ構成です。ゴールドが多く必要なので体力に余裕があるときに狙い、できればレベル10まで上げましょう。",
   "Hero Augment": "ヒーローオーグメント",
   "Offbeat comps": "変わり種構成",
   "Sort by": "並び替え",

@@ -5,13 +5,13 @@
 import type { ReactNode } from 'react';
 import { tx } from '../../lib/i18n/tx';
 import type { TftSelectOption } from '../primitives/TftSelect';
-import { FastGlyph, RerollGlyph } from './comp-badges';
+import { ExodiaGlyph, FastGlyph, RerollGlyph } from './comp-badges';
 import { augmentById, itemById } from '../../data/gameData';
 import { TftSpatulaIcon } from '../common/TftIcons';
 import { CheckCircleIcon } from '../common/ui-icons';
 import { ContentIcon } from '../database/collection-ui';
 
-export type ArchetypeFilter = 'ALL' | 'FAST' | 'REROLL' | 'HERO' | 'EMBLEM' | 'EASY' | 'OFFBEAT';
+export type ArchetypeFilter = 'ALL' | 'FAST' | 'EXODIA' | 'REROLL' | 'HERO' | 'EMBLEM' | 'EASY' | 'OFFBEAT';
 
 function SpatulaIcon() {
   const src = itemById.get('TFT_Item_Spatula')?.icon;
@@ -35,6 +35,7 @@ const ICONS: Record<ArchetypeFilter, ReactNode> = {
   ALL: <ContentIcon kind="builder" className="w-4 h-4 text-[#9CA3AF]" />,
   // Same game icons as the comp-row badges (comp-badges.tsx), menu size
   FAST: <FastGlyph className="w-4 h-4 object-contain" />,
+  EXODIA: <ExodiaGlyph className="w-4 h-4 object-contain" />,
   REROLL: <RerollGlyph className="w-4 h-4 object-contain" />,
   // Hero Augment comps (owner 16/12/2026: "thêm 1 filter lối chơi lõi anh hùng"): a Hero Augment's own icon
   HERO: <HeroAugmentIcon />,
@@ -54,7 +55,7 @@ export function playstyleFilterOptions(
   counts: Record<ArchetypeFilter, number>,
   labels: Record<ArchetypeFilter, string>
 ): TftSelectOption<ArchetypeFilter>[] {
-  return (['ALL', 'FAST', 'REROLL', 'HERO', 'EMBLEM', 'EASY', 'OFFBEAT'] as const)
+  return (['ALL', 'FAST', 'EXODIA', 'REROLL', 'HERO', 'EMBLEM', 'EASY', 'OFFBEAT'] as const)
     // An option that matches nothing is noise: hide it (the "all" row always stays)
     .filter((key) => key === 'ALL' || counts[key] > 0)
     .map((key) => ({

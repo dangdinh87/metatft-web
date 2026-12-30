@@ -386,6 +386,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "No offbeat comps for this patch yet.": "แพตช์นี้ยังไม่มีคอมพ์แปลก",
   "Playstyle": "สไตล์การเล่น",
   "All playstyles": "ทุกสไตล์การเล่น",
+  "A board stacked with 5-cost units. It costs a lot of gold: go for it with plenty of health, and reach level 10 if you can.": "ทีมที่อัดแน่นด้วยยูนิต 5 คอสต์ ใช้ทองเยอะมาก ควรเล่นเมื่อเลือดยังเหลือเยอะ และถ้าไปถึงเลเวล 10 ได้จะยิ่งแกร่ง",
   "Hero Augment": "ออคเมนต์ฮีโร่",
   "Offbeat comps": "คอมพ์แปลก",
   "Sort by": "เรียงตาม",

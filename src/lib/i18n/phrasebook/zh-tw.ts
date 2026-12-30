@@ -386,6 +386,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "No offbeat comps for this patch yet.": "這個版本還沒有非主流陣容。",
   "Playstyle": "玩法",
   "All playstyles": "所有玩法",
+  "A board stacked with 5-cost units. It costs a lot of gold: go for it with plenty of health, and reach level 10 if you can.": "塞滿5費單位的陣容。非常花金幣：血量充足時再玩，能升到10級會更強。",
   "Hero Augment": "英雄強化",
   "Offbeat comps": "非主流陣容",
   "Sort by": "排序方式",

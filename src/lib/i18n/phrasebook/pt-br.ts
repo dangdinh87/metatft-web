@@ -386,6 +386,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "No offbeat comps for this patch yet.": "Ainda não há comps fora do meta neste patch.",
   "Playstyle": "Estilo de jogo",
   "All playstyles": "Todos os estilos",
+  "A board stacked with 5-cost units. It costs a lot of gold: go for it with plenty of health, and reach level 10 if you can.": "Um tabuleiro cheio de unidades de custo 5. Gasta muito ouro: vá nela com bastante vida e chegue ao nível 10 se puder.",
   "Hero Augment": "Aumento de Herói",
   "Offbeat comps": "Comps fora do meta",
   "Sort by": "Ordenar por",
