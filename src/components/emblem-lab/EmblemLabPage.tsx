@@ -187,7 +187,7 @@ function EmblemLab({
         <EmblemListSkeleton />
       ) : view === 'build' ? (
         <Suspense fallback={<EmblemListSkeleton />}>
-          <EmblemAutoBuild pool={comps} rules={rules} selection={answered} region={region} rankFilter={rankFilter} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
+          <EmblemAutoBuild pool={comps} rules={rules} selection={answered} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
         </Suspense>
       ) : result ? (
         <EmblemPoolContext.Provider value={comps}>
@@ -201,7 +201,7 @@ function EmblemLab({
             region={region}
             emptyFallback={
               <Suspense fallback={<EmblemListSkeleton />}>
-                <EmblemAutoBuild pool={comps} rules={rules} selection={answered} region={region} rankFilter={rankFilter} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
+                <EmblemAutoBuild pool={comps} rules={rules} selection={answered} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
               </Suspense>
             }
           />

@@ -97,20 +97,20 @@ place. The amber ring marks the holder.
 ## Tự xếp đội (tab 2, `?view=build`)
 
 Owner 22/12/2026: "vì game có map chọn 3 ấn, cần cho user biết chọn ấn thì chơi được team nào tốt hơn chứ, ko cần dựa
-vào số liệu hiện có. thêm 1 tab tự web sinh ra đội hình phù hợp, có thể dùng AI"; for the generator: "thử cả 2". Tab 1
+vào số liệu hiện có. thêm 1 tab tự web sinh ra đội hình phù hợp". Tab 1
 ("Đội có số liệu") is unchanged; tab 2 shares the picker and the selection. `view` is in `EMBLEM_PLANNER_PARAMS` (other
-pages drop it) but a pick keeps it, so "Chép link" reopens the tab. Rows are `CompLedgerRow` with `generated`: a "Ráp" /
-"AI" strip instead of a tier, no stats, no drawer, no share link, no name hover. Every row's note starts with its source
-("Gợi ý máy ráp từ khung X, chưa có trận thật" / "Gợi ý AI ráp, web đã kiểm luật, chưa có trận thật").
+pages drop it) but a pick keeps it, so "Chép link" reopens the tab. Rows are `CompLedgerRow` with `generated`: a "Gợi ý"
+strip instead of a tier, no stats, no drawer, no share link, no name hover. The note under a row lists the swaps, who
+wears what and the level-9 unit.
 
 **Máy ráp** (`src/lib/emblem-lab/emblem-autobuild.ts`, browser, lazy chunk `emblem-auto-build`): never from breakpoints
 alone (the removed solver put Rock Gnar first for 10 of 20 picks). Each listed comp (not bài dị, not a Hero Augment comp)
-is a seed: its most played real level-8 lineup (`levelBoards`), its board's items, no emblem. A beam search swaps ≤ 2
+is a seed: each of its real level-8 lineups (`levelBoards`), its board's items, no emblem. A beam search swaps ≤ 2
 units (3 with three distinct emblems), never an item holder, until every picked copy does something: its trait drops a
 tier without it, or (a stat stick, scored low) its own bonus sits on an item holder of the bonus' role. Score, in places
 better than an average board: the seed's avg place shrunk toward 4.5 by its games (×1.0); trait tier values from every
 comp's real lineups (each tier's step over the one below, shrunk toward 0.12 and kept within 0.04–0.22), in full for the
-emblems' traits and only as losses for the others (a swap never "improves" a real comp on paper); +0.15 per lift, −0.3
+emblems' traits and only as losses for the others (a swap never "improves" a real comp on paper); +0.15 per lift, −0.5
 for a stat stick (a tier the holder carries alone counts as one), +0.45 when players wear the emblem on the comp
 (emblemUse), +0.3 when a lift deepens one of the comp's own traits; swaps cost 0.09 + 0.12 × the unit's presence ± its
 unit edge; 5-costs over two and fewer than two tanks cost too. Holders: players' holder first, then own-bonus emblems on
@@ -132,16 +132,15 @@ where players put it on that tank and no damage dealer on the board can take it 
 Shot, Spotlight Hex, Captivated: `ownNeedsTrait`) counts for nothing while the trait is off. Every single, pair and 120
 triples on VN2 + GLOBAL, 31/12/2026: damage emblems on a tank 206 → 11 copies, all Ekko; every pick still answered.
 
-**AI gợi ý** (POST `/api/emblem-lab/ai-build`, `ai-build-handler.ts` + pure `ai-build.ts`): on a button only. Choncc's
-providers (Workers AI Gemma via the gateway, then VietAPI or Gemini). The model used to invent eight units: it returned
-the first suggestion made worse, two of three emblems doing nothing. Now it gets the generator's next 8 boards (never the
-3 on the page) and picks 2, changing at most a couple of units; an edit stands only when `buildLineup` scores it within
-0.05 of the board it started from and it repeats nothing, else the listed board is the answer. Holders, items and traits
-are always the generator's. The explanation keeps no sentence with a digit, a unit off the board, an emblem or a trait
-(models make the effects up), and goes when it described a refused edit. Identical requests (picks in any order, server,
-patch, language) come from the isolate cache for 6 h before any limit; new ones pass the edge limiter
-(`ASSISTANT_RATE_LIMITER`, key `emblem-ai:<ip>`), 2/10 s, 5/min, 20/h, 40/day per IP, 30/min and 400/day per isolate;
-25 s deadline. `npm run test:emblem-ai-build` tests all of it with fixture answers and a stand-in model (no model call).
+**Keeps the comp playable** (owner 31/12/2026: "cải thiện thủ công đã"). A swap never lowers a tier of the trait the comp
+is named after (Pentakill Kayle came out without Pentakill); a tier of its other named traits or its first carry's costs
+0.3, any other trait's 0.08. These three are rules, not measurements: the payloads of five regions hold 56 pairs of real
+lineups of one comp, too few to price a lost tier (they do show that each differing unit and weaker units cost places).
+A comp whose listed avg place is over 4.55 pays 1.5 × the excess, unshrunk (Heartsteel Lucian, 5.47, was suggested), and
+a damage emblem on a tank pays 0.5, so Ấn Ngoại Đạo in Ngoại Đạo Qiyana brings Senna in instead of going to Ekko.
+
+**No AI** (removed 31/12/2026, owner: "bỏ tính năng AI đi, vì chưa tốt, mà hãy cải thiện thủ công đã"). A model (Gemma) that
+invented eight units returned the first suggestion made worse, and its words made emblem effects up.
 
 ## Game rules (all read from data)
 

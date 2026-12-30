@@ -6,7 +6,7 @@
  *
  * It never builds from breakpoints alone: the solver removed on 21/12/2026 did, and put Rock Gnar first for 10 of
  * 20 emblem picks (docs/emblem-lab.md). Every answer starts from a real tier-list comp of the page's server and rank
- * (its most played level-8 lineup, its items) and changes as little as it can (≤ 2 swaps, 3 for three emblems) so
+ * (one of its real level-8 lineups, its items) and changes as little as it can (≤ 2 swaps, 3 for three emblems) so
  * that every picked copy does something: lifts a trait to a new tier, or puts the emblem's own bonus on a unit built
  * for it (an item holder of the bonus' role). The score is in "places better than an average board", from the same
  * payload (docs/emblem-lab.md, "Tự xếp đội"):
@@ -17,8 +17,9 @@
  *   "improve" a real comp on paper);
  * - bonuses where players already wear the emblem on this comp (emblemUse, tab 1's data) or its trait is one of the
  *   comp's own; costs for each swap (more for a unit on most of the comp's boards), for stacking 5-costs at level 8,
- *   for losing the frontline.
- * Pure: the page runs it in the browser (lazy chunk); the AI endpoint's repair reuses its placement and checks.
+ *   for losing the frontline, for tiers a swap takes from the comp (never from the trait it is named after), for a
+ *   comp that loses on average, for a damage emblem on a tank.
+ * Pure: the page runs it in the browser (lazy chunk).
  */
 import { compItemUsage, ITEM_HIT_SHARE, namedHolders } from '../../components/comps/comp-item-signals';
 import { rankCarries } from '../clustering/comp-real-carry';
@@ -53,6 +54,8 @@ export const AUTOBUILD = {
   maxCandidates: 14,
   /** Sample (games) that weighs as much as the prior when shrinking a comp's avg place */
   compPriorGames: 300,
+  /** Listed avg place from which a frame is a losing comp (AUTOBUILD_WEIGHTS.weakFrame) */
+  weakFrom: 4.55,
   /** Boards that weigh as much as the prior for a trait tier's value */
   tierPriorGames: 400,
   /** Prior value of one more trait tier, in places */
@@ -66,15 +69,21 @@ export const AUTOBUILD = {
 export const AUTOBUILD_WEIGHTS = {
   /** The seed's own strength (4.5 − its shrunk avg place) */
   base: 1.0,
+  /** Each place the comp's listed avg place is worse than AUTOBUILD.weakFrom, on top of `base`: the shrinking hides a bad
+   *  comp with few games (Heartsteel Lucian, 5.47, was a first suggestion), and the row names the comp */
+  weakFrame: 1.5,
   /** A copy that lifts a trait to a new tier (on top of that tier's value) */
   liftBonus: 0.15,
   /** A copy whose own bonus sits on a unit built for it, lifting nothing: it counts as doing something, but a stat
    *  stick ("Ấn Pháp Sư on Jinx") is the answer a player takes only when no comp lifts a tier with it */
-  ownBonus: -0.3,
+  ownBonus: -0.5,
   /** A copy on a unit the emblem does not suit, times 1 − its fit (emblem-holder-fit.ts) */
   misfit: 0.35,
   /** ...and flat when it is the wrong holder: the board is refused, the beam may still walk through it */
   wrongHolder: 0.4,
+  /** A damage emblem on a tank players do put it on (Ngoại Đạo on Ekko): a swap that brings a damage dealer to wear it
+   *  comes first (owner 31/12/2026: "tank mà đeo ấn dame") */
+  damageOnTank: 0.5,
   /** Players already wear the emblem on this comp (tab 1 data) */
   usedBonus: 0.45,
   /** A copy lifting one of the seed's own traits (going deeper into the comp's vertical) */
@@ -101,6 +110,14 @@ export const AUTOBUILD_WEIGHTS = {
   unitEdge: 0,
   /** log(strength in / strength out) of a swap, strength = cost × 3^(stars − 1) at the stars a newcomer arrives with */
   powerEdge: 0.15,
+  /**
+   * Each tier a swap takes from the comp's own play: a trait it is named after or its first carry's trait, then any
+   * other trait it runs (on top of the tier's value). A rule, not a measurement (31/12/2026): the pool holds 56 pairs of
+   * real lineups of one comp, too few to price a lost tier. The board is refused when the main trait drops a tier
+   * (Pentakill Kayle without Pentakill, the first suggestion for some pairs until then).
+   */
+  lostCore: 0.3,
+  lostSide: 0.08,
   /** Each 5-cost over AUTOBUILD.maxFiveCosts */
   extraFiveCost: 0.3,
   /** Fewer than this many tanks on the board, per missing one */
@@ -156,6 +173,10 @@ interface FastRules {
   traitIndex: Map<string, number>;
   /** Tier reached at count n, per trait index (n capped at the table's end) */
   tierAt: Int16Array[];
+  /** How many tiers are on at count n, per trait index */
+  tierRank: Int16Array[];
+  /** More than a one-unit tier (a single champion's own trait says nothing about the team) */
+  isTeam: boolean[];
   starCounted: boolean[];
   unitTraits: Map<string, number[]>;
   emblemTrait: Map<string, number>;
@@ -174,10 +195,13 @@ function fastRules(rules: EmblemRules): FastRules {
     for (let n = 0; n <= MAX_COUNT; n++) table[n] = activeBreakpoint(rules, id, n);
     return table;
   });
+  const breakpoints = traitIds.map((id) => rules.traits.get(id)!.breakpoints);
   const fast: FastRules = {
     traitIds,
     traitIndex,
     tierAt,
+    tierRank: breakpoints.map((list) => Int16Array.from({ length: MAX_COUNT + 1 }, (_, n) => list.filter((bp) => bp <= n).length)),
+    isTeam: breakpoints.map((list) => list.length > 1 || (list[0] ?? 1) > 1),
     starCounted: traitIds.map((id) => rules.traits.get(id)!.countsStars),
     unitTraits: new Map([...rules.units.values()].map((unit) => [unit.id, unit.traitIds.flatMap((id) => traitIndex.get(id) ?? [])])),
     emblemTrait: new Map(rules.emblems.map((emblem) => [emblem.id, traitIndex.get(emblem.traitId)!])),
@@ -326,11 +350,20 @@ export interface Slot {
 
 /** Seed lineup at AUTOBUILD.level: the most played real level-8 lineup, else the comp's board trimmed */
 export function seedLineup(rules: EmblemRules, comp: MetaComp): Slot[] {
+  return seedLineups(rules, comp)[0];
+}
+
+/** Every real level-8 lineup of the comp, most played first (one may take the emblem with no swap), else its board */
+export function seedLineups(rules: EmblemRules, comp: MetaComp): Slot[][] {
+  const level = comp.levelBoards?.find((entry) => entry.level === AUTOBUILD.level);
+  const real = (level?.variants ?? []).filter((v) => v.units.length === AUTOBUILD.level && v.units.every((id) => rules.units.has(id) && !isLateGameOnly(rules, id)));
+  return real.length ? real.map((variant) => lineupOf(rules, comp, variant)) : [lineupOf(rules, comp)];
+}
+
+function lineupOf(rules: EmblemRules, comp: MetaComp, variant?: { units: readonly string[]; stars?: readonly number[] }): Slot[] {
   const byId = new Map<string, BoardUnit>();
   for (const unit of comp.units) if (!byId.has(unit.champId)) byId.set(unit.champId, unit);
   const clean = (items: readonly string[]) => items.filter((id) => !isEmblemItem(rules, id));
-  const level = comp.levelBoards?.find((entry) => entry.level === AUTOBUILD.level);
-  const variant = level?.variants?.find((v) => v.units.length === AUTOBUILD.level && v.units.every((id) => rules.units.has(id) && !isLateGameOnly(rules, id)));
   const used = new Set<string>();
   const taken = new Set<string>();
   const out: Slot[] = [];
@@ -387,7 +420,7 @@ export interface PlacedCopies {
 
 /**
  * Puts each copy on a legal holder of `slots` (not in the trait, never two of one trait, ≤ 3 emblems, no Thief's
- * Gloves wearer): copies players give to a unit of this lineup first (`preferred`, also the AI's pick), then
+ * Gloves wearer): copies players give to a unit of this lineup first (`preferred`), then
  * own-bonus emblems on an item holder that uses them (carry order, one bonus per unit first), then the unit the emblem
  * fits best (emblem-holder-fit.ts), one with a free slot before one that gives an item up, the stronger one on a tie.
  * Trait counts do not depend on which legal unit holds a trait-only copy (K/DA aside: a higher star level counts
@@ -557,6 +590,10 @@ interface SeedContext {
   usedShare: Map<string, number>;
   preferred: Map<string, string[]>;
   identity: Set<number>;
+  /** The trait the comp is named after first: no swap lowers its tier */
+  main?: number;
+  /** The comp's own traits and its first carry's: a tier lost there costs W.lostCore */
+  core: Set<number>;
 }
 
 function evaluate(ctx: SeedContext, slots: Slot[], swaps: AutoSwap[]): Candidate {
@@ -578,6 +615,13 @@ function evaluate(ctx: SeedContext, slots: Slot[], swaps: AutoSwap[]): Candidate
     score += ctx.emblemTraits.has(t) || opened.has(t) ? delta : Math.min(0, delta);
   }
   let valid = true;
+  for (let t = 0; t < counts.length; t++) {
+    if (counts[t] >= ctx.baseline[t] || !fast.isTeam[t]) continue;
+    const lost = fast.tierRank[t][Math.min(MAX_COUNT, ctx.baseline[t])] - fast.tierRank[t][Math.min(MAX_COUNT, counts[t])];
+    if (!lost) continue;
+    score -= lost * (ctx.core.has(t) ? W.lostCore : W.lostSide);
+    if (t === ctx.main) valid = false;
+  }
   const credited = new Set<string>();
   picked.forEach((emblemId, i) => {
     const t = fast.emblemTrait.get(emblemId)!;
@@ -591,6 +635,7 @@ function evaluate(ctx: SeedContext, slots: Slot[], swaps: AutoSwap[]): Candidate
     const suits = ctx.fit(emblemId, slots[holders[i]].champId);
     if (suits < HOLDER_FIT.wrong) valid = false;
     score -= W.misfit * (1 - suits) + (suits < HOLDER_FIT.wrong ? W.wrongHolder : 0);
+    if (roleRankOf(slots[holders[i]].champId) === 0 && isDamageEmblem(rules, emblemId)) score -= W.damageOnTank;
     // A tier the holder carries alone (Heartsteel 1 from the emblem on Jinx) is a stat stick too
     const alone = effect === 'breakpoint' && counts[t] === (fast.starCounted[t] ? slots[holders[i]].stars : 1);
     score += effect === 'breakpoint' && !alone ? W.liftBonus : W.ownBonus;
@@ -631,6 +676,9 @@ function seedContext(rules: EmblemRules, evidence: AutoBuildEvidence, fit: Holde
       if (use.share >= ITEM_HIT_SHARE && namedHolders(use).length) preferred.set(emblemId, namedHolders(use));
     }
   }
+  const baseline = baseCounts(fast, slots);
+  const named = comp.tags.flatMap((tag) => fast.traitIndex.get(rules.traitByName.get(tag)?.apiName ?? '') ?? []);
+  const carries = rankCarries({ units: comp.units, bisDeltas: comp.bisDeltas }).map((unit) => unit.champId);
   return {
     rules,
     fast,
@@ -638,16 +686,18 @@ function seedContext(rules: EmblemRules, evidence: AutoBuildEvidence, fit: Holde
     fit,
     comp,
     picked,
-    base: 4.5 - shrunkAvgPlace(comp),
-    baseline: baseCounts(fast, slots),
+    base: 4.5 - shrunkAvgPlace(comp) - W.weakFrame * Math.max(0, (Number.isFinite(comp.avgPlace) ? comp.avgPlace : 4.5) - AUTOBUILD.weakFrom),
+    baseline,
     emblemTraits: new Set(picked.map((id) => fast.emblemTrait.get(id)!)),
     presence: presenceOf(comp),
-    carries: rankCarries({ units: comp.units, bisDeltas: comp.bisDeltas }).map((unit) => unit.champId),
+    carries,
     locked: new Set(slots.filter((slot) => slot.items.length >= 2).map((slot) => slot.champId)),
     seedStars: new Map(slots.map((slot) => [slot.champId, slot.stars])),
     usedShare,
     preferred,
-    identity: new Set(comp.tags.flatMap((tag) => fast.traitIndex.get(rules.traitByName.get(tag)?.apiName ?? '') ?? [])),
+    identity: new Set(named),
+    main: named.find((t) => fast.isTeam[t] && tierOf(fast, t, baseline[t]) > 0),
+    core: new Set([...named, ...(fast.unitTraits.get(carries[0]) ?? [])]),
   };
 }
 
@@ -735,10 +785,10 @@ function searchSeed(ctx: SeedContext, seed: Slot[]): Candidate | undefined {
 
 /**
  * Comps for the picked emblems (≤ 3 ids, a repeat = a second copy; aliases resolved, unknown ids dropped), best
- * first, at most `maxComps`, each from a different real comp and with a different lineup. Every copy of
+ * first, at most AUTOBUILD.maxComps, each from a different real comp and with a different lineup. Every copy of
  * every comp does something (copy.effect ≠ 'none'); no such board at all = status 'none'.
  */
-export function autoBuildComps(pool: readonly MetaComp[], rules: EmblemRules, selection: readonly string[], maxComps: number = AUTOBUILD.maxComps): AutoBuildResult {
+export function autoBuildComps(pool: readonly MetaComp[], rules: EmblemRules, selection: readonly string[]): AutoBuildResult {
   const picked = selection.flatMap((id) => canonicalEmblemId(rules, id) ?? []).slice(0, 3);
   const seeds = autoBuildSeeds(pool);
   if (!seeds.length) return { comps: [], status: 'no-data' };
@@ -748,17 +798,20 @@ export function autoBuildComps(pool: readonly MetaComp[], rules: EmblemRules, se
 
   const found: Array<{ cand: Candidate; ctx: SeedContext }> = [];
   for (const comp of seeds) {
-    const seed = seedLineup(rules, comp);
-    if (seed.length < 5) continue;
-    const ctx = seedContext(rules, evidence, fit, comp, picked, seed);
-    const top = searchSeed(ctx, seed);
-    if (top) found.push({ cand: top, ctx });
+    let best: { cand: Candidate; ctx: SeedContext } | undefined;
+    for (const seed of seedLineups(rules, comp)) {
+      if (seed.length < 5) continue;
+      const ctx = seedContext(rules, evidence, fit, comp, picked, seed);
+      const cand = searchSeed(ctx, seed);
+      if (cand && (!best || cand.score > best.cand.score)) best = { cand, ctx };
+    }
+    if (best) found.push(best);
   }
   found.sort((a, b) => b.cand.score - a.cand.score || a.ctx.comp.id.localeCompare(b.ctx.comp.id));
 
   const chosen: typeof found = [];
   for (const entry of found) {
-    if (chosen.length >= maxComps) break;
+    if (chosen.length >= AUTOBUILD.maxComps) break;
     const ids = new Set(entry.cand.slots.map((slot) => slot.champId));
     // Two frames ending on (almost) the same lineup are one answer
     if (chosen.some((other) => other.cand.slots.filter((slot) => ids.has(slot.champId)).length >= AUTOBUILD.level - 1)) continue;
@@ -766,35 +819,6 @@ export function autoBuildComps(pool: readonly MetaComp[], rules: EmblemRules, se
   }
   const comps = chosen.map(({ cand, ctx }) => toComp(ctx, cand));
   return { comps, status: comps.length ? 'ok' : 'none' };
-}
-
-/**
- * A lineup someone else proposes (the AI) on the frame of `seed`, scored by the rules above: undefined when it is no
- * answer (wrong size, a unit unknown, twice or level 9+, an item holder of the frame gone, a copy that does nothing or
- * sits on the wrong holder).
- */
-export function buildLineup(pool: readonly MetaComp[], rules: EmblemRules, picked: readonly string[], seed: MetaComp, unitIds: readonly string[]): AutoBuildComp | undefined {
-  const units = unitIds.map((id) => rules.units.get(id));
-  if (units.length !== AUTOBUILD.level || units.some((unit) => !unit || unit.lateGame)) return undefined;
-  if (new Set(units.map((unit) => unit!.rosterKey)).size !== units.length) return undefined;
-  const frame = seedLineup(rules, seed);
-  const ctx = seedContext(rules, buildEvidence(pool, rules), holderFitOf(rules, pool), seed, [...picked], frame);
-  if ([...ctx.locked].some((id) => !unitIds.includes(id))) return undefined;
-  const outs = frame.filter((slot) => !unitIds.includes(slot.champId)).map((slot) => slot.champId);
-  const ins = unitIds.filter((id) => !frame.some((slot) => slot.champId === id));
-  let slots = frame;
-  const swaps = ins.map((inId, i): AutoSwap => {
-    slots = swapIn(slots, outs[i], inId, rules);
-    return outs[i] ? { outId: outs[i], inId } : { inId };
-  });
-  const cand = evaluate(ctx, slots, swaps);
-  return cand.valid && cand.slots.length === AUTOBUILD.level ? toComp(ctx, cand) : undefined;
-}
-
-/** Units two boards share */
-export function sharedUnits(a: readonly { champId: string }[], b: readonly { champId: string }[]): number {
-  const ids = new Set(a.map((unit) => unit.champId));
-  return b.filter((unit) => ids.has(unit.champId)).length;
 }
 
 // ---- output ----

@@ -15,8 +15,9 @@ import { emblemLabPool } from '../src/components/comps/emblem-pool';
 import { LIVE_SET_NUMBER } from '../src/data/set-registry';
 import { loadedSetBundle } from '../src/data/set-datasets';
 import { STAR_LEVEL_COUNTED_TRAITS } from '../src/data/gameData';
-import { AUTOBUILD, autoBuildComps, type AutoBuildComp } from '../src/lib/emblem-lab/emblem-autobuild';
+import { AUTOBUILD, autoBuildComps, seedLineups, type AutoBuildComp } from '../src/lib/emblem-lab/emblem-autobuild';
 import { findEmblemComps } from '../src/lib/emblem-lab/emblem-finder';
+import { isDamageEmblem } from '../src/lib/emblem-lab/emblem-holder-fit';
 import { getEmblemRules } from '../src/lib/emblem-lab/emblem-rules';
 import type { MetaComp } from '../src/types/tft';
 import vn2 from './fixtures/emblem-autobuild-VN2.json';
@@ -148,6 +149,51 @@ test('every single emblem gets an answer, nearly every pair too', () => {
     assert.deepEqual(missing, [], `${region}: no comp for ${missing.join(', ')}`);
     const pairsAnswered = sets.pairs.filter((run) => run.comps.length).length / sets.pairs.length;
     assert.ok(pairsAnswered >= 0.9, `${region}: ${Math.round(pairsAnswered * 100)}% of pairs answered`);
+  }
+});
+
+// Owner 31/12/2026: "gợi ý còn tệ quá … hãy cải thiện thủ công đã"
+test('a suggestion still plays the comp it is named after', () => {
+  for (const [region, sets] of runs) {
+    for (const run of [...sets.singles, ...sets.pairs, ...sets.triples]) {
+      for (const comp of run.comps) {
+        // The real lineup it started from: the board with its swaps undone
+        const ins = new Set(comp.swaps.map((swap) => swap.inId));
+        const start = [...comp.board.map((unit) => unit.champId).filter((id) => !ins.has(id)), ...comp.swaps.flatMap((swap) => swap.outId ?? [])].sort().join();
+        const seed = seedLineups(rules, comp.seed).find((slots) => slots.map((slot) => slot.champId).sort().join() === start);
+        assert.ok(seed, `${region} ${run.picks.join('+')} → ${name(comp.seed)}: not one of its real lineups`);
+        const before = counts(seed.map((slot) => ({ champId: slot.champId, row: slot.row, col: slot.col, stars: slot.stars, items: [], emblemIds: [] })));
+        const after = counts(comp.board);
+        const main = comp.seed.tags.map((tag) => traitIdByName.get(tag)).find((id) => id && tiers(id).some((bp) => bp > 1) && tierAt(id, before.get(id) ?? 0) > 0);
+        if (!main) continue;
+        assert.ok(tierAt(main, after.get(main) ?? 0) >= tierAt(main, before.get(main) ?? 0), `${region} ${run.picks.join('+')} → ${name(comp.seed)} loses ${main}`);
+      }
+    }
+  }
+});
+
+test('the first suggestion is no losing comp and puts no damage emblem on a tank', () => {
+  for (const [region, sets] of runs) {
+    for (const run of [...sets.singles, ...sets.pairs]) {
+      const first = run.comps[0];
+      if (!first) continue;
+      assert.ok(first.seed.avgPlace <= 4.9, `${region} ${run.picks.join('+')} → ${name(first.seed)} at ${first.seed.avgPlace}`);
+      for (const copy of first.copies) {
+        const tank = champ.get(copy.holderId!)?.role === 'Tank';
+        assert.ok(!(tank && isDamageEmblem(rules, copy.emblemId)), `${region} ${run.picks.join('+')} → ${copy.emblemId} on ${copy.holderId}`);
+      }
+    }
+  }
+});
+
+test('a comp that loses on average drops off the first place, however few games hide it', () => {
+  for (const { region, pool } of FIXTURES) {
+    for (const run of runs.get(region)!.singles) {
+      const first = run.comps[0].seed;
+      // The same comp at 5.5 over 20 games: shrunk toward 4.5 it would still pass for an average one
+      const losing = pool.map((comp) => (comp.id === first.id ? { ...comp, avgPlace: 5.5, gamesSampled: 20 } : comp));
+      assert.notEqual(autoBuildComps(losing, rules, run.picks).comps[0]?.seed.id, first.id, `${region} ${run.picks[0]} → ${name(first)}`);
+    }
   }
 });
 
