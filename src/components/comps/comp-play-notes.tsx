@@ -19,19 +19,24 @@ import { DrawerSectionTitle } from './comp-list-ui';
 /** A contested comp that loses this much (places) is worth leaving early */
 const CONTEST_COSTLY = 0.5;
 
-/** The board's units a player has to unlock, cheapest first (the order they come up in a game) */
-export function lockedUnitsOf(comp: Pick<MetaComp, 'units'>): Champion[] {
+/**
+ * The board's units a player has to unlock, cheapest first (the order they come up in a game). An offbeat guide is
+ * written by hand and says the order itself: Vladimir (5 cost) comes before Thresh (4), who needs his casts.
+ */
+export function lockedUnitsOf(comp: Pick<MetaComp, 'units'> & Partial<Pick<MetaComp, 'offbeat' | 'guide'>>): Champion[] {
   const seen = new Set<string>();
+  const steps = comp.offbeat ? (comp.guide ?? []).join('\n') : '';
+  const stepOf = (c: Champion) => (steps.includes(c.name) ? steps.indexOf(c.name) : steps.length);
   return comp.units
     .map((u) => champById.get(u.champId))
     .filter((c): c is Champion => Boolean(c?.unlockCondition) && !seen.has(c!.apiName) && Boolean(seen.add(c!.apiName)))
-    .sort((a, b) => a.cost - b.cost || a.apiName.localeCompare(b.apiName));
+    .sort((a, b) => stepOf(a) - stepOf(b) || a.cost - b.cost || a.apiName.localeCompare(b.apiName));
 }
 
 /** How this very comp gets its nine traits, with the way to every other board that does */
-const SmeechOpenHint: React.FC<{ comp: Pick<MetaComp, 'units'> }> = ({ comp }) => {
+const SmeechOpenHint: React.FC<{ comp: Pick<MetaComp, 'units' | 'earlyUnits'> }> = ({ comp }) => {
   const { locName } = useLanguage();
-  const opener = useMemo(() => smeechOpener(comp.units), [comp.units]);
+  const opener = useMemo(() => smeechOpener(comp.units, { owned: comp.earlyUnits }), [comp.units, comp.earlyUnits]);
   const names = (ids: string[]) =>
     ids
       .map((id) => champById.get(id))
@@ -56,7 +61,7 @@ const SmeechOpenHint: React.FC<{ comp: Pick<MetaComp, 'units'> }> = ({ comp }) =
   );
 };
 
-export const CompUnlockNeeds: React.FC<{ comp: Pick<MetaComp, 'units'>; className?: string }> = ({ comp, className = '' }) => {
+export const CompUnlockNeeds: React.FC<{ comp: Pick<MetaComp, 'units' | 'earlyUnits' | 'offbeat' | 'guide'>; className?: string }> = ({ comp, className = '' }) => {
   const { lang, locName } = useLanguage();
   const locked = useMemo(() => lockedUnitsOf(comp), [comp]);
   if (locked.length === 0) return null;

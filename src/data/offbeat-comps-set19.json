@@ -1,6 +1,139 @@
 {
   "comps": [
     {
+      "id": "baidi-vladimir-smeech",
+      "name": "Vladimir Mở Smeech",
+      "nameEn": "Vladimir into Smeech",
+      "subtitle": "Chủ lực: Vladimir 2 sao cầm 2 Shojin + Găng Bảo Thạch · Thresh đỡ đòn",
+      "subtitleEn": "Carry: 2-star Vladimir with 2 Shojin + Jeweled Gauntlet · Thresh tanks",
+      "offbeat": {
+        "hook": "Cứ 5 chiêu, Vladimir 2 sao thả một đèn chùm 640 sát thương lên cả đội địch",
+        "hookEn": "Every 5th cast, a 2-star Vladimir drops a 640-damage chandelier on the whole enemy team",
+        "addedPatch": "19.2",
+        "addedAt": "2026-12-30T18:00",
+        "signature": {
+          "unit": "DA_Vladimir19",
+          "item": "TFT_Item_SpearOfShojin"
+        }
+      },
+      "tier": "B",
+      "playstyle": "Fast 9",
+      "difficulty": "Khó",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Thresh19",
+          "row": 0,
+          "col": 3,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_Crownguard",
+            "TFT_Item_Redemption"
+          ]
+        },
+        {
+          "champId": "DA_Vi19",
+          "row": 2,
+          "col": 0,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Smeech19",
+          "row": 2,
+          "col": 1,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Nunu19",
+          "row": 2,
+          "col": 5,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_KSante19",
+          "row": 2,
+          "col": 6,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Vladimir19",
+          "row": 3,
+          "col": 0,
+          "stars": 2,
+          "items": [
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_JeweledGauntlet"
+          ]
+        },
+        {
+          "champId": "DA_Bard19",
+          "row": 3,
+          "col": 1,
+          "stars": 2,
+          "items": [
+            "TFT_Item_Morellonomicon",
+            "TFT_Item_StatikkShiv"
+          ]
+        },
+        {
+          "champId": "DA_Jax19",
+          "row": 3,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Mel19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_Jax19",
+        "DA_Galio19",
+        "DA_Bard19",
+        "DA_KSante19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_TearOfTheGoddess",
+        "TFT_Item_BFSword"
+      ],
+      "whenToPlay": [
+        "Giàu vàng để lên cấp 9 sớm, có Lõi cho vàng càng tốt",
+        "Đầu trận có Jax, Galio, Bard, K'Sante: cả bốn con giữ được tới lúc mở khóa xong"
+      ],
+      "guide": [
+        "Lên cấp: Cấp 8 @ 4-2, Cấp 9 @ 4-7",
+        "Cấp 8, bước 1: chỉ để đúng 1 tướng ở 2 hàng trên là mở được Vladimir (5 vàng)",
+        "Cấp 8, bước 2: có Vladimir rồi mới mở Thresh. Thresh cần địch bị Mê Hoặc đủ 250 giây, mà mỗi chiêu Vladimir Mê Hoặc 3 con. Thêm Nasus cho đủ 2 Cổ Điển",
+        "Muốn mở Thresh nhanh hơn: Bard cầm Quỷ Thư + Trượng Hư Vô, ai dính hiệu ứng bất lợi là Vladimir tự Mê Hoặc",
+        "Đội cấp 8: Thresh, Galio, Swain, Nunu (4 Hát Chính) cùng Vladimir, Bard, Jax, K'Sante",
+        "Cấp 9: thêm Vi, đổi Swain lấy Mel là đủ 9 tộc/hệ, mở được Smeech. Smeech vào thì Galio ra",
+        "Giữ vàng ở cấp 8, lên cấp 9 trong khoảng 4-5 tới 4-7, qua giai đoạn 5 mới roll Vladimir 2 sao",
+        "Smeech tặng Ấn Dũng Sĩ thì đưa Smeech, Ấn Đồ Tể thì đưa Vi. Có Găng Đạo Tặc thì đưa Smeech, Vi hoặc Nunu",
+        "Vladimir chỉ đánh xa 2 ô: cả đội đứng 2 hàng dưới, một mình Thresh đứng trên. Ngại nhất Evelynn và Qiyana",
+        "Không mở được Vladimir thì xoay qua Ahri, đi với Yuumi hoặc Aurora"
+      ],
+      "tags": [
+        "Bài dị",
+        "Cổ Điển",
+        "Mở khóa"
+      ]
+    },
+    {
       "id": "baidi-senna-silvermere",
       "name": "Senna Chùy Bạch Ngân",
       "nameEn": "Silvermere Dawn Senna",
@@ -2450,6 +2583,29 @@
     }
   ],
   "coachingEn": {
+    "baidi-vladimir-smeech": {
+      "tags": [
+        "Offbeat",
+        "Classical",
+        "Unlock"
+      ],
+      "whenToPlay": [
+        "You are rich enough to hit level 9 early, econ augments help",
+        "You open with Jax, Galio, Bard and K'Sante: all four stay until the unlocks are done"
+      ],
+      "guide": [
+        "Leveling: Lv 8 @ 4-2, Lv 9 @ 4-7",
+        "Level 8, step 1: keep exactly 1 unit in the top 2 rows to unlock Vladimir (5 cost)",
+        "Level 8, step 2: Thresh comes after Vladimir. He needs 250 seconds of captivated enemies, and every Vladimir cast captivates 3. Add Nasus for 2 Classical",
+        "To unlock Thresh faster: Bard with Morellonomicon + Void Staff, since Vladimir captivates any debuffed enemy on his own",
+        "Level 8 board: Thresh, Galio, Swain, Nunu (4 Frontman) with Vladimir, Bard, Jax, K'Sante",
+        "Level 9: add Vi and swap Swain for Mel to reach 9 traits and unlock Smeech. Smeech in, Galio out",
+        "Save gold at level 8, reach level 9 around 4-5 to 4-7, then roll for 2-star Vladimir in stage 5",
+        "Juggernaut emblem from Smeech goes on Smeech, Slayer emblem on Vi. Thief's Gloves go on Smeech, Vi or Nunu",
+        "Vladimir only has 2 range: everyone stands in the bottom 2 rows, only Thresh goes up front. Evelynn and Qiyana are the worst matchups",
+        "No Vladimir? Pivot to Ahri with Yuumi or Aurora"
+      ]
+    },
     "baidi-renekton-prodigy-emblem": {
       "tags": [
         "Offbeat",

@@ -31,7 +31,7 @@ const finish = (o: SmeechOpener, rest: Pick<SmeechBoard, 'key' | 'comp' | 'carry
 });
 
 export function boardOfComp(comp: MetaComp): SmeechBoard | null {
-  const opener = smeechOpener(comp.units, { maxSwaps: LISTED_SWAPS });
+  const opener = smeechOpener(comp.units, { maxSwaps: LISTED_SWAPS, owned: comp.earlyUnits });
   return opener ? finish(opener, { key: comp.id, comp }) : null;
 }
 

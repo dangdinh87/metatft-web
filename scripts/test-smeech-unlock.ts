@@ -44,6 +44,12 @@ test('known answers: Jinx is ready, Kayle needs Kayn, no Galio means two traits 
   assert.deepEqual(smeechOpener(team('Yorick', 'Galio', 'Olaf', 'Swain', 'Locke', 'Bard', 'Mel', 'Kayle'))?.added, [id('Kayn')]);
 });
 
+test('a unit the comp already played early is kept before a new one is bought', () => {
+  const vladimir = team('Thresh', 'Vi', 'Nunu & Willump', "K'Sante", 'Vladimir', 'Bard', 'Jax', 'Mel');
+  assert.notDeepEqual(smeechOpener(vladimir)?.added, [id('Galio')]);
+  assert.deepEqual(smeechOpener(vladimir, { owned: [id('Jax'), id('Galio')] })?.added, [id('Galio')]);
+});
+
 test('K/DA counts stars: the Ahri board says how many star levels, over whom', () => {
   const ahri = fixedBoards().find((b) => b.carry === id('Ahri'))!;
   const need = starsNeeded(ahri.units)!;

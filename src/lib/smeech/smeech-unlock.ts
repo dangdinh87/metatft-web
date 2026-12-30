@@ -70,8 +70,9 @@ const BEAM = 60;
  * The closest board to `lineup` that opens Smeech at his level, or null when more than `maxSwaps` units would go.
  * Units holding items stay. Units bought for it need no unlocking. Order: fewest swaps, fewest units bought, cheapest.
  * `keepEmblems`: the player's own board counts its emblems; a listed comp's do not, not everyone gets them.
+ * `owned`: units the comp plays before its final board. The player already has them, so they cost nothing to keep.
  */
-export function smeechOpener(lineup: readonly BoardUnit[], { maxSwaps = 2, keepEmblems = false } = {}): SmeechOpener | null {
+export function smeechOpener(lineup: readonly BoardUnit[], { maxSwaps = 2, keepEmblems = false, owned = [] as readonly string[] } = {}): SmeechOpener | null {
   const rule = smeechRule();
   if (!rule) return null;
   const seen = new Set<string>();
@@ -108,7 +109,7 @@ export function smeechOpener(lineup: readonly BoardUnit[], { maxSwaps = 2, keepE
             const c = pool[i];
             const after = new Map(state.counts);
             for (const t of c.traits) after.set(t, (after.get(t) ?? 0) + contribution(t, 1));
-            const cost = state.cost + c.cost;
+            const cost = state.cost + (owned.includes(c.apiName) ? 0 : c.cost);
             const active = activeOf(after);
             if (active >= rule.traits) {
               if (!best || n < best.bought || (n === best.bought && cost < best.cost)) best = { cost, bought: n, picks: [...state.picks, c.apiName], out };
