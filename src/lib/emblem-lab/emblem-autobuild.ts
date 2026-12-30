@@ -590,6 +590,8 @@ interface SeedContext {
   usedShare: Map<string, number>;
   preferred: Map<string, string[]>;
   identity: Set<number>;
+  /** Last resort, when no frame gains a tier from every copy: a copy may stand in for a native swapped out */
+  allowEven: boolean;
   /** The trait the comp is named after first: no swap lowers its tier */
   main?: number;
   /** The comp's own traits and its first carry's: a tier lost there costs W.lostCore */
@@ -626,7 +628,10 @@ function evaluate(ctx: SeedContext, slots: Slot[], swaps: AutoSwap[]): Candidate
   picked.forEach((emblemId, i) => {
     const t = fast.emblemTrait.get(emblemId)!;
     const effect = copyEffect(rules, fast, slots, picked, holders, counts, i, ctx.fit);
-    if (effect === 'none') {
+    // A native of the trait swapped out for the copy: the comp stands on the tier it already had without the emblem
+    // (Ngoại Đạo Qiyana −Aurora +Kai'Sa wearing Ấn Ngoại Đạo: 4 before, 4 after), a wasted emblem
+    const gainsNothing = effect === 'breakpoint' && tierOf(fast, t, counts[t]) <= tierOf(fast, t, ctx.baseline[t]);
+    if (effect === 'none' || (gainsNothing && !ctx.allowEven)) {
       valid = false;
       score -= W.deadFlat + W.deadPerMissing * (holders[i] >= 0 ? missingForNextTier(rules, fast, t, counts[t]) : 3);
       return;
@@ -664,7 +669,7 @@ function evaluate(ctx: SeedContext, slots: Slot[], swaps: AutoSwap[]): Candidate
   return { slots, swaps, score, holders, valid };
 }
 
-function seedContext(rules: EmblemRules, evidence: AutoBuildEvidence, fit: HolderFit, comp: MetaComp, picked: string[], slots: Slot[]): SeedContext {
+function seedContext(rules: EmblemRules, evidence: AutoBuildEvidence, fit: HolderFit, comp: MetaComp, picked: string[], slots: Slot[], allowEven: boolean): SeedContext {
   const fast = fastRules(rules);
   const usage = compItemUsage(comp);
   const usedShare = new Map<string, number>();
@@ -696,6 +701,7 @@ function seedContext(rules: EmblemRules, evidence: AutoBuildEvidence, fit: Holde
     usedShare,
     preferred,
     identity: new Set(named),
+    allowEven,
     main: named.find((t) => fast.isTeam[t] && tierOf(fast, t, baseline[t]) > 0),
     core: new Set([...named, ...(fast.unitTraits.get(carries[0]) ?? [])]),
   };
@@ -796,17 +802,18 @@ export function autoBuildComps(pool: readonly MetaComp[], rules: EmblemRules, se
   const evidence = buildEvidence(pool, rules);
   const fit = holderFitOf(rules, pool);
 
-  const found: Array<{ cand: Candidate; ctx: SeedContext }> = [];
-  for (const comp of seeds) {
+  const search = (allowEven: boolean) => seeds.flatMap((comp) => {
     let best: { cand: Candidate; ctx: SeedContext } | undefined;
     for (const seed of seedLineups(rules, comp)) {
       if (seed.length < 5) continue;
-      const ctx = seedContext(rules, evidence, fit, comp, picked, seed);
+      const ctx = seedContext(rules, evidence, fit, comp, picked, seed, allowEven);
       const cand = searchSeed(ctx, seed);
       if (cand && (!best || cand.score > best.cand.score)) best = { cand, ctx };
     }
-    if (best) found.push(best);
-  }
+    return best ?? [];
+  });
+  let found = search(false);
+  if (!found.length) found = search(true);
   found.sort((a, b) => b.cand.score - a.cand.score || a.ctx.comp.id.localeCompare(b.ctx.comp.id));
 
   const chosen: typeof found = [];

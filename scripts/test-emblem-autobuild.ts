@@ -186,6 +186,25 @@ test('the first suggestion is no losing comp and puts no damage emblem on a tank
   }
 });
 
+test('an emblem takes the comp past the tier it had without it', () => {
+  // Ngoại Đạo Qiyana −Aurora (a native) +Kai'Sa wearing Ấn Ngoại Đạo stood on the same 4: a wasted emblem, in half of
+  // the comps until 31/12/2026. Allowed only as a last resort, when no comp gains from every copy (none = no answer)
+  for (const [region, sets] of runs) {
+    for (const [label, list, cap] of [['singles', sets.singles, 0], ['pairs', sets.pairs, 0.03], ['triples', sets.triples, 0.05]] as const) {
+      const wasted = list.filter((run) => run.comps.some((comp) => {
+        const ins = new Set(comp.swaps.map((swap) => swap.inId));
+        const start = [...comp.board.map((unit) => unit.champId).filter((id) => !ins.has(id)), ...comp.swaps.flatMap((swap) => swap.outId ?? [])].sort().join();
+        const seed = seedLineups(rules, comp.seed).find((slots) => slots.map((slot) => slot.champId).sort().join() === start)!;
+        const before = counts(seed.map((slot) => ({ champId: slot.champId, row: slot.row, col: slot.col, stars: slot.stars, items: [], emblemIds: [] })));
+        const after = counts(comp.board);
+        return comp.copies.some((copy) => copy.effect === 'breakpoint'
+          && tierAt(emblemTrait(copy.emblemId), after.get(emblemTrait(copy.emblemId)) ?? 0) <= tierAt(emblemTrait(copy.emblemId), before.get(emblemTrait(copy.emblemId)) ?? 0));
+      }));
+      assert.ok(wasted.length <= cap * list.length, `${region} ${label}: ${wasted.length}/${list.length} waste an emblem, e.g. ${wasted[0]?.picks.join('+')}`);
+    }
+  }
+});
+
 test('a comp that loses on average drops off the first place, however few games hide it', () => {
   for (const { region, pool } of FIXTURES) {
     for (const run of runs.get(region)!.singles) {

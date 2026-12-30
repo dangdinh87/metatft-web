@@ -139,6 +139,10 @@ lineups of one comp, too few to price a lost tier (they do show that each differ
 A comp whose listed avg place is over 4.55 pays 1.5 × the excess, unshrunk (Heartsteel Lucian, 5.47, was suggested), and
 a damage emblem on a tank pays 0.5, so Ấn Ngoại Đạo in Ngoại Đạo Qiyana brings Senna in instead of going to Ekko.
 
+A copy must take its trait past the tier the real lineup had without it: a native swapped out for the copy (Ngoại Đạo
+Qiyana −Aurora +Kai'Sa, 4 before and after) left half of the comps with a wasted emblem. When no comp gains from every
+copy (4 of 395 picks a region), that rule alone is lifted rather than showing nothing.
+
 **No AI** (removed 31/12/2026, owner: "bỏ tính năng AI đi, vì chưa tốt, mà hãy cải thiện thủ công đã"). A model (Gemma) that
 invented eight units returned the first suggestion made worse, and its words made emblem effects up.
 
