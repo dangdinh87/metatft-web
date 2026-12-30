@@ -62,7 +62,7 @@ try {
           // A blocked font file (a worktree with linked node_modules) would photograph the fallback font
           if ([...document.fonts].some((f) => f.status === 'error')) return null;
           const imgs = [...el.querySelectorAll('img')].filter((i) => i.getClientRects().length);
-          if (imgs.length < 60 || imgs.some((i) => !i.complete || !i.naturalWidth)) return null;
+          if (!imgs.length || imgs.some((i) => !i.complete || !i.naturalWidth)) return null;
           const r = el.getBoundingClientRect();
           return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height };
         })()`);

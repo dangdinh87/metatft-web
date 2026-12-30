@@ -2634,7 +2634,7 @@ export function buildLlmsTxt(
     augments: 'descriptions by tier',
     artifacts: 'artifact tier list from ranked games, with the champions that hold each one best',
     'radiant-items': 'radiant item tier list from ranked games, with the champions that hold each one best',
-    'cheat-sheet': 'shop odds, XP, gold, stage damage, item recipes, augment tiers, encounter odds and orb loot on one page',
+    'cheat-sheet': 'shop odds, XP, gold, stage damage, round schedule, augment tiers, encounter odds and orb loot on one page',
     universe: 'tacticians, arenas, booms and game modes',
   };
   const lines = [

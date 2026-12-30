@@ -31,7 +31,7 @@ export const ASSISTANT_PAGE_DIRECTORY: Array<{ path: string; vi: string; en: str
   { path: '/database', vi: 'Dữ liệu mùa: tướng, trang bị, tộc hệ, lõi nâng cấp', en: 'Set database: champions, items, traits, augments' },
   { path: '/tao-tac', vi: 'Xếp hạng Tạo tác: món nào nên lấy, tướng nào cầm hợp', en: 'Artifact tier list and best holders' },
   { path: '/anh-sang', vi: 'Xếp hạng Đồ Ánh Sáng: món nào nên chọn, tướng nào cầm hợp', en: 'Radiant item tier list and best holders' },
-  { path: '/cheat-sheet', vi: 'Sổ tay (cheat sheet): tỉ lệ ra tướng, XP, vàng, máu mất, lịch vòng, bậc Lõi, bảng ghép đồ, Kỳ Ngộ, đồ trong cầu', en: 'Cheat sheet: shop odds, XP, gold, health lost, rounds, augment tiers, item recipes, encounters, orb loot' },
+  { path: '/cheat-sheet', vi: 'Sổ tay (cheat sheet): tỉ lệ ra tướng, XP, vàng, máu mất, lịch vòng, bậc Lõi, Kỳ Ngộ, đồ trong cầu', en: 'Cheat sheet: shop odds, XP, gold, health lost, rounds, augment tiers, encounters, orb loot' },
   { path: '/tools', vi: 'Công cụ: tính xác suất roll ra tướng, phân tích tình huống, bắt bệnh 20 trận, tính vàng', en: 'Tools: rolldown odds calculator, spot analyzer, leak finder, gold calculator' },
 ];
 
