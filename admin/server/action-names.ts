@@ -27,7 +27,7 @@ const names: Record<ActionGroup, Partial<Record<Named, string>>> = {
     a2hs_declined: 'Từ chối thêm', a2hs_close: 'Đóng lời mời', a2hs_launch: 'Mở web từ icon',
   },
   'Liên hệ và cộng đồng': {
-    shop_click_zalo: 'Hỏi mua acc qua Zalo', shop_click_telegram: 'Hỏi mua acc qua Telegram', community_zalo: 'Vào nhóm Zalo', community_discord: 'Vào Discord',
+    shop_open: 'Mở Shop Acc', shop_popup_show: 'Thấy popup Shop Acc', shop_popup_close: 'Tắt popup Shop Acc', shop_click_zalo: 'Hỏi mua acc qua Zalo', shop_click_telegram: 'Hỏi mua acc qua Telegram', community_zalo: 'Vào nhóm Zalo', community_discord: 'Vào Discord',
     community_facebook: 'Vào Facebook', community_tiktok: 'Vào TikTok', community_youtube: 'Vào YouTube', support_coffee: 'Mời cà phê', support_momo: 'Ủng hộ qua MoMo',
   },
 };

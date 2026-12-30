@@ -2,12 +2,14 @@
  * When the "shop acc ĐTCL" footer card may show (owner 10/12/2026: "làm logic show cho hợp lý").
  * Pure rules; storage and React live in components/support/shop-acc-banner.tsx.
  *
- *  - Vietnamese site only: the shop answers on a Vietnamese Zalo number, other languages never see it.
- *  - Returning visitors only (owner 15/12/2026: "không xuất hiện liền làm user khó chịu, user nào quay lại đã"):
+ *  - Vietnamese site, opened from Vietnam only: the shop answers on a Vietnamese Zalo number.
+ *  - Card and popup: returning visitors only (owner 15/12/2026: "không xuất hiện liền làm user khó chịu, user nào quay lại đã"):
  *    a visit is a return after SHOP_ACC_VISIT_GAP_MS away from the site, so reloads, extra pages and extra
  *    tabs of the same sitting never count up.
  */
 
+/** The shop itself: every account with its pictures and price (owner 31/12/2026: "cần action dẫn sang trang") */
+export const SHOP_ACC_URL = 'https://shop.metatft.cc/';
 export const SHOP_ACC_ZALO_URL = 'https://zalo.me/0977963775';
 
 export const SHOP_ACC_MIN_VISITS = 2;
@@ -51,7 +53,28 @@ export function touchShopAccMemory(memory: ShopAccMemory, now: number): ShopAccM
   return { ...memory, lastSeen: Math.max(memory.lastSeen, now) };
 }
 
-/** The footer card: Vietnamese site, returning visitors. */
-export function shouldShowShopAccCard(input: { locale: string; memory: ShopAccMemory | null }): boolean {
-  return input.locale === 'vi' && input.memory !== null && input.memory.visits >= SHOP_ACC_MIN_VISITS;
+/**
+ * Who may see the shop at all (owner 31/12/2026: "nước ngoài ko show"): the Vietnamese site opened from Vietnam.
+ * `country` is null when unknown (no cookie: crawlers, local dev); then the language decides.
+ */
+export function shopAccVisible(locale: string, country: string | null): boolean {
+  return locale === 'vi' && (country === null || country === 'VN');
+}
+
+/** The corner popup, once shown, stays away this long whatever the visitor does with it. */
+export const SHOP_ACC_POPUP_REST_MS = 14 * 24 * 60 * 60 * 1000;
+
+/** The popup: returning visitors, and not within SHOP_ACC_POPUP_REST_MS of the last time (`shownAt`, 0 = never). */
+export function shouldShowShopAccPopup(input: { visible: boolean; memory: ShopAccMemory | null; shownAt: number; now: number }): boolean {
+  return (
+    input.visible &&
+    input.memory !== null &&
+    input.memory.visits >= SHOP_ACC_MIN_VISITS &&
+    input.now - input.shownAt >= SHOP_ACC_POPUP_REST_MS
+  );
+}
+
+/** The footer card: visitors who may see the shop, once they return. */
+export function shouldShowShopAccCard(input: { visible: boolean; memory: ShopAccMemory | null }): boolean {
+  return input.visible && input.memory !== null && input.memory.visits >= SHOP_ACC_MIN_VISITS;
 }

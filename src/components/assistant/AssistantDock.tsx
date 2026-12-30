@@ -7,7 +7,7 @@
  * (OPEN_SITE_REPORT_EVENT) and from the flag in the chat header. Panel and modal are lazy chunks;
  * AnimatePresence lets them animate out before unmounting.
  * New visitors also get a one-time invite bubble to the community groups (community-invite-bubble.tsx),
- * with Choncc looking up at it. An unread patch update goes first (patch-update-bubble.tsx); the two
+ * with Choncc looking up at it; in Vietnam the Shop Acc popup takes that place (support/shop-acc-popup.tsx). An unread patch update goes first (patch-update-bubble.tsx); the two
  * never overlap: each waits while the other is up. Where the update may not open by itself (phones, tool
  * pages) the mascot carries a dot and the first tap shows the update instead of the chat.
  */
@@ -21,6 +21,8 @@ import { Mascot } from '../common/mascot';
 import { OPEN_ASSISTANT_EVENT, OPEN_SITE_REPORT_EVENT } from './assistant-events';
 import type { ReportTarget } from './ReportToTelegramModal';
 import { CommunityInviteBubble, useCommunityInvite } from './community-invite-bubble';
+import { ShopAccPopup, useShopAccPopup } from '../support/shop-acc-popup';
+import { useShopAccVisible } from '../support/shop-acc-banner';
 import { PatchUpdateBubble, usePatchUpdateBubble } from './patch-update-bubble';
 import { preloadQuietly } from '../../lib/chunk-reload';
 import { track } from '../../lib/track';
@@ -116,8 +118,12 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
   useEffect(() => {
     if (patchUpdate) setHadPatchBubble(true);
   }, [patchUpdate]);
-  const [inviteOpen, closeInvite] = useCommunityInvite(chatOpen || report !== null || patch.pending || hadPatchBubble);
-  useEffect(() => setInviteUp(inviteOpen), [inviteOpen]);
+  // Visitors who may see the account shop get its popup in the invite's place (owner 31/12/2026)
+  const shopVisible = useShopAccVisible();
+  const busy = chatOpen || report !== null || patch.pending || hadPatchBubble;
+  const [inviteOpen, closeInvite] = useCommunityInvite(busy || shopVisible);
+  const [shopOpen, closeShop] = useShopAccPopup(busy);
+  useEffect(() => setInviteUp(inviteOpen || shopOpen), [inviteOpen, shopOpen]);
 
   // Opening the chat (button, ⌘J, palette) puts the update away for this session without marking it
   // read: the "Mới" chip and the tier list line stay until the notes are opened
@@ -134,6 +140,7 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
     }
     returnFocusRef.current = e.currentTarget;
     closeInvite();
+    closeShop();
     setChatDraft('');
     setChatOpen(true);
   };
@@ -159,7 +166,7 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
           {!belowSm && <Mascot
             size={68}
             interactive={false}
-            look={(inviteOpen || patchUpdate) && !tucked ? 'up-left' : undefined}
+            look={(inviteOpen || shopOpen || patchUpdate) && !tucked ? 'up-left' : undefined}
             className="pointer-events-none -mx-2.5 -mt-[13px] -mb-[7px]"
           />}
           {/* Static dot (no pulse): an update is waiting behind the mascot */}
@@ -169,6 +176,7 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
 
       <PatchUpdateBubble update={patchUpdate} hidden={chatOpen || tucked} onClose={patch.close} onDismiss={patch.dismiss} />
       <CommunityInviteBubble open={inviteOpen} hidden={chatOpen || tucked} onClose={closeInvite} />
+      <ShopAccPopup open={shopOpen} hidden={chatOpen || tucked} onClose={closeShop} />
 
       <AnimatePresence>
         {chatOpen && (

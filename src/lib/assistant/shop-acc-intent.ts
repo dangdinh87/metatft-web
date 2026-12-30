@@ -20,6 +20,6 @@ export function isShopAccQuestion(question: string): boolean {
   return NEAR.test(q) || (ACC.test(q) && BUYING.test(q));
 }
 
-/** The fixed answer text; the widget puts the two Zalo buttons under it (ShopAccChatLinks). */
+/** The fixed answer text; the widget puts the shop and Zalo buttons under it (ShopAccChatLinks). */
 export const SHOP_ACC_ANSWER =
-  'Bên mình có bán acc ĐTCL giá rẻ, có sẵn Tí Nị, sân đấu và linh thú. Nhắn Zalo admin **0977 963 775** để chọn acc vừa túi tiền, hoặc vào group ae cờ thủ để hỏi thêm.';
+  'Bên mình có bán acc ĐTCL giá rẻ, có sẵn Tí Nị, sân đấu và linh thú. Vào **Shop Acc** để xem ảnh và giá từng acc, ưng acc nào thì nhắn Zalo admin **0977 963 775**, hoặc vào group ae cờ thủ để hỏi thêm.';

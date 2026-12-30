@@ -1,29 +1,49 @@
-/** Who sees the shop-acc footer card. Run: npm run test:shop-acc-banner */
+/** Who sees the account shop: link, footer card, popup. Run: npm run test:shop-acc-banner */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   EMPTY_SHOP_ACC_MEMORY,
+  SHOP_ACC_POPUP_REST_MS,
   SHOP_ACC_VISIT_GAP_MS,
   countShopAccVisit,
   parseShopAccMemory,
+  shopAccVisible,
   shouldShowShopAccCard,
+  shouldShowShopAccPopup,
   touchShopAccMemory,
 } from '../src/lib/shop-acc-banner-rules';
 
 const NOW = Date.UTC(2026, 11, 10, 3, 0);
 const second = { visits: 2, lastSeen: NOW - 1 };
 
-test('Vietnamese site and returning visitors only', () => {
-  assert.equal(shouldShowShopAccCard({ locale: 'vi', memory: second }), true);
-  assert.equal(shouldShowShopAccCard({ locale: 'vi', memory: { visits: 1, lastSeen: NOW - 1 } }), false);
-  assert.equal(shouldShowShopAccCard({ locale: 'vi', memory: null }), false);
-  for (const locale of ['en', 'es', 'pt-br', 'ko']) assert.equal(shouldShowShopAccCard({ locale, memory: second }), false);
+test('the shop shows on the Vietnamese site opened from Vietnam only (owner 31/12/2026)', () => {
+  assert.equal(shopAccVisible('vi', 'VN'), true);
+  assert.equal(shopAccVisible('vi', null), true); // country unknown: the language decides
+  for (const country of ['US', 'JP', 'KR', 'AU']) assert.equal(shopAccVisible('vi', country), false);
+  for (const locale of ['en', 'es', 'pt-br', 'ko']) assert.equal(shopAccVisible(locale, 'VN'), false);
 });
 
-test('nothing about the shop opens by itself (owner 27/12/2026)', () => {
-  const source = readFileSync('src/components/support/shop-acc-banner.tsx', 'utf8');
-  assert.doesNotMatch(source, /aria-modal|role="dialog"|setTimeout/);
+test('the footer card waits for a returning visitor', () => {
+  assert.equal(shouldShowShopAccCard({ visible: true, memory: second }), true);
+  assert.equal(shouldShowShopAccCard({ visible: false, memory: second }), false);
+  assert.equal(shouldShowShopAccCard({ visible: true, memory: { visits: 1, lastSeen: NOW - 1 } }), false);
+  assert.equal(shouldShowShopAccCard({ visible: true, memory: null }), false);
+});
+
+test('the popup: returning visitors, once every 14 days', () => {
+  const base = { visible: true, memory: second, shownAt: 0, now: NOW };
+  assert.equal(shouldShowShopAccPopup(base), true);
+  assert.equal(shouldShowShopAccPopup({ ...base, visible: false }), false);
+  assert.equal(shouldShowShopAccPopup({ ...base, memory: { visits: 1, lastSeen: NOW - 1 } }), false);
+  assert.equal(shouldShowShopAccPopup({ ...base, memory: null }), false);
+  assert.equal(shouldShowShopAccPopup({ ...base, shownAt: NOW - SHOP_ACC_POPUP_REST_MS + 1 }), false);
+  assert.equal(shouldShowShopAccPopup({ ...base, shownAt: NOW - SHOP_ACC_POPUP_REST_MS }), true);
+});
+
+test('the popup never covers the page (owner 27/12/2026: the full-screen one was closed by most people)', () => {
+  const source = readFileSync('src/components/support/shop-acc-popup.tsx', 'utf8');
+  assert.doesNotMatch(source, /aria-modal="true"\s|inset-0|\.focus\(/);
 });
 
 test('a session counts once: reloads and extra pages do not add visits', () => {

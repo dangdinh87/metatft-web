@@ -28,6 +28,7 @@ import { isOffbeatNew } from '../lib/offbeat/offbeat-new-badge';
 import { OFFBEAT_COMPS } from '../data/metaComps';
 import { patchUpdateCopy, usePatchUpdate } from './articles/use-latest-patch-update';
 import { useIsPhone } from '../lib/ui/use-is-phone';
+import { ShopAccHeaderLink, useShopAccVisible } from './support/shop-acc-banner';
 
 export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools' | 'rollAcademy' | 'emblemLab';
 
@@ -304,6 +305,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const midPatchNote = patchUpdate.unread && patchUpdate.update ? patchUpdateCopy(patchUpdate.update, locale).note : undefined;
   const isPhone = useIsPhone();
   const inlineNav = INLINE_NAV_LOCALES.has(locale);
+  const showShop = useShopAccVisible();
   const navEntries: Array<NavLink | NavGroup> = useMemo(
     () => [
       {
@@ -771,8 +773,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* One-row header on wide screens: the links sit inline after the set picker. Long
               locales (es, pt-br, th, id) keep them in the second row, where they never collide
-              with the search box. */}
-          {inlineNav && renderNav('hidden xl:flex h-full items-center gap-0.5 ml-1', 'nav-active-indicator-inline')}
+              with the search box. With the shop button in the row, tighter tabs and a shorter search box make its
+              room (also on days Tin Tức carries "Mới"). */}
+          {inlineNav && renderNav(`hidden xl:flex h-full items-center gap-0.5 ml-1 ${showShop ? '[&>*]:px-1.5' : ''}`, 'nav-active-indicator-inline')}
         </div>
 
         {/* Right: search, language (region and rank pickers live in each page's filter bar) */}
@@ -792,6 +795,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
+          {showShop && <ShopAccHeaderLink />}
           {/* Below 768px: icon-only search */}
           <button
             type="button"
@@ -807,11 +811,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onOpenCommandPalette}
             title={`${t('nav.quickSearch')} (${IS_APPLE_PLATFORM ? 'Cmd' : 'Ctrl'}+K)`}
             // Same look as TftSearchInput size="sm" (fill, padding, glyph, text colors) so both searches match
-            className="hidden md:inline-flex items-center shrink-0 gap-2.5 h-8 w-[168px] lg:w-[240px] xl:w-[200px] pl-3 pr-2 rounded-[8px] bg-[#181B22] hover:bg-[#1F222B] text-[12px] text-[#848B98] cursor-pointer transition-colors focus-ring-brand"
+            className={`hidden md:inline-flex items-center shrink-0 gap-2.5 h-8 w-[168px] lg:w-[240px] ${showShop ? 'xl:w-[118px]' : 'xl:w-[200px]'} pl-3 pr-2 rounded-[8px] bg-[#181B22] hover:bg-[#1F222B] text-[12px] text-[#848B98] cursor-pointer transition-colors focus-ring-brand`}
           >
             <SearchGlyph className="w-3.5 h-3.5 shrink-0" />
             <span className="flex-1 text-left truncate">{tx('Search', 'Tìm kiếm')}</span>
-            <Keycap>{MOD_KEY_LABEL} K</Keycap>
+            <span className={showShop ? 'inline-flex xl:hidden' : 'inline-flex'}><Keycap>{MOD_KEY_LABEL} K</Keycap></span>
           </button>
 
           {/* Locale picker (9 languages; the URL prefix follows the selection) */}

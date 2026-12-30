@@ -10,6 +10,7 @@
  *  - 'stopped'   : reader pressed stop — partial text kept, NOT an error, still regenerable
  *  - 'error'     : no answer — two-tier error with a retry button
  */
+import { useShopAccVisible } from '../support/shop-acc-banner';
 import { isShopAccQuestion, SHOP_ACC_ANSWER } from '../../lib/assistant/shop-acc-intent';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -144,6 +145,7 @@ export function historyForRequest(history: ChatBubble[]): AssistantChatMessage[]
 
 /** `lang`: content language (entity names); `locale`: the page's language, so Choncc answers in it. */
 export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion, locale: SiteLang = lang) {
+  const shopVisible = useShopAccVisible();
   // Read at send time: the reader may switch server while the panel stays open
   const regionRef = useRef(region);
   regionRef.current = region;
@@ -285,8 +287,8 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion, locale:
       setDuplicate(null);
       track('choncc_ask'); // the question itself is never sent
       const user: ChatBubble = { id: newId(), role: 'user', content: text };
-      // Buying an account (Vietnamese site): the shop's fixed answer with its Zalo buttons, no model call
-      if (locale === 'vi' && isShopAccQuestion(text)) {
+      // Buying an account (visitors who may see the shop): the shop's fixed answer with its buttons, no model call
+      if (shopVisible && isShopAccQuestion(text)) {
         setMessages((prev) => [...prev, user, { id: newId(), role: 'assistant', content: SHOP_ACC_ANSWER, status: 'done', source: 'shop' }]);
         return 'sent';
       }
@@ -296,7 +298,7 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion, locale:
       if (result === 'limited' || result === 'duplicate') setMessages((prev) => prev.filter((m) => m.id !== user.id));
       return result;
     },
-    [run, locale]
+    [run, shopVisible]
   );
 
   /** Drops the last reply and asks the same question again (used by "Regenerate" and "Retry"). */

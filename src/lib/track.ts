@@ -32,7 +32,8 @@ export const TRACK_EVENTS = [
   'player_recent_open', 'player_compare_share', 'player_refresh', 'player_match_filter',
   // Choncc
   'choncc_open', 'choncc_ask',
-  // Account shop (Vietnamese site)
+  // Account shop (Vietnamese site). shop_open = went to shop.metatft.cc (`place`: header / popup / footer / choncc)
+  'shop_open', 'shop_popup_show', 'shop_popup_close',
   'shop_click_zalo', 'shop_click_telegram',
   // Community and support
   'community_zalo', 'community_discord', 'community_facebook', 'community_tiktok', 'community_youtube',
