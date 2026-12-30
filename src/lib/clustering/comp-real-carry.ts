@@ -1,5 +1,6 @@
 import { champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
 import type { BoardUnit, MetaComp } from '../../types/tft';
+import { slotsTaken } from '../three-slot-items';
 import { namedUnitIds } from './comp-named-carry';
 
 /**
@@ -123,11 +124,25 @@ export function headlineCarryId(comp: Pick<MetaComp, 'name' | 'nameEn' | 'units'
     : bestNamed;
 }
 
+/** Carries named in the "Chủ lực" line */
+const CARRIES_SHOWN = 3;
+
+/**
+ * Carry ids in "Chủ lực" order: the headline carry, then the most carry builds. Only units holding a build on the row
+ * readers see: 11 of 26 VN2 rows (30/12/2026) named a unit shown without items (Cổ Điển Jhin: "Jhin, Vladimir, Mel" with
+ * an empty Mel). A row with no holder at all keeps every ranked unit.
+ */
+export function shownCarryIds(comp: Pick<MetaComp, 'units' | 'bisDeltas'>, lead?: string): string[] {
+  const ranked = rankCarries(comp);
+  const holding = ranked.filter((u) => slotsTaken(u.items) >= 2);
+  const ids = (holding.length > 0 ? holding : ranked).map((u) => u.champId);
+  const leads = lead !== undefined && (holding.length === 0 || ids.includes(lead));
+  return (leads ? [lead, ...ids.filter((id) => id !== lead)] : ids).slice(0, CARRIES_SHOWN);
+}
+
 /** "Chủ lực: A, B, C" / "Carries: …" from the real carries (tanks holding armour are not carries) */
 export function realCarriesLine(comp: Pick<MetaComp, 'units' | 'bisDeltas'>, lead?: string): { vi: string; en: string } | null {
-  const ranked = rankCarries(comp).map((u) => u.champId);
-  const ids = lead ? [lead, ...ranked.filter((id) => id !== lead)] : ranked;
-  const top = ids.slice(0, 3).map((id) => champById.get(id)).filter((c) => c !== undefined);
+  const top = shownCarryIds(comp, lead).map((id) => champById.get(id)).filter((c) => c !== undefined);
   if (top.length === 0) return null;
   return {
     vi: `Chủ lực: ${top.map((c) => c.name).join(', ')}`,

@@ -155,3 +155,35 @@ test('comp-match-lineups: every pair kept apart names two comps boards can join'
     for (const id of pair) assert.ok(ids.has(id), `${id} takes no boards`);
   }
 });
+
+test('a comp named after a unit takes no board without it (Tốc Kích Zeri 4.76 → 4.95, 30/12/2026)', () => {
+  const seedIds = new Set(matchTemplates(META_COMPS).map((c) => c.id));
+  for (const [id, units] of Object.entries(matchLineups.requires)) {
+    assert.ok(seedIds.has(id), `${id} takes no boards`);
+    for (const u of units) assert.ok(champById.has(u), `${id}: unknown ${u}`);
+  }
+  const zeri = 's19-swiftstriker19-jazz19-zeri19';
+  const units = matchTemplates(META_COMPS).find((c) => c.id === zeri)!.units;
+  const traits = (list: BoardUnit[]) => new Map(calculateSynergies(list).filter((s) => s.style > 0).map((s) => [s.trait.apiName, s.count] as [string, number]));
+  const sigs = buildArchetypeSignatures(matchTemplates(META_COMPS));
+  assert.equal(matchArchetype(units, traits(units), sigs).sig?.comp.id, zeri);
+  // The same eight units around another carry: close enough to match before, another comp now
+  const bare = units.map((u) => (u.champId === 'DA_Zeri19' ? { ...u, champId: 'DA_Smeech19' } : u));
+  assert.equal(matchArchetype(bare, traits(bare), buildArchetypeSignatures(matchTemplates(META_COMPS), {})).sig?.comp.id, zeri);
+  assert.notEqual(matchArchetype(bare, traits(bare), sigs).sig?.comp.id, zeri);
+});
+
+test('Xayah with Jinx + Lucian is a row of its own, the other Xayah rows keep their boards (30/12/2026)', () => {
+  const now = buildArchetypeSignatures(matchTemplates(META_COMPS));
+  const home = (names: string) => {
+    const units: BoardUnit[] = names.split(' ').map((c, i) => ({
+      champId: `DA_${c}19`, row: 0, col: i % 7, stars: 2, items: c === 'Xayah' ? ['TFT_Item_InfinityEdge', 'TFT_Item_LastWhisper', 'TFT_Item_SpearOfShojin'] : [],
+    }));
+    const traits = new Map(calculateSynergies(units).filter((s) => s.style > 0).map((s) => [s.trait.apiName, s.count] as [string, number]));
+    return matchArchetype(units, traits, now).sig?.comp.id;
+  };
+  assert.equal(home('Wukong Xayah LeeSin Janna Lucian Galio Nunu MissFortune Jinx'), 'live-heavenscale-xayah-jinx');
+  assert.equal(home('Wukong Xayah Janna Galio Lucian LeeSin Jinx Shyvana'), 'live-heavenscale-xayah-jinx');
+  assert.equal(home('Wukong Xayah Jinx Shyvana Janna LeeSin Gwen Elise Annie'), 's19-ionicspark19-heavenscale19-xayah19');
+  assert.equal(home('Lucian Galio Wukong Xayah Yuumi Illaoi Rell Janna LeeSin'), 's19-heavenscale19-xayah19-galio19');
+});

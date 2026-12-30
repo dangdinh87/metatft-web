@@ -47,6 +47,11 @@ export const ITEM_HOLD_SHARE = 0.25;
 export const ITEM_HOLDER_SHARE = 0.4;
 /** Item holders shown per lineup: MetaTFT shows 4, Blitz 3 (measured 08/12/2026); a 5th was always a partial build */
 export const MAX_ITEM_HOLDERS = 4;
+/**
+ * Item holders on a row with the swappable ones: 15 item slots. Boards finishing top 4 hold 13–16 (27,400 boards,
+ * 30/12/2026); True Damage Senna and Ionic Spark Xayah showed six holders, 18 items nobody has.
+ */
+export const MAX_SHOWN_HOLDERS = 5;
 /** A unit is listed at 3★ when it is 3★ on at least this share of its boards */
 export const THREE_STAR_SHARE = 0.4;
 
@@ -216,7 +221,8 @@ export function buildObservedLineup(
  * showed 1–2 items, e.g. EDM Bard Vi with a lone Titan's Resolve).
  * The cap counts core units only (on ≥ CORE_SHARE of the boards, given totalBoards): a swappable unit that holds
  * items on its own boards keeps its full build, so the row says what to give it when you play it (owner 21/12/2026:
- * VN2 Ionic Spark Jazz Jinx's Smeech, the 5th holder after Jinx, Mel, Shyvana, Yuumi, showed no items).
+ * VN2 Ionic Spark Jazz Jinx's Smeech, the 5th holder after Jinx, Mel, Shyvana, Yuumi, showed no items), up to
+ * MAX_SHOWN_HOLDERS on the row.
  */
 export function keepItemHolders<T extends { champId: string; items: string[] }>(
   units: T[],
@@ -230,19 +236,20 @@ export function keepItemHolders<T extends { champId: string; items: string[] }>(
   const swappable = (u: T) =>
     totalBoards > 0 && !namedUnits.has(u.champId) && (stats.get(u.champId)?.count ?? 0) / totalBoards < CORE_SHARE;
   const flexHolders = units.filter((u) => isFullBuild(u.items) && holds(u) && swappable(u)).map((u) => u.champId);
-  const holders = new Set(
-    units
-      .filter((u) => holds(u) && !flexHolders.includes(u.champId))
+  const itemized = (id: string) => stats.get(id)?.itemized ?? stats.get(id)?.count ?? 0;
+  const coreHolders = units
+    .filter((u) => holds(u) && !flexHolders.includes(u.champId))
     .sort(
       (a, b) =>
         Number(namedUnits.has(b.champId)) - Number(namedUnits.has(a.champId)) ||
         slotsTaken(b.items) - slotsTaken(a.items) ||
-        (stats.get(b.champId)!.itemized ?? 0) - (stats.get(a.champId)!.itemized ?? 0)
+        itemized(b.champId) - itemized(a.champId)
     )
-      .slice(0, MAX_ITEM_HOLDERS)
-      .map((u) => u.champId)
-      .concat(flexHolders)
-  );
+    .slice(0, MAX_ITEM_HOLDERS)
+    .map((u) => u.champId);
+  // Swappable holders fill what is left of MAX_SHOWN_HOLDERS, the ones holding items on the most boards first
+  const spare = [...flexHolders].sort((a, b) => itemized(b) - itemized(a)).slice(0, MAX_SHOWN_HOLDERS - coreHolders.length);
+  const holders = new Set([...coreHolders, ...spare]);
   return units.map((u) => (holders.has(u.champId) ? u : { ...u, items: [] }));
 }
 

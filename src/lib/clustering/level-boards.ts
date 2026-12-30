@@ -76,6 +76,27 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  */
 export const MIN_LINEUP_OVERLAP = 0.5;
 
+/**
+ * A repeated lineup stands for the comp only when its units are the ones the comp's boards field. Counting identical
+ * boards alone lets a rigid minority version win over the version most games play with small differences: VN2 Beach Pop
+ * Taliyah (30/12/2026) showed Mel, Vi, Annie and Yorick (13–26% of its boards) and left out Renekton (61%) and Graves
+ * (53%), because 12 boards of that version were identical. So a lineup is out when it holds a unit under RARE_UNIT_SHARE
+ * of the comp's boards while a unit fielded LEFT_OUT_MARGIN more often is left out (Tốc Kích Zeri: Gragas 19%, Rell 43%).
+ */
+export const RARE_UNIT_SHARE = 0.25;
+export const LEFT_OUT_MARGIN = 0.2;
+
+/**
+ * `presence`: champion id → share (0..1) of the comp's boards fielding it. `named`: units in the comp's name, which
+ * never count as the odd one (a level can be played mostly without them and still has to show the comp's own board).
+ */
+export function standsForComp(units: readonly string[], presence: ReadonlyMap<string, number>, named: ReadonlySet<string> = new Set()): boolean {
+  const rarest = Math.min(1, ...units.filter((id) => !named.has(id)).map((id) => presence.get(id) ?? 0));
+  if (rarest >= RARE_UNIT_SHARE) return true;
+  const leftOut = Math.max(0, ...[...presence].filter(([id]) => !units.includes(id)).map(([, share]) => share));
+  return leftOut - rarest < LEFT_OUT_MARGIN;
+}
+
 /** Shares enough units with the comp's main board to be shown as one of its lineups */
 export function isOwnLineup(units: readonly string[], main: ReadonlySet<string>): boolean {
   if (main.size === 0 || units.length === 0) return true;
@@ -120,6 +141,14 @@ export function computeLevelBoards(
     byLevel.set(lv, arr);
   }
 
+  // How often the comp fields each unit, over every board of the comp (standsForComp)
+  const presence = new Map<string, number>();
+  for (const b of boards) {
+    for (const id of new Set(b.units.filter((u) => !u.isSummon).map((u) => u.champId))) presence.set(id, (presence.get(id) ?? 0) + 1 / boards.length);
+  }
+
+  const typical = (units: readonly string[]) => units.reduce((sum, id) => sum + (presence.get(id) ?? 0), 0) / Math.max(1, units.length);
+
   const out: LevelBoardStat[] = [];
   for (const [level, list] of byLevel) {
     const share = (list.length / boards.length) * 100;
@@ -146,8 +175,9 @@ export function computeLevelBoards(
     }
 
     const qualified = [...lineups.values()]
-      .filter((l) => l.places.length >= MIN_VARIANT_GAMES && isOwnLineup(l.units, mainUnits))
-      .sort((a, b) => b.places.length - a.places.length);
+      .filter((l) => l.places.length >= MIN_VARIANT_GAMES && isOwnLineup(l.units, mainUnits) && standsForComp(l.units, presence, namedUnits))
+      // Same count: the lineup whose units more boards field comes first (GLOBAL Tốc Kích Zeri 9 vs 9: Rell, not Gragas)
+      .sort((a, b) => b.places.length - a.places.length || typical(b.units) - typical(a.units));
     const picked = qualified.slice(0, MAX_VARIANTS_PER_LEVEL);
     const hasNamed = (l: { units: string[] }) => [...namedUnits].every((id) => l.units.includes(id));
     if (namedUnits.size > 0 && picked.length > 0 && !picked.some(hasNamed)) {

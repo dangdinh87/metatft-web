@@ -124,6 +124,7 @@ export function tidyCompNamesWith<T extends MetaComp>(
     const viSet = built && new Set(built.vi.map(norm));
     const enSet = built && new Set(built.en.map(norm));
     return {
+      built: viSet,
       vi: pVi && { traits: pVi.traits, ...withCarry(pVi.champions, carry?.vi, viSet) },
       en: pEn && { traits: pEn.traits, ...withCarry(pEn.champions, carry?.en, enSet) },
     };
@@ -135,6 +136,15 @@ export function tidyCompNamesWith<T extends MetaComp>(
   // Unparsed names sit in `short` as they are, so they count as taken too
   for (const n of short) counts.set(norm(n), (counts.get(norm(n)) ?? 0) + 1);
   const clashes = (i: number) => (counts.get(norm(short[i])) ?? 0) > 1;
+  // A second champion the same-named comp builds up too tells nothing apart: "Cổ Phong Xayah Janna" next to a
+  // "Cổ Phong Xayah" whose Janna holds three items as well (30/12/2026). The second trait does it then
+  plans.forEach((p, i) => {
+    const second = p.vi?.fallback[1];
+    if (!p.vi || !second || p.vi.traits.length < 2 || !clashes(i)) return;
+    if (!plans.some((o, j) => j !== i && norm(short[j]) === norm(short[i]) && o.built?.has(norm(second)))) return;
+    p.vi.fallback = p.vi.lead;
+    if (p.en) p.en.fallback = p.en.lead;
+  });
   // Fallback names that still read the same (two comps sharing carry AND old champion): keep one champion,
   // the dedupe step then appends the unit that sets each apart, instead of a three-champion name
   const fallbackNames = plans.map((p, i) => (p.vi && clashes(i) ? norm(fmt(p.vi.traits, p.vi.fallback, 1)) : ''));

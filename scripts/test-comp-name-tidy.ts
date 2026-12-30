@@ -233,3 +233,14 @@ test('the name leads with a unit that carries on the shown board, not one with m
   const bare = { ...heartsteel, units: heartsteel.units.map((x) => ({ ...x, items: [] })) } as unknown as MetaComp;
   assert.equal(headlineCarryId(bare), idOf('Ahri'));
 });
+
+test('a second champion the same-named comp builds up too gives way to the second trait (Xayah Janna, 30/12/2026)', () => {
+  const comps = [comp('main', 'Cổ Phong Xayah', 'Gu Feng Xayah'), comp('jinx', 'Cổ Phong Hitmaker Xayah Janna', 'Gu Feng Hitmaker Xayah Janna')];
+  const built = (janna: boolean) => (c: MetaComp) => {
+    const names = c.id === 'jinx' || janna ? ['Xayah', 'Janna'] : ['Xayah'];
+    return { vi: names, en: names };
+  };
+  const names = (janna: boolean) => tidyCompNamesWith(comps, VI, EN, () => undefined, built(janna)).map((c) => [c.name, c.nameEn]);
+  assert.deepEqual(names(true), [['Cổ Phong Xayah', 'Gu Feng Xayah'], ['Cổ Phong Hitmaker Xayah', 'Gu Feng Hitmaker Xayah']]);
+  assert.deepEqual(names(false)[1], ['Cổ Phong Xayah Janna', 'Gu Feng Xayah Janna'], 'only this comp builds Janna: the champion says more');
+});

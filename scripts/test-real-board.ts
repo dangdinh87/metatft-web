@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { alignLineupWithPresence } from '../src/lib/clustering/lineup-presence-align';
 import { pickRealBoard, toBoard } from '../src/lib/clustering/real-board';
+import { computeLevelBoards, standsForComp } from '../src/lib/clustering/level-boards';
 import { placeVariant } from '../src/components/comps/comp-lineup';
 import { observedLevels, openingLevel } from '../src/components/comps/level-tab-stats';
 import { namesAbsentUnit } from '../src/lib/clustering/stale-seed-identity';
@@ -121,4 +122,47 @@ test('the tab with the row\'s own lineup shows the row\'s stars; another lineup 
   assert.deepEqual(stars(placeVariant(row, three(v(`${QIYANA8} Pyke`, 59)))), stars(row.units));
   assert.equal(stars(placeVariant(row, three(v(QIYANA8, 36))))[id('Ekko')], 3);
   assert.equal(stars(placeVariant(row, three(v(QIYANA8, 14))))[id('Ekko')], 2, '14 boards are chance');
+});
+
+/** VN2 Beach Pop Taliyah 30/12/2026: % of the comp's boards fielding each unit */
+const TALIYAH = new Map(Object.entries({
+  Taliyah: 100, Zac: 100, Taric: 93, Yuumi: 74, Renekton: 61, Graves: 53, Braum: 46, Syndra: 39, Zoe: 32, Illaoi: 31, Yorick: 26, Annie: 25, Vi: 25, Mel: 13,
+}).map(([n, share]) => [id(n), share / 100]));
+
+test('a repeated lineup with a unit few boards field does not stand for the comp (Taliyah with Mel, 30/12/2026)', () => {
+  const rigid = 'Taliyah Zac Taric Yuumi Braum Yorick Annie Vi Mel'.split(' ').map(id);
+  const usual = 'Taliyah Zac Taric Yuumi Renekton Graves Braum Syndra Zoe'.split(' ').map(id);
+  assert.equal(standsForComp(rigid, TALIYAH), false, 'Mel 13% while Renekton 61% is left out');
+  assert.equal(standsForComp(usual, TALIYAH), true);
+  // A last slot every board fills differently: nobody left out is clearly more common, so the lineup stays
+  const loose = new Map([['A', 1], ['B', 0.95], ['C', 0.2], ['D', 0.25], ['E', 0.22]]);
+  assert.equal(standsForComp(['A', 'B', 'C'], loose), true);
+});
+
+test('the row follows the units most boards field, not the version with most identical boards (30/12/2026)', () => {
+  const b = (list: string) => ({ level: 9, placement: 4, units: list.split(' ').map((n) => ({ champId: id(n), stars: 2 })) });
+  const core = 'Taliyah Zac Taric Yuumi';
+  const boards = [
+    ...Array.from({ length: 12 }, () => b(`${core} Braum Yorick Annie Vi Mel`)), // rigid: 12 identical boards
+    ...Array.from({ length: 11 }, () => b(`${core} Renekton Graves Braum Syndra Zoe`)),
+    // the same version with one or two units swapped: each a lineup of its own
+    ...['Illaoi Syndra Leona', 'Illaoi Syndra Rell', 'Zoe Illaoi Leona', 'Zoe Illaoi Rell', 'Syndra Leona Rell', 'Zoe Leona Rell', 'Syndra Garen Rell', 'Zoe Garen Rell',
+      'Illaoi Garen Rell', 'Illaoi Garen Leona', 'Syndra Garen Leona', 'Zoe Garen Leona', 'Illaoi Leona Rell', 'Syndra Zoe Leona', 'Syndra Zoe Rell', 'Syndra Illaoi Garen',
+    ].flatMap((x) => [b(`${core} Renekton Graves ${x}`), b(`${core} Renekton Graves ${x}`)]),
+  ];
+  const [lv9] = computeLevelBoards(boards);
+  assert.ok(lv9.variants.length > 0 && !lv9.variants.some((x) => x.units.includes(id('Mel'))));
+  const shown = pickRealBoard([lv9], [id('Taliyah')])!;
+  for (const n of ['Renekton', 'Graves']) assert.ok(shown.units.includes(id(n)), n);
+});
+
+test('two versions seen equally often: the one whose units more boards field comes first (Zeri: Rell, not Gragas, 30/12/2026)', () => {
+  const b = (list: string) => ({ level: 9, placement: 4, units: list.split(' ').map((n) => ({ champId: id(n), stars: 2 })) });
+  const core = 'Zeri Vi Jax Leona Galio Bard Nunu DrMundo';
+  const boards = [
+    ...Array.from({ length: 9 }, () => b(`${core} Gragas`)),
+    ...Array.from({ length: 9 }, () => b(`${core} Rell`)),
+    ...Array.from({ length: 2 }, () => b(`${core} Rell Smeech`)),
+  ];
+  assert.ok(computeLevelBoards(boards)[0].variants[0].units.includes(id('Rell')));
 });

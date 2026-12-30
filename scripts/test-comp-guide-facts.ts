@@ -171,12 +171,14 @@ function namedShare(shown: Array<{ units: string[]; games: number }>, named: str
 
 test('level boards keep the most played lineup first; the comp\'s named unit is on ≥ 80% of the shown boards (P2-5)', () => {
   const lv9 = computeLevelBoards(kayleBoards()).find((l) => l.level === 9)!;
-  assert.deepEqual(lv9.variants.map((v) => v.games), [180, 55], 'ordered by games, not by avg place');
+  // The luckier board (Jhin on 23% of the boards, no Kayle on 77%) is out from the start (standsForComp, 30/12/2026)
+  assert.deepEqual(lv9.variants.map((v) => v.games), [180]);
   const shown = sameCompVariants(lv9.variants);
   assert.deepEqual(shown.map((v) => v.games), [180]);
   assert.ok(namedShare(shown, ['Kayle']) >= 0.8);
   // A payload stored before the fix (ordered by avg place) gives the same answer
-  const old = [...lv9.variants].sort((a, b) => a.avgPlace - b.avgPlace);
+  const luckier = { ...lv9.variants[0], units: ['Mordekaiser', 'Yorick', 'Karthus', 'Poppy', 'Ahri', 'Jhin', 'Vladimir', 'Thresh', 'Galio'], games: 55, avgPlace: 2 };
+  const old = [luckier, ...lv9.variants];
   assert.equal(old[0].games, 55);
   assert.deepEqual(sameCompVariants(old).map((v) => v.games), [180]);
   assert.ok(namedShare(sameCompVariants(old, ['Kayle']), ['Kayle']) >= 0.8);

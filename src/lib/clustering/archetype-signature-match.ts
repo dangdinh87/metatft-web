@@ -63,12 +63,17 @@ export interface ArchetypeSignature {
   /** Template units built as damage dealers (≥ 2 damage items); empty = no carry rule for this template */
   carries: Set<string>;
   requiresEmblem: boolean;
+  /** Units a board must field to join this comp (`requires` in comp-match-lineups-set19.json) */
+  requiredUnits: readonly string[];
   maxScore: number;
 }
 
 const damageItemCount = (items: readonly string[]) => items.filter((it) => isDamageItem(it)).length;
 
-export function buildArchetypeSignatures(comps: readonly MetaComp[]): ArchetypeSignature[] {
+export function buildArchetypeSignatures(
+  comps: readonly MetaComp[],
+  requires: Readonly<Record<string, readonly string[]>> = SET_MATCH_LINEUPS.requires ?? {}
+): ArchetypeSignature[] {
   return comps.map((comp) => {
     const unitWeights = new Map<string, number>();
     const unitCoords = new Map<string, { row: number; col: number }>();
@@ -100,7 +105,7 @@ export function buildArchetypeSignatures(comps: readonly MetaComp[]): ArchetypeS
       comp.units.filter((u) => damageItemCount(u.items) >= BOARD_CARRY_MIN_DAMAGE).map((u) => u.champId)
     );
 
-    return { comp, unitWeights, unitCoords, activeTraits, carries, requiresEmblem, maxScore: Math.max(1, maxScore) };
+    return { comp, unitWeights, unitCoords, activeTraits, carries, requiresEmblem, requiredUnits: requires[comp.id] ?? [], maxScore: Math.max(1, maxScore) };
   });
 }
 
@@ -128,11 +133,18 @@ export function buildArchetypeSignatures(comps: readonly MetaComp[]): ArchetypeS
 export interface MatchLineups {
   comps: Readonly<Record<string, readonly BoardUnit[]>>;
   dropped: readonly string[];
+  /**
+   * Comp id → units a board must field to join it. Only for a comp whose name champion is missing on many boards that
+   * WIN: 25% of the "Tốc Kích Zeri" boards had no Zeri and placed 3.75, so the row read 4.78 where Zeri's own boards
+   * place 4.97 (MetaTFT 5.39; 27,400 boards, 30/12/2026). Never for a carry missing on losing boards: those games died
+   * before finding it (Heartsteel Aphelios without Aphelios: 7.23), and leaving them out flatters the comp.
+   */
+  requires?: Readonly<Record<string, readonly string[]>>;
 }
 
 const SET_MATCH_LINEUPS: MatchLineups =
   ACTIVE_SET_NUMBER === matchLineups.set
-    ? { comps: matchLineups.comps as unknown as Record<string, BoardUnit[]>, dropped: matchLineups.dropped }
+    ? { comps: matchLineups.comps as unknown as Record<string, BoardUnit[]>, dropped: matchLineups.dropped, requires: matchLineups.requires }
     : { comps: {}, dropped: [] };
 
 export function matchTemplates(comps: readonly MetaComp[], { comps: lineups, dropped }: MatchLineups = SET_MATCH_LINEUPS): MetaComp[] {
@@ -183,6 +195,7 @@ export function matchArchetype(
   let bestRank = 0;
 
   for (const sig of signatures) {
+    if (!sig.requiredUnits.every((id) => coreUnits.some((u) => u.champId === id))) continue;
     if (sig.requiresEmblem && !hasAnyEmblem) {
       // Allow only if high vertical trait count >= 8 is met anyway
       const hasVertical8 = Array.from(sig.activeTraits.keys()).some((tid) => (activeTraitMap.get(tid) ?? 0) >= 8);

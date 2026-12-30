@@ -14,12 +14,10 @@
  * Pure: no I/O.
  */
 import type { MetaComp } from '../../types/tft';
-import { headlineCarryId, rankCarries } from './comp-real-carry';
+import { headlineCarryId, shownCarryIds } from './comp-real-carry';
 
 /** A 1★ carry is shown 2★ when at least this share (%) of the comp's boards field it at 2★ or 3★ */
 export const CARRY_TWO_STAR_MIN_RATE = 25;
-/** Carries in the "Chủ lực" line */
-const CARRIES_SHOWN = 3;
 
 /** Share (%) of the comp's boards fielding the unit at 2★ or more; undefined without star data */
 function twoStarPlusRate(comp: MetaComp, champId: string): number | undefined {
@@ -28,18 +26,11 @@ function twoStarPlusRate(comp: MetaComp, champId: string): number | undefined {
   return rates.reduce((n, r) => n + (r.stars >= 2 ? r.rate : 0), 0);
 }
 
-/** The comp's carry ids, in "Chủ lực" order */
-export function shownCarryIds(comp: MetaComp): string[] {
-  const lead = headlineCarryId(comp);
-  const ranked = rankCarries(comp).map((u) => u.champId);
-  return (lead ? [lead, ...ranked.filter((id) => id !== lead)] : ranked).slice(0, CARRIES_SHOWN);
-}
-
 /** The comp with its 1★ carries at 2★ (see above); the same object when nothing changes */
 export function carriesAtTwoStars(comp: MetaComp): MetaComp {
   // Hand-made comps (owner's curated / bài dị) and PBE guides keep their board as written
   if (comp.curated || comp.offbeat || comp.pbeBlended) return comp;
-  const carries = new Set(shownCarryIds(comp));
+  const carries = new Set(shownCarryIds(comp, headlineCarryId(comp)));
   let changed = false;
   const units = comp.units.map((u) => {
     if (u.stars !== 1 || !carries.has(u.champId) || u.items.length === 0) return u;

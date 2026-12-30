@@ -24,8 +24,29 @@
     [
       "s19-heavenscale19-xayah19-galio19",
       "s19-heavenscale19-xayah19-missfortune19"
+    ],
+    [
+      "s19-heavenscale19-xayah19-galio19",
+      "live-heavenscale-xayah-jinx"
+    ],
+    [
+      "s19-heavenscale19-xayah19-leona19",
+      "live-heavenscale-xayah-jinx"
+    ],
+    [
+      "s19-heavenscale19-xayah19-missfortune19",
+      "live-heavenscale-xayah-jinx"
+    ],
+    [
+      "s19-ionicspark19-heavenscale19-xayah19",
+      "live-heavenscale-xayah-jinx"
     ]
   ],
+  "requires": {
+    "s19-swiftstriker19-jazz19-zeri19": [
+      "DA_Zeri19"
+    ]
+  },
   "comps": {
     "s19-encore19-heartsteel19-ezreal19": [
       {
@@ -646,6 +667,83 @@
         "champId": "DA_Galio19",
         "row": 0,
         "col": 2,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "live-heavenscale-xayah-jinx": [
+      {
+        "champId": "DA_Xayah19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Wukong19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_LeeSin19",
+        "row": 1,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "DA_Heavenscale19_DangerousItem",
+          "TFT_Item_SteraksGage"
+        ]
+      },
+      {
+        "champId": "DA_Lucian19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Nunu19",
+        "row": 3,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_MissFortune19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Janna19",
+        "row": 3,
+        "col": 5,
         "stars": 2,
         "items": []
       }

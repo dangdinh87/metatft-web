@@ -29,8 +29,10 @@ const REROLL_THREE_STAR_SHARE = 0.5;
  * level 9, so most 4-cost comps read "Fast 9" (VN2 14/12/2026: Malzahar Braum, Heartsteel Ahri, Jhin, Kayle all
  * Fast 9; MetaTFT: Fast 8 / lvl 7; owner: "dữ liệu làm rất là sai … sao lại fast9"). On the 14/12 VN2 list
  * MetaTFT's Fast 9 comps sat at 77% (Xayah Leona) and 98% (Zeri) of boards at 9+, its Fast 8 ones at 53–70%.
+ * 30/12/2026: 0.75 → 0.72. On MetaTFT's 20 Fast 8 / Fast 9 comps the two labels part between 67% and 72% of boards at
+ * 9+, and Cổ Phong Xayah Janna (74%, Fast 9 on MetaTFT and TFT Academy) read Fast 8 here.
  */
-export const FAST9_MIN_SHARE = 0.75;
+export const FAST9_MIN_SHARE = 0.72;
 const FAST8_MIN_SHARE = 0.5;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;

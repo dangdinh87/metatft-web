@@ -18,6 +18,7 @@ import { computeLobbySignals } from './lobby-signals';
 import { computeLevelBoards, dropForeignLevelLineups, type LevelBoardStat } from './level-boards';
 import { HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
 import { disambiguateCompNames } from './comp-name-dedupe';
+import { realCarryId } from './comp-real-carry';
 import { LIVE_SET_RANKED_START_MS } from '../../data/set-registry';
 import { decodeRawMatch, encodeRawMatch } from '../db/raw-match-codec';
 import type {
@@ -1117,13 +1118,18 @@ function buildDiscoveredLiveComp(
 
   const bestAugments = observedTopAugments(boards, 3);
 
+  // The unit holding most items is not always the one players build as the carry, and the comp next to it can build that
+  // unit as well ("Cổ Phong Xayah Janna" beside a "Cổ Phong Xayah" with the same Janna, 30/12/2026): the second trait
+  // then goes in too, for comp-name-tidy to tell the two apart ("Cổ Phong Hitmaker Xayah")
+  const realCarry = realCarryId({ units: metrics.representativeUnits, bisDeltas: metrics.bisDeltas });
+  const namedTraits = !heroId && realCarry && realCarry !== carries[0]?.champId ? 2 : 1;
   const nameVi =
     topTraitsVi[0] && carryNamesVi[0]
-      ? `${topTraitsVi[0]} ${carryNamesVi[0]}`
+      ? `${topTraitsVi.slice(0, namedTraits).join(' ')} ${carryNamesVi[0]}`
       : carryNamesVi.join(' & ');
   const nameEn =
     topTraitsEn[0] && carryNamesEn[0]
-      ? `${topTraitsEn[0]} ${carryNamesEn[0]}`
+      ? `${topTraitsEn.slice(0, namedTraits).join(' ')} ${carryNamesEn[0]}`
       : carryNamesEn.join(' & ');
 
   return {

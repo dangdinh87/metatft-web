@@ -1,7 +1,8 @@
 /** A comp's carries stand at 2★ on its row (carry-star-floor.ts). Run: npm run test:carry-star-floor */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { carriesAtTwoStars, shownCarryIds } from '../src/lib/clustering/carry-star-floor';
+import { carriesAtTwoStars } from '../src/lib/clustering/carry-star-floor';
+import { headlineCarryId, realCarriesLine, shownCarryIds } from '../src/lib/clustering/comp-real-carry';
 import { calculateBoardGoldCost } from '../src/utils/tftGold';
 import type { MetaComp } from '../src/types/tft';
 
@@ -51,7 +52,7 @@ const starsOf = (comp: MetaComp, id: string) => comp.units.find((u) => u.champId
 
 test('1★ carries of the "Chủ lực" line go 2★, the gold follows', () => {
   assert.equal(calculateBoardGoldCost(coPhong.units), 77);
-  assert.deepEqual([...shownCarryIds(coPhong)].sort(), ['DA_LeeSin19', 'DA_MissFortune19', 'DA_Xayah19']);
+  assert.deepEqual([...shownCarryIds(coPhong, headlineCarryId(coPhong))].sort(), ['DA_LeeSin19', 'DA_MissFortune19', 'DA_Xayah19']);
   const out = carriesAtTwoStars(coPhong);
   assert.equal(starsOf(out, 'DA_LeeSin19'), 2);
   assert.equal(starsOf(out, 'DA_MissFortune19'), 2);
@@ -71,4 +72,14 @@ test('a carry the comp rarely upgrades stays 1★; nothing to change returns the
   assert.equal(carriesAtTwoStars(done), done);
   const curated = { ...coPhong, curated: true } as MetaComp;
   assert.equal(carriesAtTwoStars(curated), curated);
+});
+
+test('"Chủ lực" names only units holding items on the row (Illbeats Draven\'s Vayne, 30/12/2026)', () => {
+  const bare = (id: string) => ({ ...coPhong, units: coPhong.units.map((u) => (u.champId === id ? { ...u, items: [] } : u)) }) as MetaComp;
+  assert.deepEqual([...shownCarryIds(bare('DA_LeeSin19'), 'DA_Xayah19')].includes('DA_LeeSin19'), false);
+  assert.ok(!realCarriesLine(bare('DA_MissFortune19'), 'DA_Xayah19')!.vi.includes('Miss Fortune'));
+  // The lead goes too when it holds nothing and others do; with nobody holding items every ranked unit stays
+  assert.ok(!shownCarryIds(bare('DA_Xayah19'), 'DA_Xayah19').includes('DA_Xayah19'));
+  const none = { ...coPhong, units: coPhong.units.map((u) => ({ ...u, items: [] })) } as MetaComp;
+  assert.equal(shownCarryIds(none, 'DA_Xayah19')[0], 'DA_Xayah19');
 });

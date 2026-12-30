@@ -21,6 +21,11 @@ test('Jhin (9+: 70%) is Fast 8 like MetaTFT; Xayah Leona (9+: 77%) is Fast 9', (
   assert.deepEqual(computeDerivedTags(boards({ 8: 23, 9: 67, 10: 10 }), 20), ['level9']);
 });
 
+test('the line between Fast 8 and Fast 9 is 72% of boards at 9+ (Cổ Phong Xayah 74%: Fast 9 on MetaTFT and TFT Academy, 30/12/2026)', () => {
+  assert.deepEqual(computeDerivedTags(boards({ 8: 26, 9: 60, 10: 14 }), 20), ['level9']);
+  assert.deepEqual(computeDerivedTags(boards({ 8: 29, 9: 60, 10: 11 }), 20), ['level8']);
+});
+
 test('mostly level 7 and below: no level tag', () => {
   assert.deepEqual(computeDerivedTags(boards({ 6: 30, 7: 40, 8: 20, 9: 10 }), 20), []);
 });

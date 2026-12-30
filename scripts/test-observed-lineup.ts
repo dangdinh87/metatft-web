@@ -264,3 +264,14 @@ test('only items a player can build: artifacts are left out, a radiant counts as
   const lee: ObservedUnitStats = { ...st(100, { [scroll]: 60, [BT]: 50, [STERAK]: 45 }), builds: new Map([[b(scroll, BT, STERAK), 40]]) };
   assert.deepEqual(observedUnitItems(lee), [scroll, BT, STERAK]);
 });
+
+test('never more than 5 holders: a sixth swappable unit stays bare, the least itemized one (True Damage Senna, 30/12/2026)', () => {
+  const full = (n: number) => ({ ...st(400, { A: 300, B: 280, C: 260 }), itemized: n });
+  const swap = (n: number) => ({ ...st(200, { Sterak: 150, BT: 120, Titan: 100 }), itemized: n, builds: new Map([['BT+Sterak+Titan', 60]]) });
+  const template = ['Senna', 'Yasuo', 'Akali', 'Amumu', 'Ekko', 'MissFortune'].map((champId, i) => ({ champId, row: 3, col: i, stars: 2 as const, items: [] }));
+  const stats = new Map<string, ObservedUnitStats>([
+    ['Senna', full(390)], ['Yasuo', full(380)], ['Akali', full(370)], ['Amumu', full(360)], ['Ekko', swap(170)], ['MissFortune', swap(150)],
+  ]);
+  const out = buildObservedLineup(template, stats, 400, 6, new Set(['Senna']));
+  assert.deepEqual(out.filter((u) => u.items.length > 0).map((u) => u.champId).sort(), ['Akali', 'Amumu', 'Ekko', 'Senna', 'Yasuo']);
+});

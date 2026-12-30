@@ -58,5 +58,5 @@ for (const id of args) {
 }
 const dropped = drop ?? old.dropped;
 const day = new Date().toISOString().slice(0, 10);
-fs.writeFileSync(OUT, `${JSON.stringify({ set: 19, updated: day, dropped, apart: old.apart, comps }, null, 2)}\n`);
+fs.writeFileSync(OUT, `${JSON.stringify({ set: 19, updated: day, dropped, apart: old.apart, requires: old.requires, comps }, null, 2)}\n`);
 console.log(`${Object.keys(comps).length} lineups -> ${path.relative(process.cwd(), OUT)}`);
