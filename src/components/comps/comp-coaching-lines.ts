@@ -5,7 +5,14 @@
  */
 import { champById } from '../../data/gameData';
 import type { MetaComp } from '../../types/tft';
-import { commitConditionLines, compUnitIds, notesNamingOnlyCompUnits } from '../../lib/comp-commit-conditions';
+import {
+  commitConditionLines,
+  commitConditionUnits,
+  compUnitIds,
+  notesNamingOnlyCompUnits,
+  type CommitLookups,
+  type CommitUnit,
+} from '../../lib/comp-commit-conditions';
 
 /** Lines the clustering engine / EN fallback write for every comp: they say nothing about this one. */
 const GENERIC_WHEN_TO_PLAY = [
@@ -31,6 +38,24 @@ function unitNames(): Array<{ id: string; names: string[] }> {
   return [...champById.values()].map((c) => ({ id: c.apiName, names: [c.name, c.nameEn ?? ''].filter(Boolean) }));
 }
 
+type Named = Pick<MetaComp, 'units' | 'name' | 'nameEn'>;
+
+function commitLookups(comp: Named, nameOf: (id: string) => string): CommitLookups {
+  const title = `${comp.name} ${comp.nameEn ?? ''}`;
+  const headlineIds = comp.units
+    .map((u) => u.champId)
+    .filter((id) => {
+      const c = champById.get(id);
+      return !!c && (title.includes(c.name) || (!!c.nameEn && title.includes(c.nameEn)));
+    });
+  return { costOf: (id) => champById.get(id)?.cost ?? 0, nameOf, headlineIds };
+}
+
+/** The units, with their stars, to have before committing: what the "Chốt bài khi" lines are written from */
+export function compCommitUnits(comp: Named): CommitUnit[] {
+  return commitConditionUnits(comp.units, commitLookups(comp, (id) => id));
+}
+
 /**
  * @param useEn names in the English fields (every non-vi locale: entity-locale writes its names there)
  */
@@ -45,18 +70,7 @@ export function compCoachingLines(
     const c = champById.get(id);
     return c ? (useEn ? c.nameEn || c.name : c.name) : id;
   };
-  const title = `${comp.name} ${comp.nameEn ?? ''}`;
-  const headlineIds = comp.units
-    .map((u) => u.champId)
-    .filter((id) => {
-      const c = champById.get(id);
-      return !!c && (title.includes(c.name) || (!!c.nameEn && title.includes(c.nameEn)));
-    });
-  const conditions = commitConditionLines(comp.units, {
-    costOf: (id) => champById.get(id)?.cost ?? 0,
-    nameOf,
-    headlineIds,
-  });
+  const conditions = commitConditionLines(comp.units, commitLookups(comp, nameOf));
   const all = unitNames();
   const ids = compUnitIds(comp);
   const keptTemplate = notesNamingOnlyCompUnits(

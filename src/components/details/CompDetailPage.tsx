@@ -49,7 +49,6 @@ import { defaultBoardUnits } from '../comps/comp-default-board';
 import { compNamedUnits } from '../comps/comp-lineup';
 import { buildThreeStageBoards } from '../comps/comp-stage-boards';
 import { CompLobbySection, hasContestSection } from './comp-lobby-section';
-import { CompPatchChanges } from '../comps/comp-patch-changes';
 import { rememberComp } from '../../lib/comps/recent-comps';
 import { CompUnlockNeeds } from '../comps/comp-play-notes';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
@@ -641,7 +640,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
             />
           </div>
 
-          <div className="mt-4 grid gap-x-6 gap-y-4 lg:grid-rows-[auto_1fr] lg:grid-cols-[auto_minmax(0,1fr)]">
+          <div className="mt-4 grid gap-x-6 gap-y-4 lg:grid-cols-[auto_minmax(0,1fr)]">
             <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <div className="flex items-center gap-2">
@@ -699,7 +698,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
               </div>
             </div>
 
-            <div className="min-w-0 space-y-4 lg:row-span-2">
+            <div className="min-w-0 space-y-4">
               <div className="max-sm:hidden">
                 <h2 className={SECTION_TITLE}>{t('builder.synergies')}</h2>
                 <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -731,9 +730,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                 </div>
               )}
             </div>
-
-            {/* Under the board on a computer (as wide as the board, never wider), last on a phone */}
-            <CompPatchChanges comp={comp} className="min-w-0 lg:col-start-1 lg:row-start-2 lg:w-0 lg:min-w-full" />
           </div>
         </div>
       </section>

@@ -16,7 +16,8 @@ import {
   suggestCarryAltItems,
   suggestTankAltItems,
 } from './ItemBagOptimizer';
-import { isFullBuild } from '../../lib/three-slot-items';
+import { isDamageItem } from '../../lib/clustering/comp-real-carry';
+import { isFullBuild, THREE_SLOT_ITEM_IDS } from '../../lib/three-slot-items';
 
 export type CompHolderRole = 'carry' | 'tank' | 'secondCarry' | 'secondTank';
 
@@ -75,6 +76,13 @@ function observedBuilds(comp: MetaComp, unit: BoardUnit): ItemComboStat[] {
   return out;
 }
 
+/**
+ * A holder played for damage, whatever its class says: Olaf, Renekton and Kennen are tanks turned carries by their
+ * Hero Augment, and a missing Infinity Edge was to be replaced with Warmog's (31/12/2026).
+ */
+const holdsDamage = (unit: BoardUnit) =>
+  unit.items.filter((id) => isDamageItem(id) && !THREE_SLOT_ITEM_IDS.has(resolveCanonicalItemId(id))).length >= 2;
+
 export function buildCompItemHolders(comp: MetaComp): CompItemHolder[] {
   const { primaryCarry, primaryTank } = compCoreRoles(comp);
   const carryId = primaryCarry?.champId;
@@ -97,7 +105,7 @@ export function buildCompItemHolders(comp: MetaComp): CompItemHolder[] {
     if (combos.length === 0 && guideItems.length === 0) continue;
     const tanky =
       unit.champId === tankId ||
-      champ.role === 'Tank' ||
+      (champ.role === 'Tank' && !holdsDamage(unit)) ||
       unit.items.every((id) => PURE_TANK_ITEM_IDS.has(resolveCanonicalItemId(id)));
     const role: CompHolderRole =
       unit.champId === carryId ? 'carry' : unit.champId === tankId ? 'tank' : tanky ? 'secondTank' : 'secondCarry';
@@ -107,7 +115,7 @@ export function buildCompItemHolders(comp: MetaComp): CompItemHolder[] {
       role,
       combos,
       guideItems,
-      flexItems: tanky ? suggestTankAltItems(unit, SWAP_CANDIDATES) : suggestCarryAltItems(unit, champ, SWAP_CANDIDATES),
+      flexItems: tanky && !holdsDamage(unit) ? suggestTankAltItems(unit, SWAP_CANDIDATES) : suggestCarryAltItems(unit, champ, SWAP_CANDIDATES),
     });
   }
   return out;

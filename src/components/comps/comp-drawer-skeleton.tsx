@@ -8,8 +8,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import './comp-drawer-skeleton.css';
 
-/** Height of the real Quick start body per layout (measured: 469px from lg, ~780px at tablet, ~1010px on phones). */
-export const DRAWER_BODY_MIN_H = 'min-h-[1000px] sm:min-h-[780px] lg:min-h-[469px]';
+/** The shortest real Quick start body per layout (10 live comps, 31/12/2026: 623–741px from lg, 1084–1324px at tablet, 1367–1636px on phones). */
+export const DRAWER_BODY_MIN_H = 'min-h-[1360px] sm:min-h-[1080px] lg:min-h-[620px]';
 
 const Bone: React.FC<{ className?: string }> = ({ className = '' }) => (
   <div className={`comp-bone rounded-[8px] ${className}`} />
@@ -32,14 +32,38 @@ export const CompDrawerSkeleton: React.FC = () => (
     aria-hidden="true"
     exit={{ opacity: 0 }}
     transition={{ duration: 0.16, ease: 'easeOut' }}
-    className="absolute inset-0 z-10 overflow-hidden bg-[#171A20] p-4 grid grid-cols-1 lg:grid-cols-[47fr_53fr] gap-x-6 gap-y-5 content-start"
+    className="absolute inset-0 z-10 overflow-hidden bg-[#171A20] p-4 flex flex-col gap-y-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-8 content-start"
   >
-    {/* Left: variation picker, level pills, board strip, timeline */}
-    <div className="space-y-3 min-w-0">
-      <Bone className="h-10" />
-      <Bone className="h-9" />
-      <Bone className="h-[104px]" />
-      <div className="pt-3 space-y-2.5">
+    {/* Left: stage tabs, board strip, who holds items, stages. Same order as the panel: on phones the board comes second */}
+    <div className="contents lg:block lg:min-w-0 lg:space-y-6">
+      <div className="order-1 space-y-3">
+        <Bone className="h-[52px]" />
+        <Bone className="h-16" />
+      </div>
+      <div className="order-3 space-y-2.5">
+        <Bone className="h-4 w-20" />
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="flex items-center gap-3">
+            <Bone className="h-9 w-9 shrink-0" />
+            <Bone className="h-7 w-[92px] shrink-0" />
+            <Bone className="h-7 w-40" />
+          </div>
+        ))}
+      </div>
+      <div className="order-4 space-y-2.5">
+        <Bone className="h-4 w-40" />
+        {[0, 1, 2, 3].map((i) => (
+          <Bone key={i} className="h-10" />
+        ))}
+      </div>
+    </div>
+
+    {/* Right: board, leveling path, carousel */}
+    <div className="contents lg:block lg:min-w-0 lg:space-y-5">
+      <div className="order-2 flex justify-center">
+        <HexRows />
+      </div>
+      <div className="order-5 space-y-2.5">
         <Bone className="h-4 w-28" />
         <div className="grid grid-cols-5 gap-3">
           {[0, 1, 2, 3, 4].map((i) => (
@@ -47,27 +71,12 @@ export const CompDrawerSkeleton: React.FC = () => (
           ))}
         </div>
       </div>
-    </div>
-
-    {/* Right: board, item priority, core carries */}
-    <div className="min-w-0 space-y-5">
-      <HexRows />
-      <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
-        <div className="space-y-2.5">
-          <Bone className="h-4 w-28" />
-          <div className="flex gap-2">
-            {Array.from({ length: 8 }, (_, i) => (
-              <Bone key={i} className="h-8 w-8 !rounded-[6px]" />
-            ))}
-          </div>
-        </div>
-        <div className="space-y-2.5">
-          <Bone className="h-4 w-24" />
-          <div className="flex gap-2">
-            {[0, 1, 2].map((i) => (
-              <Bone key={i} className="h-8 w-8 !rounded-full" />
-            ))}
-          </div>
+      <div className="order-6 space-y-2.5">
+        <Bone className="h-4 w-28" />
+        <div className="flex gap-2">
+          {[0, 1, 2, 3].map((i) => (
+            <Bone key={i} className="h-8 w-8 !rounded-[6px]" />
+          ))}
         </div>
       </div>
     </div>

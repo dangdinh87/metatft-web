@@ -208,8 +208,10 @@ One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-s
 - ONE row of stage tabs: "Đầu game" + the levels players really end on, each with only "32% trận". Never an avg place on a level tab: players who reach level 10 are the healthy ones, so "Cấp 10 · TB 1.71" reads as advice.
 - Under a level: its observed lineups, avg place only from ≥ 15 boards. Under Đầu game: Cấp 4…7 derived boards, no stars (they are not observed).
 - Right column: board, "Lên cấp: <plan>" on one line (level / stage / gold, advice in the tooltip), "Đi chợ nên lấy" (`comp-carousel-priority.tsx`).
-- "Bản 19.2 đổi gì" (`comp-patch-changes.tsx`, same block on the comp page): old → new numbers for the comp's own units, active traits, items and Hero Augment, read from the patch notes page. Under the boards on a computer, last on a phone. Never "mạnh lên" / "yếu đi" and no average place before and after: over 19.1 → 19.2 the direction of a change matched the results 10 times in 20.
-- Not on this tab: component counts ×5…×1, a "Tướng chủ lực" block (the board shows the holders), S/A/B "Điều kiện thắng" grades (no data behind them).
+- Under the boards (31/12/2026, owner: "màn hình bắt đầu nhanh cần đầy đủ thông tin cho user"): "Ai cầm đồ" (`comp-quick-holders.tsx`: each holder, its 3 items, up to 3 swaps, no stats; the numbers stay in Trang bị) and "Cách chơi từng giai đoạn" (`comp-stage-steps.tsx`: stages 2 to 5, opening units, units and stars to have, who joins later). Every listed comp has both: `missingCompSections` fails one that lacks a stage. Bài dị keep their hand-written steps in the same place.
+- On a phone the blocks run: boards, picked board, items, stages, leveling, unlock, carousel, contest. The picked board stays right under the tabs so a tap shows.
+- No patch-change list in a comp (open row or comp page). "Bản 19.2 đổi gì" stood there from 28/12 to 31/12/2026; the owner removed it. What a patch changed lives in the news.
+- Not on this tab: component counts ×5…×1, a "Tướng chủ lực" block with stats ("Ai cầm đồ" names the holders, stats are in Trang bị), S/A/B "Điều kiện thắng" grades (no data behind them).
 
 ## Comp page (09/12/2026)
 

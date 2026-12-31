@@ -5,10 +5,8 @@
 import React, { useMemo } from 'react';
 import { champById } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
-import { tx } from '../../lib/i18n/tx';
 import type { MetaComp } from '../../types/tft';
-import { ChampionImage } from '../common/ChampionImage';
-import { DrawerSectionTitle } from './comp-list-ui';
+import { StageStepList, UnitWord } from './comp-stage-steps';
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -34,12 +32,7 @@ const StepText: React.FC<{ text: string; names: Map<string, string>; pattern: Re
         if (!id) return part;
         const first = !seen.has(id);
         seen.add(id);
-        return (
-          <span key={i} className="whitespace-nowrap font-semibold text-[#F3F4F6]">
-            {first && <ChampionImage championId={id} alt="" className="mr-1 inline-block h-[18px] w-[18px] rounded-[4px] object-cover align-[-4px]" />}
-            {part}
-          </span>
-        );
+        return <UnitWord key={i} champId={id} name={part} portrait={first} />;
       })}
     </>
   );
@@ -54,18 +47,9 @@ export const OffbeatOpeningSteps: React.FC<{ comp: Pick<MetaComp, 'offbeat'>; la
   );
   if (steps.length === 0) return null;
   return (
-    <section className={`space-y-3 lg:pt-3 ${className}`}>
-      <DrawerSectionTitle>{tx('How to play each stage', 'Cách chơi từng giai đoạn')}</DrawerSectionTitle>
-      <ol className="space-y-3.5">
-        {steps.map((s) => (
-          <li key={s.stage} className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[84px_minmax(0,1fr)]">
-            <span className="text-[13px] font-semibold leading-[1.6] text-[#F5C451]">{tx('Stage {n}', 'Giai đoạn {n}', { n: s.stage })}</span>
-            <p className="min-w-0 text-[13px] leading-[1.6] text-[#C9CDD4]">
-              <StepText text={lang === 'vi' ? s.vi : s.en} names={names} pattern={pattern} />
-            </p>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <StageStepList
+      className={className}
+      steps={steps.map((s) => ({ stage: s.stage, body: <StepText text={lang === 'vi' ? s.vi : s.en} names={names} pattern={pattern} /> }))}
+    />
   );
 };

@@ -8,7 +8,7 @@ type Named = Exclude<CountedEvent, 'visit' | 'page_error'>;
 const names: Record<ActionGroup, Partial<Record<Named, string>>> = {
   'Đội hình': {
     comp_open: 'Mở đội hình', comp_copy_code: 'Chép mã đội hình', comp_share: 'Chia sẻ đội hình', share_image: 'Lấy ảnh chia sẻ', comp_pin: 'Ghim hoặc bỏ ghim đội',
-    comp_recent_open: 'Mở lại đội vừa xem', comp_patch_notes: 'Xem đội thay đổi gì ở bản mới', offbeat_like: 'Thích bài dị',
+    comp_recent_open: 'Mở lại đội vừa xem', offbeat_like: 'Thích bài dị',
   },
   'Tìm và lọc': {
     comp_search: 'Tìm đội hình', comp_search_empty: 'Tìm mà không ra đội nào', site_search: 'Tìm ở ô trên cùng', site_search_empty: 'Ô trên cùng không ra gì', site_search_pick: 'Mở kết quả từ ô trên cùng', filter_rank: 'Lọc theo rank', filter_trait: 'Lọc theo tộc, hệ',

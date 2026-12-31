@@ -79,7 +79,7 @@ export function formatDisabledAugmentsMessage(patch: string, added: string[], re
   return `<b>Lõi nâng cấp bản ${esc(patch)}</b>\n${lines.join('\n')}\nWeb đã gắn nhãn "Đang tắt" cho các lõi này.\n${url}`;
 }
 
-/** What the patch changed per unit, trait, item and augment, for the open comps (patch-entity-changes.ts) */
+/** What the patch changed per unit, trait, item and augment (patch-entity-changes.ts) */
 async function storePatchRows(db: DbAdapter, run: PatchWatchRun): Promise<void> {
   const article = run.latestEn?.article;
   if (!article) return;

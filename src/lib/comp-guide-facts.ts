@@ -270,6 +270,8 @@ export interface LevelStepTemplate {
 export interface LevelStep extends LevelStepTemplate {
   /** Added because most ranked games end at this level, past where the comp's own plan stops */
   fromData?: boolean;
+  /** `action` without the "most games end at this level" sentence put before it */
+  tip?: string;
 }
 
 /** "5-1" → "5-2", "3-7" → "4-1" (a stage has 7 rounds) */

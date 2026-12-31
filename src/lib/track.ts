@@ -17,8 +17,8 @@ export const TRACK_EVENTS = [
   'comp_open', 'comp_copy_code', 'comp_share', 'comp_search', 'offbeat_like',
   // The share picture taken from the Share dialog (`action`: copy / save / send)
   'share_image',
-  // From an open comp to the full patch notes; a comp pinned to the top or unpinned (`action`)
-  'comp_patch_notes', 'comp_pin',
+  // A comp pinned to the top or unpinned (`action`)
+  'comp_pin',
   // A comp picked from "Vừa xem" in the empty search box
   'comp_recent_open',
   // The cheat sheet saved as a picture (`shape`: wide / tall)

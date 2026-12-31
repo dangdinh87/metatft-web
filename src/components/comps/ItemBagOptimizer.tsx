@@ -20,7 +20,8 @@ export const MAX_BAG_SLOTS = 8;
 
 // One list of armour items, shared with the real-carry ranking
 export { PURE_TANK_ITEM_IDS } from '../../lib/clustering/comp-real-carry';
-import { PURE_TANK_ITEM_IDS } from '../../lib/clustering/comp-real-carry';
+import { isDamageItem, PURE_TANK_ITEM_IDS } from '../../lib/clustering/comp-real-carry';
+import { isRangedHero } from '../../lib/ranged-hero-positioning';
 import { carouselFromHolders } from '../../lib/comp-guide-facts';
 
 export const AP_CORE_ITEM_IDS = new Set([
@@ -190,7 +191,7 @@ export function suggestCarryAltItems(
   limit = 4
 ): TftItem[] {
   const equipped = new Set(carryUnit.items.map(resolveCanonicalItemId));
-  const isMelee = (carryChamp?.stats.range ?? 1) <= 2;
+  const isMelee = (carryChamp?.stats.range ?? 1) <= 2 && !isRangedHero(carryUnit, isDamageItem);
   const hasApEquipped = carryUnit.items.some((id) =>
     AP_CORE_ITEM_IDS.has(resolveCanonicalItemId(id))
   );
@@ -204,7 +205,8 @@ export function suggestCarryAltItems(
       : AD_RANGED_ALT_ITEMS;
 
   const candidates = [
-    ...(carryChamp?.recommendedItems ?? [])
+    // A tank turned carry by its Hero Augment: the game's own list for it is armour
+    ...(carryChamp?.role === 'Tank' ? [] : carryChamp?.recommendedItems ?? [])
       .map(resolveCanonicalItemId)
       .filter((id) => !PURE_TANK_ITEM_IDS.has(id)),
     ...rolePool,

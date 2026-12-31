@@ -14,6 +14,7 @@ import { buildOpenerBoard, buildRerollBoard, rerollLevelOf } from './comp-stage-
 import { observedLevels } from './level-tab-stats';
 import { alignLineupWithPresence } from '../../lib/clustering/lineup-presence-align';
 import { compCoachingLines } from './comp-coaching-lines';
+import { buildStagePlan } from './comp-stage-plan';
 
 export type CompSection =
   | 'early-game'
@@ -24,7 +25,8 @@ export type CompSection =
   | 'leveling'
   | 'board'
   | 'board-presence'
-  | 'commit-conditions';
+  | 'commit-conditions'
+  | 'stage-plan';
 
 /** The level a comp aims for: Fast 9 → 9, everything else levels to 8 at least (its final board otherwise). */
 export function targetLevelOf(comp: MetaComp): number {
@@ -63,5 +65,12 @@ export function missingCompSections(comp: MetaComp): CompSection[] {
 
   // 'Điều kiện chốt bài' read off the board: a 3★ unit or a 2★ item carry (template lines named absent units, 20/12)
   if (compCoachingLines(comp, [], [], false).whenToPlay.length === 0) missing.push('commit-conditions');
+
+  // Cách chơi từng giai đoạn: stages 2 to 5, the opening units and the units to have, all named (31/12/2026)
+  const plan = buildStagePlan(comp, 'vi');
+  const named = plan.flatMap((s) => s.lines).filter((l) => l.units);
+  if ([2, 3, 4, 5].some((n) => !plan.some((s) => s.stage === n)) || !plan[0]?.lines[0]?.units || !named.some((l) => l.units?.some((u) => u.stars))) {
+    missing.push('stage-plan');
+  }
   return missing;
 }

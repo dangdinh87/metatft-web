@@ -97,7 +97,7 @@ export interface EconomyTimingStep {
  * Leveling template per playstyle: the one source for the comp drawer's stepper and the comp page's
  * leveling plan (they used to carry two copies, the drawer's in shorthand: "dát vàng 1v 3★", "Cap").
  */
-function levelStepTemplate(playstyle: PlaystyleTag): LevelStepTemplate[] {
+export function levelStepTemplate(playstyle: PlaystyleTag): LevelStepTemplate[] {
   const gold = (n: string) => tx('{n} gold', '{n} vàng', { n });
   const hp = (n: string) => tx('{n} HP', '{n} máu', { n });
   const mk = (stage: string, levels: number[], g: string, h: string, action: string): LevelStepTemplate => ({
@@ -132,7 +132,7 @@ function levelStepTemplate(playstyle: PlaystyleTag): LevelStepTemplate[] {
     const target = Number(playstyle.replace('Slow Roll ', '')) || 7;
     return [
       mk('2-1', [4], gold('10+'), hp('88+'), tx('Build interest and keep copies of your reroll carry and tank.', 'Tích lãi, giữ bản sao của chủ lực và tướng chống chịu reroll.')),
-      mk('2-5', [5], gold('25+'), hp('76+'), tx('Build 1–2 finished items early to save HP in stage 2.', 'Ghép sớm 1–2 món hoàn chỉnh để giữ máu ở vòng 2.')),
+      mk('2-5', [5], gold('25+'), hp('76+'), tx('Build 1–2 finished items early to save HP.', 'Ghép sớm 1–2 món hoàn chỉnh để giữ máu.')),
       mk('3-2', [6], gold('50'), hp('66+'), target === 6
         ? tx('At level 6, roll only the gold above 50 for your 2-cost 3★ units.', 'Ở cấp 6, chỉ roll số vàng trên 50 để lên 3★ tướng 2 vàng.')
         : tx('Hold a 2★ board at level 6 and keep 50 gold.', 'Giữ đội hình 2★ ở cấp 6 và giữ 50 vàng.')),
@@ -165,7 +165,7 @@ export function getLevelSteps(comp: MetaComp): LevelStep[] {
   ).map((st) =>
     // The level most games end at, past where the comp's own plan stops
     st.fromData || (top !== null && end !== null && end > top && st.levels.includes(end))
-      ? { ...st, action: `${tx('Most ranked games of this comp end at this level.', 'Đa số trận rank của đội hình kết thúc ở cấp này.')} ${st.action}` }
+      ? { ...st, tip: st.action, action: `${tx('Most ranked games of this comp end at this level.', 'Đa số trận rank của đội hình kết thúc ở cấp này.')} ${st.action}` }
       : st
   ).map((st) =>
     // Past the roll level the reroll is done: no level left without its line

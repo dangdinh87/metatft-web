@@ -1,6 +1,7 @@
 /**
  * What the current patch changed, as rows tied to a unit, trait, item or augment id: "Jax · Empowered Attack Damage ·
- * 200/300/480 AP → 190/285/450 AP". An open comp shows the rows of its own pieces (comp-patch-changes.ts).
+ * 200/300/480 AP → 190/285/450 AP". Served by GET /api/tft/patch-changes and read by the
+ * patch tools (scripts/patch-lib.ts); comps no longer show them (owner 31/12/2026).
  *
  * Built by the hourly patch watch from Riot's own patch notes page (patch-outline.ts): ids and what counts as a change
  * come from the English page, wording from the same line of the page in each site language. Our news article is not the

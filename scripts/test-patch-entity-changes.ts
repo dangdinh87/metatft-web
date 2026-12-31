@@ -1,13 +1,11 @@
-/** Patch notes page → what changed on each unit, trait, item (open comp's "Bản 19.2 đổi gì"). Run: npm run test:patch-entity-changes */
+/** Patch notes page → what changed on each unit, trait, item. Run: npm run test:patch-entity-changes */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import setData from '../src/data/tft-set19.json';
 import { entityNames } from '../src/lib/articles/patch-entity-names';
 import { buildPatchRows, keepWording, patchChangesFor, sentenceCase, storePatchChanges, type PatchChangesSnapshot } from '../src/lib/articles/patch-entity-changes';
 import { alignOutlines, numbersOf, parseChange, patchOutline } from '../src/lib/articles/patch-outline';
-import { compPatchChanges, withoutSharedUnit } from '../src/lib/articles/comp-patch-changes';
 import type { DbAdapter } from '../src/lib/db/adapter';
-import type { BoardUnit } from '../src/types/tft';
 
 type Blade = { title: string; changes: Array<{ title: string; body: string }> };
 /** Shaped like the __NEXT_DATA__ of Riot's patch notes */
@@ -91,24 +89,14 @@ test('labels are written in sentence case, names and stat codes keep their capit
 });
 
 const snap: PatchChangesSnapshot = { patch: '19.2', sourceUrl: 'https://example.test', ...built };
-const unit = (name: string, stars: 1 | 2 | 3, items: string[] = []): BoardUnit => ({ champId: idOf(name), row: 0, col: 0, stars, items }) as BoardUnit;
 
-test('an open comp shows only its own pieces: 3-star lines need a 3-star unit, trait lines their breakpoint', () => {
-  const { rows } = patchChangesFor(snap, 'vi');
-  assert.deepEqual(compPatchChanges([unit('Jax', 2), unit('Kayle', 2)], rows).map((g) => g.id), [idOf('Jax')]);
-  assert.deepEqual(compPatchChanges([unit('Jax', 2), unit('Kayle', 3)], rows).map((g) => g.id).sort(), [idOf('Jax'), idOf('Kayle')].sort());
-  assert.equal(rows.find((r) => r.kind === 'trait')?.min, 6);
-  assert.deepEqual(compPatchChanges([], rows), []);
+test('a trait line keeps the breakpoint it is about', () => {
+  assert.equal(patchChangesFor(snap, 'vi').rows.find((r) => r.kind === 'trait')?.min, 6);
 });
 
 test('a language the notes are not read in falls back to English; no snapshot is an empty answer', () => {
   assert.equal(patchChangesFor(snap, 'ja').rows.find((r) => r.id === idOf('Jax'))?.label, 'Attack damage');
   assert.deepEqual(patchChangesFor(null, 'vi'), { patch: '', sourceUrl: '', rows: [] });
-});
-
-test('the shared stat code is written once', () => {
-  assert.equal(withoutSharedUnit('325/375 AP', '300/350 AP'), '325/375');
-  assert.equal(withoutSharedUnit('30%', '35%'), '30%');
 });
 
 test('a page that failed to load never wipes the rows or the wording of the same patch', async () => {
