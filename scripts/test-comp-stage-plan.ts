@@ -1,4 +1,4 @@
-/** "Cách chơi từng giai đoạn" and "Ai cầm đồ" of the quick start (owner 31/12/2026: "cần đầy đủ thông tin cho user").
+/** "Cách chơi từng giai đoạn" and "Lên đồ" of the quick start (owner 31/12/2026: "cần đầy đủ thông tin cho user").
  *  Run: npm run test:comp-stage-plan */
 import test from 'node:test';
 import assert from 'node:assert/strict';

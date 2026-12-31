@@ -253,9 +253,17 @@ export function augmentsForComp(
   return out.slice(0, limit);
 }
 
-/** Guide lines that only repeat the leveling timeline or the carousel row (shown as their own sections) */
+/**
+ * Guide lines no one wrote for the comp: the leveling timeline and the carousel row (shown as their own sections), and
+ * the sentences filled in from its playstyle (meta-engine.ts, MetaCompsPage.tsx's English fallback). Those said
+ * "Slow Roll 6 … Renekton 2★" next to the stage plan's "Renekton 3★" (01/01/2027).
+ */
 export function isGeneratedGuideLine(line: string): boolean {
-  return /^(Lên cấp|Ưu tiên đồ|Leveling|Item priority)\s*:/i.test(line.trim()) || line.includes(' @ ');
+  return (
+    /^(Lên cấp|Ưu tiên đồ|Leveling|Item priority)\s*:/i.test(line.trim()) ||
+    /^(Giữ máu giai đoạn Stage|Đẩy nhịp kinh tế theo hướng|Preserve HP in Stage|Execute your .+ power spike|Scout opponent corners)/.test(line.trim()) ||
+    line.includes(' @ ')
+  );
 }
 
 /** One step of a playstyle's leveling template; `levels` lists every level it covers ("Lv 6–7" = [6, 7]) */

@@ -8,8 +8,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import './comp-drawer-skeleton.css';
 
-/** The shortest real Quick start body per layout (10 live comps, 31/12/2026: 623–741px from lg, 1084–1324px at tablet, 1367–1636px on phones). */
-export const DRAWER_BODY_MIN_H = 'min-h-[1360px] sm:min-h-[1080px] lg:min-h-[620px]';
+/** The shortest real Quick start body per layout (10 live comps, 01/01/2027: 623–770px from lg, 1120–1315px at tablet, 1373–1594px on phones). */
+export const DRAWER_BODY_MIN_H = 'min-h-[1360px] sm:min-h-[1120px] lg:min-h-[620px]';
 
 const Bone: React.FC<{ className?: string }> = ({ className = '' }) => (
   <div className={`comp-bone rounded-[8px] ${className}`} />
@@ -18,9 +18,9 @@ const Bone: React.FC<{ className?: string }> = ({ className = '' }) => (
 const HexRows: React.FC = () => (
   <div className="flex flex-col items-start" aria-hidden="true">
     {[0, 1, 2, 3].map((row) => (
-      <div key={row} className={`flex gap-[3px] ${row % 2 ? 'ml-[24px] sm:ml-[28px]' : ''} ${row ? '-mt-[11px] sm:-mt-[14px]' : ''}`}>
+      <div key={row} className={`flex gap-[3px] sm:gap-1 ${row % 2 ? 'ml-[23px] sm:ml-[30px] xl:ml-[37px]' : ''} ${row ? '-mt-[10px] sm:-mt-[13px] xl:-mt-[17px]' : ''}`}>
         {Array.from({ length: 7 }, (_, col) => (
-          <Bone key={col} className="comp-bone-hex !rounded-none w-[42px] h-[48px] sm:w-[52px] sm:h-[58px]" />
+          <Bone key={col} className="comp-bone-hex !rounded-none w-[42px] h-[48px] sm:w-[56px] sm:h-[65px] xl:w-[70px] xl:h-[81px]" />
         ))}
       </div>
     ))}

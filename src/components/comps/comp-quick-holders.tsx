@@ -1,5 +1,5 @@
 /**
- * "Ai cầm đồ" of the quick start (owner 31/12/2026: "màn hình bắt đầu nhanh cần đầy đủ thông tin cho user"): one line
+ * "Lên đồ" of the quick start (owner 31/12/2026: "màn hình bắt đầu nhanh cần đầy đủ thông tin cho user"): one line
  * per item holder with the three items of the board beside it, readable (on the board they are 14px), and what can stand
  * in for a missing one. No stats here: builds with their numbers stay in the "Trang bị" tab, and both read the same
  * holders (comp-item-holders.ts).
@@ -31,7 +31,7 @@ export const CompQuickHolders: React.FC<{ comp: MetaComp; className?: string }> 
   if (rows.length === 0) return null;
   return (
     <section className={`space-y-2.5 ${className}`}>
-      <DrawerSectionTitle>{tx('Who holds items', 'Ai cầm đồ')}</DrawerSectionTitle>
+      <DrawerSectionTitle>{tx('Who holds items', 'Lên đồ')}</DrawerSectionTitle>
       <ul className="space-y-2">
         {rows.map((h) => (
           <li key={h.unit.champId} className="flex items-center gap-3">

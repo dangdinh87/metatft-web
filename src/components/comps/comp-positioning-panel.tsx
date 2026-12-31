@@ -55,7 +55,7 @@ export const CompPositioningPanel: React.FC<CompPositioningPanelProps> = ({
   const options: { key: BoardPhase; title: string; sub: string; units: BoardUnit[] }[] = [
     {
       key: 'early',
-      title: tx('Early game · Stage 2–3', 'Đầu game · vòng 2–3'),
+      title: tx('Early game · Stage 2–3', 'Đầu game · giai đoạn 2–3'),
       sub: tx('Keep HP, park the carry items here', 'Để giữ máu, tướng tạm cầm đồ giùm chủ lực'),
       units: earlyUnits,
     },
@@ -144,8 +144,8 @@ export const CompPositioningPanel: React.FC<CompPositioningPanelProps> = ({
             {tx('Mirror', 'Đổi góc')}
           </button>
         </div>
-        <div className="bg-[#111318] rounded-[10px] p-2.5 overflow-x-auto flex justify-center">
-          <HexBoard units={board} compact={false} />
+        <div className="flex justify-center">
+          <HexBoard units={board} />
         </div>
         {phase === 'late' && activeSynergies.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1">

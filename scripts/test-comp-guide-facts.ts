@@ -99,6 +99,9 @@ test('augments: listed picks, then augments of the comp\'s traits and units, nev
 test('generated guide lines are recognised', () => {
   assert.equal(isGeneratedGuideLine('Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2'), true);
   assert.equal(isGeneratedGuideLine('Ưu tiên đồ: Găng Đấu Tập'), true);
+  assert.equal(isGeneratedGuideLine('Giữ máu giai đoạn Stage 2–3 bằng khung EDM giá rẻ 2★.'), true);
+  assert.equal(isGeneratedGuideLine('Đẩy nhịp kinh tế theo hướng Slow Roll 6 để hoàn thiện Renekton + Zac 2★.'), true);
+  assert.equal(isGeneratedGuideLine('Execute your Fast 9 power spike to stabilize around Vladimir and Thresh.'), true);
   assert.equal(isGeneratedGuideLine('Cấp 9: bỏ Elise, vào Nunu'), false);
 });
 

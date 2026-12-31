@@ -1063,7 +1063,6 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 cellDnd={BoardHexDnd}
                 landing={landing}
                 animateEdits
-                tiles
               />
             </div>
 

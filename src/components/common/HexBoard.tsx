@@ -56,7 +56,6 @@ export interface HexBoardProps {
   onRightClickHex?: (row: number, col: number) => void;
   cellDnd?: HexCellDnd;
   landing?: React.RefObject<HexLanding | null>;
-  compact?: boolean;
   arenaSkin?: boolean;
   /** A unit that lands on a hex (new unit, or a different one) pops in; units that stay put don't move. */
   animateUnits?: boolean;
@@ -65,11 +64,6 @@ export interface HexBoardProps {
    * move or swap glides to its new hex, a new item pops onto its owner. No stagger, no delay.
    */
   animateEdits?: boolean;
-  /**
-   * The builder's board: larger hexes from xl up, tiles with a lit rim instead of a flat fill and a "+" each, drawn
-   * stars. Boards that only show a comp keep the quiet look.
-   */
-  tiles?: boolean;
   className?: string;
 }
 
@@ -98,17 +92,20 @@ function keyUnits(units: BoardUnit[]): KeyedUnits {
   return { byCell, byKey };
 }
 
+/** The widest hex any screen draws (px); each breakpoint caps it lower in `sizeVars`. */
+const MAX_HEX = 70;
+
 /**
- * Phone hex width (px) that fits the space the board's host gives it: a row spans 7.5 hexes plus
- * 6.5 phone gaps of 3px, inside the board's own horizontal padding. From sm up the hexes have fixed
- * sizes and ignore --hx, so this only matters below 640px. Null until measured.
+ * Hex width (px) that fits the space the board's host gives it: a row spans 7.5 hexes plus 6.5 gaps, inside the
+ * board's own horizontal padding. Every page can then use the same board, whatever its column. Null until measured.
  */
-function useFittedHexWidth(gridRef: React.RefObject<HTMLDivElement | null>, cap: number): number | null {
+function useFittedHexWidth(gridRef: React.RefObject<HTMLDivElement | null>): number | null {
   const [hx, setHx] = useState<number | null>(null);
   useLayoutEffect(() => {
-    const board = gridRef.current?.parentElement;
+    const grid = gridRef.current;
+    const board = grid?.parentElement;
     const host = board?.parentElement;
-    if (!board || !host || typeof ResizeObserver === 'undefined') return;
+    if (!grid || !board || !host || typeof ResizeObserver === 'undefined') return;
     const px = (v: string) => parseFloat(v) || 0;
     const measure = () => {
       const hs = getComputedStyle(host);
@@ -116,15 +113,15 @@ function useFittedHexWidth(gridRef: React.RefObject<HTMLDivElement | null>, cap:
       const room =
         host.clientWidth - px(hs.paddingLeft) - px(hs.paddingRight) - px(bs.paddingLeft) - px(bs.paddingRight);
       if (room <= 0) return;
-      // A row spans 7.5 hexes + 6.5 gaps of 3px (the phone --hg)
-      const next = Math.floor(Math.min(cap, (room - 6.5 * 3) / 7.5) * 10) / 10;
+      const gap = px(getComputedStyle(grid).getPropertyValue('--hg'));
+      const next = Math.floor(Math.min(MAX_HEX, (room - 6.5 * gap) / 7.5) * 10) / 10;
       setHx((prev) => (prev === next ? prev : next));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(host);
     return () => ro.disconnect();
-  }, [gridRef, cap]);
+  }, [gridRef]);
   return hx;
 }
 
@@ -203,8 +200,8 @@ function useSettled(): React.MutableRefObject<boolean> {
   return settled;
 }
 
-// Sized from the hex on small boards (phones: ~29px hexes), where two 3★ units side by side read as one row of six stars
-const UnitStars: React.FC<{ stars: number; pop: boolean; drawn?: boolean }> = ({ stars, pop, drawn = false }) => {
+// Inside the hex's top tip and sized from the hex: two 3★ units side by side never read as one row of six stars
+const UnitStars: React.FC<{ stars: number; pop: boolean }> = ({ stars, pop }) => {
   const settled = useSettled();
   return (
     <motion.div
@@ -212,48 +209,40 @@ const UnitStars: React.FC<{ stars: number; pop: boolean; drawn?: boolean }> = ({
       initial={pop && settled.current ? { scale: 1.6, opacity: 0.4 } : false}
       animate={{ scale: 1, opacity: 1 }}
       transition={POP_SPRING}
-      className={`absolute ${drawn ? 'top-[calc(var(--hw)*0.09)]' : '-top-[7px]'} left-1/2 -translate-x-1/2 z-20 text-[length:clamp(8px,calc(var(--hw)*0.24),10px)] leading-none tracking-[clamp(0px,calc((var(--hw)-32px)*0.1),1px)] font-bold whitespace-nowrap pointer-events-none ${
-        stars === 3 ? 'text-[#F5C451]' : 'text-[#E2E8F0]'
-      }`}
-      style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 2px #000' }}
+      className="absolute top-[calc(var(--hw)*0.09)] left-1/2 -translate-x-1/2 z-20 leading-none whitespace-nowrap pointer-events-none"
     >
-      {drawn ? (
-        <span className="flex [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.9))]">
-          {Array.from({ length: stars }, (_, i) => (
-            <svg
-              key={i}
-              viewBox="0 0 20 20"
-              aria-hidden="true"
-              className="-mx-[0.5px] h-[clamp(9px,calc(var(--hw)*0.21),15px)] w-[clamp(9px,calc(var(--hw)*0.21),15px)]"
-            >
-              <path
-                d="M10 1.2l2.6 5.6 6.1.8-4.5 4.2 1.2 6.1L10 14.9l-5.4 3 1.2-6.1L1.3 7.6l6.1-.8z"
-                fill={stars === 3 ? '#FFC93C' : '#DCE3EC'}
-                stroke="#0E1015"
-                strokeWidth="1.6"
-                strokeLinejoin="round"
-                paintOrder="stroke"
-              />
-            </svg>
-          ))}
-        </span>
-      ) : (
-        '★'.repeat(stars)
-      )}
+      <span className="flex [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.9))]">
+        {Array.from({ length: stars }, (_, i) => (
+          <svg
+            key={i}
+            viewBox="0 0 20 20"
+            aria-hidden="true"
+            className="-mx-[0.5px] h-[clamp(9px,calc(var(--hw)*0.21),15px)] w-[clamp(9px,calc(var(--hw)*0.21),15px)]"
+          >
+            <path
+              d="M10 1.2l2.6 5.6 6.1.8-4.5 4.2 1.2 6.1L10 14.9l-5.4 3 1.2-6.1L1.3 7.6l6.1-.8z"
+              fill={stars === 3 ? '#FFC93C' : '#DCE3EC'}
+              stroke="#0E1015"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+              paintOrder="stroke"
+            />
+          </svg>
+        ))}
+      </span>
     </motion.div>
   );
 };
 
-const UnitItems: React.FC<{ items: string[]; pop: boolean; inset?: boolean; locName: (entity?: { name: string; nameEn?: string } | null) => string }> = ({
+const UnitItems: React.FC<{ items: string[]; pop: boolean; locName: (entity?: { name: string; nameEn?: string } | null) => string }> = ({
   items,
   pop,
-  inset = false,
   locName,
 }) => {
   const settled = useSettled();
   return (
-    // Inside the hex's lower body: icons are 27% of the hex width and start at 54% of its height, so
-    // their bottom edge (77%) is where the hex is still 90% wide — the row (81% + 4px) always fits
+    // Inside the hex's lower body: icons are 25% of the hex width and start at 54% of its height, where the
+    // hex is still wide enough for the three of them
     <div className="absolute top-[54%] left-1/2 -translate-x-1/2 z-20 flex items-center justify-center gap-[2px]">
       {items.slice(0, 3).map((itemId, idx) => {
         const it = itemById.get(itemId);
@@ -263,9 +252,7 @@ const UnitItems: React.FC<{ items: string[]; pop: boolean; inset?: boolean; locN
             <motion.img
               src={it.icon}
               alt={locName(it)}
-              className={`${
-                inset ? 'w-[calc(var(--hw)*0.25)] h-[calc(var(--hw)*0.25)]' : 'w-[calc(var(--hw)*0.27)] h-[calc(var(--hw)*0.27)]'
-              } ${inset ? 'rounded-[max(2px,calc(var(--hw)*0.05))]' : 'rounded-[3px]'} bg-[#111318] object-cover ring-1 ring-black/70`}
+              className="w-[calc(var(--hw)*0.25)] h-[calc(var(--hw)*0.25)] rounded-[max(2px,calc(var(--hw)*0.05))] bg-[#111318] object-cover ring-1 ring-black/70"
               initial={pop && settled.current ? { scale: 0.3, opacity: 0 } : false}
               animate={{ scale: 1, opacity: 1 }}
               transition={POP_SPRING}
@@ -285,11 +272,9 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   onRightClickHex,
   cellDnd: CellDnd,
   landing,
-  compact = false,
   arenaSkin = true,
   animateUnits = false,
   animateEdits = false,
-  tiles = false,
   className = '',
 }) => {
   const { locName } = useLanguage();
@@ -323,14 +308,11 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   // height = width × 1.1547 (2/√3). Neighbours in a row sit one gap apart; odd rows shift half a pitch;
   // rows overlap by the hexes' top/bottom quarter so the diagonal gap equals the side gap:
   //   row pitch = 0.75 × height + 0.866 × gap  →  margin-top = 0.866 × gap − 0.2887 × width.
-  // --hw (hex width) and --hg (gap) drive it all; below 640px --hw follows --hx (fitted to the space).
-  // Stars sit just above the top tip (in the notch between the two hexes above) and items inside the
-  // hex's lower body, so nothing pokes into a neighbour and rows can lock together.
-  const sizeVars = compact
-    ? '[--hw:var(--hx)] sm:[--hw:48px] [--hg:3px] sm:[--hg:5px]'
-    : tiles
-      ? '[--hw:var(--hx)] sm:[--hw:56px] xl:[--hw:70px] [--hg:3px] sm:[--hg:4px]'
-      : '[--hw:var(--hx)] sm:[--hw:56px] xl:[--hw:60px] [--hg:3px] sm:[--hg:5px]';
+  // --hw (hex width) and --hg (gap) drive it all; --hw is --hx (fitted to the space) up to the breakpoint's cap.
+  // Stars and items sit inside the hex, so nothing pokes into a neighbour and rows can lock together.
+  // ONE look on every page (owner 01/01/2027: "bàn cờ sao ko dùng component chung"): no size or style variants.
+  const sizeVars =
+    '[--hw:min(var(--hx),48px)] sm:[--hw:min(var(--hx),56px)] xl:[--hw:min(var(--hx),70px)] [--hg:3px] sm:[--hg:4px]';
   const hexW = 'w-[var(--hw)]';
   const hexH = 'h-[calc(var(--hw)*1.1547)]';
   const oddOffset = 'ml-[calc((var(--hw)+var(--hg))/2)]';
@@ -338,14 +320,12 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   // The vw guess can't know how much padding the page wraps around the board (the comp page nests
   // two padded wells), so the hex width is re-fitted to the real space the board's host leaves.
   const gridRef = useRef<HTMLDivElement>(null);
-  const fitHx = useFittedHexWidth(gridRef, compact ? 44 : 48);
+  const fitHx = useFittedHexWidth(gridRef);
   const fluidHex = {
     '--hx':
       fitHx != null
         ? `${fitHx}px`
-        : compact
-          ? 'min(44px, calc((100vw - 112px) / 7.5))'
-          : 'min(48px, calc((100vw - 112px) / 7.5))',
+        : `min(${MAX_HEX}px, calc((100vw - 112px) / 7.5))`,
   } as React.CSSProperties;
 
   const hexGrid = (
@@ -387,7 +367,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                 style={{
                   // The frame always says the cost. "Selected" is the white ring outside it: gold read as a 5-cost
                   background: costPalette ? getCostFill(champ.cost) : '#7A8699',
-                  padding: tiles ? 'max(2px, calc(var(--hw) * 0.045))' : '2px',
+                  padding: 'max(2px, calc(var(--hw) * 0.045))',
                 }}
               >
                 <div className="w-full h-full hex-clip bg-[#181B22] relative flex items-center justify-center overflow-hidden">
@@ -400,8 +380,8 @@ export const HexBoard: React.FC<HexBoardProps> = ({
 
                 </div>
               </div>
-            ) : tiles ? (
-              /* Builder tile: a rim lit from above around a sunken face, like the game's bench and board slots */
+            ) : (
+              /* Empty tile: a rim lit from above around a sunken face, like the game's bench and board slots */
               <div
                 className={`hex-clip h-full w-full p-[1.5px] transition-[filter] duration-150 group-hover/hex:brightness-125 ${
                   isSelected
@@ -410,27 +390,6 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                 }`}
               >
                 <div className="hex-clip h-full w-full bg-[linear-gradient(180deg,#161920_0%,#1C2028_55%,#232832_100%)] group-data-[drop]/hex:bg-none group-data-[drop]/hex:bg-[#3A4150]" />
-              </div>
-            ) : (
-              /* Empty tile: a flat filled hex, no outline. Hover / drop target / selected only lift the fill. */
-              <div
-                className={`w-full h-full hex-clip relative flex items-center justify-center transition-colors duration-150 ${
-                  isSelected
-                    ? 'bg-[#3A4150]'
-                    : interactive
-                      ? 'bg-[#22262E] group-hover/hex:bg-[#2C313B] group-data-[drop]/hex:bg-[#2CEAA3]/30'
-                      : 'bg-[#1E2128]'
-                }`}
-              >
-                {interactive && (
-                  <span
-                    className={`relative z-10 text-[12px] leading-none font-mono-num transition-colors pointer-events-none ${
-                      isSelected ? 'text-white' : 'text-[#6B7280] group-hover/hex:text-[#D1D5DB]'
-                    }`}
-                  >
-                    +
-                  </span>
-                )}
               </div>
             );
 
@@ -451,7 +410,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
             const unitOverlays = (
               <>
                 {/* Top apex exclusively reserved for clean floating star badge and 2-slot indicator */}
-                {unit && unit.stars > 1 && <UnitStars stars={unit.stars} pop={animateEdits} drawn={tiles} />}
+                {unit && unit.stars > 1 && <UnitStars stars={unit.stars} pop={animateEdits} />}
 
                 {/* Side badges sit on the hex's left / right edge, clear of the stars (top tip) and items (bottom) */}
                 {champ && champ.slots === 2 && (
@@ -467,7 +426,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
 
                 {/* Equipped items row */}
                 {unit && unit.items.length > 0 && (
-                  <UnitItems items={unit.items} pop={animateEdits} inset={tiles} locName={locName} />
+                  <UnitItems items={unit.items} pop={animateEdits} locName={locName} />
                 )}
                 {/* No nameplate: it covered the face; the tooltip (hover / tap) names the unit and its Lux element */}
               </>
@@ -605,9 +564,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   // the colour. (The faded arena photo + teal hexes behind the units read as noise and hid the grid.)
   return (
     <div
-      className={`rounded-[10px] bg-[#111419] relative inline-flex flex-col items-center justify-center select-none ${
-        compact ? 'px-3 pt-4 pb-3' : 'px-3.5 sm:px-4 pt-5 pb-4'
-      } ${className}`}
+      className={`rounded-[10px] bg-[#111419] relative inline-flex flex-col items-center justify-center select-none px-3.5 sm:px-4 pt-5 pb-4 ${className}`}
     >
       {hexGrid}
     </div>

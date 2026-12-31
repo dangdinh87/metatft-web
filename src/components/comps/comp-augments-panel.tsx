@@ -11,6 +11,7 @@ import { AugmentTooltipTrigger } from '../common/TftTooltip';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { DrawerSectionTitle } from './comp-list-ui';
 import { DisabledAugmentPill } from '../common/disabled-augment-note';
+import { isGeneratedGuideLine } from '../../lib/comp-guide-facts';
 import { useDisabledAugments } from '../../lib/use-disabled-augments';
 
 const AUGMENT_LEVEL_TEXT: Record<number, string> = {
@@ -19,12 +20,9 @@ const AUGMENT_LEVEL_TEXT: Record<number, string> = {
   1: 'text-[#CBD5E1]',
 };
 
-/**
- * Guide lines minus the generated ones that only repeat the leveling stepper ("Lên cấp: Cấp 4 @ 2-1, …")
- * and the carousel row ("Ưu tiên đồ: …"). What is left is hand-written coaching, if any.
- */
+/** Guide lines minus the generated ones: what is left is hand-written coaching, if any. */
 export function uniqueGuideNotes(guide: string[]): string[] {
-  return guide.filter((line) => !/^(Lên cấp|Ưu tiên đồ|Leveling|Item priority)\s*:/i.test(line.trim()) && !line.includes(' @ '));
+  return guide.filter((line) => !isGeneratedGuideLine(line));
 }
 
 /** Row surface: no fill at rest, a very faint lift on hover (never a colour change). */

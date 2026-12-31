@@ -60,6 +60,8 @@ interface BoardRow {
   key: string;
   /** "Cấp 5" on early rows; "+ Ahri" on a level lineup that swaps a unit in */
   label?: string;
+  /** A short label ("Cấp 5") stands left of the units from sm up, one line a level (owner 01/01/2027) */
+  inline?: boolean;
   units: BoardUnit[];
 }
 /** Tab value of the early rows (the level tabs are numbers) */
@@ -125,6 +127,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
       return early.map((b) => ({
         key: `early-${b.level}`,
         label: tx('Lv {lv}', 'Cấp {lv}', { lv: b.level }),
+        inline: true,
         units: b.units,
       }));
     }
@@ -287,9 +290,14 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                     on ? 'bg-white/[0.05]' : 'hover:bg-white/[0.03]'
                   }`}
                 >
-                  <div className="min-w-0 flex-1">
+                  <div className={`min-w-0 flex-1 ${r.inline ? 'sm:flex sm:items-end sm:gap-3' : ''}`}>
                     {r.label && (
-                      <div className={`mb-1 text-[12px] font-semibold text-[#E5E7EB]`}>
+                      // h-9 = the portraits, so the label and the copy button line up with them, not with the stars above
+                      <div
+                        className={`text-[12px] font-semibold text-[#E5E7EB] max-sm:mb-1 ${
+                          r.inline ? 'sm:flex sm:h-9 sm:min-w-9 sm:shrink-0 sm:items-center sm:whitespace-nowrap' : 'mb-1'
+                        }`}
+                      >
                         {r.label}
                       </div>
                     )}
@@ -309,7 +317,11 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                     </div>
                   </div>
                   {/* Phone: the copy button sits on the label line, so 7 units fit on one line under it */}
-                  <span className={`shrink-0 inline-flex ${r.label ? 'max-sm:absolute max-sm:right-2 max-sm:top-1' : ''}`}>
+                  <span
+                    className={`shrink-0 inline-flex ${r.label ? 'max-sm:absolute max-sm:right-2 max-sm:top-1' : ''} ${
+                      r.inline ? 'sm:h-9 sm:items-center sm:self-end' : ''
+                    }`}
+                  >
                     <CopyTeamCodeButton
                       variant="icon"
                       units={r.units}
@@ -331,8 +343,8 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
 
       {/* RIGHT: board, leveling path, carousel */}
       <div className="contents lg:block lg:min-w-0 lg:space-y-5">
-        <div className="order-2 w-full max-w-[560px] mx-auto">
-          <HexBoard units={active?.units ?? comp.units} compact animateUnits />
+        <div className="order-2 w-full flex justify-center">
+          <HexBoard units={active?.units ?? comp.units} animateUnits />
         </div>
 
         {timings.length > 0 && (

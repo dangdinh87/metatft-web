@@ -2,7 +2,7 @@
  * "Trang bị" of a comp: the comp drawer's tab AND the comp page's tab render this one component
  * (09/12/2026, Định: "cần làm tốt hơn" on the drawer; the page had its own, different copy).
  *
- *  1. Ai cầm đồ: one cell per item holder, two per row on wide screens (one column left half the drawer empty).
+ *  1. Lên đồ: one cell per item holder, two per row on wide screens (one column left half the drawer empty).
  *     A cell = portrait, name, role; then one line per observed build (≥ MIN_BUILD_GAMES games):
  *     3 items · avg place (change) · share of games (bar on ONE scale for the tab + %). Then "Thiếu thì thay bằng":
  *     items that stand in for a missing one (suggestions, not stats), never one already in the cell.
@@ -175,7 +175,7 @@ const HolderCell: React.FC<{
 
       {swaps.length > 0 && (
         <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-[12px] text-[#8B919C]">{tx('Can swap in', 'Thiếu thì thay bằng')}</span>
+          <span className="text-[12px] text-[#8B919C]">{tx('Can swap in', 'Thay bằng')}</span>
           <span className="flex items-center gap-1">
             {swaps.map((it) => (
               <ItemLink key={it.apiName} itemId={it.apiName} size="sm" className="opacity-90" />
@@ -278,7 +278,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
                 : tx('avg place: lower is better · green beats the comp overall, red trails it', 'hạng TB càng nhỏ càng tốt · xanh: tốt hơn mức chung của đội, đỏ: kém hơn')
             }
           >
-            {tx('Who holds items', 'Ai cầm đồ')}
+            {tx('Who holds items', 'Lên đồ')}
           </DrawerSectionTitle>
           {/* Three holders a row on wide screens (owner 17/12/2026: "qá to, hàng to chỉ show được 2 tướng"), each its
               own card so an odd count leaves no hole */}
