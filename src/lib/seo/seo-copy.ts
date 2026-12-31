@@ -60,6 +60,11 @@ export interface SeoCopy {
   // Trait
   traitTitle: (name: string, c: SeoCopyContext) => string;
   traitH1: (name: string, c: SeoCopyContext) => string;
+  /** A trait some comp activates: people search "đội hình <tộc/hệ>" (32 of 47 names in Google Suggest, 31/12/2026) */
+  traitCompsTitle?: (name: string, c: SeoCopyContext) => string;
+  traitCompsH1?: (name: string, c: SeoCopyContext) => string;
+  traitComps?: (name: string) => string;
+  traitCompsLead?: (name: string, comps: string[]) => string;
   breakpointsText: (bps: number[]) => string;
   championsText: (names: string[]) => string;
   traitChampions: (name: string) => string;
@@ -400,6 +405,10 @@ const vi: SeoCopy = {
   recipeText: (a, b) => ` Công thức: ${a} + ${b}.`,
   buildsInto: 'Dùng để ghép',
   traitTitle: (n, { set }) => `Tộc/Hệ ${n} ĐTCL Mùa ${set}: Mốc Kích Hoạt & Tướng`,
+  traitCompsTitle: (n, { set, patch }) => `Đội Hình ${n} ĐTCL Mùa ${set} (${patch}): Tướng, Mốc Kích Hoạt`,
+  traitCompsH1: (n, { set }) => `${n} – đội hình ${n} ĐTCL Mùa ${set}`,
+  traitComps: (n) => `Đội hình ${n}`,
+  traitCompsLead: (n, comps) => `Đội hình ${n}: ${comps.join(', ')}.`,
   traitH1: (n, { set }) => `${n} – tộc hệ ĐTCL Mùa ${set}`,
   breakpointsText: (b) => ` Mốc kích hoạt: ${list(b.map(String), ' / ')}.`,
   championsText: (xs) => ` Tướng: ${list(xs)}.`,
@@ -1062,9 +1071,9 @@ type HubKey = 'champions' | 'items' | 'traits' | 'augments' | 'artifacts' | 'rad
 export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, HubCopy>> = {
   vi: ({ set, patch, champCount, traitCount }) => ({
     champions: { title: `Tướng ĐTCL Mùa ${set} (${patch}): ${champCount} Tướng, Tộc Hệ & Đồ Chuẩn`, h1: `Danh sách tướng ĐTCL Mùa ${set}`, description: `Toàn bộ ${champCount} tướng Đấu Trường Chân Lý Mùa ${set} theo giá vàng: tộc hệ, kỹ năng, trang bị chuẩn và đội hình mạnh nhất cho từng tướng.` },
-    items: { title: `Bảng Ghép Đồ ĐTCL Mùa ${set} (${patch}): Công Thức Trang Bị`, h1: `Bảng ghép đồ ĐTCL Mùa ${set}`, description: `Công thức ghép trang bị ĐTCL Mùa ${set}: mảnh đồ nào ghép ra trang bị nào, công dụng từng món và tướng nên cầm, cập nhật bản ${patch}.` },
+    items: { title: `Cách Ghép Đồ ĐTCL Mùa ${set} (${patch}): Bảng Ghép Đồ TFT Đầy Đủ`, h1: `Cách ghép đồ ĐTCL Mùa ${set}`, description: `Bảng ghép đồ ĐTCL (DTCL) Mùa ${set}, bản ${patch}: mảnh nào ghép ra trang bị nào, cách ghép ấn, công dụng từng món và tướng nên cầm.` },
     traits: { title: `Tộc Hệ ĐTCL Mùa ${set} (${patch}): Mốc Kích Hoạt & Tướng`, h1: `Tộc hệ ĐTCL Mùa ${set}`, description: `Tất cả ${traitCount} tộc hệ ĐTCL Mùa ${set}: mốc kích hoạt, hiệu ứng và danh sách tướng của từng tộc/hệ, bản ${patch}.` },
-    augments: { title: `Lõi Nâng Cấp ĐTCL Mùa ${set} (${patch}): Bạc, Vàng, Kim Cương`, h1: `Lõi Nâng Cấp ĐTCL Mùa ${set}`, description: `Danh sách Lõi Nâng Cấp ĐTCL Mùa ${set} theo bậc Bạc, Vàng, Kim Cương kèm hiệu ứng, cập nhật bản ${patch}.` },
+    augments: { title: `Lõi ĐTCL Mùa ${set} (${patch}): Lõi Nâng Cấp Bạc, Vàng, Kim Cương`, h1: `Lõi Nâng Cấp ĐTCL Mùa ${set}`, description: `Danh sách Lõi Nâng Cấp ĐTCL Mùa ${set} theo bậc Bạc, Vàng, Kim Cương kèm hiệu ứng, cập nhật bản ${patch}.` },
     artifacts: { title: `Xếp Hạng Tạo Tác ĐTCL Mùa ${set} (${patch}): Món Nào Mạnh, Ai Cầm Hợp`, h1: `Xếp hạng Tạo tác ĐTCL Mùa ${set}`, description: `Xếp hạng tạo tác ĐTCL Mùa ${set} theo trận xếp hạng thật, bản ${patch}: món nào nên lấy, tướng nào cầm hợp nhất, hạng trung bình và số trận của từng món.` },
     'radiant-items': { title: `Xếp Hạng Đồ Ánh Sáng ĐTCL Mùa ${set} (${patch}): Nên Chọn Món Nào`, h1: `Xếp hạng Đồ Ánh Sáng ĐTCL Mùa ${set}`, description: `Xếp hạng trang bị Ánh Sáng ĐTCL Mùa ${set} theo trận xếp hạng thật, bản ${patch}: món nào nên chọn, tướng nào cầm hợp nhất, hạng trung bình của từng món.` },
     'cheat-sheet': { title: `Sổ Tay ĐTCL Mùa ${CHEAT_SHEET_SET} (Cheat Sheet ${CHEAT_SHEET_PATCH}): Tỉ Lệ Ra Tướng, XP, Vàng`, h1: `Sổ tay ĐTCL Mùa ${CHEAT_SHEET_SET}`, description: `Sổ tay (cheat sheet) ĐTCL Mùa ${CHEAT_SHEET_SET} bản ${CHEAT_SHEET_PATCH}: tỉ lệ ra tướng theo cấp, XP lên cấp, lợi tức, chuỗi thắng thua, máu mất, lịch vòng đấu, tỉ lệ bậc Lõi, Kỳ ngộ. Có ảnh tải về.` },

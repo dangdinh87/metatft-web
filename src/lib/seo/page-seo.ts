@@ -44,6 +44,8 @@ import { localizeArticleHref, localizeArticleSources } from '../articles/article
 import { articlesInLang, midpatchUpdatedOn } from '../articles/midpatch-addendum-merge';
 import { homeMetaGuide } from './home-meta-guide';
 import { homeWhy } from './home-why';
+import { recipeGroups, recipeGuideCopy } from './recipe-guide';
+import { traitCompStats } from '../../components/details/trait-page/trait-comp-stats';
 import { toolPageGuide, type ToolGuideKey } from './tool-page-guides';
 import { ENCOUNTERS, ORBS, STAGE_DAMAGE, rewardText } from '../cheat-sheet/cheat-sheet-data';
 import { rankableItems } from '../stats/special-item-tiers';
@@ -852,6 +854,20 @@ function toolGuideHtml(lang: SiteLang, key: ToolGuideKey): string {
   return guide.sections.map((s) => section(s.heading, para(s.text))).join('') + faqHtml(guide.faq, guide.faqHeading);
 }
 
+/** /items: what each component builds into (RecipeByComponent shows the same lists); '' outside vi/en */
+function recipeGuideHtml(lang: SiteLang): string {
+  const guide = recipeGuideCopy(lang);
+  if (!guide) return '';
+  const groups = recipeGroups().map(({ component, recipes }) => {
+    const rows = recipes.map(({ other, result }) => {
+      const to = itemLink(lang, result.apiName);
+      return `<li>+ ${escapeHtml(loc(lang, other))} = ${to ? link(to.href, to.text) : escapeHtml(loc(lang, result))}</li>`;
+    });
+    return `<h3 class="mt-3 text-[14px] font-semibold text-[#E4E7EC]">${escapeHtml(guide.groupHeading(loc(lang, component)))}</h3><ul class="mt-1 grid gap-1 sm:grid-cols-2 text-[13px]">${rows.join('')}</ul>`;
+  });
+  return section(guide.heading, groups.join(''));
+}
+
 /** "trên Smeech · 34%": who holds the emblem in this comp and on how many of its boards */
 function emblemRowNote(lang: SiteLang, row: EmblemCompRow): string {
   const holder = row.fits[0]?.holderId ? champById.get(row.fits[0].holderId) : undefined;
@@ -1185,7 +1201,7 @@ function indexableItemIds(): string[] {
   });
 }
 
-function buildTraitPage(lang: SiteLang, id: string): PageParts | null {
+function buildTraitPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts | null {
   const t = traitById.get(id);
   if (!t) return null;
   const name = loc(lang, t);
@@ -1202,13 +1218,31 @@ function buildTraitPage(lang: SiteLang, id: string): PageParts | null {
   const bpText = breakpoints.length ? copy.breakpointsText(breakpoints) : '';
   const champText = champs.length ? copy.championsText(champs.map((c) => loc(lang, c))) : '';
 
+  // The comps the page lists (TraitDetailPage: same function, same first 8). The head asks the static comps, which the
+  // browser has too: it rebuilds the title without the live list, and the two must agree
+  const inComps = traitCompStats(t, comps).comps.slice(0, 8).map((c) => c.comp);
+  const hasComps = traitCompStats(t, META_COMPS).comps.length > 0;
+  const lead = hasComps && inComps.length && copy.traitCompsLead ? copy.traitCompsLead(name, inComps.slice(0, 2).map((m) => compName(lang, m))) : '';
+
   return {
-    title: copy.traitTitle(name, COPY_CTX),
-    description: truncate(`${name}: ${intro.replace(/[.。]$/, '')}.${bpText}${champText}`, 158),
-    h1: copy.traitH1(name, COPY_CTX),
+    title: (hasComps && copy.traitCompsTitle ? copy.traitCompsTitle : copy.traitTitle)(name, COPY_CTX),
+    description: truncate(`${lead}${lead && ' '}${name}: ${intro.replace(/[.。]$/, '')}.${bpText}${champText}`, 158),
+    h1: (hasComps && copy.traitCompsH1 ? copy.traitCompsH1 : copy.traitH1)(name, COPY_CTX),
     body:
       para(desc) +
       para(bpText.trim()) +
+      section(
+        copy.traitComps?.(name) ?? '',
+        copy.traitComps
+          ? linkList(
+              inComps.map((m) => ({
+                href: pathFor(lang, 'comps', { kind: 'comp', id: m.id }),
+                text: compName(lang, m),
+                note: copy.compStatsNote && hasObservedSample(m) && !m.lowSample ? copy.compStatsNote(m.tier, m.avgPlace, m.top4Rate) : `${copy.tier} ${m.tier}`,
+              }))
+            )
+          : ''
+      ) +
       section(
         copy.traitChampions(name),
         linkList(champs.map((c) => ({ ...champLink(lang, c.apiName)!, note: copy.gold(c.cost) })))
@@ -1523,6 +1557,7 @@ function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
       const list = canonical.filter((it) => it.category === cat).map((it) => itemLink(lang, it.apiName)).filter(nonNull);
       if (list.length) body += section(copy.itemCategory[cat], linkList(list));
     }
+    body += recipeGuideHtml(lang) + toolGuideHtml(lang, 'items');
   } else if (hub === 'traits') {
     body += linkList(
       tftData.traits.map((t) => ({
@@ -1539,6 +1574,7 @@ function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
         .map((a) => ({ href: pathFor(lang, 'database', { kind: 'augment', id: a.apiName }), text: loc(lang, a) }));
       if (list.length) body += section(copy.augmentTier[tier], linkList(list));
     }
+    body += toolGuideHtml(lang, 'augments');
   } else if (hub === 'artifacts' || hub === 'radiant-items') {
     // The order is live and drawn by the app; the served text is every item of the group with what it does
     const kind = hub === 'artifacts' ? 'artifact' : 'radiant';
@@ -1618,9 +1654,9 @@ function buildOffbeatPage(lang: SiteLang): PageParts {
         .join('')}</ol>`
     : '';
   return {
-    title: vi ? `Bài dị ĐTCL Mùa ${SET_NUMBER}: giáo án lạ có video` : `Offbeat TFT Set ${SET_NUMBER} comps with guide videos`,
+    title: vi ? `Bài Dị ĐTCL Mùa ${SET_NUMBER} (${PATCH}): ${comps.length} Giáo Án Dị Có Video` : `Offbeat TFT Set ${SET_NUMBER} comps with guide videos`,
     description: vi
-      ? `${comps.length} bài dị ĐTCL Mùa ${SET_NUMBER}: đội hình, đồ, cách lên cấp và video hướng dẫn.`
+      ? `${comps.length} bài dị ĐTCL (DTCL) Mùa ${SET_NUMBER}, bản ${PATCH}: đội hình, đồ, đội đầu game, cách lên cấp và video hướng dẫn từng bài.`
       : `${comps.length} offbeat TFT Set ${SET_NUMBER} comps: board, items, how to play and guide videos.`,
     h1: vi ? `Bài dị ĐTCL Mùa ${SET_NUMBER}` : `Offbeat TFT Set ${SET_NUMBER} comps`,
     body:
@@ -1628,7 +1664,7 @@ function buildOffbeatPage(lang: SiteLang): PageParts {
         vi
           ? 'Giáo án lạ, nằm ngoài bảng xếp bậc. Mỗi bài có đội hình đầy đủ, đồ cho chủ lực, cách lên cấp, kèm video hướng dẫn trên TikTok.'
           : 'Odd builds kept outside the tier list. Each comes with its full board, carry items and levelling plan, with our TikTok guide videos.'
-      ) + list,
+      ) + list + toolGuideHtml(lang, 'offbeat'),
     indexable: comps.length > 0,
   };
 }
@@ -2323,7 +2359,7 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
         : d.kind === 'item'
           ? buildItemPage(lang, d.id, comps, input.sync)
           : d.kind === 'trait'
-            ? buildTraitPage(lang, d.id)
+            ? buildTraitPage(lang, d.id, comps)
             : d.kind === 'augment'
               ? buildAugmentPage(lang, d.id, comps, live)
               : buildCompPage(lang, d.id, comps, live, input.sync);

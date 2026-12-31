@@ -15,6 +15,7 @@ import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import { EntityLink } from '../common/EntityLink';
 import { ItemTooltipTrigger } from '../common/TftTooltip';
 import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
+import { RecipeByComponent } from './recipe-by-component';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 
@@ -87,6 +88,7 @@ export const ItemCatalogGrid: React.FC = () => {
           </div>
         </section>
       ))}
+      {!search.trim() && <RecipeByComponent />}
     </div>
   );
 };

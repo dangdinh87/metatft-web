@@ -655,7 +655,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Forest wisps": "Espíritus del bosque",
   "TFT Set {set} champions": "Campeones de TFT Set {set}",
   "TFT Set {set} traits": "Rasgos de TFT Set {set}",
-  "TFT Set {set} items": "Objetos de TFT Set {set}",
+  "TFT Set {set} item recipes": "Recetas de objetos de TFT Set {set}",
   "TFT Set {set} instruments": "Instrumentos de TFT Set {set}",
   "TFT Set {set} forest wisps": "Espíritus del bosque de TFT Set {set}",
   "TFT Set {set} augments": "Aumentos de TFT Set {set}",

@@ -1,6 +1,10 @@
 import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL, XP_PURCHASE, XP_TO_NEXT_LEVEL } from '../tft-shop';
 import { SET19_ECONOMY } from '../roll-academy/rules';
 import { MIN_GRADED_GAMES, MIN_HOLDER_GAMES, MIN_HOLDER_SERVERS } from '../stats/special-item-tiers';
+import { tftData } from '../../data/gameData';
+import { OFFBEAT_COMPS } from '../../data/metaComps';
+import { AUGMENT_ROUNDS, augmentTierChance, type AugmentTier } from '../cheat-sheet/cheat-sheet-data';
+import { emblemRecipes } from './recipe-guide';
 import type { SiteLang } from './site-config';
 
 /**
@@ -9,7 +13,7 @@ import type { SiteLang } from './site-config';
  * reads text a visitor cannot see. Numbers come from lib/tft-shop, the table the tools use. vi/en; other locales
  * show no guide.
  */
-export type ToolGuideKey = 'emblemLab' | 'rollAcademy' | 'tools' | 'builder' | 'players' | 'artifacts' | 'radiantItems' | 'cheatSheet' | 'universe';
+export type ToolGuideKey = 'emblemLab' | 'rollAcademy' | 'tools' | 'builder' | 'players' | 'artifacts' | 'radiantItems' | 'cheatSheet' | 'universe' | 'items' | 'augments' | 'offbeat';
 
 export interface ToolPageGuide {
   sections: Array<{ heading: string; text: string }>;
@@ -21,6 +25,14 @@ const odds = (level: number, cost: number) => SHOP_ODDS_BY_LEVEL[level][cost - 1
 const pool = (cost: number) => POOL_SIZE_BY_COST[cost];
 /** Gold for a whole level from 0 XP, buying only */
 const levelGold = (level: number) => Math.ceil((XP_TO_NEXT_LEVEL[level] ?? 0) / XP_PURCHASE.xp) * XP_PURCHASE.gold;
+
+const PATCH = /\d+\.\d+/.exec(tftData.patchLabel)?.[0] ?? '';
+const emblems = emblemRecipes();
+const names = (xs: ReadonlyArray<{ name: string; nameEn?: string }>, lang: 'vi' | 'en') => xs.map((x) => (lang === 'en' ? x.nameEn || x.name : x.name)).join(', ');
+const tier = (t: AugmentTier, slot: 0 | 1 | 2) => Math.round(augmentTierChance(t, slot));
+/** The three latest bài dị, as the page's own "Mới nhất" order */
+const newestOffbeat = (lang: 'vi' | 'en') =>
+  names([...OFFBEAT_COMPS].sort((a, b) => (b.offbeat?.addedAt ?? '').localeCompare(a.offbeat?.addedAt ?? '')).slice(0, 3), lang);
 
 const VI: Record<ToolGuideKey, ToolPageGuide> = {
   emblemLab: {
@@ -223,6 +235,79 @@ const VI: Record<ToolGuideKey, ToolPageGuide> = {
       {
         question: 'Linh thú có giúp dễ thắng hơn không?',
         answer: 'Không. Linh thú, sân đấu, chưởng lực và cổng dịch chuyển chỉ là đồ trang trí. Muốn lên hạng, hãy bắt đầu từ bảng đội hình và cách lên đồ.',
+      },
+    ],
+  },
+  items: {
+    sections: [
+      {
+        heading: 'Cách ghép đồ trong ĐTCL',
+        text: 'Đưa hai mảnh vào cùng một tướng, chúng tự ghép thành một trang bị. Mỗi tướng cầm tối đa 3 trang bị. Ở bảng trên cùng, hai hình nhỏ dưới tên món là hai mảnh cần ghép; bấm vào món để xem công dụng và tướng nên cầm.',
+      },
+      {
+        heading: 'Cách ghép ấn tộc/hệ',
+        text: `Lấy Xẻng Vàng hoặc Chảo Vàng ghép với một mảnh thường. Mùa ${tftData.setNumber} có ${emblems.built.length} ấn ghép được. ${names(emblems.notBuilt, 'vi')} thì không ghép được.`,
+      },
+    ],
+    faqHeading: 'Hỏi nhanh về ghép đồ',
+    faq: [
+      {
+        question: 'Bảng ghép đồ DTCL này là của mùa nào?',
+        answer: `Mùa ${tftData.setNumber}, bản ${PATCH}. Ấn thay đổi theo từng mùa, nên bảng của mùa cũ không còn đúng cho ấn.`,
+      },
+      {
+        question: 'Ghép nhầm đồ thì làm sao?',
+        answer: 'Món đã ghép không tách lại thành hai mảnh. Muốn đưa món đó cho tướng khác, bán tướng đang cầm thì đồ sẽ về hàng chờ.',
+      },
+      {
+        question: 'Xẻng Vàng ghép với Chảo Vàng ra gì?',
+        answer: 'Ra Áo Choàng Chiến Thuật, cho đội ra sân thêm 1 tướng. Hai Xẻng Vàng ra Vương Miện Chiến Thuật, hai Chảo Vàng ra Lá Chắn Chiến Thuật, cũng thêm 1 tướng.',
+      },
+    ],
+  },
+  augments: {
+    sections: [
+      {
+        heading: 'Lõi xuất hiện lúc nào',
+        text: `Mỗi trận bạn chọn Lõi 3 lần, ở vòng ${AUGMENT_ROUNDS.join(', ')}. Số nhỏ dưới tên Lõi là những vòng Lõi đó có thể hiện ra.`,
+      },
+      {
+        heading: 'Tỉ lệ ra Lõi Bạc, Vàng, Kim Cương',
+        text: `${([0, 1, 2] as const).map((i) => `Lần ${i + 1}: Bạc ${tier('silver', i)}%, Vàng ${tier('gold', i)}%, Kim Cương ${tier('prismatic', i)}%.`).join(' ')} Vài kỳ ngộ mở màn định sẵn bậc Lõi, lúc đó tỉ lệ này không áp dụng.`,
+      },
+    ],
+    faqHeading: 'Hỏi nhanh về Lõi',
+    faq: [
+      {
+        question: 'Có Lõi này thì chơi đội hình nào?',
+        answer: 'Bấm vào Lõi. Trang của từng Lõi ghi công dụng và các đội hình hợp với Lõi đó.',
+      },
+      {
+        question: 'Lõi DTCL và Lõi Nâng Cấp có khác nhau không?',
+        answer: 'Không. Lõi, Lõi Nâng Cấp hay Augment đều là một thứ: phần thưởng bạn chọn 3 lần trong trận.',
+      },
+    ],
+  },
+  offbeat: {
+    sections: [
+      {
+        heading: 'Bài dị là gì',
+        text: 'Bài dị là đội hình ít người chơi, dựa vào một món đồ, một Lõi hay một cách mở khóa mà đa số bỏ qua. Ít người tranh tướng nên dễ gom đủ hơn, nhưng thiếu món chính thì yếu hẳn.',
+      },
+      {
+        heading: 'Khi nào nên chơi bài dị',
+        text: 'Khi bạn đã có món đồ hoặc tướng mà bài đó cần. Bấm vào từng bài để xem đội hình, đồ, đội đầu game và vòng nên lên cấp.',
+      },
+    ],
+    faqHeading: 'Hỏi nhanh về bài dị',
+    faq: [
+      {
+        question: 'Bài dị DTCL nào mới nhất?',
+        answer: `Mới thêm: ${newestOffbeat('vi')}. Bài mới luôn nằm đầu danh sách.`,
+      },
+      {
+        question: 'Không đủ đồ cho bài dị thì chơi gì?',
+        answer: 'Chuyển sang một đội trong bảng xếp hạng đội hình ở trang chủ: các đội đó dễ vào hơn.',
       },
     ],
   },
@@ -429,6 +514,71 @@ const EN: Record<ToolGuideKey, ToolPageGuide> = {
       {
         question: 'Do tacticians help you win?',
         answer: 'No. Tacticians, arenas, booms and portals are cosmetic. To climb, start with the comp tier list and the item guides.',
+      },
+    ],
+  },
+  items: {
+    sections: [
+      {
+        heading: 'How to combine items in TFT',
+        text: 'Put two components on the same champion and they turn into one item. A champion holds up to 3 items. In the first table, the two small pictures under a name are the components it needs; open an item to see what it does and who should hold it.',
+      },
+      {
+        heading: 'How to make an emblem',
+        text: `Combine a Spatula or a Frying Pan with a normal component. Set ${tftData.setNumber} has ${emblems.built.length} emblems you can build. These cannot be built: ${names(emblems.notBuilt, 'en')}.`,
+      },
+    ],
+    faqHeading: 'Quick answers',
+    faq: [
+      {
+        question: 'Which set are these recipes for?',
+        answer: `Set ${tftData.setNumber}, patch ${PATCH}. Emblems change with every set, so an older table is wrong for them.`,
+      },
+      {
+        question: 'I built the wrong item. Can I undo it?',
+        answer: 'A finished item does not split back into components. To move it to another champion, sell the one holding it and the item returns to your bench.',
+      },
+      {
+        question: 'What do a Spatula and a Frying Pan make?',
+        answer: "Tactician's Cape, which lets you field 1 more champion. Two Spatulas make Tactician's Crown and two Frying Pans make Tactician's Shield, with the same bonus.",
+      },
+    ],
+  },
+  augments: {
+    sections: [
+      {
+        heading: 'When augments are offered',
+        text: `You pick an augment 3 times a game, at ${AUGMENT_ROUNDS.join(', ')}. The small numbers under a name are the rounds that augment can show up in.`,
+      },
+      {
+        heading: 'Silver, Gold and Prismatic odds',
+        text: `${([0, 1, 2] as const).map((i) => `Pick ${i + 1}: Silver ${tier('silver', i)}%, Gold ${tier('gold', i)}%, Prismatic ${tier('prismatic', i)}%.`).join(' ')} Some opening encounters set the tiers themselves; these odds do not apply then.`,
+      },
+    ],
+    faqHeading: 'Quick answers',
+    faq: [
+      {
+        question: 'Which comp should I play with an augment?',
+        answer: 'Open the augment. Its page says what it does and lists the comps that fit it.',
+      },
+    ],
+  },
+  offbeat: {
+    sections: [
+      {
+        heading: 'What an offbeat comp is',
+        text: 'A comp few people play, built around one item, augment or unlock that most players skip. Fewer players want its champions, so it is easier to finish, but it is weak without its key piece.',
+      },
+      {
+        heading: 'When to play one',
+        text: 'When you already hold the item or the champion it needs. Open a comp to see its board, items, early game and when to level.',
+      },
+    ],
+    faqHeading: 'Quick answers',
+    faq: [
+      {
+        question: 'Which offbeat comps are new?',
+        answer: `Just added: ${newestOffbeat('en')}. New comps are always at the top of the list.`,
       },
     ],
   },

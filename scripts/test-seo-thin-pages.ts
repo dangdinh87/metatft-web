@@ -667,3 +667,60 @@ test('the served HTML links the pages that are no tab (bài dị, ladder, univer
   const en = buildPageSeo({ pathname: '/en/champions', origin: 'https://metatft.cc' }).bodyHtml;
   for (const path of ['/en/offbeat-comps', '/en/leaderboards', '/en/universe', '/en/contact', '/en/legal']) assert.ok(en.includes(`href="${path}"`), path);
 });
+
+const pageText = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+
+test('/items answers "cách ghép đồ đtcl" in words: H1, every recipe under both of its components (01/01/2027)', () => {
+  const seo = buildPageSeo({ pathname: '/items', origin });
+  const text = pageText(seo.bodyHtml);
+  assert.match(seo.title, /^Cách Ghép Đồ ĐTCL Mùa \d+/);
+  assert.match(text, /Cách ghép đồ ĐTCL Mùa \d+/);
+  assert.match(text, /DTCL/);
+  const names = new Map(tftData.items.map((i) => [i.apiName, i.name]));
+  const built = tftData.items.filter((i) => (i.category === 'craftable' || i.category === 'emblem') && i.composition.length === 2);
+  for (const it of built) {
+    const [a, b] = it.composition.map((id) => names.get(id)!);
+    for (const other of new Set([a, b])) assert.ok(text.includes(`+ ${other} = ${it.name}`), `${other} → ${it.name}`);
+  }
+  // The visible page says the same H1 (it said "Trang bị ĐTCL Mùa 19", so the rendered page never said "ghép đồ")
+  const page = readFileSync('src/components/database/DatabasePage.tsx', 'utf8');
+  assert.ok(page.includes("items: tx('TFT Set {set} item recipes', 'Cách ghép đồ ĐTCL Mùa {set}'"));
+});
+
+test('the item guide names real recipes: Spatula and Frying Pan', () => {
+  const of = (...ids: string[]) => tftData.items.find((i) => i.composition.length === 2 && [...i.composition].sort().join() === [...ids].sort().join());
+  const [S, P] = ['TFT_Item_Spatula', 'TFT_Item_FryingPan'];
+  const plain = (s: string) => s.replace(/['’]/g, ''); // the data writes "Tacticians Crown"
+  for (const [lang, key] of [['vi', 'name'], ['en', 'nameEn']] as const) {
+    const answer = toolPageGuide(lang, 'items')!.faq.at(-1)!.answer;
+    const order = [of(S, P), of(S, S), of(P, P)].map((i) => plain(answer).indexOf(plain(i![key]!)));
+    assert.ok(order.every((at, n) => at >= 0 && (n === 0 || at > order[n - 1])), `${lang}: ${order.join()} ${answer}`);
+  }
+});
+
+test('/augments and /bai-di carry their guide in the served HTML, vi and en only', () => {
+  for (const [path, en, ko, key] of [['/augments', '/en/augments', '/ko/augments', 'augments'], ['/bai-di', '/en/offbeat-comps', '/ko/offbeat-comps', 'offbeat']] as const) {
+    for (const [pathname, lang] of [[path, 'vi'], [en, 'en']] as const) {
+      const text = pageText(buildPageSeo({ pathname, origin }).bodyHtml);
+      for (const f of toolPageGuide(lang, key)!.faq) assert.ok(text.includes(f.answer), `${pathname}: ${f.question}`);
+      assert.doesNotMatch(text, /undefined|NaN/, pathname);
+    }
+    assert.ok(!pageText(buildPageSeo({ pathname: ko, origin }).bodyHtml).includes('DTCL'));
+  }
+  assert.match(buildPageSeo({ pathname: '/augments', origin }).title, /^Lõi ĐTCL Mùa \d+/);
+});
+
+test('a trait page lists its comps in the served HTML and is titled "Đội Hình …"; one no comp activates is not', () => {
+  let withComps = 0;
+  for (const t of tftData.traits) {
+    const { pathname } = buildSitePath({ lang: 'vi', tab: 'database', detail: { kind: 'trait', id: t.apiName } });
+    const seo = buildPageSeo({ pathname, origin, comps: META_COMPS });
+    if (seo.status !== 200) continue;
+    const listed = seo.bodyHtml.includes(`>${escapeHtml(`Đội hình ${t.name}`)}</h2>`);
+    assert.equal(seo.title.startsWith('Đội Hình '), listed, `${t.name}: ${seo.title}`);
+    // The browser rebuilds the head without the live comps: same title
+    assert.equal(buildPageSeo({ pathname, origin }).title, seo.title, t.name);
+    if (listed) withComps++;
+  }
+  assert.ok(withComps >= 20, `${withComps} trait pages with comps`);
+});

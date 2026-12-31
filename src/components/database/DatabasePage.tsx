@@ -174,7 +174,8 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
   const heading: Record<DbSubTab, string> = {
     champions: tx('TFT Set {set} champions', 'Tướng ĐTCL Mùa {set}', { set }),
     traits: tx('TFT Set {set} traits', 'Tộc/hệ ĐTCL Mùa {set}', { set }),
-    items: tx('TFT Set {set} items', 'Trang bị ĐTCL Mùa {set}', { set }),
+    // The words players search ("cách ghép đồ đtcl"), same as the server's H1; the tab above still says "Trang Bị"
+    items: tx('TFT Set {set} item recipes', 'Cách ghép đồ ĐTCL Mùa {set}', { set }),
     wisps: IS_INSTRUMENT_SET
       ? tx('TFT Set {set} instruments', 'Nhạc cụ ĐTCL Mùa {set}', { set })
       : tx('TFT Set {set} forest wisps', 'Bùa Rừng ĐTCL Mùa {set}', { set }),
