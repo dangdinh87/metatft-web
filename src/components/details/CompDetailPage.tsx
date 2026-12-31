@@ -43,7 +43,8 @@ import { hasObservedSample } from '../../lib/observed-stats';
 import { buildCompItemDeltas, getLevelSteps, levelStepLabel, sortUnitsCarryFirst, suggestLv9CapUnits } from '../comps/comp-detail-data';
 import { FittedTraitRow } from '../comps/fitted-trait-row';
 import { isGeneratedGuideLine } from '../../lib/comp-guide-facts';
-import { CompAugmentList, CompGamePlan, CompStarTable } from './comp-guide-sections';
+import { CompGamePlan, CompStarTable } from './comp-guide-sections';
+import { CompAugmentGroups } from '../comps/comp-augment-groups';
 import { CompLevelBoardsSection } from './comp-level-boards-section';
 import { defaultBoardUnits } from '../comps/comp-default-board';
 import { compNamedUnits } from '../comps/comp-lineup';
@@ -358,11 +359,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const lv9CapUnits = useMemo(
     () => (comp ? suggestLv9CapUnits({ ...comp, units: defaultBoardUnits(comp) }, finalSynergies, lang) : []),
     [comp, finalSynergies, lang]
-  );
-  // A trait's augments belong to the comp only past its first breakpoint (bronze K/DA 3 is a splash, not the comp)
-  const activeTraitIds = useMemo(
-    () => new Set(finalSynergies.filter((s) => s.style > 1).map((s) => s.trait.apiName)),
-    [finalSynergies]
   );
 
   // Item holders and builds: one source with the comp drawer's "Trang bị" tab (comp-item-holders.ts)
@@ -822,7 +818,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                   capUnits={[]}
                   flat
                 />
-                <CompAugmentList comp={comp} activeTraitIds={activeTraitIds} flat />
+                <CompAugmentGroups comp={comp} kinds={4} />
               </div>
             ),
           },

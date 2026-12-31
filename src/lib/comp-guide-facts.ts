@@ -217,42 +217,6 @@ export function augmentOwnerId(
   return null;
 }
 
-export type CompAugmentReason = 'pick' | 'trait' | 'unit';
-
-/**
- * The comp's augments: its listed picks first, then every augment tied to one of its active traits, then the Hero
- * Augment of the unit it is built on (`heroUnitIds`: hero-augment.ts compHeroAugment). A unit's own augments are all
- * Hero Augments, a different comp each: matched on every unit fielded, 23 of 43 comps recommended one for a filler
- * (Illbeats Draven told to take Olaf's, 26/12/2026). Never generic augments the comp has no link to.
- */
-export function augmentsForComp(
-  picks: readonly string[],
-  allAugmentIds: readonly string[],
-  activeTraitIds: ReadonlySet<string>,
-  heroUnitIds: ReadonlySet<string>,
-  ownerOf: (augmentId: string) => { kind: 'trait' | 'unit'; id: string } | null,
-  limit = 8
-): Array<{ id: string; reason: CompAugmentReason; ownerId?: string }> {
-  const out: Array<{ id: string; reason: CompAugmentReason; ownerId?: string }> = [];
-  const seen = new Set<string>();
-  const known = new Set(allAugmentIds);
-  for (const id of picks) {
-    if (!known.has(id) || seen.has(id)) continue;
-    seen.add(id);
-    const owner = ownerOf(id);
-    out.push({ id, reason: 'pick', ...(owner ? { ownerId: owner.id } : {}) });
-  }
-  for (const id of allAugmentIds) {
-    if (seen.has(id)) continue;
-    const owner = ownerOf(id);
-    if (!owner) continue;
-    if (owner.kind === 'trait' ? !activeTraitIds.has(owner.id) : !heroUnitIds.has(owner.id)) continue;
-    seen.add(id);
-    out.push({ id, reason: owner.kind, ownerId: owner.id });
-  }
-  return out.slice(0, limit);
-}
-
 /**
  * Guide lines no one wrote for the comp: the leveling timeline and the carousel row (shown as their own sections), and
  * the sentences filled in from its playstyle (meta-engine.ts, MetaCompsPage.tsx's English fallback). Those said

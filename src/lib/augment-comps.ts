@@ -56,10 +56,6 @@ export function withAugmentPicks(comp: CompIds & Partial<Pick<MetaComp, 'bestAug
   return [...own, ...added];
 }
 
-/** One line per augment family: on a comp's own page the I / + versions would only repeat the listed one */
-export const withoutRepeatedVersions = (ids: readonly string[]): string[] =>
-  ids.filter((id) => !SAME_AS[id] || !ids.includes(SAME_AS[id]));
-
 /**
  * The reason the comp suits the augment, only while its board still bears it out: boards and items follow the
  * ranked games, so a named unit may leave or change items after the list was written.

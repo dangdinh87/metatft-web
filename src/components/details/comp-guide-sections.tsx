@@ -1,28 +1,21 @@
 /**
- * Comp page sections built from the comp's ranked boards (stars, final levels, units added at 9/10) and
- * from its own augment links. Nothing here is a template: a section with no data renders nothing.
+ * Comp page sections built from the comp's ranked boards (stars, final levels, units added at 9/10).
+ * Nothing here is a template: a section with no data renders nothing.
  */
 import React, { useMemo } from 'react';
-import { augmentById, champById, tftData } from '../../data/gameData';
-import { withoutRepeatedVersions } from '../../lib/augment-comps';
-import { augmentOwner } from '../../lib/augment-owner';
+import { champById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import {
-  augmentsForComp,
   endLevelAdvice,
   starBreakpoints,
   unitPresenceMap,
-  type CompAugmentReason,
 } from '../../lib/comp-guide-facts';
-import { compHeroAugment } from '../../lib/hero-augment';
-import { useDisabledAugments } from '../../lib/use-disabled-augments';
 import type { Champion, MetaComp, UnitPresence } from '../../types/tft';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
-import { AugmentTooltipTrigger, HintTooltip } from '../common/TftTooltip';
-import { DisabledAugmentPill } from '../common/disabled-augment-note';
+import { HintTooltip } from '../common/TftTooltip';
 import { deltaColor, placeColor, SectionHead } from './detail-ui';
 
 const CARD = 'rounded-[10px] bg-[#181B22] p-4';
@@ -181,102 +174,6 @@ const PresenceLine: React.FC<{ p: UnitPresence }> = ({ p }) => (
     )}
   </span>
 );
-
-/* -------------------------------------------------------------- augments */
-
-
-const AUG_LEVEL_TEXT: Record<number, string> = { 3: 'text-[#D7B8F5]', 2: 'text-[#F5C451]', 1: 'text-[#CBD5E1]' };
-
-/**
- * The comp's augments: the guide's picks, then the augments of its active traits and its Hero Augment, each
- * with the stages it is offered at. Riot's match data carries no augments, so there are no numbers here.
- */
-export const CompAugmentList: React.FC<{
-  comp: MetaComp;
-  activeTraitIds: ReadonlySet<string>;
-  /** In a half-width column: one augment per row */
-  singleColumn?: boolean;
-  /** Inside a tab: no card, no description line (the tooltip has it), up to three per row */
-  flat?: boolean;
-  className?: string;
-}> = ({ comp, activeTraitIds, singleColumn = false, flat = false, className = '' }) => {
-  const { lang, t, locName, locDesc } = useLanguage();
-  const { ids: disabledIds } = useDisabledAugments();
-  const list = useMemo(() => {
-    const hero = compHeroAugment(comp.units);
-    return augmentsForComp(
-      withoutRepeatedVersions(comp.bestAugments),
-      tftData.augments.map((a) => a.apiName),
-      activeTraitIds,
-      new Set(hero ? [hero.champId] : []),
-      augmentOwner
-    )
-      .map((x) => ({ ...x, aug: augmentById.get(x.id)! }))
-      .filter((x) => x.aug)
-      .sort((a, b) => Number(disabledIds.has(a.id)) - Number(disabledIds.has(b.id)));
-  }, [comp, activeTraitIds, disabledIds]);
-
-  if (list.length === 0) return null;
-
-  const reasonLabel = (reason: CompAugmentReason, ownerId?: string): string => {
-    if (reason === 'pick') return tx('Guide pick', 'Theo hướng dẫn');
-    const owner =
-      reason === 'trait' ? tftData.traits.find((tr) => tr.apiName === ownerId) : ownerId ? champById.get(ownerId) : undefined;
-    const name = owner ? locName(owner) : '';
-    return reason === 'trait' ? tx('{name} augment', 'Lõi tộc {name}', { name }) : tx('{name} hero augment', 'Lõi tướng {name}', { name });
-  };
-
-  return (
-    <section className={`${flat ? '' : CARD} ${className}`}>
-      <SectionHead
-        lang={lang}
-        title={t('comps.drawer.augments')}
-        sub={tx(
-          "The guide's picks, plus the augments of this comp's traits",
-          'Lõi theo hướng dẫn, cùng lõi của tộc/hệ trong đội hình'
-        )}
-      />
-      <ul className={`mt-3 grid gap-1.5 md:grid-cols-2 ${flat ? 'lg:grid-cols-3' : singleColumn ? 'lg:grid-cols-1' : ''}`}>
-        {list.map(({ id, aug, reason, ownerId }) => {
-          const off = disabledIds.has(id);
-          return (
-            <li key={id}>
-              <AugmentTooltipTrigger augmentId={id} className="block h-full">
-                <EntityLink kind="augment" id={id} className={`${WELL} flex h-full cursor-pointer items-start gap-2.5 p-2.5 hover:bg-[#151820]`}>
-                  <img
-                    data-tooltip-hotspot
-                    src={aug.icon}
-                    alt={locName(aug)}
-                    className={`h-9 w-9 shrink-0 rounded-[6px] bg-[#181B22] object-cover ${off ? 'opacity-40' : ''}`}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span className="truncate text-[13px] font-semibold text-[#F3F4F6]">{locName(aug)}</span>
-                      <span className={`text-[12px] font-semibold ${AUG_LEVEL_TEXT[aug.tierLevel] ?? AUG_LEVEL_TEXT[1]}`}>
-                        {t(`aug.level.${aug.tierLevel}` as const)}
-                      </span>
-                      {off && <DisabledAugmentPill />}
-                    </div>
-                    <div className="mt-0.5 text-[12px] text-[#8B919C]">
-                      {reasonLabel(reason, ownerId)}
-                      {aug.stages?.length ? (
-                        <>
-                          {' · '}
-                          <span className="font-mono-num text-[#D1D5DB]">{aug.stages.join(' / ')}</span>
-                        </>
-                      ) : null}
-                    </div>
-                    {!flat && <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-[#9CA3AF]">{locDesc(aug)}</p>}
-                  </div>
-                </EntityLink>
-              </AugmentTooltipTrigger>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-};
 
 /* -------------------------------------------------------------- game plan */
 

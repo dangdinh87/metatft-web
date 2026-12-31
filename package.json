@@ -130,6 +130,8 @@
     "test:cheat-sheet": "esbuild scripts/test-cheat-sheet.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-cheat-sheet.mjs && node --test .cache/test-cheat-sheet.mjs",
     "test:special-items": "esbuild scripts/test-special-item-tiers.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-special-item-tiers.mjs && node --test .cache/test-special-item-tiers.mjs",
     "test:augment-comps": "esbuild scripts/test-augment-comps.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-augment-comps.mjs && node --test .cache/test-augment-comps.mjs",
+    "build:augment-weights": "esbuild scripts/build-augment-weights.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --define:import.meta.glob=Object --outfile=.cache/build-augment-weights.mjs && node .cache/build-augment-weights.mjs",
+    "test:comp-augment-groups": "esbuild scripts/test-comp-augment-groups.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --define:import.meta.glob=Object --outfile=.cache/test-comp-augment-groups.mjs && node --test .cache/test-comp-augment-groups.mjs",
     "test:augment-fit": "esbuild scripts/test-augment-fit.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-augment-fit.mjs && node --test .cache/test-augment-fit.mjs",
     "test:all": "node scripts/run-all-tests.mjs"
   },

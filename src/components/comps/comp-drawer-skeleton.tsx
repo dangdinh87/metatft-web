@@ -9,7 +9,7 @@ import { motion } from 'framer-motion';
 import './comp-drawer-skeleton.css';
 
 /** The shortest real Quick start body per layout (10 live comps, 01/01/2027: 623–770px from lg, 1120–1315px at tablet, 1373–1594px on phones). */
-export const DRAWER_BODY_MIN_H = 'min-h-[1360px] sm:min-h-[1120px] lg:min-h-[620px]';
+export const DRAWER_BODY_MIN_H = 'min-h-[1660px] sm:min-h-[1330px] lg:min-h-[740px]';
 
 const Bone: React.FC<{ className?: string }> = ({ className = '' }) => (
   <div className={`comp-bone rounded-[8px] ${className}`} />

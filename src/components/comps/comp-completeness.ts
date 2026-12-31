@@ -15,6 +15,7 @@ import { observedLevels } from './level-tab-stats';
 import { alignLineupWithPresence } from '../../lib/clustering/lineup-presence-align';
 import { compCoachingLines } from './comp-coaching-lines';
 import { buildStagePlan } from './comp-stage-plan';
+import { compAugmentGroups } from '../../lib/comp-augment-groups';
 
 export type CompSection =
   | 'early-game'
@@ -26,7 +27,8 @@ export type CompSection =
   | 'board'
   | 'board-presence'
   | 'commit-conditions'
-  | 'stage-plan';
+  | 'stage-plan'
+  | 'augments';
 
 /** The level a comp aims for: Fast 9 → 9, everything else levels to 8 at least (its final board otherwise). */
 export function targetLevelOf(comp: MetaComp): number {
@@ -72,5 +74,9 @@ export function missingCompSections(comp: MetaComp): CompSection[] {
   if ([2, 3, 4, 5].some((n) => !plan.some((s) => s.stage === n)) || !plan[0]?.lines[0]?.units || !named.some((l) => l.units?.some((u) => u.stars))) {
     missing.push('stage-plan');
   }
+
+  // Lõi nên lấy: at least two kinds of augment, each with something to say about this board (01/01/2027)
+  const augments = compAugmentGroups(comp);
+  if (augments.length < 2 || augments.some((g) => !g.n && g.units.length === 0 && !g.handed?.length)) missing.push('augments');
   return missing;
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import set from '../src/data/tft-set19.json';
-import { augmentPickReason, augmentPicks, withAugmentPicks, withoutRepeatedVersions } from '../src/lib/augment-comps';
+import { augmentPickReason, augmentPicks, withAugmentPicks } from '../src/lib/augment-comps';
 
 const augments = new Set(set.augments.map((a) => a.apiName));
 const cost = new Map(set.champions.map((c) => [c.apiName, c.cost]));
@@ -37,10 +37,8 @@ test('a comp folded into another keeps its picks; an unlisted comp gets none', (
   assert.deepEqual(withAugmentPicks({ id: 'unlisted', bestAugments: [] }), []);
 });
 
-test('version I points to the same comps as version II, and a comp page lists the family once', () => {
+test('version I points to the same comps as version II', () => {
   assert.deepEqual(augmentPicks.DA_StaffSmith1, augmentPicks.DA_Staffsmith);
-  assert.deepEqual(withoutRepeatedVersions(['DA_StaffSmith1', 'DA_Staffsmith']), ['DA_Staffsmith']);
-  assert.deepEqual(withoutRepeatedVersions(['DA_StaffSmith1']), ['DA_StaffSmith1']);
 });
 
 test('a reason goes away when the board no longer bears it out', () => {

@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   augmentOwnerId,
-  augmentsForComp,
   capAdditionsFromLevelBoards,
   carouselFromHolders,
   endLevelAdvice,
@@ -69,7 +68,7 @@ test('carousel: components of the items the holders build, carry first', () => {
   assert.deepEqual(out, ['Belt', 'Gloves', 'Rod', 'Sword']);
 });
 
-test('augments: listed picks, then augments of the comp\'s traits and units, never unrelated ones', () => {
+test('augments: which trait or unit an augment belongs to', () => {
   const traits = new Set(['DA_KDA19', 'DA_Pentakill19']);
   const units = new Set(['DA_Neeko19', 'DA_Elise19']);
   const allTraits = [...traits, 'DA_Jazz19', 'DA_Illbeats19'];
@@ -83,17 +82,6 @@ test('augments: listed picks, then augments of the comp\'s traits and units, nev
   assert.deepEqual(owner('DA_19_PentakillPrismaticTourPlus'), { kind: 'trait', id: 'DA_Pentakill19' });
   assert.deepEqual(owner('DA_19_IllBeatsCrown'), { kind: 'trait', id: 'DA_Illbeats19' });
   assert.equal(owner('DA_19_RareCollection'), null);
-  const all = ['DA_KDA19_StarPower', 'DA_KDA19_RunningWild', 'DA_Jazz19_Solo', 'DA_Elise19_Bite', 'DA_Sett19_Pump', 'DA_19_Prism'];
-  const out = augmentsForComp(['DA_19_Prism', 'DA_KDA19_StarPower', 'missing'], all, new Set(['DA_KDA19']), new Set(['DA_Elise19']), owner);
-  assert.deepEqual(out.map((a) => [a.id, a.reason]), [
-    ['DA_19_Prism', 'pick'],
-    ['DA_KDA19_StarPower', 'pick'],
-    ['DA_KDA19_RunningWild', 'trait'],
-    ['DA_Elise19_Bite', 'unit'],
-  ]);
-  // A hero unit that only fills a slot brings no augment: Illbeats Draven was told to take Olaf's (26/12/2026)
-  const filler = augmentsForComp([], all, new Set(['DA_KDA19']), new Set(), owner);
-  assert.ok(filler.every((a) => a.reason === 'trait'));
 });
 
 test('generated guide lines are recognised', () => {

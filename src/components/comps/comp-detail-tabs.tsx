@@ -142,9 +142,8 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
     [expanded, comp, lang]
   );
 
-  // Augments hidden (Định 08/12/2026, "data quá nhỏ"): a pick needed only 2 ranked boards, most boards
-  // carry no augment data at all and even MetaTFT's per-comp augment stats are empty this set.
-  // Bring back once a comp has a few dozen boards with augments.
+  // No augment list with numbers (Định 08/12/2026, "data quá nhỏ"): match data carries no augments. The quick start
+  // says which KINDS to take and why instead (comp-augment-groups.tsx, 01/01/2027).
   const recommendedAugments: Augment[] = [];
 
   // Wisps were picked from a hash of the comp id ("variety"), not from any data about the comp: none

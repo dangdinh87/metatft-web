@@ -10,6 +10,7 @@ import type { BoardUnit, MetaComp } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { HexBoard } from '../common/HexBoard';
+import { CompAugmentGroups } from './comp-augment-groups';
 import { CompCarouselPriority } from './comp-carousel-priority';
 import { DrawerSectionTitle } from './comp-list-ui';
 import { CompContestNote, CompUnlockNeeds } from './comp-play-notes';
@@ -35,7 +36,8 @@ import { OffbeatOpeningSteps } from './offbeat-opening-steps';
  *  - Right: the picked board, the leveling path on one line, how to unlock its locked units, the carousel order and
  *    what being contested costs (comp-play-notes.tsx).
  *  - Under the boards (31/12/2026, owner: "màn hình bắt đầu nhanh cần đầy đủ thông tin cho user"): who holds which items
- *    (comp-quick-holders.tsx) and how to play each stage (comp-stage-steps.tsx).
+ *    (comp-quick-holders.tsx), the kinds of augment to take (comp-augment-groups.tsx, 01/01/2027) and how to play each
+ *    stage (comp-stage-steps.tsx).
  * Gone from this tab: the Đầu game / Cấp độ / Linh hoạt switch, "Ưu tiên trang bị" (8 components ×5…×1),
  * "Tướng chủ lực" (its stats are in the "Trang bị" tab), "Điều kiện thắng" (S/A/B grades with no data
  * behind them) and the core/flex block (now in the "Tướng" tab).
@@ -369,6 +371,9 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
         <CompCarouselPriority comp={comp} title={t('comps.drawer.carousel')} className="order-7" />
         <CompContestNote comp={comp} className="order-8" />
       </div>
+
+      {/* Across both columns, the kinds side by side: under one column it made the panel 200px taller */}
+      <CompAugmentGroups comp={comp} className="order-3 lg:col-span-2" />
     </div>
   );
 };
