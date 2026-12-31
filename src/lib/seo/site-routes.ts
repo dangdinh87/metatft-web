@@ -71,7 +71,7 @@ export interface SiteRoute {
 
 /**
  * Entity list pages, each a sub-tab of the database page (/artifacts and /radiant-items: tier lists of the two item
- * groups a round offers; /cheat-sheet: odds, XP, gold, recipes on one screen; /universe: tacticians, arenas, booms, game modes).
+ * groups a round offers; /cheat-sheet: odds, XP, gold, recipes on one screen; /universe: tacticians, arenas, booms, portals, game modes).
  */
 export type EntityHub = 'champions' | 'items' | 'traits' | 'augments' | 'artifacts' | 'radiant-items' | 'cheat-sheet' | 'universe';
 export const ENTITY_HUBS: readonly EntityHub[] = ['champions', 'items', 'traits', 'augments', 'artifacts', 'radiant-items', 'cheat-sheet', 'universe'];

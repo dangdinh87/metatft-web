@@ -1,5 +1,5 @@
 /**
- * Tacticians, arenas and booms on the database page's "Vũ trụ ĐTCL" tab: every one in Riot's data, newest first
+ * Tacticians, arenas, booms and portals on the database page's "Vũ trụ ĐTCL" tab: every one in Riot's data, newest first
  * (src/data/tft-cosmetics.json from scripts/build-tft-cosmetics.mjs, each with the month it first appeared). The file is
  * loaded with import() when the tab opens (its own hashed chunk). Cards read like the in-game store: the art, the
  * rarity gem in its corner, name and month; the description and every level open in CosmeticDetailDialog.
@@ -36,6 +36,7 @@ const ART: Record<CollectionKind, { aspect: string; position: string; min: numbe
   tacticians: { aspect: 'aspect-square', position: 'object-[50%_35%]', min: 150 },
   arenas: { aspect: 'aspect-[4/3]', position: 'object-top', min: 210 },
   booms: { aspect: 'aspect-square', position: 'object-center', min: 150 },
+  portals: { aspect: 'aspect-square', position: 'object-center', min: 150 },
 };
 
 export const CosmeticsCollection: React.FC<{ which: CollectionKind }> = ({ which }) => {
@@ -100,9 +101,13 @@ export const CosmeticsCollection: React.FC<{ which: CollectionKind }> = ({ which
   if (!data) return <p className="py-4 text-[13px] text-[#9CA3AF]">{tx('Loading…', 'Đang tải…')}</p>;
 
   const count = (pred: (e: CosmeticEntry) => boolean) => all.filter(pred).length;
-  const years = [...new Set(all.map((e) => yearOf(e.since)))].filter((y) => y !== 'pre').sort().reverse();
-  const searchLabel =
-    which === 'tacticians' ? tx('Search tacticians', 'Tìm linh thú') : which === 'arenas' ? tx('Search arenas', 'Tìm sân đấu') : tx('Search booms', 'Tìm chưởng lực');
+  const years = [...new Set(all.map((e) => yearOf(e.since)))].filter((y) => y && y !== 'pre').sort().reverse();
+  const searchLabel = {
+    tacticians: tx('Search tacticians', 'Tìm linh thú'),
+    arenas: tx('Search arenas', 'Tìm sân đấu'),
+    booms: tx('Search booms', 'Tìm chưởng lực'),
+    portals: tx('Search portals', 'Tìm cổng dịch chuyển'),
+  }[which];
 
   return (
     <div className="space-y-3">

@@ -1,10 +1,10 @@
 /**
- * "Vũ trụ ĐTCL" on the database page: tacticians, arenas, booms, game modes (the rank ladder was dropped 21/12/2026). The art ships at 512px but was
+ * "Vũ trụ ĐTCL" on the database page: tacticians, arenas, booms, portals, game modes (the rank ladder was dropped 21/12/2026). The art ships at 512px but was
  * shown at 48px (arenas cropped to 64×48), ranks came in English and alphabetical, modes were one all-caps line
  * each (owner 21/12/2026: "phần này còn đơn giản qá"). Now: the ranks as a ladder in game order with their division
  * rule, and the permanent game modes as cards that say what each one is.
  *
- * Tacticians, arenas and booms are the whole collection, newest first (cosmetics-collection.tsx): the set
+ * Tacticians, arenas, booms and portals (teleport skins, 31/12/2026) are the whole collection, newest first (cosmetics-collection.tsx): the set
  * dataset's lists were the first 60 of every tactician / arena ever made, copied over from Set 18, shown as "Set 19
  * collection" (owner 21/12: "linh thú là sao, data cũ qá"). Long-closed event queues are dropped for the same reason.
  */
@@ -14,9 +14,10 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { ContentIcon, GameTabs, type GameTab } from './collection-ui';
 import { CosmeticsCollection } from './cosmetics-collection';
-import { loadCosmetics, type CosmeticsData } from './cosmetics-data';
+import { loadCosmetics, type CollectionKind, type CosmeticsData } from './cosmetics-data';
 
-type UniverseSection = 'portals' | 'tacticians' | 'arenas' | 'booms' | 'queues';
+/** 'encounters' are the set's opening portals (Kỳ ngộ), 'portals' the teleport skins (Cổng dịch chuyển) */
+type UniverseSection = 'encounters' | CollectionKind | 'queues';
 
 
 /** Riot ships some mode names in ALL CAPS ("XÚC XẮC SIÊU TỐC"): sentence case, keeping the proper nouns. */
@@ -96,7 +97,7 @@ const QueueCards: React.FC = () => {
 
 /* ---------------- ENCOUNTERS (sets that have them) ---------------- */
 
-const PortalCards: React.FC = () => {
+const EncounterCards: React.FC = () => {
   const { locName, locDesc } = useLanguage();
   return (
     <div className="grid gap-2 sm:grid-cols-2">
@@ -116,11 +117,11 @@ const PortalCards: React.FC = () => {
 /* ---------------- TAB ---------------- */
 
 export const UniverseTab: React.FC = () => {
-  const portalCount = tftData.portals?.length ?? 0;
-  const [section, setSection] = useState<UniverseSection>(portalCount > 0 ? 'portals' : 'tacticians');
+  const encounterCount = tftData.portals?.length ?? 0;
+  const [section, setSection] = useState<UniverseSection>(encounterCount > 0 ? 'encounters' : 'tacticians');
   const modeCount = (tftData.queues || []).filter((q) => queueInfo(q.queueType, q.icon ?? '').kind !== 'event').length;
   // Counts for the collection tabs: the same lazy chunk the collection opens with (fetched once)
-  const [counts, setCounts] = useState<Pick<CosmeticsData, 'tacticians' | 'arenas' | 'booms'> | null>(null);
+  const [counts, setCounts] = useState<Pick<CosmeticsData, CollectionKind> | null>(null);
   useEffect(() => {
     let alive = true;
     loadCosmetics().then((d) => alive && setCounts(d), () => {});
@@ -134,10 +135,11 @@ export const UniverseTab: React.FC = () => {
   // The client's own glyphs: content-type icons for the collection, the ranked queue icon for modes; no rank ladder
   // (owner 21/12/2026: "bỏ bậc xếp hạng") (owner 21/12: "dùng các icon thể hiện cho linh thú, sàn... giống trong game")
   const tabs: GameTab<UniverseSection>[] = [
-    ...(portalCount > 0 ? [{ value: 'portals' as const, label: tx('Encounters', 'Kỳ ngộ'), count: portalCount }] : []),
+    ...(encounterCount > 0 ? [{ value: 'encounters' as const, label: tx('Encounters', 'Kỳ ngộ'), count: encounterCount }] : []),
     { value: 'tacticians', label: tx('Tacticians', 'Linh thú'), icon: <ContentIcon kind="tactician" className={glyph} />, count: counts?.tacticians.length },
     { value: 'arenas', label: tx('Arenas', 'Sân đấu'), icon: <ContentIcon kind="arena" className={glyph} />, count: counts?.arenas.length },
     { value: 'booms', label: tx('Booms', 'Chưởng lực'), icon: <ContentIcon kind="boom" className={glyph} />, count: counts?.booms.length },
+    { value: 'portals', label: tx('Portals', 'Cổng dịch chuyển'), icon: <ContentIcon kind="portal" className={glyph} />, count: counts?.portals.length },
     {
       value: 'queues',
       label: tx('Game modes', 'Chế độ chơi'),
@@ -149,10 +151,11 @@ export const UniverseTab: React.FC = () => {
   return (
     <div className="space-y-3">
       <GameTabs<UniverseSection> value={section} tabs={tabs} onChange={setSection} ariaLabel={tx('Universe sections', 'Mục vũ trụ ĐTCL')} />
-      {section === 'portals' && <PortalCards />}
+      {section === 'encounters' && <EncounterCards />}
       {section === 'tacticians' && <CosmeticsCollection which="tacticians" />}
       {section === 'arenas' && <CosmeticsCollection which="arenas" />}
       {section === 'booms' && <CosmeticsCollection which="booms" />}
+      {section === 'portals' && <CosmeticsCollection which="portals" />}
       {section === 'queues' && <QueueCards />}
     </div>
   );

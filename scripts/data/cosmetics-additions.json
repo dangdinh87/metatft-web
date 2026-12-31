@@ -1,0 +1,13 @@
+{
+  "_note": "What Riot's public data gets wrong or lacks, read by scripts/build-tft-cosmetics.mjs. `items`: seen in players' collections, not in CommunityDragon nor Data Dragon yet (no English name known, so nameEn stays empty and the page shows the Vietnamese one); the build skips an item once Riot's data has one with the same name. `pictures`: items whose file in Riot's data is another item's art; used only while the item still points at `insteadOf`. Pictures are cropped from in-game screenshots, in public/tft/collection/items.",
+  "items": {
+    "booms": [{ "id": 900001, "name": "DJ Trăng Trối", "rarity": "mythic", "icon": "/tft/collection/items/boom-dj-trang-troi.webp" }],
+    "portals": [{ "id": 900002, "name": "Cổng DJ Hòa Âm", "rarity": "legendary", "icon": "/tft/collection/items/portal-dj-hoa-am.webp" }]
+  },
+  "pictures": {
+    "booms": {
+      "262003": { "insteadOf": "boom_chibi_yone.png", "icon": "/tft/collection/items/boom-262003.webp" },
+      "270003": { "insteadOf": "boom_midi.png", "icon": "/tft/collection/items/boom-270003.webp" }
+    }
+  }
+}

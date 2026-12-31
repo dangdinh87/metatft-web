@@ -1,5 +1,5 @@
 /**
- * The large view of one tactician, arena or boom from the "Vũ trụ ĐTCL" collection (owner 21/12/2026: "phải click vào
+ * The large view of one tactician, arena, boom or portal from the "Vũ trụ ĐTCL" collection (owner 21/12/2026: "phải click vào
  * được chứ", then "UI gì xấu z"): the art on the left, beside it the rarity gem and name, the content-type glyph with
  * the kind or arena series, the release month, the whole description and, for an item with levels (Little Legend
  * stars, evolving booms), a picture per level to switch between. Stacks on phones. Same modal pattern as
@@ -19,6 +19,7 @@ const CONTENT: Record<CollectionKind, { icon: ContentKind; label: () => string }
   tacticians: { icon: 'tactician', label: () => tx('Tactician', 'Linh thú') },
   arenas: { icon: 'arena', label: () => tx('Arena', 'Sân đấu') },
   booms: { icon: 'boom', label: () => tx('Boom', 'Chưởng lực') },
+  portals: { icon: 'portal', label: () => tx('Portal', 'Cổng dịch chuyển') },
 };
 
 export const CosmeticDetailDialog: React.FC<{ entry: CosmeticEntry; which: CollectionKind; onClose: () => void }> = ({ entry, which, onClose }) => {
@@ -27,7 +28,7 @@ export const CosmeticDetailDialog: React.FC<{ entry: CosmeticEntry; which: Colle
   const titleId = useId();
   const reduceMotion = useReducedMotion();
   const [level, setLevel] = useState(0);
-  const picture = entry.levelIcons?.[level] || entry.icon;
+  const picture = entry.levelIcons?.[level] || entry.iconLarge || entry.icon;
   const desc = vi ? entry.desc : entry.descEn || entry.desc;
   const rarity = isRarity(entry.rarity) ? entry.rarity : null;
   const kindLabel = entry.kind ? KIND_LABEL[entry.kind as keyof typeof KIND_LABEL]?.() : CONTENT[which].label();

@@ -215,14 +215,14 @@ const VI: Record<ToolGuideKey, ToolPageGuide> = {
     sections: [
       {
         heading: 'Vũ Trụ ĐTCL có gì',
-        text: 'Đây là nơi xem linh thú, sân đấu, hiệu ứng tấn công và các chế độ chơi của Đấu Trường Chân Lý. Tất cả chỉ thay đổi hình ảnh và hiệu ứng, không làm tướng mạnh hơn hay dễ thắng hơn.',
+        text: 'Đây là nơi xem linh thú, sân đấu, chưởng lực, cổng dịch chuyển và các chế độ chơi của Đấu Trường Chân Lý. Tất cả chỉ thay đổi hình ảnh và hiệu ứng, không làm tướng mạnh hơn hay dễ thắng hơn.',
       },
     ],
     faqHeading: 'Hỏi nhanh',
     faq: [
       {
         question: 'Linh thú có giúp dễ thắng hơn không?',
-        answer: 'Không. Linh thú, sân đấu và hiệu ứng tấn công chỉ là đồ trang trí. Muốn lên hạng, hãy bắt đầu từ bảng đội hình và cách lên đồ.',
+        answer: 'Không. Linh thú, sân đấu, chưởng lực và cổng dịch chuyển chỉ là đồ trang trí. Muốn lên hạng, hãy bắt đầu từ bảng đội hình và cách lên đồ.',
       },
     ],
   },
@@ -421,14 +421,14 @@ const EN: Record<ToolGuideKey, ToolPageGuide> = {
     sections: [
       {
         heading: 'What is in the TFT Universe',
-        text: 'Browse the tacticians, arenas, booms and game modes of Teamfight Tactics. They only change how the game looks: none of them makes your units stronger.',
+        text: 'Browse the tacticians, arenas, booms, portals and game modes of Teamfight Tactics. They only change how the game looks: none of them makes your units stronger.',
       },
     ],
     faqHeading: 'Quick answers',
     faq: [
       {
         question: 'Do tacticians help you win?',
-        answer: 'No. Tacticians, arenas and booms are cosmetic. To climb, start with the comp tier list and the item guides.',
+        answer: 'No. Tacticians, arenas, booms and portals are cosmetic. To climb, start with the comp tier list and the item guides.',
       },
     ],
   },

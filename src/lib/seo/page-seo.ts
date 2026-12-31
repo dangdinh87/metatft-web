@@ -351,7 +351,7 @@ function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly strin
   if (route.tab === 'emblemLab' || route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' || (route.tab === 'players' && !route.player && !route.leaderboard) || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.contact || route.offbeat || route.leaderboard) {
     return INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l));
   }
-  // /universe (tacticians, arenas, booms) carries Riot's own names in every site language (cosmetics-i18n/*.json),
+  // /universe (tacticians, arenas, booms, portals) carries Riot's own names in every site language (cosmetics-i18n/*.json),
   // its copy and UI are translated too: indexed everywhere, unlike the set-entity pages (owner 21/12/2026)
   if (route.hub === 'universe') return INDEXABLE_LANGS;
   // /cheat-sheet: its drop tables and guide are written in VI and EN
@@ -2664,7 +2664,7 @@ export function buildLlmsTxt(
     artifacts: 'artifact tier list from ranked games, with the champions that hold each one best',
     'radiant-items': 'radiant item tier list from ranked games, with the champions that hold each one best',
     'cheat-sheet': 'shop odds, XP, gold, stage damage, round schedule, augment tiers, encounter odds and orb loot on one page',
-    universe: 'tacticians, arenas, booms and game modes',
+    universe: 'tacticians, arenas, booms, portals and game modes',
   };
   const lines = [
     '# MetaTFT.cc',

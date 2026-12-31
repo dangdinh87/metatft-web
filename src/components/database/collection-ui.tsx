@@ -2,9 +2,10 @@
  * Game pieces for the database page's tabs and the "Vũ trụ ĐTCL" collection, drawn with the TFT client's own art
  * (public/tft/collection, from CommunityDragon game/assets/ux/tft/outofgame — owner 21/12/2026: "dùng các icon thể
  * hiện cho linh thú, sàn... giống trong game", "bậc thì show icon"):
- *  - ContentIcon: the client's content-type glyphs (tactician, arena, boom), cream on transparent, used as a CSS mask
+ *  - ContentIcon: the client's content-type glyphs (tactician, arena, boom, portal), cream on transparent, used as a CSS mask
  *    so they take the text colour of the tab they sit in.
- *  - RarityGem: the four TFT rarity gems (Standard, Legendary, Mythic, Prestige).
+ *  - RarityGem: the TFT rarity gems (Standard, Legendary, Mythic, Prestige; Exalted cropped from an in-game screenshot,
+ *    CommunityDragon has no file for it).
  *  - GameTabs: a row of tabs in the header's look (icon, label, count as a corner superscript, sliding gold bar);
  *    scrolls sideways on phones.
  */
@@ -13,10 +14,10 @@ import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 import { NavTabIndicator, navTabClass } from '../common/nav-tab-style';
 import { tx } from '../../lib/i18n/tx';
 
-/** Client glyphs in public/tft/collection: content types (tactician, arena, boom) and the game's own section icons
+/** Client glyphs in public/tft/collection: content types (tactician, arena, boom, portal) and the game's own section icons
  * (champion helmet, item, active traits, augment cards — game/assets/ux/tft skilltree + regionportals). */
 export type ContentKind =
-  | 'tactician' | 'arena' | 'boom' | 'champion' | 'item' | 'trait' | 'augment'
+  | 'tactician' | 'arena' | 'boom' | 'portal' | 'champion' | 'item' | 'trait' | 'augment'
   // the header's Tools and Players menus: crossed swords, the emblem spatula, the shop reroll arrow, the top-2 trophy,
   // the top-4 medal (game/assets/ux/tft regionportals + skillicons + shopbuttonicons)
   | 'builder' | 'emblem' | 'reroll' | 'leaderboard' | 'history';
@@ -38,10 +39,11 @@ export const ContentIcon: React.FC<{ kind: ContentKind; className?: string }> = 
   />
 );
 
-export type Rarity = 'standard' | 'legendary' | 'mythic' | 'prestige';
+export type Rarity = 'standard' | 'legendary' | 'mythic' | 'prestige' | 'exalted';
 
 /** The game's rarities, rarest first, with their gem colour (Treasure Realms) */
 export const RARITIES: Record<Rarity, { label: () => string; color: string }> = {
+  exalted: { label: () => tx('Exalted', 'Trác Việt'), color: '#8FDCF2' },
   prestige: { label: () => tx('Prestige', 'Hàng Hiệu'), color: '#FFBD59' },
   mythic: { label: () => tx('Mythic', 'Thần Thoại'), color: '#DB75FF' },
   legendary: { label: () => tx('Legendary', 'Huyền Thoại'), color: '#666EFF' },

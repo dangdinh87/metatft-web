@@ -3,7 +3,7 @@
  * content, and only the sitemap's player set is indexable.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { tftData } from '../src/data/gameData';
 import { META_COMPS } from '../src/data/metaComps';
@@ -319,6 +319,20 @@ test('/universe is indexed and listed in every site language (Riot names per loc
     assert.ok(buildLocaleSitemapXml(origin, lang)!.includes(`<loc>${origin}${pathname}</loc>`), `${lang} sitemap lists ${pathname}`);
     if (lang !== 'vi' && lang !== 'en') {
       assert.ok(readFileSync(`src/data/cosmetics-i18n/${lang}.json`, 'utf8').length > 1000, `${lang} has Riot names for the collection`);
+    }
+  }
+});
+
+test('the /universe collection: every kind has items, unique ids, known rarities and pictures that exist', () => {
+  const data = JSON.parse(readFileSync('src/data/tft-cosmetics.json', 'utf8'));
+  for (const kind of ['tacticians', 'arenas', 'booms', 'portals']) {
+    const list: Array<{ id: number; name: string; rarity: string; icon: string }> = data[kind];
+    assert.ok(list.length > 50, `${kind}: ${list.length} items`);
+    assert.equal(new Set(list.map((e) => e.id)).size, list.length, `${kind}: duplicate ids`);
+    for (const e of list) {
+      assert.match(e.rarity, /^(|standard|legendary|mythic|prestige|exalted)$/, e.name);
+      // Items Riot's data lacks carry a picture of ours (scripts/data/cosmetics-additions.json)
+      if (e.icon.startsWith('/')) assert.ok(existsSync(`public${e.icon}`), `${e.name}: ${e.icon} is missing`);
     }
   }
 });

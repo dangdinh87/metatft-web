@@ -1068,7 +1068,7 @@ export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, Hu
     artifacts: { title: `Xếp Hạng Tạo Tác ĐTCL Mùa ${set} (${patch}): Món Nào Mạnh, Ai Cầm Hợp`, h1: `Xếp hạng Tạo tác ĐTCL Mùa ${set}`, description: `Xếp hạng tạo tác ĐTCL Mùa ${set} theo trận xếp hạng thật, bản ${patch}: món nào nên lấy, tướng nào cầm hợp nhất, hạng trung bình và số trận của từng món.` },
     'radiant-items': { title: `Xếp Hạng Đồ Ánh Sáng ĐTCL Mùa ${set} (${patch}): Nên Chọn Món Nào`, h1: `Xếp hạng Đồ Ánh Sáng ĐTCL Mùa ${set}`, description: `Xếp hạng trang bị Ánh Sáng ĐTCL Mùa ${set} theo trận xếp hạng thật, bản ${patch}: món nào nên chọn, tướng nào cầm hợp nhất, hạng trung bình của từng món.` },
     'cheat-sheet': { title: `Sổ Tay ĐTCL Mùa ${CHEAT_SHEET_SET} (Cheat Sheet ${CHEAT_SHEET_PATCH}): Tỉ Lệ Ra Tướng, XP, Vàng`, h1: `Sổ tay ĐTCL Mùa ${CHEAT_SHEET_SET}`, description: `Sổ tay (cheat sheet) ĐTCL Mùa ${CHEAT_SHEET_SET} bản ${CHEAT_SHEET_PATCH}: tỉ lệ ra tướng theo cấp, XP lên cấp, lợi tức, chuỗi thắng thua, máu mất, lịch vòng đấu, tỉ lệ bậc Lõi, Kỳ ngộ. Có ảnh tải về.` },
-    universe: { title: `Vũ Trụ ĐTCL: Linh Thú, Tí Nị, Sân Đấu & Chưởng Lực`, h1: `Vũ trụ ĐTCL`, description: `Toàn bộ Linh Thú, Tí Nị, Sân Đấu và Chưởng Lực ĐTCL theo bậc Tiêu Chuẩn, Huyền Thoại, Thần Thoại, Hàng Hiệu, mới nhất đứng đầu, kèm các chế độ chơi.` },
+    universe: { title: `Vũ Trụ ĐTCL: Linh Thú, Tí Nị, Sân Đấu & Chưởng Lực`, h1: `Vũ trụ ĐTCL`, description: `Toàn bộ Linh Thú, Tí Nị, Sân Đấu, Chưởng Lực và Cổng Dịch Chuyển ĐTCL theo bậc từ Tiêu Chuẩn tới Trác Việt, mới nhất đứng đầu, kèm các chế độ chơi.` },
   }),
   en: ({ set, patch, champCount, traitCount }) => ({
     champions: { title: `TFT Set ${set} Champions (${patch}): All ${champCount} Units, Traits & Builds`, h1: `TFT Set ${set} champions`, description: `All ${champCount} Teamfight Tactics Set ${set} champions by cost: traits, abilities, best items and top comps for each unit.` },
@@ -1078,7 +1078,7 @@ export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, Hu
     artifacts: { title: `TFT Set ${set} Artifact Tier List (${patch}): Best Artifacts & Holders`, h1: `TFT Set ${set} artifact tier list`, description: `TFT Set ${set} artifacts ranked from real ranked games, patch ${patch}: which one to take, which champion should hold it, average place and games for each.` },
     'radiant-items': { title: `TFT Set ${set} Radiant Item Tier List (${patch}): Best Radiants & Holders`, h1: `TFT Set ${set} radiant item tier list`, description: `TFT Set ${set} radiant items ranked from real ranked games, patch ${patch}: which one to take, which champion should hold it, and the average place of each.` },
     'cheat-sheet': { title: `TFT Set ${CHEAT_SHEET_SET} Cheat Sheet (${CHEAT_SHEET_PATCH}): Shop Odds, XP, Gold & Augments`, h1: `TFT Set ${CHEAT_SHEET_SET} cheat sheet`, description: `TFT Set ${CHEAT_SHEET_SET} on one page, patch ${CHEAT_SHEET_PATCH}: shop odds by level, XP to level, interest, streak gold, stage damage, augment tiers and encounter odds. Free image to save.` },
-    universe: { title: `TFT Universe: Little Legends, Chibis, Arenas & Booms`, h1: `TFT universe`, description: `Every TFT Little Legend, Chibi, arena and boom by rarity (Standard, Legendary, Mythic, Prestige), newest first, and the game modes.` },
+    universe: { title: `TFT Universe: Little Legends, Chibis, Arenas & Booms`, h1: `TFT universe`, description: `Every TFT Little Legend, Chibi, arena, boom and portal by rarity (Standard to Exalted), newest first, and the game modes.` },
   }),
   ko: ({ set, patch, champCount, traitCount }) => ({
     champions: { title: `롤토체스 시즌 ${set} 챔피언 (${patch}): 챔피언 ${champCount}명, 시너지 & 추천 아이템`, h1: `롤토체스 시즌 ${set} 챔피언`, description: `롤토체스 시즌 ${set} 챔피언 ${champCount}명을 코스트별로: 시너지, 스킬, 추천 아이템과 추천 덱.` },
@@ -1088,7 +1088,7 @@ export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, Hu
     artifacts: { title: `롤토체스 시즌 ${set} 유물 티어표 (${patch}): 추천 유물과 챔피언`, h1: `롤토체스 시즌 ${set} 유물 티어표`, description: `롤토체스 시즌 ${set} 유물을 실제 랭크 게임으로 정리한 ${patch} 티어표: 어떤 유물을 고를지, 어떤 챔피언에게 줄지, 유물별 평균 등수와 게임 수.` },
     'radiant-items': { title: `롤토체스 시즌 ${set} 찬란한 아이템 티어표 (${patch}): 추천 순위`, h1: `롤토체스 시즌 ${set} 찬란한 아이템 티어표`, description: `롤토체스 시즌 ${set} 찬란한 아이템을 실제 랭크 게임으로 정리한 ${patch} 티어표: 어떤 아이템을 고를지, 어떤 챔피언에게 줄지, 아이템별 평균 등수.` },
     'cheat-sheet': { title: `롤토체스 시즌 ${CHEAT_SHEET_SET} 치트 시트 (${CHEAT_SHEET_PATCH}): 상점 확률·경험치·골드`, h1: `롤토체스 시즌 ${CHEAT_SHEET_SET} 치트 시트`, description: `롤토체스 시즌 ${CHEAT_SHEET_SET} 요약표: 레벨별 상점 확률, 필요 경험치, 이자, 연승·연패 골드, 스테이지 피해, ${CHEAT_SHEET_PATCH} 패치.` },
-    universe: { title: `롤토체스 유니버스: 꼬마 전설이, 경기장, 폭발 효과`, h1: `롤토체스 유니버스`, description: `모든 꼬마 전설이·꼬마 챔피언·경기장·폭발 효과를 등급별·최신순으로, 그리고 게임 모드까지.` },
+    universe: { title: `롤토체스 유니버스: 꼬마 전설이, 경기장, 폭발 효과`, h1: `롤토체스 유니버스`, description: `모든 꼬마 전설이·꼬마 챔피언·경기장·폭발 효과·차원문을 등급별·최신순으로, 그리고 게임 모드까지.` },
   }),
   ja: ({ set, patch, champCount, traitCount }) => ({
     champions: { title: `TFT セット${set} チャンピオン一覧 (${patch}): 全${champCount}体・特性・おすすめアイテム`, h1: `TFT セット${set} チャンピオン一覧`, description: `TFT セット${set}の全${champCount}チャンピオンをコスト別に掲載: 特性、スキル、おすすめアイテムと構成。` },
@@ -1098,7 +1098,7 @@ export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, Hu
     artifacts: { title: `TFT セット${set} アーティファクト ティア表 (${patch}): おすすめと持ち主`, h1: `TFT セット${set} アーティファクト ティア表`, description: `TFT セット${set}のアーティファクトを実際のランク戦から順位付け（パッチ${patch}）: どれを取るか、誰に持たせるか、平均順位と試合数。` },
     'radiant-items': { title: `TFT セット${set} 光り輝くアイテム ティア表 (${patch}): おすすめ順`, h1: `TFT セット${set} 光り輝くアイテム ティア表`, description: `TFT セット${set}の光り輝くアイテムを実際のランク戦から順位付け（パッチ${patch}）: どれを選ぶか、誰に持たせるか、平均順位。` },
     'cheat-sheet': { title: `TFT セット${CHEAT_SHEET_SET} 早見表 (${CHEAT_SHEET_PATCH}): ショップ確率・XP・ゴールド`, h1: `TFT セット${CHEAT_SHEET_SET} 早見表`, description: `TFT セット${CHEAT_SHEET_SET}の早見表: レベル別ショップ確率、必要XP、利子、連勝・連敗ゴールド、ステージダメージ。パッチ${CHEAT_SHEET_PATCH}。` },
-    universe: { title: `TFT ユニバース: リトルレジェンド、アリーナ、ブーム`, h1: `TFT ユニバース`, description: `すべてのリトルレジェンド、ちび、アリーナ、ブームをレアリティ別・新しい順に、ゲームモードも掲載。` },
+    universe: { title: `TFT ユニバース: リトルレジェンド、アリーナ、ブーム`, h1: `TFT ユニバース`, description: `すべてのリトルレジェンド、ちび、アリーナ、ブーム、ポータルをレアリティ別・新しい順に、ゲームモードも掲載。` },
   }),
   'zh-tw': ({ set, patch, champCount, traitCount }) => ({
     champions: { title: `聯盟戰棋第${set}季英雄 (${patch}): 全 ${champCount} 位英雄、羈絆與推薦裝備`, h1: `聯盟戰棋第${set}季英雄`, description: `聯盟戰棋第${set}季全部 ${champCount} 位英雄依費用排列: 羈絆、技能、推薦裝備與陣容。` },
@@ -1108,7 +1108,7 @@ export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, Hu
     artifacts: { title: `聯盟戰棋第${set}季神器排行 (${patch}): 該拿哪件、給誰帶`, h1: `聯盟戰棋第${set}季神器排行`, description: `依真實積分對局整理的聯盟戰棋第${set}季神器排行，版本${patch}: 該拿哪件、哪位英雄最適合、每件的平均名次與場數。` },
     'radiant-items': { title: `聯盟戰棋第${set}季光輝裝備排行 (${patch}): 該選哪件`, h1: `聯盟戰棋第${set}季光輝裝備排行`, description: `依真實積分對局整理的聯盟戰棋第${set}季光輝裝備排行，版本${patch}: 該選哪件、哪位英雄最適合、每件的平均名次。` },
     'cheat-sheet': { title: `聯盟戰棋第${CHEAT_SHEET_SET}季速查表 (${CHEAT_SHEET_PATCH}): 商店機率、經驗、金幣`, h1: `聯盟戰棋第${CHEAT_SHEET_SET}季速查表`, description: `聯盟戰棋第${CHEAT_SHEET_SET}季一頁速查: 各等級商店機率、升級經驗、利息、連勝連敗金幣與階段傷害，${CHEAT_SHEET_PATCH} 版本。` },
-    universe: { title: `聯盟戰棋宇宙: 小小英雄、競技場與擊殺特效`, h1: `聯盟戰棋宇宙`, description: `依稀有度、由新到舊整理所有小小英雄、Q 版英雄、競技場與擊殺特效，並附遊戲模式。` },
+    universe: { title: `聯盟戰棋宇宙: 小小英雄、競技場與擊殺特效`, h1: `聯盟戰棋宇宙`, description: `依稀有度、由新到舊整理所有小小英雄、Q 版英雄、競技場、擊殺特效與傳送門，並附遊戲模式。` },
   }),
   th: ({ set, patch, champCount, traitCount }) => ({
     champions: { title: `แชมเปี้ยน TFT เซ็ต ${set} (${patch}): ทั้งหมด ${champCount} ตัว เทรตและไอเทม`, h1: `แชมเปี้ยน TFT เซ็ต ${set}`, description: `แชมเปี้ยน TFT เซ็ต ${set} ทั้ง ${champCount} ตัวเรียงตามราคา: เทรต สกิล ไอเทมแนะนำ และคอมพ์` },
@@ -1118,7 +1118,7 @@ export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, Hu
     artifacts: { title: `จัดอันดับอาร์ติแฟกต์ TFT เซ็ต ${set} (${patch}): ควรเลือกชิ้นไหน ใครถือดี`, h1: `จัดอันดับอาร์ติแฟกต์ TFT เซ็ต ${set}`, description: `จัดอันดับอาร์ติแฟกต์ TFT เซ็ต ${set} จากเกมแรงก์จริง แพตช์ ${patch}: ควรเลือกชิ้นไหน แชมเปี้ยนตัวไหนถือดีที่สุด อันดับเฉลี่ยและจำนวนเกมของแต่ละชิ้น` },
     'radiant-items': { title: `จัดอันดับไอเทมเรเดียนท์ TFT เซ็ต ${set} (${patch}): ควรเลือกชิ้นไหน`, h1: `จัดอันดับไอเทมเรเดียนท์ TFT เซ็ต ${set}`, description: `จัดอันดับไอเทมเรเดียนท์ TFT เซ็ต ${set} จากเกมแรงก์จริง แพตช์ ${patch}: ควรเลือกชิ้นไหน แชมเปี้ยนตัวไหนถือดีที่สุด และอันดับเฉลี่ยของแต่ละชิ้น` },
     'cheat-sheet': { title: `ชีตสรุป TFT เซ็ต ${CHEAT_SHEET_SET} (${CHEAT_SHEET_PATCH}): เรทร้านค้า XP และทอง`, h1: `ชีตสรุป TFT เซ็ต ${CHEAT_SHEET_SET}`, description: `สรุป TFT เซ็ต ${CHEAT_SHEET_SET} ในหน้าเดียว: เรทร้านค้าตามเลเวล XP ดอกเบี้ย ทองสตรีค และดาเมจตามสเตจ แพตช์ ${CHEAT_SHEET_PATCH}` },
-    universe: { title: `จักรวาล TFT: Little Legends สนาม และบูม`, h1: `จักรวาล TFT`, description: `Little Legends ชิบิ สนาม และบูมทั้งหมดแยกตามระดับ เรียงจากใหม่สุด พร้อมโหมดการเล่น` },
+    universe: { title: `จักรวาล TFT: Little Legends สนาม และบูม`, h1: `จักรวาล TFT`, description: `Little Legends ชิบิ สนาม บูม และประตูมิติทั้งหมดแยกตามระดับ เรียงจากใหม่สุด พร้อมโหมดการเล่น` },
   }),
   id: ({ set, patch, champCount, traitCount }) => ({
     champions: { title: `Champion TFT Set ${set} (${patch}): ${champCount} Champion, Trait & Item`, h1: `Champion TFT Set ${set}`, description: `Semua ${champCount} champion TFT Set ${set} per cost: trait, skill, item rekomendasi dan comp terbaik.` },
@@ -1128,7 +1128,7 @@ export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, Hu
     artifacts: { title: `Tier List Artefak TFT Set ${set} (${patch}): Pilihan & Pemegang Terbaik`, h1: `Tier list artefak TFT Set ${set}`, description: `Peringkat artefak TFT Set ${set} dari game ranked asli, patch ${patch}: mana yang sebaiknya diambil, champion mana yang cocok memegangnya, rata-rata posisi dan jumlah game.` },
     'radiant-items': { title: `Tier List Item Radiant TFT Set ${set} (${patch}): Pilihan Terbaik`, h1: `Tier list Item Radiant TFT Set ${set}`, description: `Peringkat Item Radiant TFT Set ${set} dari game ranked asli, patch ${patch}: mana yang sebaiknya dipilih, champion mana yang cocok memegangnya, dan rata-rata posisinya.` },
     'cheat-sheet': { title: `Cheat Sheet TFT Set ${CHEAT_SHEET_SET} (${CHEAT_SHEET_PATCH}): Odds Shop, XP & Gold`, h1: `Cheat sheet TFT Set ${CHEAT_SHEET_SET}`, description: `Ringkasan TFT Set ${CHEAT_SHEET_SET} satu halaman: odds shop per level, XP, bunga, gold streak, dan damage per stage, patch ${CHEAT_SHEET_PATCH}.` },
-    universe: { title: `Semesta TFT: Little Legend, Arena & Boom`, h1: `Semesta TFT`, description: `Semua Little Legend, Chibi, arena, dan boom TFT per rarity, terbaru di atas, beserta mode permainan.` },
+    universe: { title: `Semesta TFT: Little Legend, Arena & Boom`, h1: `Semesta TFT`, description: `Semua Little Legend, Chibi, arena, boom, dan portal TFT per rarity, terbaru di atas, beserta mode permainan.` },
   }),
   'pt-br': ({ set, patch, champCount, traitCount }) => ({
     champions: { title: `Campeões do TFT Set ${set} (${patch}): ${champCount} Campeões, Traços e Itens`, h1: `Campeões do TFT Set ${set}`, description: `Todos os ${champCount} campeões do TFT Set ${set} por custo: traços, habilidades, itens recomendados e comps.` },
@@ -1138,7 +1138,7 @@ export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, Hu
     artifacts: { title: `Tier List de Artefatos do TFT Set ${set} (${patch}): Melhores Escolhas`, h1: `Tier list de artefatos do TFT Set ${set}`, description: `Artefatos do TFT Set ${set} classificados por partidas ranqueadas reais, patch ${patch}: qual pegar, qual campeão deve usar, colocação média e número de partidas.` },
     'radiant-items': { title: `Tier List de Itens Radiantes do TFT Set ${set} (${patch}): Qual Escolher`, h1: `Tier list de itens radiantes do TFT Set ${set}`, description: `Itens radiantes do TFT Set ${set} classificados por partidas ranqueadas reais, patch ${patch}: qual escolher, qual campeão deve usar e a colocação média de cada um.` },
     'cheat-sheet': { title: `Cheat Sheet do TFT Set ${CHEAT_SHEET_SET} (${CHEAT_SHEET_PATCH}): Chances da Loja, XP e Ouro`, h1: `Cheat sheet do TFT Set ${CHEAT_SHEET_SET}`, description: `TFT Set ${CHEAT_SHEET_SET} em uma página: chances da loja por nível, XP, juros, ouro por sequência e dano por estágio, patch ${CHEAT_SHEET_PATCH}.` },
-    universe: { title: `Universo do TFT: Pequenas Lendas, Arenas e Explosões`, h1: `Universo do TFT`, description: `Todas as Pequenas Lendas, chibis, arenas e explosões do TFT por raridade, as mais novas primeiro, e os modos de jogo.` },
+    universe: { title: `Universo do TFT: Pequenas Lendas, Arenas e Explosões`, h1: `Universo do TFT`, description: `Todas as Pequenas Lendas, chibis, arenas, explosões e portais do TFT por raridade, as mais novas primeiro, e os modos de jogo.` },
   }),
   es: ({ set, patch, champCount, traitCount }) => ({
     champions: { title: `Campeones de TFT Set ${set} (${patch}): ${champCount} Campeones, Rasgos y Objetos`, h1: `Campeones de TFT Set ${set}`, description: `Los ${champCount} campeones de TFT Set ${set} por coste: rasgos, habilidades, objetos recomendados y comps.` },
@@ -1148,7 +1148,7 @@ export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, Hu
     artifacts: { title: `Tier List de Artefactos de TFT Set ${set} (${patch}): Cuál Elegir`, h1: `Tier list de artefactos de TFT Set ${set}`, description: `Artefactos de TFT Set ${set} ordenados con partidas clasificatorias reales, parche ${patch}: cuál elegir, qué campeón debe llevarlo, puesto promedio y número de partidas.` },
     'radiant-items': { title: `Tier List de Objetos Radiantes de TFT Set ${set} (${patch}): Cuál Elegir`, h1: `Tier list de objetos radiantes de TFT Set ${set}`, description: `Objetos radiantes de TFT Set ${set} ordenados con partidas clasificatorias reales, parche ${patch}: cuál elegir, qué campeón debe llevarlo y el puesto promedio de cada uno.` },
     'cheat-sheet': { title: `Cheat Sheet de TFT Set ${CHEAT_SHEET_SET} (${CHEAT_SHEET_PATCH}): Tienda, XP y Oro`, h1: `Cheat sheet de TFT Set ${CHEAT_SHEET_SET}`, description: `TFT Set ${CHEAT_SHEET_SET} en una página: probabilidades de la tienda por nivel, XP, interés, oro por racha y daño por fase, parche ${CHEAT_SHEET_PATCH}.` },
-    universe: { title: `Universo de TFT: Leyendas Pequeñas, Arenas y Explosiones`, h1: `Universo de TFT`, description: `Todas las Leyendas Pequeñas, chibis, arenas y explosiones de TFT por rareza, primero lo más nuevo, y los modos de juego.` },
+    universe: { title: `Universo de TFT: Leyendas Pequeñas, Arenas y Explosiones`, h1: `Universo de TFT`, description: `Todas las Leyendas Pequeñas, chibis, arenas, explosiones y portales de TFT por rareza, primero lo más nuevo, y los modos de juego.` },
   }),
 };
 

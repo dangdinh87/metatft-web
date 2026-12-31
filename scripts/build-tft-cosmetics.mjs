@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
- * Builds src/data/tft-cosmetics.json: every tactician and arena in Riot's data, newest first, for the database page's
+ * Builds src/data/tft-cosmetics.json: every tactician, arena, boom and portal in Riot's data, newest first, for the database page's
  * "Vũ trụ ĐTCL" tab (loaded with import() only when that tab opens).
  *
  *   node scripts/build-tft-cosmetics.mjs        (~1 min, re-run when a new set or patch ships)
  *
  * Two Riot sources, merged by item id (owner 21/12/2026: "data cũ qá", "số liệu ít z", "kiếm các sân chưa có bỏ vào"):
- *  - CommunityDragon's copy of the client game data (companions.json, tftmapskins.json, tftdamageskins.json): kind
- *    (Little Legend / Chibi / Unbound), TFT rarity, description, arena series; booms (Chưởng Lực) come only from here.
+ *  - CommunityDragon's copy of the client game data (companions.json, tftmapskins.json, tftdamageskins.json,
+ *    tftzoomskins.json): kind (Little Legend / Chibi / Unbound), TFT rarity, description, arena series; booms (Chưởng
+ *    Lực) and portals (Cổng Dịch Chuyển) come only from here.
  *  - Data Dragon (Riot's CDN, tft-tactician.json, tft-arena.json): the pictures — square splash art, real even for the
  *    newest items where the client data only has an "FPO" placeholder (13 of the 16.23 items) — and a few items the
  *    client data lacks (DJ Yasuo Chibi, arena 1041 Ban Nhạc Jazz Ngẫu Hứng). Those come with no rarity or description.
@@ -17,6 +18,10 @@
  * skin of an old species (Pengu Lisa, 6073) sorted as ancient. Items already in 13.1 (Jan 2023) are "before 2023".
  * IsWIP is ignored: Riot sets it on long-sold items (Jinx Chibi), filtering on it dropped 452 real tacticians.
  * A Little Legend's three star levels are three items with one name: merged, with each level's picture.
+ *
+ * On top of Riot's data: scripts/data/cosmetics-additions.json (owner 31/12/2026: "cái nào ko có update cho web chính
+ * luôn"), items players own that neither source has yet and pictures for items filed under another item's art.
+ * Riot's data has no "Exalted" (Trác Việt) rarity, the item's name says it: see rarityOf().
  *
  * Other site languages: src/data/cosmetics-i18n/{locale}.json, Riot's own names and descriptions per item
  * (CommunityDragon per-locale client data, Data Dragon for the items only it has), loaded by the page for that
@@ -32,16 +37,50 @@ const OUT = path.resolve('src/data/tft-cosmetics.json');
 /** Placeholder art only shows up on the newest items: check that many of each */
 const CHECK_NEWEST = 150;
 const FIRST_PATCH = '13.1';
+const ADDITIONS = JSON.parse(fs.readFileSync(path.resolve('scripts/data/cosmetics-additions.json'), 'utf8'));
 
+/**
+ * Body of a URL, null when the server says it has no such file (404). A dropped connection is tried again, then stops
+ * the build: read as "not there", it would silently date an item later than it came out.
+ */
+async function getBody(url, read) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`${res.status} ${url}`);
+      return await read(res);
+    } catch (err) {
+      if (attempt === 4) throw new Error(`${url}: ${err.message}`, { cause: err });
+      await new Promise((r) => setTimeout(r, attempt * 1000));
+    }
+  }
+}
 const getJson = async (url) => {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.json();
+  const body = await getBody(url, (res) => res.json());
+  if (!body) throw new Error(`404 ${url}`);
+  return body;
 };
+/** fn over list, a few at a time, results in order */
+async function mapLimit(list, limit, fn) {
+  const out = new Array(list.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: limit }, async () => {
+      while (next < list.length) {
+        const i = next++;
+        out[i] = await fn(list[i]);
+      }
+    })
+  );
+  return out;
+}
 const cdIcon = (p) => (p ? `${CD}/default/${p.replace('/lol-game-data/assets/', '').toLowerCase()}` : '');
 
 const KIND = { kLittleLegend: 'legend', kChibi: 'chibi', kStyle2: 'breakout' };
 const RARITY = { kStandard: 'standard', kLegendary: 'legendary', kMythic: 'mythic', kPrestige: 'prestige' };
+/** The game shows Exalted items with their own gem; the data files them as mythic (Gwen) or prestige (her boom) */
+const rarityOf = (item, nameEn) => (/\bExalted\b/.test(nameEn || '') ? 'exalted' : RARITY[item.TFTRarity]);
 /** Items only in Data Dragon carry no kind: the Vietnamese name says it */
 const kindFromName = (name) => (/Tí Nị/.test(name) ? 'chibi' : /Đột Phá/.test(name) ? 'breakout' : 'legend');
 
@@ -54,13 +93,15 @@ const seriesName = (name, lang) => {
 
 /* ---------- sources ---------- */
 
-const [compVi, compEn, mapVi, mapEn, boomVi, boomEn, ddVersions, cdListing] = await Promise.all([
+const [compVi, compEn, mapVi, mapEn, boomVi, boomEn, portalVi, portalEn, ddVersions, cdListing] = await Promise.all([
   getJson(`${CD}/vi_vn/v1/companions.json`),
   getJson(`${CD}/default/v1/companions.json`),
   getJson(`${CD}/vi_vn/v1/tftmapskins.json`),
   getJson(`${CD}/default/v1/tftmapskins.json`),
   getJson(`${CD}/vi_vn/v1/tftdamageskins.json`),
   getJson(`${CD}/default/v1/tftdamageskins.json`),
+  getJson(`${CD}/vi_vn/v1/tftzoomskins.json`),
+  getJson(`${CD}/default/v1/tftzoomskins.json`),
   getJson(`${DD}/api/versions.json`),
   getJson('https://raw.communitydragon.org/json/'),
 ]);
@@ -96,17 +137,19 @@ async function firstSeen() {
   const patches = cdListing
     .filter((x) => /^\d+\.\d+$/.test(x.name) && num(x.name)[0] >= 13)
     .sort((a, b) => num(a.name)[0] - num(b.name)[0] || num(a.name)[1] - num(b.name)[1]);
-  const seen = { companions: new Map(), mapskins: new Map(), booms: new Map() };
-  for (const p of patches) {
+  const seen = { companions: new Map(), mapskins: new Map(), booms: new Map(), portals: new Map() };
+  const files = [['companions', 'companions.json'], ['mapskins', 'tftmapskins.json'], ['booms', 'tftdamageskins.json'], ['portals', 'tftzoomskins.json']];
+  const urls = patches.flatMap((p) => files.map(([, file]) => `https://raw.communitydragon.org/${p.name}/plugins/rcp-be-lol-game-data/global/default/v1/${file}`));
+  // null: a few early folders lack the file
+  const ids = await mapLimit(urls, 10, (url) => getBody(url, async (res) => (await res.json()).map((e) => e.itemId)));
+  patches.forEach((p, n) => {
     const month = folderMonth(p.name);
-    for (const [kind, file] of [['companions', 'companions.json'], ['mapskins', 'tftmapskins.json'], ['booms', 'tftdamageskins.json']]) {
-      const res = await fetch(`https://raw.communitydragon.org/${p.name}/plugins/rcp-be-lol-game-data/global/default/v1/${file}`).catch(() => null);
-      if (!res?.ok) continue; // a few early folders lack the file
-      for (const e of await res.json()) {
-        if (!seen[kind].has(e.itemId)) seen[kind].set(e.itemId, { since: month, before: p.name === FIRST_PATCH });
+    files.forEach(([kind], i) => {
+      for (const id of ids[n * files.length + i] ?? []) {
+        if (!seen[kind].has(id)) seen[kind].set(id, { since: month, before: p.name === FIRST_PATCH });
       }
-    }
-  }
+    });
+  });
   return seen;
 }
 
@@ -134,17 +177,9 @@ const seen = await firstSeen();
 /** One picture behind several different files is a placeholder ("FPO" robot): no icon (the page says "no picture yet"). */
 async function markPlaceholderArt(all) {
   const list = all.slice(0, CHECK_NEWEST);
-  const hashes = [];
-  for (let i = 0; i < list.length; i += 8) {
-    hashes.push(
-      ...(await Promise.all(
-        list.slice(i, i + 8).map(async (e) => {
-          const res = await fetch(e.icon).catch(() => null);
-          return res?.ok ? createHash('sha1').update(Buffer.from(await res.arrayBuffer())).digest('hex') : null;
-        })
-      ))
-    );
-  }
+  const hashes = await mapLimit(list, 10, (e) =>
+    getBody(e.icon, async (res) => createHash('sha1').update(Buffer.from(await res.arrayBuffer())).digest('hex'))
+  );
   // Same bytes behind DIFFERENT files = placeholder; two items pointing at the same file share real art (the
   // booms Đoạt Mệnh and Ionic Spark Hiện Tượng Lạ Kỳ both use boom_chibi_yone.png)
   const urlsByHash = new Map();
@@ -152,6 +187,26 @@ async function markPlaceholderArt(all) {
   const noArt = new Set(list.filter((_, i) => !hashes[i] || urlsByHash.get(hashes[i]).size > 1));
   if (noArt.size) console.log(`placeholder / missing art (kept, no icon): ${[...noArt].map((e) => e.name).join(', ')}`);
   return all.map((e) => (noArt.has(e) ? { ...e, icon: '' } : e));
+}
+
+/* ---------- additions ---------- */
+
+/** The right picture for items filed under another item's art, then the items Riot's data lacks (newest, so first) */
+function withAdditions(collection, list) {
+  const pictures = ADDITIONS.pictures[collection] ?? {};
+  const fixed = list.map((e) => {
+    const p = pictures[e.id];
+    if (!p) return e;
+    if (e.icon.endsWith(`/${p.insteadOf}`)) return { ...e, icon: p.icon };
+    console.log(`${e.name}: Riot's data has a new picture, drop ${e.id} from cosmetics-additions.json`);
+    return e;
+  });
+  const missing = (ADDITIONS.items[collection] ?? []).filter((m) => {
+    const known = list.some((e) => e.name === m.name);
+    if (known) console.log(`${m.name}: now in Riot's data, drop it from cosmetics-additions.json`);
+    return !known;
+  });
+  return [...missing.map((m) => ({ id: m.id, name: m.name, nameEn: '', desc: '', descEn: '', rarity: m.rarity, since: '', icon: m.icon })), ...fixed];
 }
 
 /* ---------- build ---------- */
@@ -184,7 +239,7 @@ let tacticians = [...groups.values()].map((g) => {
     desc: base.description || '',
     descEn: enComp.get(base.itemId)?.description || '',
     kind: KIND[base.companionType],
-    rarity: RARITY[base.TFTRarity],
+    rarity: rarityOf(base, enComp.get(base.itemId)?.name),
     since: sinceOf(first),
     ...(levelIcons ? { stars: levelIcons.length, levelIcons } : {}),
     icon: ddIcon('companions', base.itemId) || cdIcon(base.loadoutsIcon),
@@ -221,7 +276,7 @@ let arenas = mapVi
     descEn: enMap.get(m.itemId)?.description || '',
     series: seriesName(m.groupName, 'vi'),
     seriesEn: seriesName(enMap.get(m.itemId)?.groupName || m.groupName, 'en'),
-    rarity: RARITY[m.TFTRarity],
+    rarity: rarityOf(m, enMap.get(m.itemId)?.name),
     since: sinceOf(seen.mapskins.get(m.itemId)),
     icon: ddIcon('mapskins', m.itemId) || cdIcon(m.loadoutsIcon),
   }));
@@ -265,13 +320,30 @@ let booms = [...boomGroups.values()].map((g) => {
     nameEn: enBoom.get(base.itemId)?.name || base.name,
     desc: base.description || '',
     descEn: enBoom.get(base.itemId)?.description || '',
-    rarity: RARITY[base.TFTRarity],
+    rarity: rarityOf(base, enBoom.get(base.itemId)?.name),
     since: sinceOf(first),
     ...(levels.length > 1 ? { stars: levels.length, levelIcons: levels.map((b) => cdIcon(b.loadoutsIcon)) } : {}),
     icon: cdIcon(base.loadoutsIcon),
   };
 });
-booms = sortRelease(await markPlaceholderArt(sortRelease(booms)));
+booms = withAdditions('booms', sortRelease(await markPlaceholderArt(sortRelease(booms))));
+
+// Portals (what a player's board opens with on a trip to another arena): 256px art for the cards, 512px for the dialog
+const enPortal = new Map(portalEn.map((p) => [p.itemId, p]));
+let portals = portalVi
+  .filter((p) => RARITY[p.TFTRarity] && p.loadoutsIcon)
+  .map((p) => ({
+    id: p.itemId,
+    name: p.name,
+    nameEn: enPortal.get(p.itemId)?.name || p.name,
+    desc: p.description || '',
+    descEn: enPortal.get(p.itemId)?.description || '',
+    rarity: rarityOf(p, enPortal.get(p.itemId)?.name),
+    since: sinceOf(seen.portals.get(p.itemId)),
+    icon: cdIcon(p.loadoutsIcon),
+    iconLarge: cdIcon(p.largeLoadoutsIcon),
+  }));
+portals = withAdditions('portals', sortRelease(await markPlaceholderArt(sortRelease(portals))));
 
 /* ---------- other languages ---------- */
 
@@ -289,15 +361,16 @@ const I18N_DIR = path.resolve('src/data/cosmetics-i18n');
 fs.mkdirSync(I18N_DIR, { recursive: true });
 const ddTry = (loc, file) => getJson(`${DD}/cdn/${ddVer}/data/${loc}/${file}.json`).then((j) => byId(Object.values(j.data))).catch(() => new Map());
 for (const [locale, cfg] of Object.entries(LOCALES)) {
-  const [comp, map, boom, ddT, ddA] = await Promise.all([
+  const [comp, map, boom, portal, ddT, ddA] = await Promise.all([
     getJson(`${CD}/${cfg.cd}/v1/companions.json`),
     getJson(`${CD}/${cfg.cd}/v1/tftmapskins.json`),
     getJson(`${CD}/${cfg.cd}/v1/tftdamageskins.json`),
+    getJson(`${CD}/${cfg.cd}/v1/tftzoomskins.json`),
     ddTry(cfg.dd, 'tft-tactician'),
     ddTry(cfg.dd, 'tft-arena'),
   ]);
   const cdBy = (list) => new Map(list.map((e) => [e.itemId, e]));
-  const [cdComp, cdMap, cdBoom] = [cdBy(comp), cdBy(map), cdBy(boom)];
+  const [cdComp, cdMap, cdBoom, cdPortal] = [cdBy(comp), cdBy(map), cdBy(boom), cdBy(portal)];
   const series = (name) => {
     const m = /^tft_mapskins_group_name_set(\d+)$/i.exec(name || '');
     return m ? cfg.set(m[1]) : name || '';
@@ -315,16 +388,16 @@ for (const [locale, cfg] of Object.entries(LOCALES)) {
     }
     return out;
   };
-  const data = { t: pick(tacticians, cdComp, ddT, false), a: pick(arenas, cdMap, ddA, true), b: pick(booms, cdBoom, null, false) };
+  const data = { t: pick(tacticians, cdComp, ddT, false), a: pick(arenas, cdMap, ddA, true), b: pick(booms, cdBoom, null, false), p: pick(portals, cdPortal, null, false) };
   fs.writeFileSync(path.join(I18N_DIR, `${locale}.json`), `${JSON.stringify(data)}\n`);
-  console.log(`cosmetics-i18n/${locale}.json: ${Object.keys(data.t).length} tacticians, ${Object.keys(data.a).length} arenas, ${Object.keys(data.b).length} booms`);
+  console.log(`cosmetics-i18n/${locale}.json: ${Object.keys(data.t).length} tacticians, ${Object.keys(data.a).length} arenas, ${Object.keys(data.b).length} booms, ${Object.keys(data.p).length} portals`);
 }
 
 const lines = (list) => list.map((e) => `  ${JSON.stringify(e)}`).join(',\n');
 fs.writeFileSync(
   OUT,
-  `{"builtAt":"${new Date().toISOString().slice(0, 10)}",\n"tacticians":[\n${lines(tacticians)}\n],\n"arenas":[\n${lines(arenas)}\n],\n"booms":[\n${lines(booms)}\n]}\n`
+  `{"builtAt":"${new Date().toISOString().slice(0, 10)}",\n"tacticians":[\n${lines(tacticians)}\n],\n"arenas":[\n${lines(arenas)}\n],\n"booms":[\n${lines(booms)}\n],\n"portals":[\n${lines(portals)}\n]}\n`
 );
 console.log(
-  `tft-cosmetics.json: ${tacticians.length} tacticians (${ddOnlyTact.length} only in Data Dragon), ${arenas.length} arenas (${ddOnlyArena.length} only in Data Dragon), ${booms.length} booms; Data Dragon ${ddVer}`
+  `tft-cosmetics.json: ${tacticians.length} tacticians (${ddOnlyTact.length} only in Data Dragon), ${arenas.length} arenas (${ddOnlyArena.length} only in Data Dragon), ${booms.length} booms, ${portals.length} portals; Data Dragon ${ddVer}`
 );
