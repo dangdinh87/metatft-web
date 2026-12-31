@@ -12,7 +12,7 @@ import { isAfterSetPatch, supportsEmblemLab } from '../src/data/set19-verified-r
 import { findEmblemComps } from '../src/lib/emblem-lab/emblem-finder';
 import { getEmblemRules } from '../src/lib/emblem-lab/emblem-rules';
 import { getEmblemLabEntryId } from '../src/lib/emblem-lab/entry';
-import { asksForEmblem, emblemLabPage, isPageName, matchPages } from '../src/components/palette-pages';
+import { asksForEmblem, isPageName, matchPages, sitePages } from '../src/components/palette-pages';
 import { emblemLabHref } from '../src/lib/seo/emblem-lab-link';
 import { keepViewFilters } from '../src/lib/ui/keep-view-filters';
 import { EMBLEM_PLANNER_PARAMS } from '../src/lib/emblem-lab/url-params';
@@ -126,8 +126,11 @@ test('an in-app link keeps the server and rank in view, and only those', () => {
 });
 
 test('the search palette knows the page by its name and by "ấn"', () => {
-  const pages = [emblemLabPage('vi'), { tab: 'builder' as const, title: 'Xếp bài' }];
-  const tabs = (q: string) => matchPages(pages, q).map((p) => p.tab);
+  const all = sitePages({ locale: 'vi', setNumber: LIVE_SET_NUMBER, emblemLab: true, isPhone: false, shop: false });
+  const pages = ['emblemLab', 'builder'].map((id) => all.find((p) => p.id === id)!);
+  assert.equal(pages[0].href, '/emblem-lab');
+  assert.ok(!sitePages({ locale: 'vi', setNumber: LIVE_SET_NUMBER, emblemLab: false, isPhone: false, shop: false }).some((p) => p.id === 'emblemLab'), 'no page, no result');
+  const tabs = (q: string) => matchPages(pages, q).map((p) => p.id);
   for (const q of ['ấn', 'an', 'Ấn', 'emblem', 'có ấn', 'đội hình theo ấn', 'doi hinh theo', '상징']) assert.deepEqual(tabs(q), ['emblemLab'], q);
   for (const q of ['', 'annie', 'anivia', 'x', 'xe']) assert.deepEqual(tabs(q), [], q);
   assert.deepEqual(tabs('xếp bài'), ['builder']);

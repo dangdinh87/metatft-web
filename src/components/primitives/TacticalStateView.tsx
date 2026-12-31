@@ -17,6 +17,8 @@ export interface TacticalStateViewProps {
   subtitle?: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** Between the text and the button: where else to go */
+  children?: React.ReactNode;
   className?: string;
 }
 
@@ -34,6 +36,7 @@ export const TacticalStateView: React.FC<TacticalStateViewProps> = ({
   subtitle,
   actionLabel,
   onAction,
+  children,
   className = '',
 }) => (
   <div
@@ -45,6 +48,7 @@ export const TacticalStateView: React.FC<TacticalStateViewProps> = ({
       {title}
     </p>
     {subtitle && <p className="mt-1 text-[12px] text-[#8B919C] max-w-md">{subtitle}</p>}
+    {children}
     {actionLabel && onAction && (
       <button
         type="button"

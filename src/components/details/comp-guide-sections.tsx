@@ -5,10 +5,10 @@
 import React, { useMemo } from 'react';
 import { augmentById, champById, tftData } from '../../data/gameData';
 import { withoutRepeatedVersions } from '../../lib/augment-comps';
+import { augmentOwner } from '../../lib/augment-owner';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import {
-  augmentOwnerId,
   augmentsForComp,
   endLevelAdvice,
   starBreakpoints,
@@ -184,12 +184,6 @@ const PresenceLine: React.FC<{ p: UnitPresence }> = ({ p }) => (
 
 /* -------------------------------------------------------------- augments */
 
-const traitIdOf = (id: string) => {
-  const low = id.toLowerCase();
-  return tftData.traits.find((t) => t.apiName.toLowerCase() === low)?.apiName;
-};
-const unitIdOf = (id: string) => (champById.has(id) ? id : undefined);
-export const augmentOwner = (augmentId: string) => augmentOwnerId(augmentId, traitIdOf, unitIdOf);
 
 const AUG_LEVEL_TEXT: Record<number, string> = { 3: 'text-[#D7B8F5]', 2: 'text-[#F5C451]', 1: 'text-[#CBD5E1]' };
 

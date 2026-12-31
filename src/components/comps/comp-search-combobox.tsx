@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { champById, costFillStyle, itemById, traitById } from '../../data/gameData';
+import { augmentById, champById, costFillStyle, itemById, traitById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { ChampionImage } from '../common/ChampionImage';
@@ -21,9 +21,9 @@ import {
 
 /**
  * Search box of the comp tier list, as a combobox (MetaTFT's "Filter Comps", owner 14/12/2026):
- * typing filters the list live, and a menu suggests the units / traits / items the words name, with how many comps have
+ * typing filters the list live, and a menu suggests the units / traits / items / augments the words name, with how many comps have
  * each. In a sentence ("nhặt được 3 con yunara thì theo bài gì") it offers the names read in it (comp-query.ts), and a pick takes
- * only that name's words out of the box. Picking a unit or item turns it into an exact chip in the box
+ * only that name's words out of the box. Picking a unit, item or augment turns it into an exact chip in the box
  * (icon only, so the box stays narrow); picking a trait adds it to the Tộc/Hệ filter.
  *
  * Before anything is typed the menu offers the comps viewed last (28/12/2026), then the most played units, or with
@@ -93,7 +93,7 @@ const ClearGlyph: React.FC<{ className?: string }> = ({ className = 'w-3 h-3' })
   </svg>
 );
 
-/** Small art of a unit, trait or item; a champion gets its cost-colored ring like everywhere else. */
+/** Small art of a unit, trait, item or augment; a champion gets its cost-colored ring like everywhere else. */
 const EntityIcon: React.FC<{ kind: SuggestKind; id: string; size: number; label: string }> = ({ kind, id, size, label }) => {
   if (kind === 'unit') {
     const ch = champById.get(id);
@@ -108,7 +108,7 @@ const EntityIcon: React.FC<{ kind: SuggestKind; id: string; size: number; label:
     );
   }
   if (kind === 'trait') return <TraitHexCrest icon={traitById.get(id)?.icon} label={label} size={size} />;
-  const item = itemById.get(id);
+  const item = kind === 'augment' ? augmentById.get(id) : itemById.get(id);
   return item?.icon ? (
     <img
       src={item.icon}
@@ -147,6 +147,7 @@ const KIND_LABEL: Record<SuggestKind, () => string> = {
   unit: () => tx('Unit', 'Tướng'),
   trait: () => tx('Trait', 'Tộc/Hệ'),
   item: () => tx('Item', 'Trang bị'),
+  augment: () => tx('Augment', 'Lõi'),
 };
 
 export function CompSearchCombobox({
@@ -365,7 +366,7 @@ export function CompSearchCombobox({
           autoComplete="off"
           spellCheck={false}
           value={query}
-          placeholder={chips.length ? tx('Add…', 'Thêm…') : tx('Unit, trait, item…', 'Tướng, tộc/hệ, đồ…')}
+          placeholder={chips.length ? tx('Add…', 'Thêm…') : tx('Unit, trait, item, augment…', 'Tướng, tộc/hệ, đồ, Lõi…')}
           onChange={(e) => changeQuery(e.target.value)}
           onFocus={() => {
             setFocused(true);

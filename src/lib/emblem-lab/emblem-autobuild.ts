@@ -1,5 +1,5 @@
 /**
- * Emblem Lab "Tự xếp đội": comps suggested for 1-3 emblems (owner 22/12/2026: "vì game có map chọn 3 ấn, cần cho user
+ * Emblem Lab "Đội gợi ý": comps suggested for 1-3 emblems (owner 22/12/2026: "vì game có map chọn 3 ấn, cần cho user
  * biết chọn ấn thì chơi được team nào tốt hơn chứ, ko cần dựa vào số liệu hiện có. thêm 1 tab tự web sinh ra đội hình
  * phù hợp"). Tab 1 lists the comps players already run with the emblems; this one answers when none does (Cây Tộc/Hệ
  * hands three random emblems).
@@ -9,7 +9,7 @@
  * (one of its real level-8 lineups, its items: emblem-autobuild-frames.ts) and changes as little as it can (≤ 2 swaps,
  * 3 for three emblems) so that every picked copy does something: lifts a trait past the tier the comp had without it,
  * or puts the emblem's own bonus on a unit built for it. The search is emblem-autobuild-search.ts; its score is in
- * "places better than an average board", from the same payload (docs/emblem-lab.md, "Tự xếp đội"):
+ * "places better than an average board", from the same payload (docs/emblem-lab.md, "Đội gợi ý"):
  * - the comp's own avg place (shrunk toward 4.5 by its sample): how strong the frame is in real games;
  * - each trait tier's value, from the real lineups of every comp's levelBoards (emblem-autobuild-evidence.ts), only
  *   when a unit on the board uses it;

@@ -30,7 +30,7 @@ const VI: Record<ToolGuideKey, ToolPageGuide> = {
         text: 'Chọn ấn bạn đang có hoặc sắp ghép, tối đa 3 ấn, chọn trùng cũng được. Đội dùng được nhiều ấn bạn chọn nhất đứng trước, sau đó xét người chơi hay ghép ấn đó tới đâu và hạng trung bình của đội. Mỗi hàng ghi rõ tướng cầm ấn.',
       },
       {
-        heading: 'Khi nào xem tab Tự xếp đội',
+        heading: 'Khi nào xem tab Đội gợi ý',
         text: 'Khi ấn của bạn ít người chơi, hoặc bạn cầm 2, 3 ấn mà không đội nào dùng hết. Tab này lấy một đội trên bảng xếp hạng, đổi vài tướng để ấn nào cũng có tác dụng rồi chỉ tướng nên cầm. Đây là đội gợi ý nên chưa có hạng trung bình.',
       },
     ],
@@ -46,7 +46,7 @@ const VI: Record<ToolGuideKey, ToolPageGuide> = {
       },
       {
         question: 'Có 2 ấn khác nhau thì chơi đội nào?',
-        answer: 'Chọn cả 2 ấn ở trên. Đội dùng được cả hai sẽ đứng đầu; không có đội nào thì xem tab Tự xếp đội.',
+        answer: 'Chọn cả 2 ấn ở trên. Đội dùng được cả hai sẽ đứng đầu; không có đội nào thì xem tab Đội gợi ý.',
       },
     ],
   },
@@ -236,7 +236,7 @@ const EN: Record<ToolGuideKey, ToolPageGuide> = {
         text: 'Pick the emblems you have or are about to build, up to three, duplicates included. Comps that use the most of your emblems come first, then the order follows how often players build the emblem on the comp and how the comp places. Every row names the champion who holds each emblem.',
       },
       {
-        heading: 'When to open the Build a comp tab',
+        heading: 'When to open the Suggested comps tab',
         text: 'When few players run your emblem, or no comp uses all two or three you hold. The tab takes a comp from the tier list, swaps a few champions until every emblem does something, and names the holder. These are suggestions, so they have no average placement yet.',
       },
     ],
@@ -252,7 +252,7 @@ const EN: Record<ToolGuideKey, ToolPageGuide> = {
       },
       {
         question: 'Which comp fits two different emblems?',
-        answer: 'Pick both above. Comps that use both come first; if there is none, open the Build a comp tab.',
+        answer: 'Pick both above. Comps that use both come first; if there is none, open the Suggested comps tab.',
       },
     ],
   },

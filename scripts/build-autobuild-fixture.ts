@@ -1,5 +1,5 @@
 /**
- * Freezes a comps payload (`/api/tft/comps?region=…`) into the "Tự xếp đội" benchmark fixture: the fields the
+ * Freezes a comps payload (`/api/tft/comps?region=…`) into the "Đội gợi ý" benchmark fixture: the fields the
  * generator (src/lib/emblem-lab/emblem-autobuild.ts) and the page's comp filter read, so the fixture stays small:
  * the board and its items, the real lineups per level (two per level, the evidence and the seed lineups), unit
  * presence, item and emblem use, the carry builds rankCarries reads (top 2 per unit), the numbers the seed's

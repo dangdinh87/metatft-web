@@ -401,7 +401,12 @@ export const CheatSheetTab: React.FC = () => {
   useEffect(() => {
     const sync = () => setTopic(topicFromHash());
     window.addEventListener('hashchange', sync);
-    return () => window.removeEventListener('hashchange', sync);
+    // The search box opens a topic without a page load
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
   }, []);
   const pick = (next: Topic) => {
     setTopic(next);

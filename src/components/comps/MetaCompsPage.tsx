@@ -17,6 +17,7 @@ import { mergeStaticAndLiveComps } from './merge-live-comps';
 import { EmblemPoolContext, emblemLabPool } from './emblem-pool';
 import {
   calculateSynergies,
+  augmentById,
   champById,
   itemById,
   adoptObservedPatch,
@@ -95,7 +96,7 @@ import { formatTimeAgo } from '../../utils/timeAgo';
 import { ACTIVE_SET, LIVE_SET_NUMBER } from '../../data/set-registry';
 import { answerQuery, chipNeeds, type CompMatch } from './comp-query';
 import { compHits } from './comp-query-index';
-import { CompSearchNote, useNeedsLabel } from './comp-search-note';
+import { CompSearchNote, NamedPages, pagesNamed, searchHint, SitePagesFound, useNeedsLabel } from './comp-search-note';
 import { searchRow } from './comp-search-board';
 import { useCompSearch } from './use-comp-search';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
@@ -669,7 +670,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       const out: SuggestEntity[] = [];
       for (const [key, count] of counts) {
         const [kind, id] = key.split(/:(.*)/s);
-        const entity = kind === 'unit' ? champById.get(id) : kind === 'trait' ? traitById.get(id) : kind === 'item' || kind === 'emblem' ? itemById.get(id) : undefined;
+        const entity = kind === 'unit' ? champById.get(id) : kind === 'trait' ? traitById.get(id) : kind === 'item' || kind === 'emblem' ? itemById.get(id) : kind === 'augment' ? augmentById.get(id) : undefined;
         if (entity) out.push({ kind: kind === 'emblem' ? 'item' : (kind as SuggestKind), id, name: entity.name, nameEn: entity.nameEn, count });
       }
       return out;
@@ -783,8 +784,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const filteredComps = useMemo(() => orderedComps.filter((c) => visibleIds.has(c.id)), [orderedComps, visibleIds]);
   // Placeholder rows until the first live list (a ?comp= deep link shows the guides at once, so its row is there)
   const showListSkeleton = !hasLive && liveLoading && !deepLinkedCompId;
-  const filtersActive =
-    search.trim() !== '' || searchChips.length > 0 || archetype !== 'ALL' || traitFilter.length > 0 || itemPicks.length > 0;
+  const otherFilters = archetype !== 'ALL' || traitFilter.length > 0 || itemPicks.length > 0;
+  const filtersActive = search.trim() !== '' || searchChips.length > 0 || otherFilters;
   // Play the captured FLIP once the new order / visibility is on screen (deferred values included)
   useLayoutEffect(() => {
     if (!pendingFlipRef.current) return;
@@ -1087,7 +1088,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           </p>
         ) : (
           <div data-has-open={sortedOffbeat.some((c) => c.id === expandedId)} className="comp-rows group/list flex flex-col gap-1">
-            <CompSearchNote needs={offbeatSearch.needs} partial={offbeatSearch.answer.partial} leftOut={offbeatSearch.parsed.unknown.length > 0} />
+            <CompSearchNote needs={offbeatSearch.needs} partial={offbeatSearch.answer.partial} leftOut={offbeatSearch.parsed.unknown.length > 0} counter={offbeatSearch.parsed.counter} />
             <ProgressiveRows
               items={sortedOffbeat}
               isHidden={() => false}
@@ -1636,7 +1637,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             </p>
           )}
           {!showListSkeleton && filteredComps.length > 0 && (
-            <CompSearchNote needs={compSearch.needs} partial={searchPartial} leftOut={compSearch.parsed.unknown.length > 0} />
+            <CompSearchNote needs={compSearch.needs} partial={searchPartial} leftOut={compSearch.parsed.unknown.length > 0} counter={compSearch.parsed.counter} />
+          )}
+          {!showListSkeleton && filteredComps.length > 0 && deferredSearch.trim() !== '' && (
+            <SitePagesFound query={deferredSearch} named className="px-1 pb-2" />
           )}
           {!showListSkeleton && filteredComps.length === 0 && archetype !== 'OFFBEAT' && (
             // Empty result: plain text where the table would be, no frame around it
@@ -1653,10 +1657,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   }
                   subtitle={
                     searchFoundNothing && compSearch.needs.length === 0
-                      ? tx(
+                      ? searchHint([], compSearch.parsed.counter) ?? tx(
                           'Try a unit, trait, item or playstyle, for example “jinx jazz” or “reroll level 6”.',
                           'Thử gõ tên tướng, tộc hệ, trang bị hoặc lối chơi, ví dụ “jinx jazz” hay “reroll cấp 6”.'
                         )
+                      : searchFoundNothing && !otherFilters && pagesNamed(compSearch.needs).length > 0
+                      ? tx('Its own page says what it does and how to use it.', 'Trang riêng có công dụng và cách dùng.')
                       : tx(
                           'Try clearing search keywords or switching the Playstyle filter.',
                           'Thử xóa từ khóa tìm kiếm hoặc đổi bộ lọc Lối chơi.'
@@ -1664,7 +1670,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   }
                   actionLabel={tx('Reset filters', 'Đặt lại bộ lọc')}
                   onAction={resetAllFilters}
-                />
+                >
+                  {searchFoundNothing && (compSearch.needs.length > 0 ? <NamedPages needs={compSearch.needs} /> : <SitePagesFound query={deferredSearch} className="mt-3 justify-center" />)}
+                </TacticalStateView>
               ) : (
                 // No filter set and still nothing: not enough ranked games yet for this server / rank
                 <TacticalStateView
@@ -1714,7 +1722,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
             e.preventDefault();
-            if (offbeatFound > 0) setOffbeatQuery([...searchChips.map((c) => locName(c.kind === 'unit' ? champById.get(c.id) : itemById.get(c.id))), search.trim()].join(' ').trim());
+            if (offbeatFound > 0) setOffbeatQuery([...searchChips.map((c) => locName(c.kind === 'unit' ? champById.get(c.id) : c.kind === 'augment' ? augmentById.get(c.id) : itemById.get(c.id))), search.trim()].join(' ').trim());
             onOpenOffbeat();
           }}
           className="group mt-8 flex items-center gap-3 rounded-[10px] bg-[#181B22] px-4 py-3 transition-colors hover:bg-[#1D2028] cursor-pointer"
@@ -1794,7 +1802,7 @@ interface CompLedgerRowProps {
   liked?: boolean;
   onToggleLike?: (id: string) => void;
   /**
-   * Emblem Lab "Tự xếp đội": the strip of a comp the site or the AI assembled, with no games behind it (drawn by the
+   * Emblem Lab "Đội gợi ý": the strip of a comp the site or the AI assembled, with no games behind it (drawn by the
    * Emblem Lab chunk, so the tier list's bundle does not carry it). Set = a generated row: this strip instead of a
    * tier, no stats, no drawer, no share link (no comp page) and no name hover.
    */

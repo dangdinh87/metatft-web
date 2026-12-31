@@ -7,7 +7,7 @@
 /** The picked emblems: `?emblem=a,b` */
 export const EMBLEM_PARAM = 'emblem';
 
-/** The page's tab: absent = "Đội có số liệu", `build` = "Tự xếp đội" */
+/** The page's tab: absent = "Đội có số liệu", `build` = "Đội gợi ý" */
 export const EMBLEM_VIEW_PARAM = 'view';
 
 /**

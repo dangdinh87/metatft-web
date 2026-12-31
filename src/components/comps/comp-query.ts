@@ -27,6 +27,8 @@ export interface Concept {
    * more, 'whole' = the whole name only
    */
   strict?: boolean | 'whole';
+  /** Says how good the comp should be ("mạnh nhất", "top 1"): an answer by itself, left out next to a champion or an item */
+  soft?: boolean;
 }
 
 interface Phrase {
@@ -62,6 +64,8 @@ export interface ParsedQuery {
   needs: QueryNeed[];
   /** Words that name nothing and are no everyday words either */
   unknown: string[];
+  /** "counter jinx", "khắc chế jinx": asks what beats the thing named. No ranked data says that */
+  counter: boolean;
 }
 
 /** Everyday words around the names, marks removed. A word here can still be part of a longer name ("co phong"). */
@@ -82,13 +86,22 @@ const FILLER = new Set(
     // English
     'a an and any are as at be best board build can comp comps current deck do does for from game get give good guide have how i if in is ' +
     'it item items list lvl level lv me most my need of on or play playing run should show start the this to trait traits unit units use ' +
-    'what when which who why will with you early late star strong stronger strongest'
+    'what when which who why will with you early late star strong stronger strongest counter counters countered beat beats against anti'
   ).split(' ')
 );
 /** Phrases that hold a name by accident: "vì sao" is not Vi */
-const FILLER_PHRASES = ['vi sao', 'vi tri', 'vi du', 'vi the', 'nhu vi', 'nhat ky', 'hien tai'];
+const FILLER_PHRASES = ['vi sao', 'vi tri', 'vi du', 'vi the', 'nhu vi', 'nhat ky', 'hien tai', 'kim cuong', 'do don', 'sat thu'];
+/**
+ * What a whole page of the site is about: "trang bị" alone is not the start of "Trang Bị Pandora" (unless "lõi" came
+ * first), nor "đội hình" that of "Đội hình dị"
+ */
+export const SUBJECTS: ReadonlySet<string> = new Set(['trang bi', 'doi hinh', 'toc he', 'do don']);
+/** What beats something, not the comps that play it. Said before or after its name */
+const COUNTER_WORDS = /(^| )(counters?|khac che|khac tinh|anti)( |$)/;
 /** Words that may open an emblem's name; elsewhere they are filler */
 const EMBLEM_WORDS = new Set(['an', 'emblem']);
+/** "lõi nâng tầm": what follows is the augment's name, typed as if it stood alone */
+const AUGMENT_WORDS = new Set(['loi', 'augment']);
 
 const MAX_WORDS = 6;
 const HAS_MARKS = /[̀-ͯ]|đ/i;
@@ -98,6 +111,9 @@ const kindOf = (key: string): string => key.slice(0, key.indexOf(':') < 0 ? unde
 const kindRank = (key: string): number => ({ item: 1, component: 1, augment: 2 })[kindOf(key)] ?? 0;
 /** The things a player holds or wants, as opposed to how the comp is played */
 const ENTITY_KINDS = new Set(['unit', 'trait', 'emblem', 'item', 'component', 'augment', 'hero']);
+
+/** The query names a thing of the game, not only a way to play */
+export const namesEntity = (needs: readonly QueryNeed[]): boolean => needs.some((n) => n.concepts.some((c) => ENTITY_KINDS.has(kindOf(c.key))));
 
 /** foldSearch, with the "+" of tier S+ kept as a word of its own */
 const fold = (raw: string): string => foldSearch(raw.replace(/(^|[^\p{L}\p{N}])s\+/giu, '$1splus'));
@@ -200,6 +216,10 @@ interface Spot {
   typing: boolean;
   /** At most three words in all */
   short: boolean;
+  /** These words are all there is, an opening "lõi" aside */
+  whole?: boolean;
+  /** An opening "lõi" says an augment's name follows */
+  titled?: boolean;
 }
 
 /**
@@ -227,7 +247,13 @@ function halfTyped(words: readonly Word[], lexicon: Lexicon, spot: Spot): Phrase
     if (p.concept.strict) return p.concept.strict === true && p.text.startsWith(q);
     return p.text.startsWith(q) || p.text.includes(` ${q}`);
   };
-  return plainest(preferAvailable(lexicon.phrases.filter(fits), lexicon));
+  const found = lexicon.phrases.filter(fits);
+  // Augment names are many and made of everyday words: half of one counts when no unit, trait or item starts that way,
+  // and in a sentence not from an everyday word ("có găng hư không": the gloves, not "Cố Gắng…")
+  const subject = SUBJECTS.has(q) && !spot.titled;
+  const others = found.filter((p) => kindOf(p.concept.key) !== 'augment' && !(subject && p.concept.strict));
+  if (others.length === 0 && (!spot.whole || subject) && isFiller(words[0])) return [];
+  return plainest(preferAvailable(others.length > 0 ? others : found, lexicon));
 }
 
 /**
@@ -289,6 +315,30 @@ function misspeltPhrase(words: readonly Word[], lexicon: Lexicon): Phrase[] {
   );
 }
 
+/**
+ * The whole text as one name written wrong ("khien hng dong", "tho rn dai"): a slip for every six letters, three at
+ * most. The only guess that reaches the augments' long titles.
+ */
+function misspeltWhole(words: readonly Word[], lexicon: Lexicon): Phrase[] {
+  const typed = words.map((w) => w.text).join('');
+  if (words.length < 2 || typed.length < 6) return [];
+  // Everyday words only ("cơn khá vàng"): a title of ten letters or more with one slip, else it is just what they say
+  const everyday = words.every(isFiller);
+  if (everyday && typed.length < 10) return [];
+  let best = everyday ? 1 : Math.min(3, Math.floor(typed.length / 6));
+  let found: Phrase[] = [];
+  for (const p of lexicon.phrases) {
+    if (!ENTITY_KINDS.has(kindOf(p.concept.key)) || Math.abs(p.compact.length - typed.length) > best) continue;
+    const d = editDistanceWithin(typed, p.compact, best);
+    if (d > best) continue;
+    if (d < best) found = [];
+    best = d;
+    found.push(p);
+  }
+  const rank = Math.min(...found.map((p) => kindRank(p.concept.key)));
+  return preferAvailable(found.filter((p) => kindRank(p.concept.key) === rank), lexicon);
+}
+
 /** Names one misspelt word can be near to; in a sentence, only names without marks and the words that identify them */
 function* namesNear(word: Word, lexicon: Lexicon, spot: Spot): Generator<[string, Phrase]> {
   for (const p of lexicon.phrases) {
@@ -315,11 +365,13 @@ function misspeltWord(word: Word, lexicon: Lexicon, spot: Spot): Phrase[] {
 /** Reads the typed text as a list of needs; what is left over is either everyday words or unknown ones. */
 export function parseCompQuery(raw: string, lexicon: Lexicon): ParsedQuery {
   const words = wordsOf(raw);
+  const counter = COUNTER_WORDS.test(words.map((w) => w.text).join(' '));
   const needs: QueryNeed[] = [];
   const unknownWords: Word[] = [];
   const alone = words.length === 1;
   const short = words.length <= 3;
   const seen = new Set<string>();
+  const nameAt = words.length > 1 && AUGMENT_WORDS.has(words[0].text) ? 1 : 0;
   const add = (found: Phrase[], from: Word, to: Word, guessed: boolean) => {
     const concepts = conceptsOf(found);
     const id = concepts.map((c) => c.key).sort().join('|');
@@ -338,8 +390,9 @@ export function parseCompQuery(raw: string, lexicon: Lexicon): ParsedQuery {
       const span = words.slice(i, i + n);
       let found = exact(span, lexicon);
       let guessed = false;
-      if (found.length === 0 && goesOn(span, i + n === words.length, n === words.length, lexicon)) {
-        found = halfTyped(span, lexicon, spot);
+      const whole = i <= nameAt && i + n === words.length;
+      if (found.length === 0 && goesOn(span, i + n === words.length, whole, lexicon)) {
+        found = halfTyped(span, lexicon, { ...spot, whole, titled: nameAt === 1 });
         // "ấn truê damge": two good words of a name whose third is misspelt are that name
         for (let m = Math.min(4, words.length - i); found.length > 0 && m > n && !guessed; m--) {
           const wider = misspeltPhrase(words.slice(i, i + m), lexicon);
@@ -394,7 +447,18 @@ export function parseCompQuery(raw: string, lexicon: Lexicon): ParsedQuery {
       unknownWords.pop();
     }
   }
-  return { needs, unknown: unknownWords.map((w) => w.text) };
+  // Read only in part, or by guessing: the whole of it may be one name with a slip in it
+  if (needs.length === 0 || unknownWords.length > 0 || needs.some((n) => n.guessed)) {
+    const named = words.slice(nameAt);
+    const meant = misspeltWhole(named, lexicon);
+    if (meant.length > 0) {
+      const span = { start: named[0].start, end: named[named.length - 1].end };
+      return { needs: [{ concepts: conceptsOf(meant), ...span, guessed: true }], unknown: [], counter };
+    }
+  }
+  // "đội jinx mạnh nhất": the Jinx comps, best first as ever, not only the ones in tier S
+  const kept = namesEntity(needs) ? needs.filter((n) => !n.concepts.every((c) => c.soft)) : needs;
+  return { needs: kept, unknown: unknownWords.map((w) => w.text), counter };
 }
 
 /** The typed text without one need's words; empty when only everyday words are left. */
@@ -424,6 +488,8 @@ export interface CompHit {
   where?: UnitPlace;
   /** Seen on a handful of boards: an answer only when no comp has better */
   weak?: boolean;
+  /** An item the listed build lacks and the comp's boards hold: the unit wearing it most, null when none stands out */
+  heldBy?: string | null;
 }
 /** Concept key → how the comp has it */
 export type CompHits = ReadonlyMap<string, CompHit>;
@@ -503,9 +569,11 @@ export function answerQuery(
 }
 
 export interface MatchNote {
-  kind: 'early' | 'level' | 'option' | 'missing';
+  kind: 'early' | 'level' | 'option' | 'held' | 'missing';
   level?: number;
   keys: string[];
+  /** 'held': the unit wearing the item */
+  holder?: string;
 }
 
 /** What the row should say about a match the board it draws does not show: where the unit comes in, or what is missing. */
@@ -516,7 +584,11 @@ export function matchNotes(match: CompMatch, drawn?: ReadonlySet<string>): Match
     if (same) same.keys.push(key);
     else notes.push(level === undefined ? { kind, keys: [key] } : { kind, level, keys: [key] });
   };
-  match.hits.forEach(({ where }, i) => {
+  match.hits.forEach(({ where, heldBy }, i) => {
+    if (heldBy !== undefined) {
+      notes.push(heldBy ? { kind: 'held', keys: [match.keys[i]], holder: heldBy } : { kind: 'held', keys: [match.keys[i]] });
+      return;
+    }
     if (where === undefined || drawn?.has(match.keys[i])) return;
     if (typeof where === 'number') put('level', match.keys[i], where);
     else put(where, match.keys[i]);

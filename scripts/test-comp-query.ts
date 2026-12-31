@@ -166,7 +166,7 @@ test('augment names need two words: one word of a long title names nothing', () 
 });
 
 test('an everyday word alone asks for nothing yet', () => {
-  assert.deepEqual(parseCompQuery('chơi', lex), { needs: [], unknown: [] });
+  assert.deepEqual(parseCompQuery('chơi', lex), { needs: [], unknown: [], counter: false });
 });
 
 test('the same thing said twice is one need', () => {

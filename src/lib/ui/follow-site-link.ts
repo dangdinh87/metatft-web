@@ -18,8 +18,26 @@ export function followSiteLink(e: React.MouseEvent<HTMLAnchorElement>, href: str
   openSitePath(href);
 }
 
+function scrollToSection(id: string): boolean {
+  const el = document.getElementById(id);
+  el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+  return el !== null;
+}
+
+/** The section of a page whose code is still loading. Gives up when the reader moves on, or after three seconds. */
+function waitForSection(id: string): void {
+  const path = window.location.pathname;
+  let tries = 0;
+  const timer = window.setInterval(() => {
+    tries += 1;
+    const moved = window.location.pathname !== path || window.location.hash !== `#${id}`;
+    if (moved || tries > 30 || scrollToSection(id)) window.clearInterval(timer);
+  }, 100);
+}
+
 /** The same for a control that is no link (a search result) */
 export function openSitePath(href: string): void {
+  if (isPbeActive() && !parseSitePath(href.split(/[?#]/)[0])?.pbe) return window.location.assign(href);
   const next = keepViewFilters(href, window.location.search);
   if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== next) {
     window.history.pushState(null, '', next);
@@ -28,8 +46,9 @@ export function openSitePath(href: string): void {
   const hash = href.includes('#') ? href.slice(href.indexOf('#') + 1) : '';
   // Section links (/legal#terms) scroll after the page renders; others go to the top
   window.setTimeout(() => {
-    const el = hash ? document.getElementById(hash) : null;
-    if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-    else window.scrollTo({ top: 0, behavior: scrollBehavior() });
+    if (!hash || !scrollToSection(hash)) {
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
+      if (hash) waitForSection(hash);
+    }
   }, 60);
 }

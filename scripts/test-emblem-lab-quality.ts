@@ -6,7 +6,7 @@
  * the builder), so refresh the fixtures and re-read these once payloads carry the real field.
  *
  * Levels follow how often players use the emblem (an emblem on 30% of a comp's boards is a lot: a copy is luck or a
- * spatula), and there are no rule-made rows: with no comp to show, the page falls back to "Tự xếp đội" (the owner
+ * spatula), and there are no rule-made rows: with no comp to show, the page falls back to "Đội gợi ý" (the owner
  * found the rule rows' answers bad, 31/12/2026).
  */
 import assert from 'node:assert/strict';
@@ -109,7 +109,7 @@ test('golden VN2: a comp whose players never wear the emblem is no answer, even 
 test('golden VN2: Phi Thường Malzahar leads once the payload counts Prodigy under its placeholder id', { skip }, () => {
   // The fixture predates the alias (no Prodigy row anywhere): the server's 19.2 sample has 42% of Prodigy Malzahar's
   // boards, Amumu holding, written under Riot's placeholder id; the finder resolves it through the alias
-  assert.equal(find(VN2.comps, EMBLEM.prodigy).status, 'empty', 'no data: the page shows what "Tự xếp đội" builds');
+  assert.equal(find(VN2.comps, EMBLEM.prodigy).status, 'empty', 'no data: the page shows what "Đội gợi ý" builds');
   const comps = VN2.comps.map((comp) => comp.id !== 's19-prodigy19-malzahar19-braum19' ? comp : {
     ...comp,
     emblemUse: [{ itemId: 'TFT_Emblem_CHANGEME', boards: 160, copies: 160, countedBy: 'board' as const, share: 0.42, holders: [{ unitId: 'DA_Amumu19', copies: 120 }] }],

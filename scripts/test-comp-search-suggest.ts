@@ -136,3 +136,12 @@ test('letters left out: "reton" suggests Renekton and filters the list to it, af
   assert.deepEqual(rankSuggestions([...units, E('unit', 'Retonx', 'Retonx', 'Retonx', 1)], 'reton').map((e) => e.id), ['Retonx', 'Renekton']);
   assert.deepEqual(rankSuggestions([...units, E('unit', 'Retan', 'Retan', 'Retan', 1)], 'reton').map((e) => e.id), ['Retan', 'Renekton']);
 });
+
+test('augments: from three letters on, after the units and items the words name', () => {
+  const list = [...entities, E('augment', 'Up1', 'Vô Cực Thăng Hoa', 'Infinite Ascent', 30), E('augment', 'Up2', 'Kiếm Khách', 'Blade Dancer', 25)];
+  const found = (q: string) => rankSuggestions(list, q).map((e) => e.id);
+  assert.deepEqual(found('vo'), ['IE']);
+  assert.deepEqual(found('vo cuc'), ['IE', 'Up1']);
+  assert.deepEqual(found('kiem'), ['IE', 'Up2']);
+  assert.deepEqual(found('hach'), []); // not from the middle of a word
+});

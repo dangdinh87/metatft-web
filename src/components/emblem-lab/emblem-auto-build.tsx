@@ -1,5 +1,5 @@
 /**
- * Emblem Lab tab 2 "Tự xếp đội" (`?view=build`, lazy chunk): comps assembled for the picked emblems even when no comp
+ * Emblem Lab tab 2 "Đội gợi ý" (`?view=build`, lazy chunk): comps assembled for the picked emblems even when no comp
  * of the server runs them (owner 22/12/2026: "thêm 1 tab tự web sinh ra đội hình phù hợp"), by
  * src/lib/emblem-lab/emblem-autobuild.ts in the browser, from the real comps of the page's server and rank, on every
  * pick. A block where an AI model built comps was tried and removed (owner 31/12/2026: "bỏ tính năng AI đi, vì chưa

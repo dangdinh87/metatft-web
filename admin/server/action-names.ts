@@ -11,7 +11,7 @@ const names: Record<ActionGroup, Partial<Record<Named, string>>> = {
     comp_recent_open: 'Mở lại đội vừa xem', comp_patch_notes: 'Xem đội thay đổi gì ở bản mới', offbeat_like: 'Thích bài dị',
   },
   'Tìm và lọc': {
-    comp_search: 'Tìm đội hình', comp_search_empty: 'Tìm mà không ra đội nào', filter_rank: 'Lọc theo rank', filter_trait: 'Lọc theo tộc, hệ',
+    comp_search: 'Tìm đội hình', comp_search_empty: 'Tìm mà không ra đội nào', site_search: 'Tìm ở ô trên cùng', site_search_empty: 'Ô trên cùng không ra gì', site_search_pick: 'Mở kết quả từ ô trên cùng', filter_rank: 'Lọc theo rank', filter_trait: 'Lọc theo tộc, hệ',
     filter_item: 'Lọc theo trang bị', filter_playstyle: 'Lọc theo lối chơi', filter_region: 'Lọc theo máy chủ',
   },
   'Công cụ': {
@@ -34,6 +34,7 @@ const names: Record<ActionGroup, Partial<Record<Named, string>>> = {
 
 export const ACTION_NOTES: Partial<Record<Named, string>> = {
   a2hs_installed: 'iPhone không báo khi thêm xong. Muốn biết bao nhiêu người thật sự dùng, xem "Mở web từ icon".',
+  site_search_empty: 'Người ta gõ vào ô tìm ở thanh trên cùng mà không có trang, đội, tướng hay trang bị nào khớp.',
   comp_search_empty: 'Người ta gõ vào ô tìm mà danh sách không còn đội nào.',
 };
 

@@ -32,6 +32,8 @@ import { rankBySearch, searchRank } from '../../lib/search/fold-search';
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 import { preloadQuietly } from '../../lib/chunk-reload';
 import { loadSpecialItems } from '../../lib/stats/special-items-client';
+import { useHashFilter } from '../../lib/ui/use-hash-filter';
+import { AUGMENT_TIER_HASH, costHash } from '../palette-pages';
 
 const loadSpecialItemsTab = () => import('./special-items/special-items-tab');
 // Straight to /tao-tac or /anh-sang: ask for the chunk and the numbers while the page shell is still drawing
@@ -225,13 +227,15 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
 
 /* ---------------- CHAMPIONS TAB ---------------- */
 
+const costFromHash = (hash: string): number | 'ALL' => playableChampions.find((c) => costHash(c.cost) === hash)?.cost ?? 'ALL';
+
 const ChampionsTab: React.FC = () => {
   const { lang, t, locName, locale } = useLanguage();
   // Numbers live on the stats page; the roster links there instead of repeating the table
   const statsHref = buildSitePath({ lang: locale, tab: 'explorer', detail: null }).pathname;
   const [searchInput, setSearch] = useState('');
   const search = useDebouncedSearch(searchInput);
-  const [costFilter, setCostFilter] = useState<number | 'ALL'>('ALL');
+  const [costFilter, setCostFilter] = useHashFilter<number | 'ALL'>(costFromHash, (cost) => (cost === 'ALL' ? '' : costHash(cost)));
   const [traitFilter, setTraitFilter] = useState<string>('ALL');
 
   const list = useMemo(() => {
@@ -496,11 +500,14 @@ const WispsTab: React.FC = () => {
 
 /* ---------------- AUGMENTS TAB ---------------- */
 
+type AugmentLevel = 'ALL' | '1' | '2' | '3';
+const levelFromHash = (hash: string): AugmentLevel => (['1', '2', '3'] as const).find((lv) => AUGMENT_TIER_HASH[lv] === hash) ?? 'ALL';
+
 const AugmentsTab: React.FC = () => {
   const { t, locName } = useLanguage();
   const [searchInput, setSearch] = useState('');
   const search = useDebouncedSearch(searchInput);
-  const [levelFilter, setLevelFilter] = useState<'ALL' | '1' | '2' | '3'>('ALL');
+  const [levelFilter, setLevelFilter] = useHashFilter<AugmentLevel>(levelFromHash, (lv) => (lv === 'ALL' ? '' : AUGMENT_TIER_HASH[lv]));
   const [catFilter, setCatFilter] = useState<string>('ALL');
 
   const filtered = useMemo(() => {
@@ -530,7 +537,7 @@ const AugmentsTab: React.FC = () => {
           placeholder={tx('Search augments', 'Tìm lõi')}
           aria-label={tx('Search augments', 'Tìm lõi')}
         />
-        <ResponsiveTabs<'ALL' | '1' | '2' | '3'>
+        <ResponsiveTabs<AugmentLevel>
           size="sm"
           value={levelFilter}
           onChange={setLevelFilter}

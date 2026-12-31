@@ -6,7 +6,7 @@ import { answerQuery, chipNeeds, parseCompQuery, type Lexicon, type ParsedQuery,
 import { compHits, compLexicon } from './comp-query-index';
 import type { SearchChip } from './comp-search-suggest';
 
-const NOTHING: ParsedQuery = { needs: [], unknown: [] };
+const NOTHING: ParsedQuery = { needs: [], unknown: [], counter: false };
 const NO_MATCH: QueryAnswer = { matches: new Map(), partial: false };
 /** One slice of the first pass over the comps: short enough to leave taps and typing alone */
 const SLICE_MS = 6;

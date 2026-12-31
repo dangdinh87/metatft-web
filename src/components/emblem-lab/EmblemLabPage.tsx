@@ -294,7 +294,7 @@ function EmblemLab({
           ariaLabel={tx('Results', 'Kết quả')}
           options={[
             { value: 'data', label: tx('Comps with stats', 'Đội có số liệu') },
-            { value: 'build', label: tx('Build a comp', 'Tự xếp đội') },
+            { value: 'build', label: tx('Suggested comps', 'Đội gợi ý') },
           ]}
           className="mb-2.5"
         />

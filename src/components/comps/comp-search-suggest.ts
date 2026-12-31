@@ -11,7 +11,7 @@
 import { entityMatchesSearch, normalizeSearch } from '../../lib/tft-aliases';
 import { editDistanceWithin, skippedLettersMatch, typoBudget } from './comp-search';
 
-export type SearchChipKind = 'unit' | 'item';
+export type SearchChipKind = 'unit' | 'item' | 'augment';
 
 /** An exact filter picked from the suggestions: the comp must play this unit / build this item. */
 export interface SearchChip {
@@ -19,7 +19,7 @@ export interface SearchChip {
   id: string;
 }
 
-export type SuggestKind = 'unit' | 'trait' | 'item';
+export type SuggestKind = 'unit' | 'trait' | 'item' | 'augment';
 
 export interface SuggestEntity {
   kind: SuggestKind;
@@ -54,7 +54,10 @@ export function countEntityKeys(perComp: Iterable<ReadonlySet<string>>): Map<str
   return counts;
 }
 
-const KIND_ORDER: Record<SuggestKind, number> = { unit: 0, trait: 1, item: 2 };
+const KIND_ORDER: Record<SuggestKind, number> = { unit: 0, trait: 1, item: 2, augment: 3 };
+
+/** Strength of an augment's hit: behind the real hits (0–2), ahead of the misspelt ones (3, 4) */
+const AFTER_NAMES = 2.5;
 
 /**
  * How a query hits an entity, best first; -1 = no hit.
@@ -64,10 +67,15 @@ const KIND_ORDER: Record<SuggestKind, number> = { unit: 0, trait: 1, item: 2 };
  *  2: 2+ letters inside a word ("um" → Braum, Amumu; owner 14/12/2026: "braum mà search um ko ra?").
  *  3: a misspelt word, 1 typo up to 5 letters, 2 beyond ("vane" → Vayne; owner 15/12/2026).
  *  4: a word typed with letters left out ("reton" → Renekton; owner 16/12/2026).
+ *
+ * An augment counts from three letters on and only by its name or a word start in it (0), after everything else that
+ * hits by name, alias or middle: there are 361 of them, made of everyday words, and one can suit thirty comps.
  */
 function matchStrength(entity: SuggestEntity, q: string): number {
   const names = [entity.name, entity.nameEn].filter((n): n is string => Boolean(n)).map(normalizeSearch);
-  if (names.some((n) => n.startsWith(q) || n.replace(/ /g, '').startsWith(q) || n.includes(` ${q}`))) return 0;
+  const starts = names.some((n) => n.startsWith(q) || n.replace(/ /g, '').startsWith(q) || n.includes(` ${q}`));
+  if (entity.kind === 'augment') return starts && q.length >= 3 ? AFTER_NAMES : -1;
+  if (starts) return 0;
   if (entityMatchesSearch(entity, q)) return 1;
   // Spaces kept: the run-together form would hit across words ("quythumorello" holds "um")
   if (q.length >= 2 && names.some((n) => n.includes(q))) return 2;

@@ -1,5 +1,5 @@
 /**
- * "Tự xếp đội" › "Máy ráp" (src/lib/emblem-lab/emblem-autobuild.ts): legality and the benchmark.
+ * "Đội gợi ý" › "Máy ráp" (src/lib/emblem-lab/emblem-autobuild.ts): legality and the benchmark.
  *
  * Every single emblem, every pair (a repeat included) and a seeded sample of triples, on the frozen VN2 and GLOBAL
  * payloads (scripts/fixtures/emblem-autobuild-*.json, scripts/build-autobuild-fixture.ts). Each generated comp is

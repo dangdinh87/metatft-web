@@ -73,7 +73,7 @@ function pickedItemUse(usage: ReadonlyMap<string, ItemUse>, id: string): ItemUse
 }
 
 /** How much the comp uses a full item, 0..1: its share of the boards, or an artifact's fit */
-const strengthOf = (use: ItemUse) => Math.max(use.share, use.artifactFit ?? 0);
+export const strengthOf = (use: ItemUse) => Math.max(use.share, use.artifactFit ?? 0);
 
 /**
  * An emblem's share tilted by how the comp places on its own, 30% at most each way: the question is which comp to play,
@@ -84,7 +84,7 @@ export const emblemStrength = (use: ItemUse) =>
   use.share * (1 + Math.max(-0.3, Math.min(0.3, 0.8 * (4.5 - (use.compPlace ?? use.avgPlace - use.placeDelta)))));
 
 /** The comp counts as using the item: on ITEM_HIT_SHARE of its boards, or an artifact it carries more than most */
-const isHit = (use: ItemUse) => use.share >= ITEM_HIT_SHARE || use.artifactFit !== undefined;
+export const isHit = (use: ItemUse) => use.share >= ITEM_HIT_SHARE || use.artifactFit !== undefined;
 
 /**
  * Share given to an item of the listed build when the comp has no observed boards (bundled guide, owner
@@ -284,7 +284,7 @@ const LEVELS: Array<[ItemFitLevel, number, number]> = [
  * the ranking score: its "lifts the comp" bonus is mostly survivorship (an emblem finished late sits on
  * boards that lasted), and Ấn Đồ Tể on 19% of Jhin boards (TB 2.27) scored 0.71 → "Rất hợp" (owner "????").
  */
-const LEVEL_MIN_SCORE: Record<ItemFitLevel, number> = { core: 0.5, good: 0.3, ok: 0 };
+export const LEVEL_MIN_SCORE: Record<ItemFitLevel, number> = { core: 0.5, good: 0.3, ok: 0 };
 /**
  * The same floors for an emblem, which nobody builds every game: only 3–5 comps of a server carry one on 40% of their
  * boards, and the S+ comp's own emblem sits on 18% (VN2 31/12/2026: Ấn Ngoại Đạo on Ngoại Đạo Qiyana read "Tạm" while

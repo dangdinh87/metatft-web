@@ -19,6 +19,7 @@ import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
 import { getEmblemRules } from '../../lib/emblem-lab/emblem-rules';
 import { findEmblemComps } from '../../lib/emblem-lab/emblem-finder';
 import type { EmblemFit } from '../../lib/emblem-lab/types';
+import { TEAM_SIZE_ITEMS } from '../../lib/any-comp-picks';
 import { compsForHandedItem } from '../comps/comp-item-signals';
 import { emblemLabPool } from '../comps/emblem-pool';
 import { DetailCompsPanel } from './detail-game/comps-panel';
@@ -47,8 +48,6 @@ import { parseItemStatPills } from './item-page/item-stat-pills';
  * change and tier use the item rows' own baseline (avgPlace − placeDelta: the mean of all items, audit
  * P2-4) and the engine's cut-offs, so a component and the items it builds sit on one scale.
  */
-/** Tactician's Cape, Crown and Shield: they raise the team size, no champion holds them to fight */
-const TEAM_SIZE_ITEMS = new Set(['TFT_Item_TacticiansRing', 'TFT_Item_ForceOfNature', 'TFT_Item_TacticiansScepter']);
 
 function pooledRow(rows: EntityStatRow[]): EntityStatRow | null {
   const live = rows.filter((r) => r.games > 0);

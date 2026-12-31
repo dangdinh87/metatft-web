@@ -31,7 +31,7 @@ export function writeEmblemSelection(url: URL, selection: readonly string[]): UR
   return result;
 }
 
-/** The page's tab: 'build' = "Tự xếp đội" (`?view=build`), anything else = "Đội có số liệu" */
+/** The page's tab: 'build' = "Đội gợi ý" (`?view=build`), anything else = "Đội có số liệu" */
 export type EmblemLabView = 'data' | 'build';
 
 export function readEmblemView(search: string): EmblemLabView {

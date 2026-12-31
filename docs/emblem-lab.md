@@ -99,7 +99,7 @@ Shown items = what "Mở Xếp bài" opens, ≤ 3: the holder's observed build w
 (the board's emblems kept, an item filling every slot dropped) with the emblem in a free slot or in the last item's
 place. The amber ring marks the holder.
 
-## Tự xếp đội (tab 2, `?view=build`)
+## Đội gợi ý (tab 2, `?view=build`)
 
 Owner 22/12/2026: "vì game có map chọn 3 ấn, cần cho user biết chọn ấn thì chơi được team nào tốt hơn chứ, ko cần dựa
 vào số liệu hiện có. thêm 1 tab tự web sinh ra đội hình phù hợp". Tab 1

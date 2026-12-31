@@ -32,14 +32,14 @@ const ITEM_ALIASES: Record<string, string[]> = {
   'Statikk Shiv': ['shiv'],
   "Titan's Resolve": ['titan'],
   "Warmog's Armor": ['warmog'],
-  'Sunfire Cape': ['sunfire'],
+  'Sunfire Cape': ['sunfire', 'ao lua', 'giap lua'],
   "Dragon's Claw": ['dclaw'],
   'Gargoyle Stoneplate': ['gargoyle'],
-  'Bramble Vest': ['bramble'],
+  'Bramble Vest': ['bramble', 'giap gai', 'ao gai'],
   Morellonomicon: ['morello'],
   "Archangel's Staff": ['aa', 'archangel'],
   'Hextech Gunblade': ['gunblade'],
-  Quicksilver: ['qss'],
+  Quicksilver: ['qss', 'khan giai'],
   'Edge of Night': ['eon'],
   Deathblade: ['db'],
   "Runaan's Hurricane": ['runaan'],
@@ -47,7 +47,7 @@ const ITEM_ALIASES: Record<string, string[]> = {
   "Nashor's Tooth": ['nashor'],
   'Steadfast Heart': ['steadfast'],
   "Protector's Vow": ['vow'],
-  "Thief's Gloves": ['thief'],
+  "Thief's Gloves": ['thief', 'gang trom'],
   "Sterak's Gage": ['sterak'],
   "Kraken's Fury": ['kraken'],
   'Void Staff': ['void'],
@@ -87,8 +87,13 @@ const CHAMPION_ALIASES: Record<string, string[]> = {
   Seraphine: ['sera'],
 };
 
+/** Trait English name → how it is typed without its symbol. */
+const TRAIT_ALIASES: Record<string, string[]> = {
+  'R&B': ['rnb'],
+};
+
 const ALIAS_INDEX = new Map<string, string[]>(
-  Object.entries({ ...ITEM_ALIASES, ...CHAMPION_ALIASES }).map(([name, aliases]) => [normalizeSearch(name), aliases])
+  Object.entries({ ...ITEM_ALIASES, ...CHAMPION_ALIASES, ...TRAIT_ALIASES }).map(([name, aliases]) => [normalizeSearch(name), aliases])
 );
 
 interface Searchable {

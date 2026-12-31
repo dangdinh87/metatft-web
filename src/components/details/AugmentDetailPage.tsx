@@ -20,7 +20,7 @@ import type {
 } from '../../types/tft';
 import { fetchEntityStats, fetchMetaComps } from '../../utils/apiClient';
 import { fetchAugmentStages } from '../../lib/stats/insights-client';
-import { augmentOwner } from './comp-guide-sections';
+import { augmentOwner } from '../../lib/augment-owner';
 import type { AugmentStageInsight } from '../../lib/stats/insights-types';
 import { UNIQUE_AUGMENTS } from '../database/unique-entities';
 import { augmentPickReason } from '../../lib/augment-comps';

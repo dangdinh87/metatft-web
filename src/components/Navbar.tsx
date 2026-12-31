@@ -105,7 +105,7 @@ export const DEFAULT_RANK_FLOOR = 'GOLD';
 /** Flag per site language (public/icons/flags, from flagcdn). Spain ships as a small PNG. */
 /** "Mới" on a menu entry: the day the feature went live, the badge hides itself 14 days later (navNewUntil) */
 const ROLL_ACADEMY_NEW_UNTIL = navNewUntil('2026-12-01');
-/** Emblem Lab rebuilt with "Tự xếp đội" (22/12/2026): "Mới" on its entry and on the Công Cụ menu */
+/** Emblem Lab rebuilt with "Đội gợi ý" (22/12/2026): "Mới" on its entry and on the Công Cụ menu */
 const EMBLEM_LAB_NEW_UNTIL = navNewUntil('2026-12-22');
 const CHEAT_SHEET_NEW_UNTIL = navNewUntil('2026-12-28');
 /** Artifact and radiant tier lists (/tao-tac, /anh-sang) */

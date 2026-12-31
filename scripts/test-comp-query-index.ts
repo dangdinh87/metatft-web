@@ -6,7 +6,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { champById, itemById, tftData } from '../src/data/gameData';
 import { compConcepts, compHits, compLexicon, findComps, namedIds } from '../src/components/comps/comp-query-index';
-import { answerQuery, parseCompQuery } from '../src/components/comps/comp-query';
+import { answerQuery, buildLexicon, matchNotes, parseCompQuery, SUBJECTS } from '../src/components/comps/comp-query';
+import { foldSearch } from '../src/lib/search/fold-search';
+import { compItemUsage, isHit } from '../src/components/comps/comp-item-signals';
+import { ANY_COMP_KEYS } from '../src/lib/any-comp-picks';
 import type { BoardUnit, MetaComp } from '../src/types/tft';
 import { findEmblemComps } from '../src/lib/emblem-lab/emblem-finder';
 import { getEmblemRules } from '../src/lib/emblem-lab/emblem-rules';
@@ -91,6 +94,61 @@ test('items: what the board holds; a component counts through what it builds', (
   assert.equal(hits.get(`item:${itemId('Bramble Vest')}`)?.grade, 2);
   assert.ok(hits.has(`component:${itemId('B.F. Sword')}`));
   assert.ok(!hits.has(`item:${itemId('Blue Buff')}`));
+});
+
+// Ionic Spark on a third of the boards, Leona wearing it; Edge of Night on one board in fifty; an artifact it suits
+const held = {
+  ...jinx,
+  id: 'held',
+  gamesSampled: 1000,
+  analysedBoards: 1000,
+  itemDeltas: [
+    { itemId: itemId('Infinity Edge'), games: 800, avgPlace: 4, placeDelta: 0, holders: [{ champId: id('Jinx'), share: 0.9 }] },
+    { itemId: itemId('Ionic Spark'), games: 330, avgPlace: 4, placeDelta: 0, holders: [{ champId: id('Leona'), share: 0.6 }] },
+    { itemId: itemId('Edge of Night'), games: 20, avgPlace: 4, placeDelta: 0, holders: [] },
+  ],
+  artifactUse: [{ itemId: itemId('Fishbones'), boards: 30, share: 0.03, lift: 3, holders: [] }],
+} as unknown as MetaComp;
+
+test('items the boards hold beyond the listed build count, under the ones on it, and name who wears them', () => {
+  const h = compHits(held);
+  const spark = h.get(`item:${itemId('Ionic Spark')}`);
+  assert.equal(spark?.heldBy, id('Leona'));
+  assert.ok(spark!.grade >= 1 && spark!.grade < 2);
+  // No unit stands out on the artifact: found all the same
+  assert.equal(h.get(`item:${itemId('Fishbones')}`)?.heldBy, null);
+  // On the listed board already: nothing to add
+  assert.deepEqual(h.get(`item:${itemId('Infinity Edge')}`), { grade: 3 });
+  assert.ok(!h.has(`item:${itemId('Edge of Night')}`), 'one board in fifty is no answer');
+});
+
+test('the search never says no to an item the "Đồ đang có" filter finds on the same comp', () => {
+  const h = compHits(held);
+  const lost = [...compItemUsage(held)].filter(([itemId, use]) => isHit(use) && !h.has(`item:${itemId}`)).map(([itemId]) => itemId);
+  assert.deepEqual(lost, []);
+});
+
+test('a found item is said on the row: the item and its wearer', () => {
+  const list = [held];
+  const { needs } = parseCompQuery('nỏ sét', compLexicon(list));
+  const match = answerQuery([{ id: held.id, hits: compHits(held) }], needs).matches.get(held.id)!;
+  assert.deepEqual(matchNotes(match), [{ kind: 'held', keys: [`item:${itemId('Ionic Spark')}`], holder: id('Leona') }]);
+});
+
+test("a trait's own augments find the comps that play it, and only those", () => {
+  const circlets = tftData.traits.flatMap((t) => {
+    const a = tftData.augments.find((x) => x.nameEn === `${t.nameEn} Circlet`);
+    return a ? [[`trait:${t.apiName}`, `augment:${a.apiName}`]] : [];
+  });
+  assert.ok(circlets.length > 5 && circlets.some(([trait]) => hits.has(trait)) && circlets.some(([trait]) => !hits.has(trait)));
+  assert.deepEqual(circlets.filter(([trait, aug]) => hits.has(trait) !== hits.has(aug)), []);
+});
+
+test('augments and items any comp can use answer with every listed comp, not the ones too few play', () => {
+  const thin = { ...jinx, id: 'thin', lowSample: true } as MetaComp;
+  assert.ok(ANY_COMP_KEYS.length > 50 && ANY_COMP_KEYS.some((k) => k.startsWith('item:')));
+  assert.deepEqual(ANY_COMP_KEYS.filter((k) => !hits.has(k)), []);
+  assert.ok(!compHits(thin).has(ANY_COMP_KEYS[0]));
 });
 
 test('ways to play', () => {
@@ -181,6 +239,31 @@ test('slang: morde, exodia, hero augments, roll levels, tiers', () => {
   assert.deepEqual(keys('mũ phù thủy'), [`item:${itemId("Rabadon's Deathcap")}`]);
 });
 
+// 29/12/2026: only the hand-kept picks were read before their whole name was typed, so half of "Nâng Tầm…" emptied the list
+test('an augment some comp suits is found from its first two words, with or without "lõi"', () => {
+  const missed = tftData.augments.flatMap((a) => {
+    const words = a.name.split(' ');
+    if (!hits.has(`augment:${a.apiName}`) || words.length < 3) return [];
+    const half = words.slice(0, 2).join(' ');
+    // "Trang Bị" alone asks for the items' page
+    return [half, `lõi ${half}`].filter((q) => !SUBJECTS.has(foldSearch(q)) && parseCompQuery(q, lex).needs.length === 0);
+  });
+  assert.deepEqual(missed, []);
+});
+
+test('a name with one letter left out is still read, augments included', () => {
+  const slip = (s: string) => s.slice(0, Math.floor(s.length / 2)) + s.slice(Math.floor(s.length / 2) + 1);
+  const long = tftData.augments.filter((a) => hits.has(`augment:${a.apiName}`) && a.name.split(' ').length > 1 && a.name.replace(/ /g, '').length >= 10);
+  // One comp has few of them and half-read words lean to those: read against every name instead
+  const all = buildLexicon(compConcepts([jinx]));
+  const missed = long.filter((a) => !parseCompQuery(slip(a.name), all).needs.some((n) => n.concepts.some((c) => c.key === `augment:${a.apiName}`)));
+  assert.ok(missed.length <= long.length * 0.1, `${missed.length}/${long.length}: ${missed.slice(0, 8).map((a) => slip(a.name)).join('; ')}`);
+});
+
+test('half an augment never takes the words of an item in a sentence', () => {
+  assert.deepEqual(keys('có găng hư không đánh đội gì'), keys('găng hư không'));
+});
+
 test('concept keys are unique', () => {
   const all = compConcepts([jinx]).map((c) => c.key);
   assert.equal(new Set(all).size, all.length);
@@ -236,4 +319,9 @@ test('the search box answers "Ấn X" with Emblem Lab\'s comps, in its order', {
     }
   }
   assert.ok(compared >= 12, `only ${compared} emblems compared`);
+});
+
+test('an item off the build ranks comps by level, not by a point of share', () => {
+  const grades = [...hits].filter(([k, h]) => k.startsWith('item:') && h.heldBy !== undefined).map(([, h]) => h.grade);
+  for (const g of grades) assert.ok([1, 1.3, 1.6].some((x) => Math.abs(x - g) < 1e-9), String(g));
 });

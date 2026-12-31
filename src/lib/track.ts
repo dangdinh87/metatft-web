@@ -25,6 +25,9 @@ export const TRACK_EVENTS = [
   'cheat_sheet_image',
   // A search no listed comp answers: how often the box fails its user (what was typed is never sent)
   'comp_search_empty',
+  // The search box of the header (⌘K): used, no answer, a result opened (`action`: page / emblem / comp / unit / item /
+  // trait / augment)
+  'site_search', 'site_search_empty', 'site_search_pick',
   'filter_region', 'filter_rank', 'filter_playstyle', 'filter_trait', 'filter_item',
   // Tools
   // `builder_near_*`: a comp suggested by the units on the board, opened or put on the board
@@ -32,7 +35,7 @@ export const TRACK_EVENTS = [
   'player_recent_open', 'player_compare_share', 'player_refresh', 'player_match_filter',
   // Choncc
   'choncc_open', 'choncc_ask',
-  // Account shop (Vietnamese site). shop_open = went to shop.metatft.cc (`place`: header / popup / footer / choncc)
+  // Account shop (Vietnamese site). shop_open = went to shop.metatft.cc (`place`: header / popup / footer / choncc / search)
   'shop_open', 'shop_popup_show', 'shop_popup_close',
   'shop_click_zalo', 'shop_click_telegram',
   // Community and support
