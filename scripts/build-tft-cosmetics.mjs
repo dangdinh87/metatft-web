@@ -197,7 +197,7 @@ function withAdditions(collection, list) {
   const fixed = list.map((e) => {
     const p = pictures[e.id];
     if (!p) return e;
-    if (e.icon.endsWith(`/${p.insteadOf}`)) return { ...e, icon: p.icon };
+    if (e.icon.endsWith(`/${p.insteadOf}`)) return { ...e, icon: p.icon, ...(p.iconLarge && { iconLarge: p.iconLarge }) };
     console.log(`${e.name}: Riot's data has a new picture, drop ${e.id} from cosmetics-additions.json`);
     return e;
   });
@@ -206,8 +206,11 @@ function withAdditions(collection, list) {
     if (known) console.log(`${m.name}: now in Riot's data, drop it from cosmetics-additions.json`);
     return !known;
   });
-  return [...missing.map((m) => ({ id: m.id, name: m.name, nameEn: '', desc: '', descEn: '', rarity: m.rarity, since: '', icon: m.icon })), ...fixed];
+  return [...missing.map(({ id, name, locales, ...m }) => ({ id, name, nameEn: '', desc: '', descEn: '', since: '', ...m })), ...fixed];
 }
+
+/** An added item's [name, description] in one locale, from cosmetics-additions.json */
+const addedNames = (id, locale) => Object.values(ADDITIONS.items).flat().find((m) => m.id === id)?.locales?.[locale];
 
 /* ---------- build ---------- */
 
@@ -379,7 +382,8 @@ for (const [locale, cfg] of Object.entries(LOCALES)) {
   const pick = (list, cd, dd, withSeries) => {
     const out = {};
     for (const e of list) {
-      const c = cd.get(e.id);
+      const added = addedNames(e.id, locale);
+      const c = added ? { name: added[0], description: added[1] } : cd.get(e.id);
       const name = c?.name || dd?.get(e.id)?.name;
       if (!name) continue;
       const row = [name, c?.description || ''];

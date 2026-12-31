@@ -1,13 +1,36 @@
 {
-  "_note": "What Riot's public data gets wrong or lacks, read by scripts/build-tft-cosmetics.mjs. `items`: seen in players' collections, not in CommunityDragon nor Data Dragon yet (no English name known, so nameEn stays empty and the page shows the Vietnamese one); the build skips an item once Riot's data has one with the same name. `pictures`: items whose file in Riot's data is another item's art; used only while the item still points at `insteadOf`. Pictures are cropped from in-game screenshots, in public/tft/collection/items.",
+  "_note": "What Riot's public data gets wrong or lacks, read by scripts/build-tft-cosmetics.mjs. `items`: seen in players' collections, not in CommunityDragon nor Data Dragon yet, with the names and texts the in-game shop shows (`locales`: locale to [name, description]; leave out what is not known); the build skips an item once Riot's data has one with the same name. `pictures`: items whose file in Riot's data is another item's art; used only while the item still points at `insteadOf`. Pictures come from the in-game shop, Riot's shop announcements or players' screenshots, in public/tft/collection/items: `icon` 512px for the cards, `iconLarge` for the dialog.",
   "items": {
-    "booms": [{ "id": 900001, "name": "DJ Trăng Trối", "rarity": "mythic", "icon": "/tft/collection/items/boom-dj-trang-troi.webp" }],
-    "portals": [{ "id": 900002, "name": "Cổng DJ Hòa Âm", "rarity": "legendary", "icon": "/tft/collection/items/portal-dj-hoa-am.webp" }]
+    "booms": [
+      {
+        "id": 900001,
+        "name": "DJ Trăng Trối",
+        "nameEn": "DJ Last Breath",
+        "rarity": "mythic",
+        "since": "2026-12",
+        "icon": "/tft/collection/items/boom-dj-trang-troi-512.webp",
+        "iconLarge": "/tft/collection/items/boom-dj-trang-troi-1024.webp",
+        "locales": { "zh-tw": ["DJ奪命氣息"] }
+      }
+    ],
+    "portals": [
+      {
+        "id": 900002,
+        "name": "Cổng DJ Hòa Âm",
+        "nameEn": "DJ Remix Crossfade",
+        "desc": "Những làn sóng âm nhạc vang vọng dội ra từ cánh cổng này.",
+        "rarity": "legendary",
+        "since": "2026-12",
+        "icon": "/tft/collection/items/portal-dj-hoa-am-512.webp",
+        "iconLarge": "/tft/collection/items/portal-dj-hoa-am-1024.webp",
+        "locales": { "zh-tw": ["DJ混音交錯", "這個傳送門中傳出陣陣共鳴音樂波動。"] }
+      }
+    ]
   },
   "pictures": {
     "booms": {
       "262003": { "insteadOf": "boom_chibi_yone.png", "icon": "/tft/collection/items/boom-262003.webp" },
-      "270003": { "insteadOf": "boom_midi.png", "icon": "/tft/collection/items/boom-270003.webp" }
+      "270003": { "insteadOf": "boom_midi.png", "icon": "/tft/collection/items/boom-270003-512.webp", "iconLarge": "/tft/collection/items/boom-270003-1024.webp" }
     }
   }
 }
