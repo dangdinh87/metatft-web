@@ -188,6 +188,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
   const synergies = useMemo(() => orderTraits(calculateSynergies(units)), [units]);
   const totalSlotsUsed = useMemo(() => countBoardSlots(units), [units]);
+  const boardEmblems = useMemo(() => units.flatMap((u) => u.items).filter((id) => itemById.get(id)?.category === 'emblem'), [units]);
   const shopOdds = SHOP_ODDS_BY_LEVEL[targetLevel] ?? SHOP_ODDS_BY_LEVEL[8];
   const hasEclipseActive = synergies.some(
     (s) => s.trait.apiName === 'DA_18_Eclipse' && s.style > 0
@@ -686,7 +687,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
             )}
           </p>
         </div>
-        {emblemLabAvailable && <EmblemLabLink>{EMBLEM_LAB_NAV_LABEL[locale]}</EmblemLabLink>}
+        {/* The board's emblems come along, so the page opens on the answer */}
+        {emblemLabAvailable && <EmblemLabLink emblemIds={boardEmblems}>{EMBLEM_LAB_NAV_LABEL[locale]}</EmblemLabLink>}
       </header>
       <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
         {/* Toolbar: name, actions. Level, unit count and gold sit over the board (BoardHud). */}

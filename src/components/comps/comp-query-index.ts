@@ -16,6 +16,7 @@ import { aliasesOf } from '../../lib/tft-aliases';
 import type { BoardUnit, MetaComp } from '../../types/tft';
 import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
 import { answerQuery, buildLexicon, type CompHit, type CompHits, type Concept, type Lexicon, type QueryNeed } from './comp-query';
+import { compItemUsage, emblemStrength, ITEM_HIT_SHARE } from './comp-item-signals';
 import { MIN_BOARD_GAMES, realBoards } from './comp-search-board';
 import { buildLevelTabs } from './comp-stage-boards';
 import { compTraitProfile } from './comp-trait-filter';
@@ -159,7 +160,7 @@ function computeHits(comp: MetaComp): CompHits {
       const item = itemById.get(resolveCanonicalItemId(raw));
       if (!item) continue;
       const grade = carry ? 3 : 2;
-      add(item.category === 'emblem' ? `emblem:${item.apiName}` : `item:${item.apiName}`, item.category === 'emblem' ? 4 : grade);
+      add(`${item.category === 'emblem' ? 'emblem' : 'item'}:${item.apiName}`, grade);
       for (const part of item.composition ?? []) add(`component:${resolveCanonicalItemId(part)}`, grade);
     }
   }
@@ -171,11 +172,15 @@ function computeHits(comp: MetaComp): CompHits {
     if (!played.has(trait.apiName)) continue;
     add(`trait:${trait.apiName}`, inTitle(trait) ? 4 : both(trait).some((n) => tags.has(foldSearch(n))) ? 3 : 2);
   }
-  // An emblem in hand fits the comps that build it, then those that sometimes do, then any that plays its trait
-  for (const use of comp.emblemUse ?? []) add(`emblem:${resolveCanonicalItemId(use.itemId)}`, 3);
+  // An emblem in hand fits the comps whose boards wear it, then any that plays its trait. In Emblem Lab's and "Đồ đang
+  // có"'s own order (rankCompItemFits: emblemStrength, D comps last), so "ấn K/DA" and the page never open on two comps
+  const usage = compItemUsage(comp);
   for (const item of tftData.items) {
     if (item.category !== 'emblem' || !item.emblemTraitName) continue;
     const trait = traitByName.get(item.emblemTraitName);
+    const use = usage.get(resolveCanonicalItemId(item.apiName));
+    // A strength is at most 1.3
+    if (use && use.share >= ITEM_HIT_SHARE) add(`emblem:${item.apiName}`, use.weak ? 2.5 + emblemStrength(use) / 4 : 3 + emblemStrength(use) / 1.4);
     if (trait && played.has(trait.apiName)) add(`emblem:${item.apiName}`, 1 + (hits.get(`trait:${trait.apiName}`)?.grade ?? 0) / 4);
   }
 

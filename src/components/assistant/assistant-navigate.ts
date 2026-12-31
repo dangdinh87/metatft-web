@@ -6,6 +6,7 @@ import { langFromPathname } from '../../lib/seo/site-config';
 import { buildSitePath, parseSitePath } from '../../lib/seo/site-routes';
 import { entitySlugFromId } from '../../lib/seo/entity-slugs';
 import { tftData } from '../../data/gameData';
+import { keepViewFilters } from '../../lib/ui/keep-view-filters';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 
 /** Locale-prefixed in-app href, or null when the path is not a real site route. */
@@ -26,7 +27,7 @@ export function resolveAssistantHref(raw: string): string | null {
 
 export function navigateInApp(href: string): void {
   const isDetail = Boolean(parseSitePath(href.split('?')[0])?.detail);
-  window.history.pushState(isDetail ? { tftDetail: true } : null, '', href);
+  window.history.pushState(isDetail ? { tftDetail: true } : null, '', keepViewFilters(href, window.location.search));
   window.dispatchEvent(new PopStateEvent('popstate'));
   window.scrollTo({ top: 0, behavior: scrollBehavior() });
 }

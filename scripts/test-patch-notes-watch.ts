@@ -720,7 +720,7 @@ test('translation: Vietnamese names left in are swapped for the official ones; s
   // Names that read the same in English are left alone (they may be right)
   assert.equal(swapVietnameseNames('Ionic Spark 시너지', ko), 'Ionic Spark 시너지');
   const zh = await officialNameSwaps('zh-tw');
-  assert.equal(swapVietnameseNames('鬥士、Tốc Kích或Trickshot', zh), '鬥士、Swiftstriker或Trickshot');
+  assert.equal(swapVietnameseNames('鬥士、Tốc Kích或Trickshot', zh), '鬥士、迅捷先鋒或Trickshot');
   // pt-br 8/12/2026 failed 3 times: "Heartsteel Nhạc Hội Muôn Màu" is an augment, not the set
   const src = 'Riot giảm yêu cầu của Heartsteel Nhạc Hội Muôn Màu.';
   const out = 'A Riot reduziu os requisitos de Heartsteel Prismatic Tour.';

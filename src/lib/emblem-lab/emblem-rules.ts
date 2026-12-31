@@ -26,6 +26,14 @@ export interface EmblemTraitRule {
   breakpoints: number[];
   /** Counts its champions' star levels instead of champions (Set 19 K/DA) */
   countsStars: boolean;
+  /**
+   * Who a tier of it helps, read from the game's text: 'team' = everyone ("Your team gains…"), 'holders' = its own
+   * champions who wear items, tanks included (Health, Durability), 'damage' = its own damage dealers only. A tier that
+   * nobody on the board uses is an emblem wasted (Ấn True Damage opening True Damage for three units without items).
+   */
+  use: 'team' | 'holders' | 'damage';
+  /** The bonus feeds one damage type only (EmblemDefinition.damage) */
+  damage?: 'ap' | 'ad';
 }
 
 export interface EmblemUnitRule {
@@ -34,6 +42,8 @@ export interface EmblemUnitRule {
   traitIds: string[];
   /** Fields on level 9+ boards only (see isLateGameOnly) */
   lateGame: boolean;
+  /** Team slots it takes: Baron Nashor two, everyone else one */
+  slots: number;
   /** Board identity: the two Akali forms share one (a board fields one Akali), every other unit its own */
   rosterKey: string;
 }
@@ -244,7 +254,19 @@ function traitRule(trait: Trait): EmblemTraitRule {
     id: trait.apiName,
     breakpoints: [...new Set(reachable.map((effect) => effect.minUnits))].sort((a, b) => a - b),
     countsStars: STAR_LEVEL_COUNTED_TRAITS.has(trait.apiName),
+    use: traitUse(trait),
+    ...(traitDamage(trait) ? { damage: traitDamage(trait) } : {}),
   };
+}
+
+/** Bonuses for every ally: "Your team gains…", Heartsteel's team bonuses, Rock's idol, Biên Đạo's "Allies who start…" */
+const FOR_THE_TEAM = /\byour team\b|team bonuses|\bsummon the\b|\ballies who\b|\bthe ally\b/i;
+/** Bonuses a tank uses too */
+const KEEPS_ALIVE = /Health\)|\(Durability|Armor|Shield|gains? (?:Health|Durability)/;
+
+function traitUse(trait: Trait): EmblemTraitRule['use'] {
+  const text = (trait.descEn ?? '').replace(/<[^>]*>/g, ' ');
+  return FOR_THE_TEAM.test(text) ? 'team' : KEEPS_ALIVE.test(text) ? 'holders' : 'damage';
 }
 
 function unitRule(champion: Champion, traitByName: ReadonlyMap<string, Trait>): EmblemUnitRule {
@@ -255,6 +277,7 @@ function unitRule(champion: Champion, traitByName: ReadonlyMap<string, Trait>): 
     cost: champion.cost,
     traitIds: [...new Set(champion.traits.flatMap((name) => traitByName.get(name)?.apiName ?? []))],
     lateGame: champion.cost >= LATE_GAME_COST || unlockLevel >= LATE_GAME_LEVEL,
+    slots: champion.slots ?? 1,
     rosterKey: champion.nameEn ?? champion.name,
   };
 }
@@ -302,8 +325,10 @@ export function suitsEmblemDamage(rules: EmblemRules, champId: string, emblemId:
 
 /** The sentences of the emblem's text that are a bonus of its own */
 function ownSentences(item: TftItem): string[] {
+  // No lookbehind: Safari before 16.4 cannot read one and drops the whole file
   return plainText(item.descEn || item.desc)
-    .split(/\n+|(?<=\.)\s+(?=\p{Lu})/u)
+    .replace(/\.\s+(?=\p{Lu})/gu, '.\n')
+    .split(/\n+/)
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence && !TRAIT_GRANT.test(sentence) && !ELUSIVE.test(sentence));
 }

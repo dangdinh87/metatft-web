@@ -397,6 +397,63 @@
   "DA_Zeri19_UniqueTrait": {
    "name": "Gótica",
    "desc": "Na primeira vez que sua Zeri mais forte causa dano a um inimigo a cada combate, morcegos vampíricos roubam parte do Dano de Ataque do inimigo e o trazem de volta para ela.\n\n(1) The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her."
+  },
+  "DA_Akali_TrueDamage19_UniqueTrait": {
+   "name": "Freestyle"
+  },
+  "DA_Arcanist19": {
+   "name": "Arcanista"
+  },
+  "DA_Bodyguard19": {
+   "name": "Guarda-costas"
+  },
+  "DA_Choreographer19": {
+   "name": "Coreógrafo"
+  },
+  "DA_Collab19": {
+   "name": "Collab"
+  },
+  "DA_Encore19": {
+   "name": "Bis"
+  },
+  "DA_Frontman19": {
+   "name": "Líder de Banda"
+  },
+  "DA_Gwen19_UniqueTrait": {
+   "name": "Coração Melódico"
+  },
+  "DA_Hitmaker19": {
+   "name": "Hitmaker"
+  },
+  "DA_Janna19_UniqueTrait": {
+   "name": "Abençoada pelo Vento"
+  },
+  "DA_Juggernaut19": {
+   "name": "Colosso"
+  },
+  "DA_Manager19": {
+   "name": "Empresário"
+  },
+  "DA_Mosher19": {
+   "name": "Dizimador"
+  },
+  "DA_Prodigy19": {
+   "name": "Prodígio"
+  },
+  "DA_Rell19_UniqueTrait": {
+   "name": "Mestra das Batidas"
+  },
+  "DA_Renegade19": {
+   "name": "Renegado"
+  },
+  "DA_Swiftstriker19": {
+   "name": "Acelerado"
+  },
+  "DA_Teemo19_UniqueTrait": {
+   "name": "Hypador"
+  },
+  "DA_Trickshot19": {
+   "name": "Disparador Elusivo"
   }
  },
  "items": {
@@ -753,6 +810,69 @@
   },
   "DA_WarmogsArmorRadiant": {
    "name": "Armadura de Warmog Radiante"
+  },
+  "DA_Arcanist19_Emblem": {
+   "name": "Emblema de Arcanista"
+  },
+  "DA_Bodyguard19_Emblem": {
+   "name": "Emblema de Guarda-costas"
+  },
+  "DA_Choreographer19_Emblem": {
+   "name": "Emblema de Coreógrafo"
+  },
+  "DA_DemonVision19_Emblem": {
+   "name": "Emblema de Rock"
+  },
+  "DA_Frontman19_Emblem": {
+   "name": "Emblema de Líder de Banda"
+  },
+  "DA_GlitterBomb19_Emblem": {
+   "name": "Emblema de Hyperpop"
+  },
+  "DA_Heartsteel19_Emblem": {
+   "name": "Emblema do Heartsteel"
+  },
+  "DA_Hitmaker19_Emblem": {
+   "name": "Emblema de Hitmaker"
+  },
+  "DA_IllBeats19_Emblem": {
+   "name": "Emblema de Illbeats"
+  },
+  "DA_IonicSpark19_Emblem": {
+   "name": "Emblema do Ionic Spark"
+  },
+  "DA_Jazz19_Emblem": {
+   "name": "Emblema de Jazz"
+  },
+  "DA_KDA19_Emblem": {
+   "name": "Emblema do K/DA"
+  },
+  "DA_Manager19_Emblem": {
+   "name": "Emblema de Empresário"
+  },
+  "DA_Mosher19_Emblem": {
+   "name": "Emblema de Dizimador"
+  },
+  "DA_Oceansong19_Emblem": {
+   "name": "Emblema de Pop Praiano"
+  },
+  "DA_Pentakill19_Emblem": {
+   "name": "Emblema do Pentakill"
+  },
+  "DA_Prodigy19_Emblem": {
+   "name": "Emblema de Prodígio"
+  },
+  "DA_Renegade19_Emblem": {
+   "name": "Emblema de Renegado"
+  },
+  "DA_Swiftstriker19_Emblem": {
+   "name": "Emblema de Acelerado"
+  },
+  "DA_TrueDamage19_Emblem": {
+   "name": "Emblema do True Damage"
+  },
+  "DA_Virtuosos19_Emblem": {
+   "name": "Emblema de Música Clássica"
   }
  },
  "augments": {

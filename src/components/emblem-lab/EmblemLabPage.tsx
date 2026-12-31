@@ -8,26 +8,34 @@
 import React, { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { supportsEmblemLab } from '../../data/set19-verified-rules';
+import { preloadQuietly } from '../../lib/chunk-reload';
 import { EMBLEM_FINDER, emblemOverview, findEmblemComps } from '../../lib/emblem-lab/emblem-finder';
-import { canonicalEmblemId, getEmblemRules, type EmblemRules } from '../../lib/emblem-lab/emblem-rules';
-import { readEmblemSelection, readEmblemView, writeEmblemSelection, writeEmblemView, type EmblemLabView } from '../../lib/emblem-lab/url-state';
+import { pickerGroups } from '../../lib/emblem-lab/emblem-order';
+import { getEmblemRules, type EmblemRules } from '../../lib/emblem-lab/emblem-rules';
+import type { EmblemLabView } from '../../lib/emblem-lab/url-state';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { EMBLEM_LAB_LABEL } from '../../lib/seo/emblem-lab-link';
 import { useActiveSetNumber } from '../../lib/sets/use-active-set';
+import { announce, prepareAnnouncer } from '../../lib/ui/announce';
 import { COPIED_MS, copyText } from '../../lib/ui/copy-text';
-import type { StatsRegion } from '../../types/tft';
+import { regionToUrlParam, type StatsRegion } from '../../types/tft';
 import { CheckIcon, LinkIcon } from '../common/ui-icons';
 import type { RankFilter } from '../Navbar';
 import { riseIn } from '../builder/builder-motion';
 import { EmblemPoolContext, emblemLabPool } from '../comps/emblem-pool';
-import { TacticalStateView } from '../primitives/TacticalStateView';
+import { LoadFailedState, TacticalStateView } from '../primitives/TacticalStateView';
 import { TftSegmented } from '../primitives/TftSegmented';
+import { EmblemAnswerBoundary } from './emblem-answer-boundary';
 import type { OpenBuilder } from './emblem-comp-row';
 import { EmblemOverview } from './emblem-overview';
-import { copiesOf, EmblemGrid, EmblemRow, SelectedEmblemsBar, type PickerGroup } from './emblem-picker';
+import { copiesOf, EmblemGrid, EmblemRow, SelectedEmblemsBar } from './emblem-picker';
 import { EmblemListSkeleton, EmblemResults, LIST_FRAME } from './emblem-results';
-import { useItemPickRates, useLiveComps } from './use-emblem-lab-data';
+import { AnswerIsNewContext } from './use-answer-announcement';
+import { useLiveComps } from './use-emblem-lab-data';
+import { useEmblemPicks } from './use-emblem-picks';
+import { useFocusAfter } from './use-focus-after';
+import { useSameSpotTap } from './use-same-spot-tap';
 import { track } from '../../lib/track';
 
 export interface EmblemLabPageProps {
@@ -39,34 +47,26 @@ export interface EmblemLabPageProps {
   onOpenInBuilder: OpenBuilder;
 }
 
-/** Tab 2 "Tự xếp đội" (the generator, its rows and the AI call) loads only when opened */
-const EmblemAutoBuild = lazy(() => import('./emblem-auto-build'));
+/** The suggested comps (tab 2, and tab 1 when no comp runs the picks) are a chunk of their own */
+const loadAutoBuild = () => import('./emblem-auto-build');
+const EmblemAutoBuild = lazy(loadAutoBuild);
 
-/** The two-column layout starts here (Tailwind lg); below it the grid folds into one row after a pick */
+/** From here the grid stays open beside its answer (Tailwind lg); below it folds into one row after a pick */
 const WIDE_QUERY = '(min-width: 1024px)';
+/** The site's sticky header, and what is left free under it when the page scrolls to the answer (scroll-mt-16) */
+const HEADER_PX = 56;
+/** The answer starts in the upper part of the screen, or the page scrolls to it */
+const ANSWER_FROM = 0.45;
 /** How long "Tối đa 3 ấn" stays up */
-const TOAST_MS = 1800;
+const LIMIT_MS = 1800;
+const PANEL_ID = 'emblem-lab-answer';
 
-/**
- * Picker groups in the set's order (Spatula, Frying Pan, drop only), each sorted by how often the emblem is built on
- * this server and rank, most first. The sort is stable, so ties and pick rates that did not load keep the rules' name
- * order.
- */
-function orderGroups(rules: EmblemRules, rates: ReadonlyMap<string, number>): PickerGroup[] {
-  const rate = new Map<string, number>();
-  for (const [rawId, pickRate] of rates) {
-    const id = canonicalEmblemId(rules, rawId);
-    if (id) rate.set(id, Math.max(rate.get(id) ?? 0, pickRate));
-  }
-  return rules.groups.map((group) => ({
-    componentId: group.componentId,
-    emblems: [...group.emblems].sort((a, b) => (rate.get(b.id) ?? -1) - (rate.get(a.id) ?? -1)),
-  }));
-}
+const FIRST_TILE = '[data-emblem-option]';
+const tileOf = (id: string) => `[data-emblem-option="${id}"]`;
+const slotOf = (index: number) => `[data-emblem-slot="${index}"]`;
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isWide = () => window.matchMedia(WIDE_QUERY).matches;
 
 function EmblemLab({
   rules,
@@ -75,28 +75,22 @@ function EmblemLab({
   onOpenInBuilder,
 }: EmblemLabPageProps & { rules: EmblemRules }) {
   const { lang } = useLanguage();
-  const [selection, setSelection] = useState<string[]>(() => readEmblemSelection(window.location.search, rules));
-  // "Đội có số liệu" (real games, tab 1) or "Tự xếp đội" (assembled, tab 2): `?view=build`, kept by "Chép link"
-  const [view, setView] = useState<EmblemLabView>(() => readEmblemView(window.location.search));
-  const changeView = (next: EmblemLabView) => {
-    setView(next);
-    window.history.replaceState(window.history.state, '', writeEmblemView(new URL(window.location.href), next));
-  };
+  const { selection, changeSelection, view, changeView, changed } = useEmblemPicks(rules);
   // One-column layouts: the grid opened again from the row after a pick
   const [gridOpen, setGridOpen] = useState(false);
-  const [toast, setToast] = useState(false);
-  const toastTimer = useRef<number | undefined>(undefined);
-  // Leaving the page with the toast up: no state set after unmount
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  const [atLimit, setAtLimit] = useState(false);
+  const limitTimer = useRef<number | undefined>(undefined);
+  // Leaving the page with the message up: no state set after unmount
+  useEffect(() => () => window.clearTimeout(limitTimer.current), []);
+  const rootRef = useRef<HTMLDivElement>(null);
   const pickerRef = useRef<HTMLElement>(null);
+  const slotsRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const focusAfter = useFocusAfter(rootRef);
 
   const live = useLiveComps(region, rankFilter, lang);
-  const pickRates = useItemPickRates(region, rankFilter, lang);
-  // The grid order is frozen at the first pick: pick rates landing (or a server switch) must not move a tile
-  // from under a finger that is about to tap it
-  const [frozenRates, setFrozenRates] = useState<ReadonlyMap<string, number> | null>(null);
-  const groups = useMemo(() => orderGroups(rules, frozenRates ?? pickRates), [rules, frozenRates, pickRates]);
+  const groups = useMemo(() => pickerGroups(rules), [rules]);
 
   // The comps the tier list lists, in its order (the payload merged with the bundled guides as there, so ties keep the
   // same order and owner-picked comps count): a comp it hides (too few games, rarely played) is no answer here either.
@@ -105,6 +99,7 @@ function EmblemLab({
   // The tile lights up in the tap's own frame; the answer (search + a list of comp rows) follows in a render that
   // taps can interrupt. In one go they held a phone 290–340 ms per emblem (4× CPU, 28/12/2026).
   const answered = useDeferredValue(selection);
+  const working = answered !== selection;
   const result = useMemo(() => (answered.length > 0 ? findEmblemComps(comps, rules, answered) : null), [comps, rules, answered]);
   // The overview lists the emblems in the grid's order (those with a comp first), so an emblem is found where the
   // eye already knows it
@@ -116,179 +111,223 @@ function EmblemLab({
   }, [comps, rules, answered.length, live.view, groups]);
   const counts = useMemo(() => copiesOf(selection), [selection]);
 
-  /** The URL follows the picks, and only them (replace: picking is not navigation) */
-  const changeSelection = (next: string[]) => {
-    setSelection(next);
-    window.history.replaceState(window.history.state, '', writeEmblemSelection(new URL(window.location.href), next));
-  };
+  const hasView = live.view !== null;
+  // Fetched once the comps are in, so neither the tab nor an emblem without a comp waits for it (or fails offline)
+  useEffect(() => {
+    if (hasView) preloadQuietly(loadAutoBuild);
+  }, [hasView]);
 
-  // After the first pick the answer must be on screen: on one column the picker (folded to a row) with the list
-  // right under it, on two columns the list (the picker column stays put). A pick from the overview table, far
-  // down the page, needs this most.
-  const bringAnswerIntoView = () => {
+  /**
+   * After a pick the answer must be on screen. One column: the picked emblems and the row just under the header, with
+   * the list right below them; the list itself when the screen is too short for both (a phone on its side). Wide
+   * screens: only when the pick came from the table far down the page, so a tile never moves from under the pointer.
+   */
+  const bringAnswerIntoView = (fromTable: boolean) => {
     window.requestAnimationFrame(() => {
-      const target = window.matchMedia(WIDE_QUERY).matches ? resultsRef.current : pickerRef.current;
-      if (!target) return;
-      const { top } = target.getBoundingClientRect();
-      if (top < 0 || top > window.innerHeight * 0.6) {
-        target.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-      }
+      const picker = pickerRef.current;
+      const results = resultsRef.current;
+      if (!picker || !results) return;
+      const height = window.innerHeight;
+      const top = results.getBoundingClientRect().top;
+      const pickerTop = picker.getBoundingClientRect().top;
+      const offScreen = isWide() ? fromTable && (pickerTop < HEADER_PX || top > height * 0.6) : pickerTop < HEADER_PX || top > height * ANSWER_FROM;
+      if (!offScreen) return;
+      const target = top - pickerTop + HEADER_PX < height * ANSWER_FROM ? picker : results;
+      target.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     });
   };
 
-  const add = (id: string) => {
-    if (selection.length >= EMBLEM_FINDER.maxEmblems) {
-      setToast(true);
-      window.clearTimeout(toastTimer.current);
-      toastTimer.current = window.setTimeout(() => setToast(false), TOAST_MS);
-      return;
-    }
-    if (!frozenRates) setFrozenRates(pickRates);
-    changeSelection([...selection, id]);
-    if (selection.length === 0) bringAnswerIntoView();
+  const showLimit = () => {
+    setAtLimit(true);
+    announce(tx('Up to {n} emblems', 'Tối đa {n} ấn', { n: EMBLEM_FINDER.maxEmblems }));
+    window.clearTimeout(limitTimer.current);
+    limitTimer.current = window.setTimeout(() => setAtLimit(false), LIMIT_MS);
+    if (prefersReducedMotion()) return;
+    slotsRef.current?.animate([0, -3, 3, -2, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 260, easing: 'ease-out' });
   };
 
-  // Stable, so the overview below is not rebuilt with every pick
-  const addRef = useRef(add);
-  addRef.current = add;
-  const pick = useCallback((id: string) => addRef.current(id), []);
+  const addFrom = (id: string, event: React.MouseEvent, fromTable: boolean) => {
+    sameSpot.remember(id, event, !fromTable);
+    if (selection.length >= EMBLEM_FINDER.maxEmblems) {
+      showLimit();
+      return;
+    }
+    changeSelection([...selection, id]);
+    setGridOpen(false);
+    // The last free slot taken, a phone shows no picker: the emblem's own slot
+    focusAfter(tileOf(id), slotOf(selection.length));
+    bringAnswerIntoView(fromTable);
+  };
+  const add = (id: string, event: React.MouseEvent) => addFrom(id, event, false);
+  const sameSpot = useSameSpotTap(add);
 
-  const removeOne = (id: string) => {
-    const at = selection.lastIndexOf(id);
-    const next = selection.filter((_, i) => i !== at);
+  // Stable, so the overview below is not rebuilt with every pick
+  const pickRef = useRef(addFrom);
+  pickRef.current = addFrom;
+  const pickFromTable = useCallback((id: string, event: React.MouseEvent) => pickRef.current(id, event, true), []);
+
+  const removeAt = (index: number) => {
+    const next = selection.filter((_, i) => i !== index);
     changeSelection(next);
     if (next.length === 0) setGridOpen(false);
+    if (next.length > 0) focusAfter(slotOf(index));
+    else focusAfter(FIRST_TILE);
   };
 
   const clearAll = () => {
     changeSelection([]);
     setGridOpen(false);
+    focusAfter(FIRST_TILE);
   };
 
-  // One column, something picked, grid not reopened: the row stands in for the grid
+  const openGrid = () => {
+    setGridOpen(true);
+    focusAfter(FIRST_TILE);
+  };
+
+  /** "+ Chọn ấn": opens the grid where it is folded, points at it where it is already open */
+  const showGrid = () => {
+    if (folded && !isWide()) {
+      openGrid();
+      return;
+    }
+    const grid = gridRef.current;
+    if (!grid) return;
+    const { top, bottom } = grid.getBoundingClientRect();
+    if (top < HEADER_PX || bottom > window.innerHeight) grid.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    grid.querySelector<HTMLElement>(FIRST_TILE)?.focus({ preventScroll: true });
+    grid.animate([{ backgroundColor: 'rgb(255 255 255 / 0.09)' }, { backgroundColor: 'transparent' }], { duration: 700, easing: 'ease-out' });
+  };
+
+  // One column, something picked, grid not reopened: the row stands in for the grid (and leaves with the third pick:
+  // nothing more to add, the space is the answer's)
   const folded = selection.length > 0 && !gridOpen;
-  const reloading = live.loading && live.view !== null;
+  const full = selection.length >= EMBLEM_FINDER.maxEmblems;
+  const reloading = live.loading && hasView;
 
   // One element per answer: a pick re-renders the picker, and this only when its own inputs change
   const { failed, retry } = live;
-  const hasView = live.view !== null;
-  const answer = useMemo(
-    () =>
-      failed ? (
-        <div className={LIST_FRAME}>
-          <TacticalStateView
-            variant="unavailable"
-            title={tx('Could not load comp stats.', 'Chưa tải được số liệu đội hình.')}
-            actionLabel={tx('Retry', 'Thử lại')}
-            onAction={retry}
-          />
-        </div>
-      ) : !hasView ? (
-        <EmblemListSkeleton />
-      ) : view === 'build' ? (
+  // The first pick's answer is on its way: the prompt to pick would contradict the lit tile
+  const firstPick = working && answered.length === 0 && view === 'build';
+  const answer = useMemo(() => {
+    if (failed) return <div className={LIST_FRAME}><LoadFailedState onRetry={retry} /></div>;
+    if (!hasView || firstPick) return <EmblemListSkeleton />;
+    const suggested = (
+      <EmblemAnswerBoundary answerKey={answered.join(',')}>
         <Suspense fallback={<EmblemListSkeleton />}>
           <EmblemAutoBuild pool={comps} rules={rules} selection={answered} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
         </Suspense>
-      ) : result ? (
-        <EmblemPoolContext.Provider value={comps}>
-          <EmblemResults
-            key={answered.join(',')}
-            result={result}
-            selection={answered}
-            rules={rules}
-            reloading={reloading}
-            onOpenInBuilder={onOpenInBuilder}
-            region={region}
-            emptyFallback={
-              <Suspense fallback={<EmblemListSkeleton />}>
-                <EmblemAutoBuild pool={comps} rules={rules} selection={answered} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
-              </Suspense>
-            }
-          />
-        </EmblemPoolContext.Provider>
-      ) : (
-        overview && <EmblemOverview rows={overview.rows} status={overview.status} reloading={reloading} onPick={pick} />
-      ),
-    [failed, retry, hasView, view, comps, rules, answered, region, rankFilter, reloading, onOpenInBuilder, result, overview, pick]
-  );
+      </EmblemAnswerBoundary>
+    );
+    if (view === 'build') return suggested;
+    if (!result) return overview && <EmblemOverview rows={overview.rows} status={overview.status} reloading={reloading} onPick={pickFromTable} />;
+    return (
+      <EmblemPoolContext.Provider value={comps}>
+        <EmblemResults
+          key={answered.join(',')}
+          result={result}
+          selection={answered}
+          rules={rules}
+          reloading={reloading}
+          onOpenInBuilder={onOpenInBuilder}
+          region={region}
+          emptyFallback={suggested}
+        />
+      </EmblemPoolContext.Provider>
+    );
+  }, [failed, retry, hasView, firstPick, view, comps, rules, answered, region, reloading, onOpenInBuilder, result, overview, pickFromTable]);
 
+  // One column at every width: the picker as a band on top (its three groups side by side on desktop), then the answer
+  // at the tier list's full width, so its rows are the tier list's own rows
   return (
-    <>
-      {/* One column at every width: the picker as a band on top (its three groups side by side on desktop), then the
-          answer at the tier list's full width, so its rows are the tier list's own rows */}
-      <div className="mt-2.5 flex flex-col gap-3">
-        <aside ref={pickerRef} aria-label={tx('Pick emblems', 'Chọn ấn')} className="min-w-0 space-y-2.5 scroll-mt-28">
-          <div className="mx-auto w-full lg:max-w-[760px]">
-            <SelectedEmblemsBar
-              selection={selection}
-              emblemById={rules.emblemById}
-              onRemoveOne={removeOne}
-              onClear={clearAll}
-              slots={EMBLEM_FINDER.maxEmblems}
-            />
-          </div>
-          {folded && (
-            <EmblemRow
-              emblems={groups.flatMap((group) => group.emblems)}
-              counts={counts}
-              onAdd={add}
-              onExpand={() => setGridOpen(true)}
-              className="lg:hidden"
-            />
-          )}
-          <EmblemGrid
-            groups={groups}
-            counts={counts}
-            onAdd={add}
-            onCollapse={selection.length > 0 ? () => setGridOpen(false) : undefined}
-            className={folded ? 'max-lg:hidden' : ''}
+    <div ref={rootRef} onPointerDown={prepareAnnouncer} onClickCapture={sameSpot.onClickCapture} className="mt-2.5 flex flex-col gap-3">
+      <aside ref={pickerRef} aria-label={tx('Pick emblems', 'Chọn ấn')} className="flex min-w-0 scroll-mt-16 flex-col gap-2.5">
+        <div className="relative mx-auto w-full lg:max-w-[760px]">
+          <SelectedEmblemsBar
+            slotsRef={slotsRef}
+            selection={selection}
+            emblemById={rules.emblemById}
+            onRemoveAt={removeAt}
+            onClear={clearAll}
+            onPickMore={showGrid}
+            slots={EMBLEM_FINDER.maxEmblems}
           />
-        </aside>
+          <AnimatePresence>
+            {atLimit && (
+              // Over the emblems in hand, where the eye goes for "why not?"; read out by announce()
+              <motion.p
+                aria-hidden="true"
+                {...riseIn}
+                className="pointer-events-none absolute inset-x-0 bottom-full z-10 mx-auto mb-1.5 w-fit rounded-[8px] bg-[#2E333F] px-3 py-1.5 text-[13px] font-semibold text-[#F3F4F6] shadow-lg"
+              >
+                {tx('Up to {n} emblems', 'Tối đa {n} ấn', { n: EMBLEM_FINDER.maxEmblems })}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+        {folded && !full && (
+          <EmblemRow emblems={groups.flatMap((group) => group.emblems)} counts={counts} onAdd={add} onExpand={openGrid} className="lg:hidden" />
+        )}
+        <EmblemGrid
+          gridRef={gridRef}
+          groups={groups}
+          counts={counts}
+          onAdd={add}
+          onCollapse={
+            selection.length > 0
+              ? () => {
+                  setGridOpen(false);
+                  focusAfter(tileOf(selection[selection.length - 1]));
+                }
+              : undefined
+          }
+          className={folded ? 'max-lg:hidden' : ''}
+        />
+      </aside>
 
-        <div ref={resultsRef} className="min-w-0 scroll-mt-28">
-          <div className="mb-2.5 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <TftSegmented<EmblemLabView>
-              value={view}
-              onChange={changeView}
-              size="md"
-              ariaLabel={tx('Results', 'Kết quả')}
-              options={[
-                { value: 'data', label: tx('Comps with games', 'Đội có số liệu') },
-                { value: 'build', label: tx('Build a comp', 'Tự xếp đội') },
-              ]}
-            />
-          </div>
-          {answer}
+      <div ref={resultsRef} className="min-w-0 scroll-mt-16">
+        <TftSegmented<EmblemLabView>
+          value={view}
+          onChange={changeView}
+          size="md"
+          panelId={PANEL_ID}
+          ariaLabel={tx('Results', 'Kết quả')}
+          options={[
+            { value: 'data', label: tx('Comps with stats', 'Đội có số liệu') },
+            { value: 'build', label: tx('Build a comp', 'Tự xếp đội') },
+          ]}
+          className="mb-2.5"
+        />
+        <div
+          id={PANEL_ID}
+          role="tabpanel"
+          aria-labelledby={`${PANEL_ID}-${view}`}
+          aria-busy={working || reloading}
+          // The last answer dims only when the next one takes long enough to notice
+          className={`transition-opacity ${working ? 'opacity-60 delay-200 duration-150' : 'duration-0'}`}
+        >
+          <AnswerIsNewContext value={changed}>{answer}</AnswerIsNewContext>
         </div>
       </div>
-
-      <AnimatePresence>
-        {toast && (
-          <motion.p
-            role="status"
-            {...riseIn}
-            className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-[8px] bg-[#1F222B] px-3 py-2 text-[13px] text-[#E5E7EB] shadow-lg"
-          >
-            {tx('Up to {n} emblems', 'Tối đa {n} ấn', { n: EMBLEM_FINDER.maxEmblems })}
-          </motion.p>
-        )}
-      </AnimatePresence>
-    </>
+    </div>
   );
 }
 
-/** "Chép link": the address bar already carries the picks, the server and the rank */
-const CopyLinkButton: React.FC = () => {
+/** "Chép link": the address bar carries the picks, the tab and the rank; the server is named even when it is the default, or
+ *  a friend abroad would see their own server's comps */
+const CopyLinkButton: React.FC<{ region: StatsRegion }> = ({ region }) => {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const copy = useCallback(async () => {
-    if (!(await copyText(window.location.href))) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('region', regionToUrlParam(region) ?? region);
+    if (!(await copyText(url.toString()))) return;
     track('emblem_share');
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
-  }, []);
+  }, [region]);
   return (
     // Phones: icon only beside the title (DESIGN: "On phones Hướng dẫn / Chép link are icon-only")
     <button
@@ -308,18 +347,18 @@ export default function EmblemLabPage(props: EmblemLabPageProps) {
   // getEmblemRules caches per loaded dataset, so asking on every render is a lookup
   const rules = supportsEmblemLab(setNumber) ? getEmblemRules(setNumber) : null;
   return (
-    <section data-emblem-lab className="pb-10">
+    <section data-emblem-lab className="pb-2">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-tft-display text-[22px] leading-tight text-[#F3F4F6] sm:text-[26px]">{EMBLEM_LAB_LABEL[locale]}</h1>
           <p className="mt-1 text-[13px] text-[#9CA3AF]">
             {tx(
-              'Pick the emblems you have, up to 3. Comps are ranked by recent ranked games.',
-              'Chọn ấn đang có, tối đa 3. Đội hình xếp theo trận rank gần đây.'
+              'Pick up to 3 emblems you have or are about to build: which comp to play, and who holds them.',
+              'Chọn tối đa 3 ấn đang có hoặc sắp ghép để xem chơi đội nào, ai cầm ấn.'
             )}
           </p>
         </div>
-        {rules && <CopyLinkButton />}
+        {rules && <CopyLinkButton region={props.region} />}
       </header>
       {rules ? (
         <EmblemLab key={setNumber} rules={rules} {...props} />

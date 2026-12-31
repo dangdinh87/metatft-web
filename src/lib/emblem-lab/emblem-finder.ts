@@ -5,9 +5,9 @@
  * comps and their order are the tier list's own "Đồ đang có" answer for the same emblems (comp-item-signals.ts:
  * compItemUsage, rankCompItemFits, itemFitRank), so the two never recommend different comps, levels or wearers.
  * The holder of a copy is the chip's own wearer too, on the tier list row's own board (its emblems kept). This file
- * adds what the tier list does not: the copy placed on that board, the breakpoints it adds, and the "Gợi ý" rows
- * from the trait breakpoints for comps with no numbers, kept apart from the data rows (`suggestions`). A finder
- * built on breakpoints alone picked the wrong comp for most emblems (docs/emblem-lab.md).
+ * adds what the tier list does not: the copies placed on that board, one holder each where players have one, and the
+ * breakpoints they add. A finder built on breakpoints alone picked the wrong comp for most emblems
+ * (docs/emblem-lab.md); emblems no comp uses are answered by emblem-autobuild.ts, never by a second engine here.
  *
  * The tool page, the comp drawer's "Ấn hay ghép" block and the overview table all read these functions, so the
  * same payload always names the same comp and the same holder everywhere: the drawer names an emblem on a comp only
@@ -16,7 +16,6 @@
 import {
   compItemUsage,
   EMBLEM_COMMON_HOLDER_SHARE,
-  emblemHolderFloor,
   itemShareBase,
   ITEM_HIT_SHARE,
   namedHolders,
@@ -28,7 +27,7 @@ import {
 import { compareItemFit } from '../../components/comps/comp-list-order';
 import { namedUnitIds } from '../clustering/comp-named-carry';
 import { rankCarries } from '../clustering/comp-real-carry';
-import { RARE_TIER_RULES } from '../consensus/rare-comp';
+import { HOLDER_MIN_GAMES } from '../clustering/item-holders';
 import { hasObservedSample } from '../observed-stats';
 import type { BoardUnit, EmblemUse, MetaComp } from '../../types/tft';
 import {
@@ -52,6 +51,7 @@ import type {
   EmblemFinderStatus,
   EmblemFit,
   EmblemOverviewRow,
+  EmblemTraitStand,
   EmblemTraitStep,
   EmblemUseLine,
 } from './types';
@@ -63,11 +63,16 @@ import type {
 export const EMBLEM_FINDER = {
   /** Emblems a player can enter: one per Lõi/Búa Rèn/carousel pick is the realistic mid-game haul */
   maxEmblems: 3,
-  /** A repeat copy (the tier list holds one) goes to another unit holding this share of the emblem's copies (and
-   *  HOLDER_MIN_GAMES of them): the common holders compItemUsage names when nobody holds a quarter */
-  repeatHolderShare: EMBLEM_COMMON_HOLDER_SHARE,
-  /** "Gợi ý" rows (trait match, no data), listed apart from the data rows, at most this many */
-  maxSuggestions: 3,
+  /** A unit the chip does not name takes a copy from this share of the emblem's copies (and HOLDER_MIN_GAMES of them):
+   *  a repeat copy's holder, or the second of two emblems that would sit on one unit */
+  otherHolderShare: EMBLEM_COMMON_HOLDER_SHARE,
+  /** Who holds the emblem before a late-game holder arrives: a unit players give this share of the copies */
+  earlyHolderShare: 0.1,
+  /** What one more picked emblem on the same unit costs, in shares of copies: that unit loses an item for it, and each
+   *  emblem was counted on its own, so nothing says players put both on it */
+  stackCost: 0.5,
+  /** What a holder off the shown lineup costs next to one on it (the chip's own wearer excepted) */
+  offBoardCost: 0.6,
 } as const;
 
 /**
@@ -75,40 +80,24 @@ export const EMBLEM_FINDER = {
  * and aliases are resolved or dropped). `rows` = exactly the comps the tier list's "Đồ đang có" ranks for the same
  * emblems over the same comps (pass them in the tier list's order), in its order (compareItemFit), each carrying
  * that fit. The tier list's picker holds one copy of an item, so the fit is read for the distinct emblems; the
- * copies only decide the holders. `suggestions` = at most maxSuggestions "Gợi ý" rows for played comps with no data
- * row, those reaching a new breakpoint first, then by avg place. Nothing selected: no rows (emblemOverview instead).
+ * copies only decide the holders. Nothing selected: no rows (emblemOverview instead).
  */
 export function findEmblemComps(comps: readonly MetaComp[], rules: EmblemRules, selection: readonly string[]): EmblemFinderResult {
   const picked = selection.flatMap((id) => canonicalEmblemId(rules, id) ?? []).slice(0, EMBLEM_FINDER.maxEmblems);
   const listed = listedComps(comps);
   if (!picked.length) {
-    return { rows: [], suggestions: [], status: listed.every(notCounted) ? 'no-data-yet' : 'ok', notes: { noCompUsesAll: false, natives: [] } };
+    return { rows: [], status: listed.every(notCounted) ? 'no-data-yet' : 'ok', notes: { noCompUsesAll: false, natives: [] } };
   }
-
   const usageById = new Map(listed.map((comp) => [comp.id, compItemUsage(comp)]));
-  const holderFit = holderFitOf(rules, comps);
-  const { rows, fits } = dataRows(rules, holderFit, listed, usageById, picked);
-  // A comp using a pick without a tier-list level is no answer (the tier list hides it too), never a "Gợi ý"; nor is
-  // a comp few players play (a hero comp on 0.1% of boards at 5.27 is no advice, even listed)
-  const suggestions = listed
-    .filter((comp) => !fits.has(comp.id) && !picked.some((emblemId) => usedBy(usageById.get(comp.id)!, emblemId)) && !rarelyPlayed(comp))
-    .map((comp) => planRow(rules, holderFit, comp, picked, usageById.get(comp.id)!))
-    .filter((row) => row.fits.some((fit) => fit.source === 'rule'))
-    // `usable` puts the suggestions that reach a new breakpoint before those kept only for the emblem's own bonus
-    .sort((a, b) => b.usable - a.usable || a.comp.avgPlace - b.comp.avgPlace || b.comp.pickRate - a.comp.pickRate || a.comp.id.localeCompare(b.comp.id))
-    .slice(0, EMBLEM_FINDER.maxSuggestions);
-
+  const { rows } = dataRows(rules, holderFitOf(rules, comps), listed, usageById, picked);
   const distinct = [...new Set(picked)];
   return {
     rows,
-    suggestions,
-    status: finderStatus(listed, rows.length > 0, rows.length + suggestions.length > 0),
+    status: finderStatus(listed, rows.length > 0),
     notes: {
-      // Every distinct emblem in the comp's data (a "Gợi ý" copy is no sign that players run the comp with every pick;
-      // a second copy is not another emblem: two Ấn Pentakill are one emblem the comp uses or not)
-      noCompUsesAll: distinct.length > 1
-        && !rows.some((row) => distinct.every((emblemId) => row.fits.some((fit) => fit.emblemId === emblemId && fit.source === 'data'))),
-      natives: distinct.map((emblemId) => ({ emblemId, unitIds: nativesOnBoards(rules, [...rows, ...suggestions], emblemId) })),
+      // A second copy is not another emblem: two Ấn Pentakill are one emblem the comp uses or not
+      noCompUsesAll: distinct.length > 1 && !rows.some((row) => row.itemFit.emblemHits === distinct.length),
+      natives: distinct.map((emblemId) => ({ emblemId, unitIds: nativesOf(rules, emblemId) })),
     },
   };
 }
@@ -118,9 +107,11 @@ export function emblemOverview(
   comps: readonly MetaComp[],
   rules: EmblemRules,
 ): { rows: EmblemOverviewRow[]; status: EmblemFinderStatus } {
-  const rows = rules.emblems.map((emblem) => ({ emblem, top: findEmblemComps(comps, rules, [emblem.id]).rows[0] }));
-  const found = rows.some((row) => row.top);
-  return { rows, status: finderStatus(listedComps(comps), found, found) };
+  const listed = listedComps(comps);
+  const usageById = new Map(listed.map((comp) => [comp.id, compItemUsage(comp)]));
+  const holderFit = holderFitOf(rules, comps);
+  const rows = rules.emblems.map((emblem) => ({ emblem, top: dataRows(rules, holderFit, listed, usageById, [emblem.id]).rows[0] }));
+  return { rows, status: finderStatus(listed, rows.some((row) => row.top)) };
 }
 
 /**
@@ -129,10 +120,8 @@ export function emblemOverview(
  * đang có" with only it) lists this comp as a data row over `pool`, the comps the page ranks (emblemLabPool, for the
  * drawer comp's server and rank). The holder is that row's (lateGame / earlyHolderId too), named only when players
  * use it (the block says what players do, so a holder picked by the rules is left out); the share is the comp's.
- * An emblem at 8%+ of a comp's boards that ranks under the tier list's floor for it (0.3 × the best comp's score,
- * rankCompItemFits) is left out: the drawer named it where neither the tool nor the tier list sends a player with it
- * (owner 22/12/2026: "ví dụ ấn ngoại đạo ở ngoài rcm 1 kiểu ở trong 1 kiểu z"; VN2 Ấn Hitmaker on 14% of True Damage Senna's
- * boards while both list only Cổ Điển Jhin). Empty when there is none, or when the comp has no counted boards (its
+ * So the drawer never names an emblem on a comp the tool leaves out (owner 22/12/2026: "ví dụ ấn ngoại đạo ở ngoài rcm
+ * 1 kiểu ở trong 1 kiểu z"). Empty when there is none, or when the comp has no counted boards (its
  * listed build is a guess, not what players do).
  */
 export function holderBlockForComp(comp: MetaComp, rules: EmblemRules, pool: readonly MetaComp[]): EmblemUseLine[] {
@@ -165,7 +154,7 @@ const poolRowsCache = new WeakMap<EmblemRules, WeakMap<readonly MetaComp[], Pool
 
 /**
  * findEmblemComps(pool, rules, [emblemId]).rows (a canonical id: the same picks), keyed by comp id with each row's
- * fit. Only the data rows are built (the drawer never shows a "Gợi ý"), by the function findEmblemComps builds them with.
+ * fit, built by the function findEmblemComps builds them with.
  */
 function soloEmblemFits(pool: readonly MetaComp[], rules: EmblemRules, emblemId: string): ReadonlyMap<string, EmblemFit> {
   let byPool = poolRowsCache.get(rules);
@@ -207,7 +196,7 @@ function dataRows(
   const rows = listed
     .filter((comp) => fits.has(comp.id))
     .sort((a, b) => compareItemFit(a, b, fits))
-    .map((comp) => planRow(rules, holderFit, comp, picked, usageById.get(comp.id)!, fits.get(comp.id)));
+    .map((comp) => planRow(rules, holderFit, comp, picked, usageById.get(comp.id)!, fits.get(comp.id)!));
   return { rows, fits };
 }
 
@@ -224,20 +213,15 @@ export function compItemsCounted(comp: MetaComp): boolean {
 
 const notCounted = (comp: MetaComp) => !compItemsCounted(comp);
 
-/** Few ranked boards, or played on under the tier list's listing bar (hero and owner-picked comps included) */
-function rarelyPlayed(comp: MetaComp): boolean {
-  return comp.lowSample === true || ((comp.gamesSampled ?? 0) > 0 && comp.pickRate < RARE_TIER_RULES.minPick);
-}
-
 /**
  * 'no-data-yet' when the items were not counted: on no comp (a bracket built before the server counted them),
  * or, with no data row to show, on some comp with ranked boards behind it (a comp borrowing a GLOBAL row stored
  * before the count) that might be the answer. Seeded comps (no boards) have nothing to count and never block.
  */
-function finderStatus(listed: readonly MetaComp[], hasData: boolean, hasRows: boolean): EmblemFinderStatus {
+function finderStatus(listed: readonly MetaComp[], hasData: boolean): EmblemFinderStatus {
   if (listed.every(notCounted)) return 'no-data-yet';
   if (!hasData && listed.some((comp) => notCounted(comp) && hasObservedSample(comp))) return 'no-data-yet';
-  return hasRows ? 'ok' : 'empty';
+  return hasData ? 'ok' : 'empty';
 }
 
 /** The comp's usage of the emblem when it is a tier-list hit (share ≥ ITEM_HIT_SHARE) */
@@ -358,10 +342,10 @@ function wornEmblems(ctx: CompContext, plan: Plan, unit: BoardUnit): string[] {
 }
 
 /**
- * Places each selected copy and builds the row. A data copy goes to the tier list chip's wearer (dataHolder); a
- * rule fit ("Gợi ý") to the rules' pick, and stays only with a reason the row can show once every copy is placed:
- * its trait reaches a new breakpoint, or the emblem's own bonus sits on a damage dealer. Otherwise it is dropped,
- * never shown as advice. `itemFit` is set for the comps the tier list ranks (data rows).
+ * Places each selected copy and builds the row. The copies the comp uses go where players put them (assignHolders);
+ * a copy it rarely uses may still have a place when its trait is one of the comp's own (a rule fit), and stays only with
+ * a reason the row can show once every copy is placed: its trait reaches a new breakpoint, or the emblem's own bonus
+ * sits on a damage dealer. Otherwise it is dropped, never shown as advice.
  */
 function planRow(
   rules: EmblemRules,
@@ -369,55 +353,46 @@ function planRow(
   comp: MetaComp,
   picked: readonly string[],
   usage: ReadonlyMap<string, ItemUse>,
-  itemFit?: CompItemFit,
+  itemFit: CompItemFit,
 ): EmblemCompRow {
   const ctx = compContext(rules, holderFit, comp);
   const plan = newPlan(ctx);
+  const noFit = (emblemId: string): EmblemFit => ({ emblemId, source: 'none', reason: notCounted(comp) ? 'not-measured' : 'rare' });
+  const holders = assignHolders(ctx, plan, picked.map((emblemId) => usedBy(usage, emblemId) && holderOptions(ctx, comp, emblemId, usage.get(emblemId)!)), picked);
   /** Holders whose shown build comes from emblemUse (their most common build with the emblem) */
   const builds = new Map<string, string[]>();
-  const noFit = (emblemId: string): EmblemFit => ({ emblemId, source: 'none', reason: notCounted(comp) ? 'not-measured' : 'rare' });
-  const fits: EmblemFit[] = [];
-
-  for (const emblemId of picked) {
+  holders.forEach((option) => {
+    if (option && !option.offBoard && option.items && !builds.has(option.unitId)) builds.set(option.unitId, option.items);
+  });
+  const fits = picked.map((emblemId, i): EmblemFit => {
     const emblem = rules.emblemById.get(emblemId)!;
     const use = usedBy(usage, emblemId);
-    let fit = noFit(emblemId);
     if (use) {
-      const found = dataHolder(ctx, plan, comp, emblemId, use);
-      if (found === 'unnamed') {
-        // Nobody named, as on the tier list's chip without a face: the copy counts for the comp, on no unit in particular
-        fit = { emblemId, source: 'data' };
-      } else if (found === 'taken') {
-        fit = { emblemId, source: 'none', reason: 'no-holder' };
-      } else if (found === 'no-extra') {
-        fit = { emblemId, source: 'none', reason: 'no-extra-holder' };
-      } else {
-        fit = { emblemId, source: 'data', holderId: found.unitId, holderSource: 'data' };
-        if (found.offBoard) {
-          fit.offBoard = true;
-          push(plan.offBoard, found.unitId, emblemId);
-        } else {
-          place(plan, found.unitId, emblemId);
-          if (found.items && !builds.has(found.unitId)) builds.set(found.unitId, found.items);
-          if (isLateGameOnly(rules, found.unitId)) {
-            fit.lateGame = true;
-            fit.earlyHolderId = rulePick(ctx, plan, emblem, found.unitId);
-          }
-        }
-      }
+      const option = holders[i];
       // A listed build counted at LISTED_BUILD_SHARE is a guess, not a share of boards
-      if (fit.source === 'data' && use.games > 0) fit.share = use.share;
-    } else if (ctx.mainTraits.has(emblem.traitId)) {
-      const holderId = rulePick(ctx, plan, emblem);
-      if (holderId) {
-        fit = { emblemId, source: 'rule', holderId, holderSource: 'rule' };
-        place(plan, holderId, emblemId);
-      } else {
-        fit = { emblemId, source: 'none', reason: 'no-holder' };
+      const share = use.games > 0 ? { share: use.share } : {};
+      if (option) {
+        const late = !option.offBoard && isLateGameOnly(rules, option.unitId);
+        return {
+          emblemId,
+          source: 'data',
+          holderId: option.unitId,
+          holderSource: 'data',
+          ...(option.offBoard ? { offBoard: true } : {}),
+          ...(late ? { lateGame: true, earlyHolderId: standIn(ctx, plan, comp, emblem, option.unitId) } : {}),
+          ...share,
+        };
       }
+      if (picked.indexOf(emblemId) < i) return { emblemId, source: 'none', reason: 'no-extra-holder' };
+      // Nobody named, as on the tier list's chip without a face: the copy counts for the comp, on no unit in particular
+      return namesNobody(ctx, use, emblemId) ? { emblemId, source: 'data', ...share } : { emblemId, source: 'none', reason: 'no-holder' };
     }
-    fits.push(fit);
-  }
+    if (!ctx.mainTraits.has(emblem.traitId)) return noFit(emblemId);
+    const holderId = standIn(ctx, plan, comp, emblem);
+    if (!holderId) return { emblemId, source: 'none', reason: 'no-holder' };
+    place(plan, holderId, emblemId);
+    return { emblemId, source: 'rule', holderId, holderSource: 'rule' };
+  });
 
   let steps = planSteps(ctx, plan, picked);
   // Removing copies of a trait that reached no new breakpoint cannot create one, nor change another trait's
@@ -432,14 +407,14 @@ function planRow(
   });
   if (dropped) steps = planSteps(ctx, plan, picked);
 
+  const board = placeOnBoard(ctx, plan, builds);
   return {
     comp,
-    kind: itemFit ? 'data' : 'suggestion',
-    ...(itemFit ? { itemFit } : {}),
+    itemFit,
     fits,
-    usable: fits.filter((fit) => fit.source === 'data' || (fit.source === 'rule' && stepped(fit.emblemId))).length,
     steps,
-    board: placeOnBoard(ctx, plan, builds),
+    stands: planStands(ctx, plan, picked, steps, board),
+    board,
     globalData: comp.detailScope === 'GLOBAL',
   };
 }
@@ -450,58 +425,166 @@ function planRow(
  * not have never counts: one Ấn Pentakill takes Pentakill Mordekaiser from 5 to 7 even though its board carries two.
  */
 function planSteps(ctx: CompContext, plan: Plan, picked: readonly string[]): EmblemTraitStep[] {
-  const counted = (withPicks: boolean) =>
+  return traitSteps(ctx.rules, planCounts(ctx, plan, false), planCounts(ctx, plan, true), picked);
+}
+
+/** Trait counts of the board with no emblem but the placed copies (`withPicks`), or none at all */
+function planCounts(ctx: CompContext, plan: Plan, withPicks: boolean): Map<string, number> {
+  return traitCounts(
+    ctx.rules,
     ctx.board.map((unit) => ({
       ...unit,
       emblemIds: withPicks && ctx.byId.get(unit.champId) === unit ? plan.held.get(unit.champId) ?? [] : [],
-    }));
-  return traitSteps(ctx.rules, traitCounts(ctx.rules, counted(false)), traitCounts(ctx.rules, counted(true)), picked);
+    })),
+  );
 }
 
 /**
- * The holder of a data copy, so Emblem Lab names who the tier list names. First the chip's wearers (its face is the
- * first), even when the representative board leaves the unit out (`offBoard`: named, not placed) or gives it three
- * items (players give one up, Thief's Gloves too): only the emblem rules bind a holder players use (not a unit with
- * the trait, one copy of a trait a unit, three emblems at most). Then a unit the tier list's board shows wearing it.
- * A repeat copy (the tier list holds one) may also go to another common holder emblemUse counts
- * (EMBLEM_FINDER.repeatHolderShare). Their observed build with the emblem comes along when emblemUse has one.
- * 'unnamed': nobody is named, as on a chip without a face; 'taken': no unit the data names can take it; 'no-extra': a
- * repeat copy the data names no further holder for (units may well take it: the numbers just do not say who).
+ * Where a placed copy leaves its trait when it reaches no new breakpoint, so the row can say what it is for (31/12/2026:
+ * 53 of 151 rows said nothing: Ấn Ionic Spark on a board already at the top tier). Left out when the shown board's
+ * crest counts more (the comp's own boards carry another copy the player did not pick): two numbers for one trait.
  */
-function dataHolder(
-  ctx: CompContext,
-  plan: Plan,
-  comp: MetaComp,
-  emblemId: string,
-  use: ItemUse,
-): { unitId: string; items?: string[]; offBoard?: boolean } | 'unnamed' | 'taken' | 'no-extra' {
+function planStands(ctx: CompContext, plan: Plan, picked: readonly string[], steps: readonly EmblemTraitStep[], board: readonly EmblemBoardUnit[]): EmblemTraitStand[] {
   const { rules } = ctx;
-  const traitId = rules.emblemById.get(emblemId)!.traitId;
-  const planned = (unitId: string) => [...(plan.held.get(unitId) ?? []), ...(plan.offBoard.get(unitId) ?? [])];
-  const holdsTrait = (unitId: string) => planned(unitId).some((id) => rules.emblemById.get(id)?.traitId === traitId);
-  const repeat = [...plan.held.values(), ...plan.offBoard.values()].some((ids) => ids.includes(emblemId));
-  const counted: EmblemUse | undefined = comp.emblemUse?.find((entry) => canonicalEmblemId(rules, entry?.itemId) === emblemId);
-  const countedHolders = counted ? sortedEmblemHolders(counted) : [];
-  const build = (unitId: string) => {
-    const items = countedHolders.find((holder) => holder.unitId === unitId)?.items;
-    return Array.isArray(items) && items.includes(emblemId) ? items : undefined;
+  const placed = new Set([...plan.held.values()].flat().map((id) => rules.emblemById.get(id)!.traitId));
+  const counts = planCounts(ctx, plan, true);
+  const shown = traitCounts(rules, board.map((unit) => ({ ...unit, emblemIds: boardEmblems(rules, unit) })));
+  return [...new Set(picked.map((id) => rules.emblemById.get(id)!.traitId))].flatMap((traitId) => {
+    if (!placed.has(traitId) || steps.some((step) => step.traitId === traitId)) return [];
+    const count = counts.get(traitId) ?? 0;
+    if (count !== (shown.get(traitId) ?? 0)) return [];
+    const tier = activeBreakpoint(rules, traitId, count);
+    const next = rules.traits.get(traitId)!.breakpoints.find((at) => at > count);
+    return [{ traitId, count, tier, ...(next ? { next } : {}) }];
+  });
+}
+
+/** A unit that can take a copy of an emblem, and how much players put it there */
+interface HolderOption {
+  unitId: string;
+  /** Share of the emblem's copies the unit wears; the chip's own wearer always leads */
+  weight: number;
+  /** Not on the representative board: named, not placed */
+  offBoard?: boolean;
+  /** The chip's own wearer: no charge for being off the board */
+  lead?: boolean;
+  /** Under otherHolderShare of all copies, over it once the first holder's are set aside: for a repeat copy only */
+  repeatOnly?: boolean;
+  /** Its most common build with the emblem (emblemUse) */
+  items?: string[];
+}
+
+function countedUse(rules: EmblemRules, comp: MetaComp, emblemId: string): EmblemUse | undefined {
+  return comp.emblemUse?.find((entry) => canonicalEmblemId(rules, entry?.itemId) === emblemId);
+}
+
+/** Neither the tier list's chip nor the board names a unit for the emblem */
+function namesNobody(ctx: CompContext, use: ItemUse, emblemId: string): boolean {
+  return !namedHolders(use).length && ![...ctx.byId.values()].some((unit) => boardEmblems(ctx.rules, unit).includes(emblemId));
+}
+
+/**
+ * Who takes a copy of an emblem this comp uses, most used first, so Emblem Lab names who the tier list names: the
+ * chip's wearers (its face leads), even when the representative board leaves the unit out (`offBoard`: named, not
+ * placed) or gives it three items (players give one up, Thief's Gloves too); the unit the tier list's board shows
+ * wearing it; then the other holders players give a fair share of the copies. Only the emblem rules bind a holder
+ * players use (never a unit with the trait).
+ */
+function holderOptions(ctx: CompContext, comp: MetaComp, emblemId: string, use: ItemUse): HolderOption[] {
+  const { rules } = ctx;
+  const counted = countedUse(rules, comp, emblemId);
+  const holders = counted ? sortedEmblemHolders(counted) : [];
+  const copies = Math.max(1, counted && Number.isFinite(counted.copies) ? counted.copies : 0, holders.reduce((sum, holder) => sum + holder.copies, 0));
+  const shareOf = (unitId: string) => (holders.find((holder) => holder.unitId === unitId)?.copies ?? 0) / copies;
+  const named = namedHolders(use);
+  const wearers = [...ctx.byId.values()].filter((unit) => boardEmblems(rules, unit).includes(emblemId)).map((unit) => unit.champId);
+  const known = [...new Set([...named, ...wearers])].filter((unitId) => emblemHolderIssue(rules, unitId, emblemId, []) === undefined);
+  const lead = known[0];
+  const restCopies = copies * (1 - (lead ? shareOf(lead) : 0));
+  const others = holders.filter((holder) => !known.includes(holder.unitId) && holder.copies >= HOLDER_MIN_GAMES
+    && holder.copies >= restCopies * EMBLEM_FINDER.otherHolderShare && emblemHolderIssue(rules, holder.unitId, emblemId, []) === undefined);
+  const top = Math.max(0, ...[...known, ...others.map((holder) => holder.unitId)].map(shareOf));
+  const option = (unitId: string, extra: Partial<HolderOption>): HolderOption => {
+    const items = holders.find((holder) => holder.unitId === unitId)?.items;
+    return {
+      unitId,
+      weight: shareOf(unitId),
+      ...(ctx.byId.has(unitId) ? {} : { offBoard: true }),
+      ...(Array.isArray(items) && items.includes(emblemId) ? { items } : {}),
+      ...extra,
+    };
   };
-  const holders = namedHolders(use);
-  for (const unitId of holders) {
-    if (holdsTrait(unitId)) continue;
-    if (!ctx.byId.has(unitId)) return { unitId, offBoard: true };
-    if (plan.unclaimed.get(unitId)?.includes(emblemId) || canTake(ctx, plan, unitId, emblemId, true)) return { unitId, items: build(unitId) };
-  }
-  const wearer = [...plan.unclaimed].find(([, ids]) => ids.includes(emblemId))?.[0];
-  if (wearer) return { unitId: wearer };
-  const floor = counted ? emblemHolderFloor(counted, EMBLEM_FINDER.repeatHolderShare) : Infinity;
-  const others = repeat ? countedHolders.filter((holder) => holder.copies >= floor && !holders.includes(holder.unitId)) : [];
-  for (const { unitId } of others) {
-    if (!holdsTrait(unitId) && canTake(ctx, plan, unitId, emblemId, true)) return { unitId, items: build(unitId) };
-  }
-  if (repeat) return 'no-extra';
-  const named = holders.length > 0 || [...ctx.byId.values()].some((unit) => boardEmblems(rules, unit).includes(emblemId));
-  return named ? 'taken' : 'unnamed';
+  return [
+    ...known.map((unitId, i) => option(unitId, i === 0 ? { lead: true, weight: top + 0.01 } : {})),
+    ...others.map((holder) => option(holder.unitId, holder.copies >= copies * EMBLEM_FINDER.otherHolderShare ? {} : { repeatOnly: true })),
+  ];
+}
+
+/**
+ * One holder per copy, all copies weighed together so the answer does not depend on the order they were picked in: as
+ * many copies placed as can be, on the units players use most, two different emblems on one unit only when nobody else
+ * takes one (stackCost). The chosen copies are placed in the plan. `options[i]` undefined: the comp does not use it.
+ */
+function assignHolders(ctx: CompContext, plan: Plan, options: ReadonlyArray<HolderOption[] | undefined>, picked: readonly string[]): Array<HolderOption | undefined> {
+  const { rules } = ctx;
+  const chosen: Array<HolderOption | undefined> = options.map(() => undefined);
+  let best = { score: -1, chosen: [...chosen] };
+  const plannedOn = (unitId: string) => [...(plan.held.get(unitId) ?? []), ...(plan.offBoard.get(unitId) ?? [])];
+  const legal = (unitId: string, emblemId: string, offBoard: boolean | undefined) => {
+    const planned = plannedOn(unitId);
+    if (planned.length >= ITEM_SLOTS) return false;
+    const traitId = rules.emblemById.get(emblemId)!.traitId;
+    if (planned.some((id) => rules.emblemById.get(id)!.traitId === traitId)) return false;
+    return offBoard || plan.unclaimed.get(unitId)?.includes(emblemId) || canTake(ctx, plan, unitId, emblemId, true);
+  };
+  const search = (i: number, score: number) => {
+    if (i === picked.length) {
+      if (score > best.score + 1e-9) best = { score, chosen: [...chosen] };
+      return;
+    }
+    const emblemId = picked[i];
+    const repeat = picked.indexOf(emblemId) < i;
+    for (const option of options[i] ?? []) {
+      if ((option.repeatOnly && !repeat) || !legal(option.unitId, emblemId, option.offBoard)) continue;
+      const cost = (plannedOn(option.unitId).length ? EMBLEM_FINDER.stackCost : 0) + (option.offBoard && !option.lead ? EMBLEM_FINDER.offBoardCost : 0);
+      chosen[i] = option;
+      if (option.offBoard) push(plan.offBoard, option.unitId, emblemId);
+      else place(plan, option.unitId, emblemId);
+      // 2 = more than any cost: a copy with a place always beats one without
+      search(i + 1, score + 2 + option.weight - cost);
+      if (option.offBoard) pull(plan.offBoard, option.unitId, emblemId);
+      else unplace(plan, option.unitId, emblemId);
+      chosen[i] = undefined;
+    }
+    search(i + 1, score);
+  };
+  search(0, 0);
+  // Copies of one emblem: the first names the holder players use most
+  picked.forEach((emblemId, i) => {
+    const same = picked.flatMap((id, j) => (id === emblemId && j >= i ? [j] : []));
+    const sorted = same.map((j) => best.chosen[j]).sort((a, b) => (b?.weight ?? -1) - (a?.weight ?? -1));
+    same.forEach((j, k) => { best.chosen[j] = sorted[k]; });
+  });
+  best.chosen.forEach((option, i) => {
+    if (!option) return;
+    if (option.offBoard) push(plan.offBoard, option.unitId, picked[i]);
+    else place(plan, option.unitId, picked[i]);
+  });
+  return best.chosen;
+}
+
+/**
+ * Who holds an emblem when the comp's own holder is not there yet (before level 9), or for a copy the comp rarely
+ * uses: the lineup unit players give it to most, else the rules' pick (rulePick). Ấn Dũng Sĩ on EDM Vladimir: Thresh
+ * (17% of the copies) and Nunu before Smeech, never Vladimir, whom nobody gives it to (31/12/2026).
+ */
+function standIn(ctx: CompContext, plan: Plan, comp: MetaComp, emblem: EmblemDefinition, exclude?: string): string | undefined {
+  const { rules } = ctx;
+  const counted = countedUse(rules, comp, emblem.id);
+  const floor = Math.max(HOLDER_MIN_GAMES, (counted && Number.isFinite(counted.copies) ? counted.copies : 0) * EMBLEM_FINDER.earlyHolderShare);
+  const used = counted && sortedEmblemHolders(counted).find(({ unitId, copies }) =>
+    copies >= floor && unitId !== exclude && ctx.byId.has(unitId) && !isLateGameOnly(rules, unitId) && canTake(ctx, plan, unitId, emblem.id, true));
+  return used?.unitId ?? rulePick(ctx, plan, emblem, exclude);
 }
 
 /** The board with each holder wearing its copies (only a unit's first board entry); every other unit as the tier
@@ -536,7 +619,7 @@ function canTake(ctx: CompContext, plan: Plan, unitId: string, emblemId: string,
 }
 
 /**
- * The rules' holder (a "Gợi ý" copy, or a late-game holder's stand-in before level 9), never a late-game unit: an
+ * The rules' holder where players name none (standIn), never a late-game unit: an
  * emblem with a bonus of its own goes to the carry; a trait-only emblem to a unit with a free slot first (no item
  * given up: the representative boards' own emblem holders are mostly such units), then one that is not a carry
  * (its three slots are spoken for), then the unit it fits best, then the strongest. A unit the emblem is wasted on
@@ -589,15 +672,11 @@ function traitSteps(
   });
 }
 
-/** Units on the listed boards that already have the emblem's trait (they cannot take it), most listed first */
-function nativesOnBoards(rules: EmblemRules, rows: readonly EmblemCompRow[], emblemId: string): string[] {
+/** Units of the set that already have the emblem's trait, so cannot take it, dearest first */
+function nativesOf(rules: EmblemRules, emblemId: string): string[] {
   const traitId = rules.emblemById.get(emblemId)!.traitId;
-  const seen = new Map<string, number>();
-  for (const row of rows) {
-    for (const id of new Set(row.board.map((unit) => unit.champId))) {
-      if (rules.units.get(id)?.traitIds.includes(traitId)) seen.set(id, (seen.get(id) ?? 0) + 1);
-    }
-  }
-  const cost = (id: string) => rules.units.get(id)?.cost ?? 0;
-  return [...seen].sort(([a, n], [b, m]) => m - n || cost(b) - cost(a) || a.localeCompare(b)).map(([id]) => id);
+  return [...rules.units.values()]
+    .filter((unit) => unit.traitIds.includes(traitId))
+    .sort((a, b) => b.cost - a.cost || a.id.localeCompare(b.id))
+    .map((unit) => unit.id);
 }

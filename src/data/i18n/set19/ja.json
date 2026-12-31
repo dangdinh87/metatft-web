@@ -344,7 +344,7 @@
    "desc": "「K/DA」チャンピオンは、合計スターレベルに応じて新しい曲をリリースする。戦闘開始時および戦闘中、「K/DA」の曲1曲につき強化を獲得する。\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 25%.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 8% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Malzahar19_UniqueTrait": {
-   "name": "作曲家",
+   "name": "コンポーザー",
    "desc": "神秘の楽器がショップに出現することがある。楽器はそれぞれチームに魔力を付与し、マルザハールに対しては効果が2倍になる。楽器を5つすべて集めてダメージ要件を満たすと、バロンナッシャーが解除される。\n\n(1) Mystical Instruments can appear in your Shop. There is one of each rarity.\n\nFor each one you have, your team gains 3% Ability Power. Malzahar gains double.\n\nIf he has dealt 60000 damage and you have all 5 instruments, Malzahar writes his masterpiece, unlocking Baron Nashor."
   },
   "DA_MissFortune19_UniqueTrait": {
@@ -397,6 +397,63 @@
   "DA_Zeri19_UniqueTrait": {
    "name": "ゴス",
    "desc": "各戦闘ごとに、最も強いゼリが初めて敵にダメージを与えると、吸血コウモリが敵の攻撃力を一部盗みゼリに持ち帰る。\n\n(1) The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her."
+  },
+  "DA_Akali_TrueDamage19_UniqueTrait": {
+   "name": "フリースタイル"
+  },
+  "DA_Arcanist19": {
+   "name": "アルカニスト"
+  },
+  "DA_Bodyguard19": {
+   "name": "ボディーガード"
+  },
+  "DA_Choreographer19": {
+   "name": "コレオグラファー"
+  },
+  "DA_Collab19": {
+   "name": "コラボ"
+  },
+  "DA_Encore19": {
+   "name": "アンコール"
+  },
+  "DA_Frontman19": {
+   "name": "フロントマン"
+  },
+  "DA_Gwen19_UniqueTrait": {
+   "name": "メロディーハート"
+  },
+  "DA_Hitmaker19": {
+   "name": "ヒットメーカー"
+  },
+  "DA_Janna19_UniqueTrait": {
+   "name": "風の祝福"
+  },
+  "DA_Juggernaut19": {
+   "name": "ジャガーノート"
+  },
+  "DA_Manager19": {
+   "name": "マネージャー"
+  },
+  "DA_Mosher19": {
+   "name": "スレイヤー"
+  },
+  "DA_Prodigy19": {
+   "name": "プロディジー"
+  },
+  "DA_Rell19_UniqueTrait": {
+   "name": "ビートマスター"
+  },
+  "DA_Renegade19": {
+   "name": "反逆者"
+  },
+  "DA_Swiftstriker19": {
+   "name": "早業"
+  },
+  "DA_Teemo19_UniqueTrait": {
+   "name": "ハイプマン"
+  },
+  "DA_Trickshot19": {
+   "name": "トリックショット"
   }
  },
  "items": {
@@ -753,6 +810,69 @@
   },
   "DA_WarmogsArmorRadiant": {
    "name": "レディアント ワーモグ アーマー"
+  },
+  "DA_Arcanist19_Emblem": {
+   "name": "アルカニストの紋章"
+  },
+  "DA_Bodyguard19_Emblem": {
+   "name": "ボディーガードの紋章"
+  },
+  "DA_Choreographer19_Emblem": {
+   "name": "コレオグラファーの紋章"
+  },
+  "DA_DemonVision19_Emblem": {
+   "name": "ロックの紋章"
+  },
+  "DA_Frontman19_Emblem": {
+   "name": "フロントマンの紋章"
+  },
+  "DA_GlitterBomb19_Emblem": {
+   "name": "ハイパーポップの紋章"
+  },
+  "DA_Heartsteel19_Emblem": {
+   "name": "Heartsteelの紋章"
+  },
+  "DA_Hitmaker19_Emblem": {
+   "name": "ヒットメーカーの紋章"
+  },
+  "DA_IllBeats19_Emblem": {
+   "name": "ILLBEATSの紋章"
+  },
+  "DA_IonicSpark19_Emblem": {
+   "name": "Ionic Sparkの紋章"
+  },
+  "DA_Jazz19_Emblem": {
+   "name": "ジャズの紋章"
+  },
+  "DA_KDA19_Emblem": {
+   "name": "K/DAの紋章"
+  },
+  "DA_Manager19_Emblem": {
+   "name": "マネージャーの紋章"
+  },
+  "DA_Mosher19_Emblem": {
+   "name": "スレイヤーの紋章"
+  },
+  "DA_Oceansong19_Emblem": {
+   "name": "ビーチポップの紋章"
+  },
+  "DA_Pentakill19_Emblem": {
+   "name": "Pentakillの紋章"
+  },
+  "DA_Prodigy19_Emblem": {
+   "name": "プロディジーの紋章"
+  },
+  "DA_Renegade19_Emblem": {
+   "name": "反逆者の紋章"
+  },
+  "DA_Swiftstriker19_Emblem": {
+   "name": "早業の紋章"
+  },
+  "DA_TrueDamage19_Emblem": {
+   "name": "True Damageの紋章"
+  },
+  "DA_Virtuosos19_Emblem": {
+   "name": "クラシックの紋章"
   }
  },
  "augments": {

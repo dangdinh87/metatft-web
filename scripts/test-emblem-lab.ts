@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compItemUsage, itemFitRank, rankCompItemFits, type CompItemFit } from '../src/components/comps/comp-item-signals';
+import { compItemUsage, itemFitRank, ITEM_HIT_SHARE, rankCompItemFits, type CompItemFit } from '../src/components/comps/comp-item-signals';
 import { LIVE_SET_NUMBER } from '../src/data/set-registry';
 import { loadedSetBundle } from '../src/data/set-datasets';
 import { EMBLEM_FINDER, findEmblemComps } from '../src/lib/emblem-lab/emblem-finder';
@@ -149,11 +149,10 @@ test('the independent check catches every broken row it is meant to catch', { sk
   assert.notDeepEqual(broken((copy) => { copy.steps[0].to = 21; }), [], 'quest-only tier');
   assert.notDeepEqual(broken((copy) => { copy.fits[0].share = 0.01; }), [], 'share under the threshold');
   assert.notDeepEqual(broken((copy) => { copy.board.find((unit) => unit.emblemIds.length)!.items = ['TFT_Item_InfinityEdge']; }), [], 'emblem not in the items');
-  assert.notDeepEqual(broken((copy) => { copy.usable = 0; }), [], 'usable');
-  assert.notDeepEqual(broken((copy) => { copy.itemFit = undefined; }), [], 'data row without the tier list fit');
-  assert.notDeepEqual(broken((copy) => { copy.kind = 'suggestion'; copy.itemFit = undefined; }), [], 'data fit in a Gợi ý row');
-  // A trait-only emblem kept as a "Gợi ý" without a new breakpoint (Ionic Spark 3 → 4 on Ionic Spark Jazz Jinx)
-  assert.notDeepEqual(broken((copy) => { copy.fits[0] = { ...copy.fits[0], source: 'rule', share: undefined }; copy.steps = []; }), [], 'step-less Gợi ý');
+  assert.notDeepEqual(broken((copy) => { copy.itemFit = undefined as never; }), [], 'a row without the tier list fit');
+  assert.notDeepEqual(broken((copy) => { copy.stands.push({ traitId: copy.steps[0].traitId, count: 7, tier: 7 }); }), [], 'a trait with a step and a stand');
+  // A trait-only emblem kept by the rules without a new breakpoint (Ionic Spark 3 → 4 on Ionic Spark Jazz Jinx)
+  assert.notDeepEqual(broken((copy) => { copy.fits[0] = { ...copy.fits[0], source: 'rule', share: undefined }; copy.steps = []; }), [], 'step-less rule fit');
 });
 
 test('fuzz: 3,000 seeded selections per fixture keep every rule, order and threshold', () => {
@@ -168,8 +167,8 @@ test('fuzz: 3,000 seeded selections per fixture keep every rule, order and thres
       const result = findEmblemComps(fixture.comps, fixtureRules, selection);
       const label = `${fixture.region} #${run} ${selection.join(',')}`;
       assert.deepEqual(findEmblemComps(fixture.comps, fixtureRules, selection), result, `deterministic ${label}`);
-      assert.equal(result.status, result.rows.length + result.suggestions.length ? 'ok' : 'empty', label);
-      for (const row of [...result.rows, ...result.suggestions]) {
+      assert.equal(result.status, result.rows.length ? 'ok' : 'empty', label);
+      for (const row of result.rows) {
         assert.deepEqual(rowFailures(row, fixture.setNumber, selection), [], `${label} ${row.comp.id}`);
       }
       assertOrder(result, label);
@@ -177,18 +176,41 @@ test('fuzz: 3,000 seeded selections per fixture keep every rule, order and thres
   }
 });
 
-/** Data rows best fit first (itemFitRank), "Gợi ý" rows apart, at most maxSuggestions, never for a data row's comp
- *  nor a comp few players play */
-function assertOrder(result: ReturnType<typeof findEmblemComps>, label: string): void {
-  const { rows, suggestions } = result;
-  assert.ok(rows.every((row) => row.kind === 'data') && suggestions.every((row) => row.kind === 'suggestion'), label);
-  assert.ok(suggestions.length <= EMBLEM_FINDER.maxSuggestions, label);
-  const dataIds = new Set(rows.map((row) => row.comp.id));
-  assert.ok(suggestions.every((row) => !dataIds.has(row.comp.id)), label);
-  assert.ok(suggestions.every((row) => !row.comp.lowSample && !((row.comp.gamesSampled ?? 0) > 0 && row.comp.pickRate < 0.5)), `${label}: played comps`);
-  rows.forEach((row, index) => index && assert.ok(itemFitRank(rows[index - 1].itemFit) >= itemFitRank(row.itemFit), label));
-  suggestions.forEach((row, index) => index && assert.ok(suggestions[index - 1].usable >= row.usable, label));
+/** Best fit first (itemFitRank): comps using more of the picked emblems lead, and no row reads a better level than the
+ *  one above it */
+function assertOrder({ rows }: ReturnType<typeof findEmblemComps>, label: string): void {
+  const level = { core: 0, good: 1, ok: 2 };
+  rows.forEach((row, index) => {
+    if (!index) return;
+    const above = rows[index - 1].itemFit;
+    assert.ok(itemFitRank(above) >= itemFitRank(row.itemFit), label);
+    assert.ok(above.emblemHits >= row.itemFit.emblemHits, `${label}: more of the picks first`);
+    assert.ok(level[above.level] <= level[row.itemFit.level], `${label}: levels go down the list`);
+  });
 }
+
+test('no comp that uses a picked emblem is hidden, and the "no comp uses all" note is true (all singles and pairs)', () => {
+  // VN2 31/12/2026: Ấn K/DA + Ấn Ngoại Đạo said "Chưa đội nào dùng cả 2 ấn" over a D comp while the S+ comp used both
+  for (const fixture of FIXTURES) {
+    const fixtureRules = getEmblemRules(fixture.setNumber);
+    if (!fixtureRules) continue;
+    const ids = fixtureRules.emblems.map((emblem) => emblem.id);
+    const uses = new Map(fixture.comps.map((comp) => [comp.id, new Set([...compItemUsage(comp)].flatMap(([id, use]) => (use.share >= ITEM_HIT_SHARE ? [canonicalEmblemId(fixtureRules, id) ?? ''] : [])))]));
+    for (const [i, a] of ids.entries()) {
+      for (const b of ids.slice(i)) {
+        const picks = [...new Set([a, b])];
+        const { rows, notes } = findEmblemComps(fixture.comps, fixtureRules, picks);
+        const label = `${fixture.region} ${picks.join(',')}`;
+        const listed = new Set(rows.map((row) => row.comp.id));
+        const using = fixture.comps.filter((comp) => !comp.offbeat && comp.units.length && picks.some((id) => uses.get(comp.id)!.has(id)));
+        assert.deepEqual(using.filter((comp) => !listed.has(comp.id)).map((comp) => comp.id), [], `${label}: hidden`);
+        const all = using.some((comp) => picks.every((id) => uses.get(comp.id)!.has(id)));
+        assert.equal(notes.noCompUsesAll, picks.length > 1 && !all, `${label}: note`);
+        if (all) assert.ok(picks.every((id) => uses.get(rows[0].comp.id)!.has(id)), `${label}: a comp using every pick leads`);
+      }
+    }
+  }
+});
 
 /**
  * The tier list's answer for the same picks over the same comps, written out from MetaCompsPage instead of shared
@@ -239,9 +261,19 @@ test('one answer: every emblem, its second copy and 300 seeded 2-3 emblem picks 
         const { fit } = expected[index];
         assert.deepEqual(row.itemFit, fit, `${label} ${row.comp.id}: the same fit (level, score, hits, wearers)`);
         // The first copy of each emblem the comp uses goes to the unit the tier list names, on this board or not;
-        // none named on the chip or the board: no holder either
+        // none named on the chip or the board: no holder either. Two different picks named on one unit: each may go to
+        // another unit players give it to instead, so nobody has to wear both
+        const names = [...new Set(fit.hits)].map((id) => tierListWearer(row.comp, fit, id, fixtureRules));
         for (const emblemId of fit.hits) {
           const first = row.fits.find((entry) => entry.emblemId === emblemId)!;
+          const named = tierListWearer(row.comp, fit, emblemId, fixtureRules);
+          if (named && first.holderId !== named && names.filter((name) => name === named).length > 1) {
+            const counted = row.comp.emblemUse?.find((use) => canonicalEmblemId(fixtureRules, use.itemId) === emblemId);
+            const holder = counted?.holders.find((entry) => entry.unitId === first.holderId);
+            assert.ok(fit.wearers[emblemId]?.includes(first.holderId!) || (holder && holder.copies >= counted!.copies * 0.15)
+              || row.comp.units.some((unit) => unit.champId === first.holderId && unit.items.some((id) => canonicalEmblemId(fixtureRules, id) === emblemId)), `${label} ${row.comp.id}: ${emblemId} moved to a unit players use`);
+            continue;
+          }
           const wearer = tierListWearer(row.comp, fit, emblemId, fixtureRules);
           wearersChecked++;
           assert.equal(first.holderId, wearer, `${label} ${row.comp.id}: wearer of ${emblemId}`);

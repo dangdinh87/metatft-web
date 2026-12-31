@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { tx } from '../../lib/i18n/tx';
 import { COPIED_MS } from '../../lib/ui/copy-text';
 import { track } from '../../lib/track';
+import { useInertBackground } from '../../lib/ui/use-inert-background';
 import type { BoardUnit } from '../../types/tft';
 import { hintStore } from '../primitives/hint-tooltip-store';
 import { ButtonSpinner, LoadingStatus } from '../primitives/loading-states';
@@ -58,6 +59,8 @@ export const ShareCardDialog: React.FC<{
   const [sends] = useState(canSendPicture);
   const [copies] = useState(canCopyPicture);
   const panel = useRef<HTMLDivElement>(null);
+  // Tab and screen readers stay in the dialog (portaled to <body>)
+  useInertBackground(true);
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;

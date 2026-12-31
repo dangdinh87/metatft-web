@@ -42,8 +42,6 @@ export interface CompRowFaceProps {
   localized: { name: string; whenToPlay: string[]; guide: string[] };
   /** The board the row draws (Emblem Lab: with the picked emblems on their holders) */
   headerUnits: BoardUnit[];
-  /** The board the gold cost is counted on */
-  rowUnits: BoardUnit[];
   found?: ReturnType<typeof searchRow>;
   searchMatch?: CompMatch;
   traitFit?: CompTraitFit;
@@ -65,7 +63,6 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
   comp,
   localized,
   headerUnits,
-  rowUnits,
   found,
   searchMatch,
   traitFit,
@@ -107,7 +104,7 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
       </span>
     );
   };
-  const compGoldCost = useMemo(() => calculateBoardGoldCost(rowUnits), [rowUnits]);
+  const compGoldCost = useMemo(() => calculateBoardGoldCost(headerUnits), [headerUnits]);
   // Hero Augment the lineup is built on (Riot sends no augments: read off the hero unit's damage items)
   const heroAug = useMemo(() => compHeroAugment(comp.units), [comp.units]);
   const heroBadge = (champId: string) =>
@@ -131,10 +128,12 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
     [headerUnits, coreRoles.primaryCarry]
   );
   // The lineup splits into core units ("Tướng chính") and swappable ones ("Có thể thay").
-  const { coreUnits, flexUnits } = useMemo(
-    () => splitCoreFlexUnits(comp, sortedUnits, coreRoles.primaryCarry?.champId, coreRoles.primaryTank?.champId),
-    [comp, sortedUnits, coreRoles.primaryCarry, coreRoles.primaryTank]
-  );
+  // The unit wearing a picked emblem is never one to swap out.
+  const { coreUnits, flexUnits } = useMemo(() => {
+    const split = splitCoreFlexUnits(comp, sortedUnits, coreRoles.primaryCarry?.champId, coreRoles.primaryTank?.champId);
+    const worn = wearers ? split.flexUnits.filter((unit) => wearers.has(unit.champId)) : [];
+    return worn.length ? { coreUnits: [...split.coreUnits, ...worn], flexUnits: split.flexUnits.filter((unit) => !worn.includes(unit)) } : split;
+  }, [comp, sortedUnits, coreRoles.primaryCarry, coreRoles.primaryTank, wearers]);
 
   const exodia = isExodiaComp(comp);
   const asideGroups = useMemo(() => {
@@ -269,8 +268,8 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
         </div>
         {/* Phones: "copy game code" beside the name, always there (the other buttons wait for the open row;
             owner 14/12/2026: "sao mất hết copy") */}
-        {isPhone && (
-          <div className="-mr-1 flex shrink-0 items-center gap-1 self-start" onClick={(e) => e.stopPropagation()}>
+        {(isPhone || generated) && (
+          <div className={`-mr-1 flex shrink-0 items-center gap-1 self-start ${generated ? 'xl:hidden' : ''}`} onClick={(e) => e.stopPropagation()}>
             {/* Bài dị: the heart, without its count (owner 27/12/2026: "mobile cần show tym, ko show số liệu vì khá ít") */}
             {onToggleLike && <OffbeatLikeButton count={likeCount} liked={liked} onToggle={() => onToggleLike(comp.id)} compact />}
             {/* Open: the gold button in the bar takes over. By CSS, so opening a row does not draw its face again */}
@@ -325,7 +324,7 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
           ))}
           {/* Labeled groups: "Core" / "Flex" (label only: the owner bans hairlines) */}
           <div className="shrink-0">
-            <div className="mb-0.5 text-[11px] text-[#8B919C]">
+            <div className="mb-0.5 text-[11px] text-[#9CA3AF]">
               {tx('Core', 'Tướng chính')}
             </div>
           <div className="flex items-end gap-1 xl:gap-[3px] shrink-0">
@@ -350,7 +349,7 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
           </div>
           {flexUnits.length > 0 && (
             <div className="shrink-0">
-            <div className="mb-0.5 text-[11px] text-[#8B919C]">
+            <div className="mb-0.5 text-[11px] text-[#9CA3AF]">
               {tx('Swappable', 'Có thể thay')}
             </div>
             <div className="flex items-end gap-1 xl:gap-[3px] shrink-0">

@@ -12,6 +12,9 @@ import { isAfterSetPatch, supportsEmblemLab } from '../src/data/set19-verified-r
 import { findEmblemComps } from '../src/lib/emblem-lab/emblem-finder';
 import { getEmblemRules } from '../src/lib/emblem-lab/emblem-rules';
 import { getEmblemLabEntryId } from '../src/lib/emblem-lab/entry';
+import { asksForEmblem, emblemLabPage, isPageName, matchPages } from '../src/components/palette-pages';
+import { emblemLabHref } from '../src/lib/seo/emblem-lab-link';
+import { keepViewFilters } from '../src/lib/ui/keep-view-filters';
 import { EMBLEM_PLANNER_PARAMS } from '../src/lib/emblem-lab/url-params';
 import { readEmblemSelection, writeEmblemSelection } from '../src/lib/emblem-lab/url-state';
 import { EMBLEM, FIXTURES } from './emblem-lab-fixtures';
@@ -104,6 +107,38 @@ test('writing a selection keeps tier/region/set and drops the old planner\'s par
   assert.deepEqual(readEmblemSelection(url.search, rules), [b, b], 'round trip');
   assert.equal(writeEmblemSelection(url, []).searchParams.has('emblem'), false);
   assert.ok(EMBLEM_PLANNER_PARAMS.includes('emblem'), 'App.tsx clears it off other pages');
+});
+
+test('an in-app link keeps the server and rank in view, and only those', () => {
+  const [a, b] = rules.emblems.map((emblem) => emblem.id);
+  assert.equal(keepViewFilters('/comps/x', '?region=KR&tier=diamond&emblem=y&view=build'), '/comps/x?region=KR&tier=DIAMOND');
+  assert.equal(keepViewFilters('/emblem-lab?emblem=a,b#top', '?region=kr'), '/emblem-lab?region=KR&emblem=a,b#top');
+  assert.equal(new URLSearchParams(keepViewFilters('/items', '?ranks=4,7').split('?')[1]).get('ranks'), '4,7');
+  assert.equal(keepViewFilters('/items', ''), '/items');
+  assert.equal(keepViewFilters('/items', '?region=nowhere&tier=wood'), '/items');
+  assert.equal(keepViewFilters('/items?region=all&tier=MASTER', '?region=KR&ranks=4'), '/items?region=all&tier=MASTER', 'its own filters win');
+  assert.equal(keepViewFilters('/players/kr/hide-on-bush-kr1', '?region=NA1'), '/players/kr/hide-on-bush-kr1', "a profile's path has its server");
+  // The builder hands over its board's emblems: a repeat is a second copy, a fourth is dropped
+  const href = emblemLabHref('vi', LIVE_SET_NUMBER, '?region=KR', [a, a, b, b]);
+  assert.equal(href, `/emblem-lab?region=KR&emblem=${a},${a},${b}`);
+  assert.deepEqual(readEmblemSelection(href.slice(href.indexOf('?')), rules), [a, a, b]);
+  assert.equal(emblemLabHref('vi', LIVE_SET_NUMBER, ''), '/emblem-lab');
+});
+
+test('the search palette knows the page by its name and by "ấn"', () => {
+  const pages = [emblemLabPage('vi'), { tab: 'builder' as const, title: 'Xếp bài' }];
+  const tabs = (q: string) => matchPages(pages, q).map((p) => p.tab);
+  for (const q of ['ấn', 'an', 'Ấn', 'emblem', 'có ấn', 'đội hình theo ấn', 'doi hinh theo', '상징']) assert.deepEqual(tabs(q), ['emblemLab'], q);
+  for (const q of ['', 'annie', 'anivia', 'x', 'xe']) assert.deepEqual(tabs(q), [], q);
+  assert.deepEqual(tabs('xếp bài'), ['builder']);
+  assert.equal(isPageName(pages[0], 'ấn'), true);
+  assert.equal(isPageName(pages[0], 'doi hinh'), false, 'the start of a name is not the name');
+  assert.equal(isPageName(pages[0], 'an'), false, 'on the way to Annie: Enter must not leave for this page');
+  assert.equal(isPageName(pages[0], 'Có ấn'), true);
+  assert.equal(isPageName(pages[0], 'co an'), true);
+  for (const q of ['Jazz Emblem', 'emblema de jazz', '재즈 상징', 'ジャズの紋章', '爵士樂徽章', 'ตราแจ๊ส']) assert.ok(asksForEmblem(q), q);
+  assert.ok(!asksForEmblem('อัตรา'), 'a word that only contains the Thai one');
+  assert.ok(asksForEmblem('ấn jazz') && asksForEmblem('emblem') && !asksForEmblem('annie') && !asksForEmblem('jazz'));
 });
 
 test('every page loads only the parameter list: the rules and finder stay out of the entry chunk', () => {

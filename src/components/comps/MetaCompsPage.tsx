@@ -1861,7 +1861,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   const curated = comp.curated === true;
   const offbeat = comp.offbeat !== undefined;
   const isPhone = useBelowSm();
-
+  const phoneClosed = isPhone && !expanded;
 
   const squareBtn =
     'touch-hit w-8 h-8 rounded-[8px] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors duration-150 outline-none focus-visible:bg-white/[0.08]';
@@ -1931,7 +1931,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           comp={comp}
           localized={localized}
           headerUnits={headerUnits}
-          rowUnits={rowUnits}
           found={found}
           searchMatch={searchMatch}
           traitFit={traitFit}
@@ -1951,15 +1950,20 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         {/* KPIs + actions (spans the row on lg, its own column on xl). The stats keep their natural
             width; on narrow phones the action buttons wrap to their own line instead of squeezing
             the numbers into each other. */}
-        <div className="flex flex-wrap items-center justify-between xl:justify-end gap-x-4 gap-y-2 lg:col-span-2 xl:col-span-1">
+        {/* A generated row has no stats: below xl its copy button sits beside the name (the face) and this line goes, it held
+            that one icon and 48px of nothing */}
+        <div className={`flex flex-wrap items-center justify-between xl:justify-end gap-x-4 gap-y-2 lg:col-span-2 xl:col-span-1 ${generated ? 'max-xl:hidden' : ''}`}>
           {/* Hidden, not removed, on xl when an owner-picked comp has no reliable sample: it still holds the third
               column's width so the lineup lines up with other rows. Below xl it collapses with the buttons. */}
           {/* Stats live in the row with their own labels (no table header); "—" until ranked games exist */}
           <CompRowStats comp={comp} generated={generated} />
 
-          {/* Phones: the buttons show once the row is open (a tap on the row opens it), not on every closed row */}
-          {(!isPhone || expanded) && (
-          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${onToggleLike ? '' : COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
+          {/* Phones: the buttons show once the row is open (a tap on the row opens it), not on every closed row; there the
+              arrow is for keyboards and screen readers only, and takes no room (`contents` around an absolute box) */}
+          <div
+            className={phoneClosed ? 'contents' : `flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${onToggleLike ? '' : COMP_ACTIONS_W}`}
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Phones have the heart beside the name */}
             {onToggleLike && !isPhone && (
               <span className="mr-1.5">
@@ -1982,8 +1986,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             )}
             {/* Phones: link and pin are hidden so the stats and buttons share one line (the open row has "Chép link") */}
             {/* A generated comp has no page to link to and no drawer to open */}
-            {!generated && (
-            <span className="max-sm:hidden contents">
+            {!generated && !isPhone && (
+            <span className="contents">
             <span className={barHasIt}>
             <HintTooltip
               label={isShareCopied ? tx('Link copied', 'Đã chép link') : tx('Share', 'Chia sẻ')}
@@ -2024,7 +2028,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               aria-label={isOpen ? t('comps.action.collapse') : t('comps.action.expand')}
               aria-expanded={isOpen}
               aria-controls={`comp-body-${comp.id}`}
-              className={`${squareBtn} ${squareIdle}`}
+              className={phoneClosed ? 'sr-only focus-visible:not-sr-only focus-visible:ml-auto focus-visible:rounded-[8px] focus-visible:bg-white/[0.08] focus-visible:p-2' : `${squareBtn} ${squareIdle}`}
             >
               <ChevronIcon
                 direction="down"
@@ -2033,7 +2037,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             </button>
             )}
           </div>
-          )}
         </div>
         {/* Bài dị: one description line across the row, under the lineup */}
         {offbeat && <OffbeatNote comp={comp} className="col-span-full" />}

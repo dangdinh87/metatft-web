@@ -357,7 +357,8 @@ export function lookupRecipe(compA: string, compB: string): TftItem | undefined 
 /**
  * Calculates active and inactive traits from placed board units:
  * - Unique champions contribute to their base traits once
- * - Emblems grant +1 to matching trait
+ * - Emblems grant +1 to matching trait (K/DA: the holder's star level, which is what Riot counted on 178 of 183
+ *   real boards where the two readings differ)
  * - Set 19 K/DA counts total star levels of unique K/DA champions (Riot Set 19 overview)
  * Set 18-only rules (Elder Dragon +2, Lux elemental forms, Eclipse) only fire when those
  * units/traits exist in the active dataset, so they are inert for Set 19.
@@ -401,7 +402,9 @@ export function calculateSynergies(units: BoardUnit[]): ActiveTrait[] {
         const grant = `${unit.champId}|${item.emblemTraitName}`;
         if (emblemGrants.has(grant)) continue;
         emblemGrants.add(grant);
-        counts.set(item.emblemTraitName, (counts.get(item.emblemTraitName) ?? 0) + 1);
+        const traitApi = traitByName.get(item.emblemTraitName)?.apiName ?? '';
+        const contribution = STAR_LEVEL_COUNTED_TRAITS.has(traitApi) ? maxStars.get(unit.champId) ?? unit.stars : 1;
+        counts.set(item.emblemTraitName, (counts.get(item.emblemTraitName) ?? 0) + contribution);
       }
     }
   }

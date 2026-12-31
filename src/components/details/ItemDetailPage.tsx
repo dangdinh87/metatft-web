@@ -270,7 +270,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
         right={
           <>
             <EntityJumpSearch kind="item" currentId={item.apiName} />
-            {emblemLabId && <EmblemLabLink emblemId={emblemLabId}>{tx('Comps for this emblem', 'Xem đội hợp ấn này')}</EmblemLabLink>}
+            {emblemLabId && <EmblemLabLink emblemIds={emblemLabId}>{tx('Comps for this emblem', 'Xem đội hợp ấn này')}</EmblemLabLink>}
           </>
         }
       />

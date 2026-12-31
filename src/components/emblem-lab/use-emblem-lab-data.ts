@@ -1,13 +1,11 @@
 /**
- * Data of the Emblem Lab page: the tier list's comps and the item pick rates of one server × rank.
- *
- * Both go through the site's own fetchers (fetchMetaComps / fetchEntityStats), so the page shares the home page's
- * cached comps request and the region / rank the visitor picked there.
+ * Data of the Emblem Lab page: the tier list's comps of one server × rank, through the site's own fetcher
+ * (fetchMetaComps), so the page shares the home page's cached request and the region / rank the visitor picked there.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { META_COMPS } from '../../data/metaComps';
 import type { MetaComp, MetaSyncStatus, StatsRegion } from '../../types/tft';
-import { fetchEntityStats, fetchMetaComps, peekMetaComps } from '../../utils/apiClient';
+import { fetchMetaComps, peekMetaComps, retryWhenOnline } from '../../utils/apiClient';
 
 interface CompsView {
   /** "server:rank:language" the comps belong to */
@@ -63,23 +61,6 @@ export function useLiveComps(region: StatsRegion, rankFilter: string, lang: 'vi'
   }, [key]);
   // Another server's comps stay up while this one loads, but must not pass for this one's once it failed
   const failed = failedKey === key && view?.key !== key;
+  useEffect(() => (failed ? retryWhenOnline(retry) : undefined), [failed, retry]);
   return { view: failed ? null : view, loading, failed, retry };
-}
-
-/**
- * Pick rate of every item by raw id, for ordering the emblem grid; empty until loaded or when the request fails
- * (the grid then keeps its name order).
- */
-export function useItemPickRates(region: StatsRegion, rankFilter: string, lang: 'vi' | 'en'): ReadonlyMap<string, number> {
-  const [rates, setRates] = useState<ReadonlyMap<string, number>>(() => new Map());
-  useEffect(() => {
-    let cancelled = false;
-    void fetchEntityStats({ type: 'items', region, tier: rankFilter, lang }).then(({ rows }) => {
-      if (!cancelled) setRates(new Map(rows.map((row) => [row.id, row.pickRate])));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [region, rankFilter, lang]);
-  return rates;
 }

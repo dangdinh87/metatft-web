@@ -12,6 +12,7 @@ import { getEmblemLabEntryId } from '../src/lib/emblem-lab/entry';
 import { EMBLEM_LAB_LABEL, EMBLEM_LAB_NAV_LABEL, emblemLabHref } from '../src/lib/seo/emblem-lab-link';
 import { sampleSentence } from '../src/lib/seo/home-faq';
 import { buildLocaleSitemapXml, buildPageSeo, escapeHtml, injectSeoIntoHtml, type SeoSyncInfo } from '../src/lib/seo/page-seo';
+import { toolPageGuide } from '../src/lib/seo/tool-page-guides';
 import { isIndexablePlayer } from '../src/lib/seo/player-seo-data';
 import { LOCALES, SITE_LANGS } from '../src/lib/seo/site-config';
 import { buildSitePath, parseSitePath } from '../src/lib/seo/site-routes';
@@ -19,7 +20,7 @@ import type { EntityStatRow } from '../src/types/tft';
 
 const origin = 'https://metatft.cc';
 
-test('Emblem Lab renders localized instructions and data notes inside SSR main', () => {
+test('Emblem Lab renders its answer inside SSR main: every emblem, its comp, the holder; and the guide the page shows', () => {
   const shell = readFileSync('index.html', 'utf8');
   const english = buildPageSeo({ pathname: '/en/emblem-lab', origin });
   const headings = new Set<string>();
@@ -38,16 +39,16 @@ test('Emblem Lab renders localized instructions and data notes inside SSR main',
     assert.equal(seo.canonical, origin + pathname);
     assert.match(seo.title, lang === 'vi' ? /ĐTCL/ : /TFT/);
     assert.ok(main.includes(`>${escapeHtml(label)}</h1>`), lang);
-    assert.equal([...main.matchAll(/<h2\b/g)].length, 2, lang);
     const heading = main.match(/<h2[^>]*>([^<]*)<\/h2>/)?.[1] ?? '';
     assert.ok(heading && !headings.has(heading), lang);
     headings.add(heading);
-    const segmenter = new Intl.Segmenter(LOCALES[lang].htmlLang, { granularity: 'word' });
-    const paragraphLengths = paragraphs.slice(0, 2).map(
-      (text) => [...segmenter.segment(text)].filter((segment) => segment.isWordLike).length
-    );
-    assert.ok(paragraphLengths.length === 2 && paragraphLengths.every((length) => length >= 20), lang);
-    assert.notEqual(paragraphs[0], escapeHtml(seo.description), lang);
+    // Every emblem of the set, linked to its own page. (No live payload here: the comps are the next test's)
+    assert.equal([...main.matchAll(/<li>/g)].length, tftData.items.filter((i) => i.category === 'emblem').length, lang);
+    assert.ok(seo.jsonLd.some((entry) => entry['@type'] === 'WebApplication'), lang);
+    // The guide exists in the two languages the page shows it in; nothing in the HTML that a visitor cannot see
+    const guide = toolPageGuide(lang, 'emblemLab');
+    assert.equal(Boolean(guide), lang === 'vi' || lang === 'en');
+    assert.equal(paragraphs.length, guide ? 1 + guide.sections.length : 1, lang);
     assert.equal(breadcrumb?.name, label, lang);
     assert.equal(breadcrumb?.item, origin + pathname, lang);
     assert.equal(seo.bodyHtml.includes('aria-label="Breadcrumb"'), lang === 'en', lang);
@@ -68,7 +69,7 @@ test('Emblem Lab renders localized instructions and data notes inside SSR main',
       assert.match(seo.robots, /^noindex/);
       assert.deepEqual(seo.hreflangLangs, []);
       // The tool's interface is translated in every locale since 21/12/2026: no "interface in EN/VI only" note
-      assert.equal(paragraphs.length, 2, lang);
+      assert.equal(paragraphs.length, 1, lang);
       assert.ok(!sitemap.includes(loc));
     }
   }
@@ -241,13 +242,20 @@ test('an emblem page lists Emblem Lab\'s comps for it with the holder and share'
   const base = META_COMPS.find((c) => c.units.length >= 7)!;
   const unitId = base.units[0].champId;
   const comp = {
-    ...base, gamesSampled: 5000, lowSample: false, analysedBoards: 1000,
+    ...base, gamesSampled: 5000, pickRate: 5, lowSample: false, analysedBoards: 1000,
     itemDeltas: [{ itemId: 'TFT_Item_InfinityEdge', games: 400, avgPlace: 4, placeDelta: -0.2 }],
     emblemUse: [{ itemId: emblem.apiName, boards: 200, copies: 200, countedBy: 'board' as const, share: 0.2, holders: [{ unitId, copies: 150 }] }],
   };
   const seo = buildPageSeo({ pathname: pathOf('vi', 'item', emblem.apiName), origin, comps: [comp] });
   assert.match(seo.bodyHtml, /Đội hình dùng Ấn Jazz/);
   assert.match(seo.bodyHtml, /trên [^<]+ · 20%/);
+  assert.match(seo.title, /Ấn Jazz ĐTCL Mùa \d+: Chơi Đội Nào, Ai Cầm/);
+  assert.doesNotMatch(seo.title + seo.description, /công thức/i, 'it cannot be crafted');
+  // The tool's page and the other languages' emblem pages give the same comp
+  const lab = buildPageSeo({ pathname: '/emblem-lab', origin, comps: [comp] }).bodyHtml;
+  const line = lab.match(/<li>[^\n]*?Ấn Jazz<\/a>: .*?<\/li>/)?.[0] ?? '';
+  assert.match(line, /\/comps\/[^"]+"[^>]*>[^<]+<\/a>[^<]*<span[^>]*>· trên [^<]+ · 20%/);
+  assert.match(buildPageSeo({ pathname: pathOf('ko', 'item', emblem.apiName), origin, comps: [comp] }).bodyHtml, /· 20%/);
 });
 
 test('augments offered in game are indexed with a real page; ones missing from Riot\'s data are not', () => {

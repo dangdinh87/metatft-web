@@ -50,7 +50,9 @@ import { rankableItems } from '../stats/special-item-tiers';
 import { SET19_ECONOMY } from '../roll-academy/rules';
 import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL, XP_TO_NEXT_LEVEL } from '../tft-shop';
 import { getEmblemRules } from '../emblem-lab/emblem-rules';
-import { findEmblemComps } from '../emblem-lab/emblem-finder';
+import { emblemOverview, findEmblemComps } from '../emblem-lab/emblem-finder';
+import type { EmblemCompRow } from '../emblem-lab/types';
+import { emblemLabPool } from '../../components/comps/emblem-lab-pool';
 import { compsForHandedItem } from '../../components/comps/comp-item-signals';
 import { SET19_ARTICLE_SLUG, SET19_KEY_ART } from '../set19/set19-art';
 import { BAND_MECHANICS, set19SeoCopy } from '../set19/set19-copy';
@@ -669,7 +671,7 @@ function faqJsonLd(faq: FaqEntry[]): Record<string, unknown> {
 function webApplicationJsonLd(
   lang: SiteLang,
   origin: string,
-  tab: 'builder' | 'tools' | 'rollAcademy',
+  tab: 'builder' | 'tools' | 'rollAcademy' | 'emblemLab',
   name: string,
   description: string
 ): Record<string, unknown> {
@@ -850,6 +852,30 @@ function toolGuideHtml(lang: SiteLang, key: ToolGuideKey): string {
   return guide.sections.map((s) => section(s.heading, para(s.text))).join('') + faqHtml(guide.faq, guide.faqHeading);
 }
 
+/** "trên Smeech · 34%": who holds the emblem in this comp and on how many of its boards */
+function emblemRowNote(lang: SiteLang, row: EmblemCompRow): string {
+  const holder = row.fits[0]?.holderId ? champById.get(row.fits[0].holderId) : undefined;
+  const share = row.fits[0]?.share;
+  const name = holder ? loc(lang, holder) : '';
+  return [name && (entityPageGuide(lang)?.heldBy(name) ?? name), share ? `${Math.round(share * 100)}%` : ''].filter(Boolean).join(' · ');
+}
+
+/** The page's opening screen: every emblem with its first comp, the same rows the page draws */
+function emblemListHtml(lang: SiteLang, comps: MetaComp[]): string {
+  const rules = getEmblemRules(tftData.setNumber);
+  if (!rules) return '';
+  const { rows } = emblemOverview(emblemLabPool(comps), rules);
+  return `<ul class="mt-2 grid gap-1 sm:grid-cols-2 text-[13px]">${rows
+    .map(({ emblem, top }) => {
+      const item = itemLink(lang, emblem.id);
+      if (!item) return '';
+      const note = top && emblemRowNote(lang, top);
+      const comp = top && link(pathFor(lang, 'comps', { kind: 'comp', id: top.comp.id }), compName(lang, top.comp));
+      return `<li>${link(item.href, item.text)}${comp ? `: ${comp}` : ''}${note ? ` <span class="text-[#848B98]">· ${escapeHtml(note)}</span>` : ''}</li>`;
+    })
+    .join('')}</ul>`;
+}
+
 function buildTabPage(
   lang: SiteLang,
   tab: PageTab,
@@ -860,10 +886,15 @@ function buildTabPage(
   if (tab === 'emblemLab') {
     const copy = EMBLEM_LAB_SEO[lang];
     const supported = supportsEmblemLab(tftData.setNumber);
-    const body = supported
-      ? section(copy.instructionsHeading, para(copy.instructions)) + section(copy.dataHeading, para(copy.data))
-      : para(copy.unavailable);
-    return { title: copy.title, h1: tabLabel(lang, tab), description: supported ? copy.description : copy.unavailable, body };
+    const h1 = tabLabel(lang, tab);
+    if (!supported) return { title: copy.title, h1, description: copy.unavailable, body: para(copy.unavailable) };
+    return {
+      title: copy.title,
+      h1,
+      description: copy.description,
+      body: para(copy.description) + section(copy.listHeading, emblemListHtml(lang, comps)) + toolGuideHtml(lang, 'emblemLab'),
+      extraJsonLd: [webApplicationJsonLd(lang, origin, tab, h1, copy.description)],
+    };
   }
   if (tab === 'rollAcademy') {
     const copy = ROLL_ACADEMY_SEO[lang];
@@ -1074,8 +1105,18 @@ function buildItemPage(
   // snippet answers "what does this make" instead of a 40-character description
   const usedInText = usedIn.length ? ` ${copy.buildsInto}: ${usedIn.slice(0, 5).map((l) => l.text).join(', ')}.` : '';
 
+  // An emblem is rarely in a comp's listed build: its comps are Emblem Lab's answer for it (the same rows, order and
+  // holder), so this page, the tool and the tier list never disagree
+  const emblemRules = it.category === 'emblem' ? getEmblemRules(tftData.setNumber) : null;
+  const emblemUses = (emblemRules ? findEmblemComps(emblemLabPool(comps), emblemRules, [it.apiName]).rows : []).slice(0, 8).map((row) => ({
+    href: pathFor(lang, 'comps', { kind: 'comp', id: row.comp.id }),
+    text: compName(lang, row.comp),
+    note: emblemRowNote(lang, row),
+  }));
+  if (emblemRules) emblemUses.push({ href: pathFor(lang, 'emblemLab'), text: EMBLEM_LAB_LABEL[lang], note: '' });
+
   const guide = entityPageGuide(lang);
-  let extra = '';
+  let extra = guide ? '' : section(EMBLEM_LAB_SEO[lang].compsFor(name), linkList(emblemUses));
   if (guide) {
     const emblemTrait = it.emblemTraitName ? traitLinkByName(lang, it.emblemTraitName) : null;
     const stat = sync?.entityStats?.items.find((r) => r.id === it.apiName);
@@ -1089,18 +1130,6 @@ function buildItemPage(
       .sort((a, b) => b.cost - a.cost)
       .slice(0, 12)
       .map((c) => ({ ...champLink(lang, c.apiName)!, note: copy.gold(c.cost) }));
-    // An emblem is rarely in a comp's listed build: its comps are Emblem Lab's answer for it (the same rows, order and
-    // holder), so this page, the tool and the tier list never disagree
-    const emblemRules = it.category === 'emblem' ? getEmblemRules(tftData.setNumber) : null;
-    const emblemUses = (emblemRules ? findEmblemComps(comps, emblemRules, [it.apiName]).rows : []).slice(0, 8).map((row) => {
-      const holder = row.fits[0]?.holderId ? champById.get(row.fits[0].holderId) : undefined;
-      const share = row.fits[0]?.share;
-      return {
-        href: pathFor(lang, 'comps', { kind: 'comp', id: row.comp.id }),
-        text: compName(lang, row.comp),
-        note: [holder ? guide.heldBy(loc(lang, holder)) : '', share ? `${Math.round(share * 100)}%` : ''].filter(Boolean).join(' · '),
-      };
-    });
     // Artifacts and radiants: the same comps and holders the page and the tier list's "Đồ đang có" show
     const handedUses = compsForHandedItem(comps, it.apiName).map(({ comp, holders }) => {
       const holder = holders[0] ? champById.get(holders[0]) : undefined;
@@ -1136,9 +1165,9 @@ function buildItemPage(
   }
 
   return {
-    title: copy.itemTitle(name, COPY_CTX),
+    title: (it.category === 'emblem' ? copy.emblemTitle : copy.itemTitle)(name, COPY_CTX),
     description: truncate(
-      withDescTail(`${name}: ${/[.!?…]$/.test(desc.trim()) ? desc.trim() : `${desc.trim()}.`}${recipeText}${usedInText}`, copy.itemDescTail),
+      withDescTail(`${name}: ${/[.!?…]$/.test(desc.trim()) ? desc.trim() : `${desc.trim()}.`}${recipeText}${usedInText}`, it.category === 'emblem' ? copy.emblemDescTail : copy.itemDescTail),
       158
     ),
     h1: copy.itemH1(name),
@@ -2572,12 +2601,12 @@ export function buildLocaleSitemapXml(
       ),
       `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(origin + xDefaultPath(alt, langs))}"/>`,
     ].join('');
-    // Only pages that print live numbers change with every sync (tier list, stats, comps, profiles,
+    // Only pages that print live numbers change with every sync (tier list, stats, comps, emblems, profiles,
     // ladder). Static pages (legal, faq copy, contact, tools, builder, set page, hubs) and entity
     // pages change with the dataset — stamping them "today" taught Google to ignore our lastmod.
     const isStatic =
       route.legal || route.contact || route.offbeat || route.set19 || route.pbe || route.hub || route.tab === 'database' ||
-      route.tab === 'emblemLab' || route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' ||
+      route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' ||
       (route.tab === 'players' && !route.player && !route.leaderboard);
     const isLive =
       route.detail?.kind === 'comp' || Boolean(route.player) || Boolean(route.leaderboard) || Boolean(route.faq) ||
@@ -2656,6 +2685,7 @@ export function buildLlmsTxt(
     `- [Meta comps tier list](${en({ tab: 'comps', detail: null })}): best TFT comps right now, ranked S+ to D`,
     `- [Stats](${en({ tab: 'explorer', detail: null })}): average placement, top 4 rate and win rate of champions and items, plus augment descriptions`,
     `- [Team builder](${en({ tab: 'builder', detail: null })}): plan a board with trait breakpoints`,
+    ...(supportsEmblemLab(SET_NUMBER) ? [`- [Comps by emblem](${en({ tab: 'emblemLab', detail: null })}): which comp to play with one to three emblems and which champion holds each`] : []),
     `- [Player lookup](${en({ tab: 'players', detail: null })}): profiles and recent games by Riot ID`,
     `- [Tools](${en({ tab: 'tools', detail: null })}): roll odds and augment helpers`,
     `- [Set 19 Prismatic Tour](${en({ tab: 'comps', detail: null, set19: true })}): launch page with every champion unlock condition and the band traits`,

@@ -27,6 +27,7 @@ export const ASSISTANT_PAGE_DIRECTORY: Array<{ path: string; vi: string; en: str
   { path: '/', vi: 'Đội hình Meta — bảng xếp hạng đội hình mạnh nhất', en: 'Meta comps tier list' },
   { path: '/stats', vi: 'Thống kê tướng / trang bị / tộc hệ / lõi theo thứ hạng', en: 'Stats explorer for units, items, traits, augments' },
   { path: '/team-builder', vi: 'Xếp bài — tự dựng đội hình, xem tộc hệ kích hoạt', en: 'Team builder' },
+  { path: '/emblem-lab', vi: 'Đội hình theo ấn: có ấn nào nên chơi đội nào, ai cầm ấn', en: 'Comps by emblem: which comp to play with your emblems and who holds them' },
   { path: '/players', vi: 'Tra cứu hồ sơ kỳ thủ theo Riot ID (Tên#TAG)', en: 'Player lookup by Riot ID' },
   { path: '/database', vi: 'Dữ liệu mùa: tướng, trang bị, tộc hệ, lõi nâng cấp', en: 'Set database: champions, items, traits, augments' },
   { path: '/tao-tac', vi: 'Xếp hạng Tạo tác: món nào nên lấy, tướng nào cầm hợp', en: 'Artifact tier list and best holders' },

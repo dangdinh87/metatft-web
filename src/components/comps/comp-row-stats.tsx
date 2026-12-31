@@ -78,7 +78,7 @@ const CompRowStatsComponent: React.FC<{ comp: MetaComp; generated: boolean }> = 
           {/* Hover (or tap) a number for what it means (owner 12/12/2026: "giải thích nó là gì") */}
           <HintTooltip label={m.hint} description={m.why}>
             <span className="block cursor-help">
-              <span className="block text-[12px] max-sm:text-[11px] text-[#8B919C] font-sans whitespace-nowrap">{m.k}</span>
+              <span className="block text-[12px] max-sm:text-[11px] text-[#9CA3AF] font-sans whitespace-nowrap">{m.k}</span>
               <span
                 className={`block leading-tight ${m.bold ? 'text-[19px] max-sm:text-[16px] font-bold' : 'text-[17px] max-sm:text-[15px] font-semibold text-[#E5E7EB]'}`}
                 style={m.color ? { color: m.color } : undefined}

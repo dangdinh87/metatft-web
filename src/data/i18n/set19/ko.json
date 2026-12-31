@@ -292,7 +292,7 @@
    "desc": "전투 시작 시, 가장 강한 아군 알리스타가 추가 체력이 기준치 이상일 경우 내구력을 얻습니다.\n\n(1) Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability."
   },
   "DA_Amumu19_UniqueTrait": {
-   "name": "이모키드",
+   "name": "이모코어",
    "desc": "전투 시작 시 인접한 아군이 없으면 아무무가 방어력 및 마법 저항력을 얻습니다. 이 효과는 아무무의 별 레벨에 따라 증가합니다.\n\n(1) Amumu gains 25/40/55 Armor and Magic Resist if he starts combat with no adjacent allies."
   },
   "DA_BaronNashor19_UniqueTrait": {
@@ -397,6 +397,63 @@
   "DA_Zeri19_UniqueTrait": {
    "name": "고스족",
    "desc": "가장 강한 아군 제리가 전투마다 처음으로 적에게 피해를 입히면 흡혈 박쥐가 적의 공격력을 일부 훔쳐 제리에게 되돌아옵니다.\n\n(1) The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her."
+  },
+  "DA_Akali_TrueDamage19_UniqueTrait": {
+   "name": "프리스타일"
+  },
+  "DA_Arcanist19": {
+   "name": "비전 마법사"
+  },
+  "DA_Bodyguard19": {
+   "name": "경호대"
+  },
+  "DA_Choreographer19": {
+   "name": "안무가"
+  },
+  "DA_Collab19": {
+   "name": "콜라보"
+  },
+  "DA_Encore19": {
+   "name": "앙코르"
+  },
+  "DA_Frontman19": {
+   "name": "프론트맨"
+  },
+  "DA_Gwen19_UniqueTrait": {
+   "name": "선율의 심장"
+  },
+  "DA_Hitmaker19": {
+   "name": "스타 제조기"
+  },
+  "DA_Janna19_UniqueTrait": {
+   "name": "바람의 축복"
+  },
+  "DA_Juggernaut19": {
+   "name": "전쟁기계"
+  },
+  "DA_Manager19": {
+   "name": "매니저"
+  },
+  "DA_Mosher19": {
+   "name": "학살자"
+  },
+  "DA_Prodigy19": {
+   "name": "신동"
+  },
+  "DA_Rell19_UniqueTrait": {
+   "name": "비트의 대가"
+  },
+  "DA_Renegade19": {
+   "name": "무법자"
+  },
+  "DA_Swiftstriker19": {
+   "name": "신속타격대"
+  },
+  "DA_Teemo19_UniqueTrait": {
+   "name": "바람잡이"
+  },
+  "DA_Trickshot19": {
+   "name": "재주꾼"
   }
  },
  "items": {
@@ -753,6 +810,69 @@
   },
   "DA_WarmogsArmorRadiant": {
    "name": "찬란한 워모그의 갑옷"
+  },
+  "DA_Arcanist19_Emblem": {
+   "name": "비전 마법사 상징"
+  },
+  "DA_Bodyguard19_Emblem": {
+   "name": "경호대 상징"
+  },
+  "DA_Choreographer19_Emblem": {
+   "name": "안무가 상징"
+  },
+  "DA_DemonVision19_Emblem": {
+   "name": "락 상징"
+  },
+  "DA_Frontman19_Emblem": {
+   "name": "프론트맨 상징"
+  },
+  "DA_GlitterBomb19_Emblem": {
+   "name": "하이퍼팝 상징"
+  },
+  "DA_Heartsteel19_Emblem": {
+   "name": "HEARTSTEEL 상징"
+  },
+  "DA_Hitmaker19_Emblem": {
+   "name": "스타 제조기 상징"
+  },
+  "DA_IllBeats19_Emblem": {
+   "name": "일류 비트 상징"
+  },
+  "DA_IonicSpark19_Emblem": {
+   "name": "Ionic Spark 상징"
+  },
+  "DA_Jazz19_Emblem": {
+   "name": "재즈 상징"
+  },
+  "DA_KDA19_Emblem": {
+   "name": "K/DA 상징"
+  },
+  "DA_Manager19_Emblem": {
+   "name": "매니저 상징"
+  },
+  "DA_Mosher19_Emblem": {
+   "name": "학살자 상징"
+  },
+  "DA_Oceansong19_Emblem": {
+   "name": "비치 팝 상징"
+  },
+  "DA_Pentakill19_Emblem": {
+   "name": "펜타킬 상징"
+  },
+  "DA_Prodigy19_Emblem": {
+   "name": "신동 상징"
+  },
+  "DA_Renegade19_Emblem": {
+   "name": "무법자 상징"
+  },
+  "DA_Swiftstriker19_Emblem": {
+   "name": "신속타격대 상징"
+  },
+  "DA_TrueDamage19_Emblem": {
+   "name": "True Damage 상징"
+  },
+  "DA_Virtuosos19_Emblem": {
+   "name": "클래식 상징"
   }
  },
  "augments": {

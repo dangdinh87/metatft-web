@@ -116,15 +116,14 @@ const factsFor = (setNumber: number) => FACTS.get(setNumber) ?? FACTS.set(setNum
  * Every rule a finder row must keep, as failure strings (empty = legal):
  * - a data copy's holder is one the data or the comp's board names (the tier list chip's wearers, emblemUse's holders,
  *   a unit the board shows wearing it), on the board without the emblem's trait, or flagged `offBoard` when the board
- *   leaves it out; no holder only when nobody is named; data fits only where the tier list counts a hit (and only in
- *   data rows, which carry its fit);
+ *   leaves it out; no holder only when nobody is named; data fits only where the tier list counts a hit;
  * - a rule holder on the board, without the trait, never late-game; early holders legal and not late-game;
  * - the board is the comp's own (its emblems kept): an emblem shown is a placed copy or one the board wore there,
  *   one copy never shows twice (copies of an emblem on the row = the board's or the placed ones, whichever is more),
  *   ≤ 3 items with every placed copy among them, never an added copy beside an item filling every slot;
- * - steps = the board with just the placed copies against it with no emblem, never at a quest-only tier; a "Gợi ý" of a
- *   trait-only emblem always at a new breakpoint; every copy without a place says why; `usable` = data fits + rule
- *   fits at a new breakpoint.
+ * - steps = the board with just the placed copies against it with no emblem, never at a quest-only tier; a rule fit of a
+ *   trait-only emblem always at a new breakpoint; every copy without a place says why; stands = the placed traits with no
+ *   step, at the count the row's crest shows.
  */
 export function rowFailures(row: EmblemCompRow, setNumber: number, selection: readonly string[]): string[] {
   const f = factsFor(setNumber);
@@ -146,7 +145,6 @@ export function rowFailures(row: EmblemCompRow, setNumber: number, selection: re
       // The tier list's hit: the same usage, the same share floor; a listed build (no counted boards) shows no share
       const use = compItemUsage(row.comp).get(fit.emblemId);
       if (!use || use.share < ITEM_HIT_SHARE || fit.share !== (use.games > 0 ? use.share : undefined)) failures.push('data fit under the hit share');
-      if (row.kind !== 'data') failures.push('data fit in a Gợi ý row');
       const named = [
         ...(use?.holders ?? []),
         ...(row.comp.emblemUse?.filter((entry) => f.emblemOf(entry.itemId) === fit.emblemId).flatMap((entry) => entry.holders.map((holder) => holder.unitId)) ?? []),
@@ -169,8 +167,7 @@ export function rowFailures(row: EmblemCompRow, setNumber: number, selection: re
     if (fit.lateGame !== undefined && (fit.offBoard || fit.lateGame !== f.lateGame(fit.holderId!))) failures.push('late-game flag');
     if (fit.earlyHolderId && (!legalHolder(fit.earlyHolderId, fit.emblemId) || f.lateGame(fit.earlyHolderId))) failures.push('early holder');
   }
-  if ((row.kind === 'data') !== Boolean(row.itemFit)) failures.push('a data row carries the tier list fit, a Gợi ý none');
-  if (row.kind === 'suggestion' && !row.fits.some((fit) => fit.source === 'rule')) failures.push('Gợi ý without a rule fit');
+  if (!row.itemFit) failures.push('a row carries the tier list fit');
 
   const placedCopies = row.fits.filter((fit) => fit.holderId && !fit.offBoard);
   if (row.board.reduce((sum, unit) => sum + unit.emblemIds.length, 0) !== placedCopies.length) failures.push('placed copies');
@@ -208,10 +205,19 @@ export function rowFailures(row: EmblemCompRow, setNumber: number, selection: re
   if (JSON.stringify(expected) !== JSON.stringify(row.steps)) failures.push(`steps ${JSON.stringify(row.steps)} != ${JSON.stringify(expected)}`);
   const stepped = (emblemId: string) => expected.some((step) => step.traitId === f.emblemTrait.get(emblemId));
   for (const fit of row.fits) {
-    if (fit.source === 'rule' && !stepped(fit.emblemId) && !f.ownBonus.has(fit.emblemId)) failures.push(`step-less Gợi ý for ${fit.emblemId}`);
+    if (fit.source === 'rule' && !stepped(fit.emblemId) && !f.ownBonus.has(fit.emblemId)) failures.push(`step-less rule fit for ${fit.emblemId}`);
   }
-  const usable = row.fits.filter((fit) => fit.source === 'data' || (fit.source === 'rule' && stepped(fit.emblemId))).length;
-  if (row.usable !== usable) failures.push(`usable ${row.usable} != ${usable}`);
+  // Where the copies that reach no new tier leave their trait: only when the crest of the shown board says the same count
+  const shownCounts = f.counts(row.board.map((unit) => ({ ...unit, emblemIds: emblemsOn(unit.items) })));
+  const stands = [...new Set(placedCopies.map((fit) => f.emblemTrait.get(fit.emblemId)!))]
+    .filter((traitId) => !expected.some((step) => step.traitId === traitId) && (after.get(traitId) ?? 0) === (shownCounts.get(traitId) ?? 0))
+    .map((traitId) => {
+      const count = after.get(traitId) ?? 0;
+      const next = f.reachable.get(traitId)!.filter((n) => n > count).sort((a, b) => a - b)[0];
+      return { traitId, count, tier: f.active(traitId, count), ...(next ? { next } : {}) };
+    });
+  const byTrait = (a: { traitId: string }, b: { traitId: string }) => a.traitId.localeCompare(b.traitId);
+  if (JSON.stringify([...row.stands].sort(byTrait)) !== JSON.stringify(stands.sort(byTrait))) failures.push(`stands ${JSON.stringify(row.stands)} != ${JSON.stringify(stands)}`);
   for (const step of row.steps) {
     if (!f.reachable.get(step.traitId)?.includes(step.to)) failures.push(`unreachable tier ${step.traitId} ${step.to}`);
     if (f.questOnly.get(step.traitId)?.includes(step.to)) failures.push(`quest-only tier ${step.traitId}`);

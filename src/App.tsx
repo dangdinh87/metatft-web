@@ -1,3 +1,4 @@
+import { supportsEmblemLab } from './data/set19-verified-rules';
 import { filterForRankSet, parseRankSet, rankSetOfFilter, rankSetParam } from './lib/rank-set';
 import { Suspense, lazy, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CommandPalette } from './components/CommandPalette';
@@ -715,8 +716,8 @@ export function App() {
       const urlRegion = regionFromUrlParam(params.get('region'));
       if (urlRegion) setRegion(urlRegion);
       else if (!profile) setRegion(DEFAULT_URL_REGION);
-      const urlRank = rankFilterFromParams(params);
-      if (urlRank) setRankFilter(urlRank);
+      // ...and none in it means the default ranks: Back shows the server and ranks that entry had, not a mix
+      setRankFilter(rankFilterFromParams(params) ?? 'AUTO');
 
       const buildCode = params.get('build');
       if (buildCode) {
@@ -907,7 +908,7 @@ export function App() {
   }, []);
 
   const guideKey: ToolGuideKey | null =
-    activeTab === 'rollAcademy' || activeTab === 'tools' || activeTab === 'builder'
+    activeTab === 'rollAcademy' || activeTab === 'tools' || activeTab === 'builder' || (activeTab === 'emblemLab' && supportsEmblemLab(ACTIVE_SET_NUMBER))
       ? activeTab
       : activeTab === 'players' && !leaderboardOpen && !activePlayer
         ? 'players'

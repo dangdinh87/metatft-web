@@ -379,7 +379,7 @@
    "name": "Indie"
   },
   "DA_Sona19_UniqueTrait": {
-   "name": "Producer",
+   "name": "Productor",
    "desc": "Cuando Sona se coloca en el tablero, elige una banda para destacar y obtener su rasgo.\n\n(1) When Sona is fielded, choose a band to feature, gaining their trait.\n\nSona converts all bonus Attack Damage and Attack Speed into Ability Power."
   },
   "DA_TrueDamage19": {
@@ -395,8 +395,65 @@
    "desc": "Los campeones Sinfonía cautivan a los enemigos de formas únicas y obtienen amplificación de daño, que aumenta con el tiempo por cada enemigo cautivado.\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 8%\n(6) (Damage Amp) 38%; the Captivated have a 15% chance to join your bench on death."
   },
   "DA_Zeri19_UniqueTrait": {
-   "name": "Goth",
+   "name": "Gótico",
    "desc": "La primera vez que tu Zeri más fuerte inflige daño a un enemigo en cada combate, unos murciélagos vampíricos le roban daño de ataque y se lo dan a ella.\n\n(1) The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her."
+  },
+  "DA_Akali_TrueDamage19_UniqueTrait": {
+   "name": "Estilo Libre"
+  },
+  "DA_Arcanist19": {
+   "name": "Arcanista"
+  },
+  "DA_Bodyguard19": {
+   "name": "Guardaespaldas"
+  },
+  "DA_Choreographer19": {
+   "name": "Coreografía"
+  },
+  "DA_Collab19": {
+   "name": "Collab"
+  },
+  "DA_Encore19": {
+   "name": "Encore"
+  },
+  "DA_Frontman19": {
+   "name": "Vocalista"
+  },
+  "DA_Gwen19_UniqueTrait": {
+   "name": "Corazón Melódico"
+  },
+  "DA_Hitmaker19": {
+   "name": "Hitazos"
+  },
+  "DA_Janna19_UniqueTrait": {
+   "name": "Aerobendición"
+  },
+  "DA_Juggernaut19": {
+   "name": "Coloso"
+  },
+  "DA_Manager19": {
+   "name": "Representante"
+  },
+  "DA_Mosher19": {
+   "name": "Fulminador"
+  },
+  "DA_Prodigy19": {
+   "name": "Prodigio"
+  },
+  "DA_Rell19_UniqueTrait": {
+   "name": "Maestro del Ritmo"
+  },
+  "DA_Renegade19": {
+   "name": "Renegado"
+  },
+  "DA_Swiftstriker19": {
+   "name": "Atacante Veloz"
+  },
+  "DA_Teemo19_UniqueTrait": {
+   "name": "Animador"
+  },
+  "DA_Trickshot19": {
+   "name": "Tirotruco"
   }
  },
  "items": {
@@ -753,6 +810,69 @@
   },
   "DA_WarmogsArmorRadiant": {
    "name": "Armadura de Warmog Radiante"
+  },
+  "DA_Arcanist19_Emblem": {
+   "name": "Emblema de Arcanista"
+  },
+  "DA_Bodyguard19_Emblem": {
+   "name": "Emblema de Guardaespaldas"
+  },
+  "DA_Choreographer19_Emblem": {
+   "name": "Emblema de Coreografía"
+  },
+  "DA_DemonVision19_Emblem": {
+   "name": "Emblema de Rock"
+  },
+  "DA_Frontman19_Emblem": {
+   "name": "Emblema de Vocalista"
+  },
+  "DA_GlitterBomb19_Emblem": {
+   "name": "Emblema de Hyperpop"
+  },
+  "DA_Heartsteel19_Emblem": {
+   "name": "Emblema de HEARTSTEEL"
+  },
+  "DA_Hitmaker19_Emblem": {
+   "name": "Emblema de Hitazos"
+  },
+  "DA_IllBeats19_Emblem": {
+   "name": "Emblema de Illbeats"
+  },
+  "DA_IonicSpark19_Emblem": {
+   "name": "Emblema de Ionic Spark"
+  },
+  "DA_Jazz19_Emblem": {
+   "name": "Emblema de Jazz"
+  },
+  "DA_KDA19_Emblem": {
+   "name": "Emblema de K/DA"
+  },
+  "DA_Manager19_Emblem": {
+   "name": "Emblema de Mánager"
+  },
+  "DA_Mosher19_Emblem": {
+   "name": "Emblema de Fulminador"
+  },
+  "DA_Oceansong19_Emblem": {
+   "name": "Emblema de Pop Playero"
+  },
+  "DA_Pentakill19_Emblem": {
+   "name": "Emblema de Pentakill"
+  },
+  "DA_Prodigy19_Emblem": {
+   "name": "Emblema de Prodigio"
+  },
+  "DA_Renegade19_Emblem": {
+   "name": "Emblema de Renegado"
+  },
+  "DA_Swiftstriker19_Emblem": {
+   "name": "Emblema de Atacante Veloz"
+  },
+  "DA_TrueDamage19_Emblem": {
+   "name": "Emblema de True Damage"
+  },
+  "DA_Virtuosos19_Emblem": {
+   "name": "Emblema de Sinfonía"
   }
  },
  "augments": {

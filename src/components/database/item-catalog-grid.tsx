@@ -5,12 +5,16 @@
  */
 import React, { useMemo, useState } from 'react';
 import { itemById, tftData } from '../../data/gameData';
+import { supportsEmblemLab } from '../../data/set19-verified-rules';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { rankBySearch, searchRank } from '../../lib/search/fold-search';
 import type { ItemCategory, TftItem } from '../../types/tft';
+import { EMBLEM_LAB_NAV_LABEL } from '../../lib/seo/emblem-lab-link';
+import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import { EntityLink } from '../common/EntityLink';
 import { ItemTooltipTrigger } from '../common/TftTooltip';
+import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 
@@ -45,7 +49,8 @@ const Tile: React.FC<{ item: TftItem }> = ({ item }) => {
 };
 
 export const ItemCatalogGrid: React.FC = () => {
-  const { t, locName, lang } = useLanguage();
+  const { t, locName, lang, locale } = useLanguage();
+  const emblemLabAvailable = supportsEmblemLab(useActiveSetNumber());
   const [searchInput, setSearch] = useState('');
   const search = useDebouncedSearch(searchInput);
 
@@ -71,7 +76,10 @@ export const ItemCatalogGrid: React.FC = () => {
       {groups.length === 0 && <p className="text-[13px] text-[#9CA3AF]">{tx('No item matches.', 'Không có trang bị nào khớp.')}</p>}
       {groups.map(({ cat, items }) => (
         <section key={cat} aria-label={t(`item.cat.${cat}`)}>
-          <h2 className="mb-2.5 text-[18px] font-semibold text-[#F3F4F6]">{t(`item.cat.${cat}`)}</h2>
+          <div className="mb-2.5 flex items-center justify-between gap-3">
+            <h2 className="text-[18px] font-semibold text-[#F3F4F6]">{t(`item.cat.${cat}`)}</h2>
+            {cat === 'emblem' && emblemLabAvailable && <EmblemLabLink>{EMBLEM_LAB_NAV_LABEL[locale]}</EmblemLabLink>}
+          </div>
           <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(96px,1fr))] sm:gap-2">
             {items.map((it) => (
               <Tile key={it.apiName} item={it} />

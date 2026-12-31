@@ -48,6 +48,9 @@ export interface SeoCopy {
   abilityValuesPending: string;
   // Item
   itemTitle: (name: string, c: SeoCopyContext) => string;
+  /** An emblem page answers "which comp, who holds it"; several emblems have no recipe to promise */
+  emblemTitle: (name: string, c: SeoCopyContext) => string;
+  emblemDescTail?: string;
   itemH1: (name: string) => string;
   recipe: string;
   /** Item hub section headings per category (the hub printed raw keys like 'emblem') */
@@ -389,6 +392,8 @@ const vi: SeoCopy = {
   compsWith: (n) => `Đội hình có ${n}`,
   abilityValuesPending: 'Riot chưa công bố chỉ số kỹ năng của mùa này.',
   itemTitle: (n, { set }) => `${n} ĐTCL Mùa ${set}: Công Thức & Tướng Nên Cầm`,
+  emblemTitle: (n, { set }) => `${n} ĐTCL Mùa ${set}: Chơi Đội Nào, Ai Cầm`,
+  emblemDescTail: 'Xem đội hợp ấn này và tướng nên cầm trong ĐTCL.',
   itemH1: (n) => `${n} – trang bị ĐTCL`,
   recipe: 'Công thức ghép',
   itemCategory: { component: 'Mảnh trang bị', emblem: 'Ấn', radiant: 'Trang bị Ánh Sáng', artifact: 'Tạo Tác' },
@@ -464,6 +469,8 @@ const en: SeoCopy = {
   compsWith: (n) => `Comps with ${n}`,
   abilityValuesPending: 'Riot has not published the ability numbers for this set yet.',
   itemTitle: (n) => `${n} – TFT item recipe & stats`,
+  emblemTitle: (n) => `${n} – best TFT comps and who holds it`,
+  emblemDescTail: 'See the comps that run this emblem and who should hold it in TFT.',
   itemH1: (n) => `${n} (TFT item)`,
   recipe: 'Recipe',
   itemCategory: { component: 'Components', emblem: 'Emblems', radiant: 'Radiant items', artifact: 'Artifacts' },
@@ -535,6 +542,7 @@ const ko: SeoCopy = {
   compsWith: (n) => `${n} 포함 덱`,
   abilityValuesPending: 'Riot이 이번 시즌 스킬 수치를 아직 공개하지 않았습니다.',
   itemTitle: (n) => `${n} – 롤토체스 아이템 조합법`,
+  emblemTitle: (n) => `${n} – 롤토체스 추천 덱과 장착 챔피언`,
   itemH1: (n) => `${n} (롤토체스 아이템)`,
   recipe: '조합법',
   itemCategory: { component: '재료 아이템', emblem: '상징', radiant: '찬란한 아이템', artifact: '유물' },
@@ -595,9 +603,10 @@ const ja: SeoCopy = {
   compsWith: (n) => `${n}を使う構成`,
   abilityValuesPending: 'Riotはこのセットのスキル数値をまだ公開していません。',
   itemTitle: (n) => `${n} – TFT アイテム合成レシピ`,
+  emblemTitle: (n) => `${n} – TFT おすすめ構成と持たせるチャンピオン`,
   itemH1: (n) => `${n}（TFT アイテム）`,
   recipe: '合成レシピ',
-  itemCategory: { component: '素材アイテム', emblem: 'エンブレム', radiant: '光り輝くアイテム', artifact: 'アーティファクト' },
+  itemCategory: { component: '素材アイテム', emblem: '紋章', radiant: '光り輝くアイテム', artifact: 'アーティファクト' },
   recipeText: (a, b) => ` レシピ: ${a} + ${b}。`,
   buildsInto: '合成先',
   traitTitle: (n, { patch }) => `${n} TFT ${patch}: 発動段階とチャンピオン`,
@@ -655,9 +664,10 @@ const zhTw: SeoCopy = {
   compsWith: (n) => `含有 ${n} 的陣容`,
   abilityValuesPending: 'Riot 尚未公布本賽季的技能數值。',
   itemTitle: (n) => `${n} – 聯盟戰棋裝備合成`,
+  emblemTitle: (n) => `${n} – 聯盟戰棋推薦陣容與持有英雄`,
   itemH1: (n) => `${n}（聯盟戰棋裝備）`,
   recipe: '合成公式',
-  itemCategory: { component: '基礎裝備', emblem: '紋章', radiant: '光輝裝備', artifact: '神器' },
+  itemCategory: { component: '基礎裝備', emblem: '徽章', radiant: '光輝裝備', artifact: '神器' },
   recipeText: (a, b) => ` 合成: ${a} + ${b}。`,
   buildsInto: '可合成',
   traitTitle: (n, { patch }) => `${n} 聯盟戰棋 ${patch}: 羈絆階段與英雄`,
@@ -715,6 +725,7 @@ const th: SeoCopy = {
   compsWith: (n) => `คอมพ์ที่มี ${n}`,
   abilityValuesPending: 'Riot ยังไม่ได้เปิดเผยตัวเลขสกิลของเซ็ตนี้',
   itemTitle: (n) => `${n} – สูตรรวมไอเทม TFT`,
+  emblemTitle: (n) => `${n} – คอมพ์ TFT ที่เหมาะและตัวที่ควรถือ`,
   itemH1: (n) => `${n} (ไอเทม TFT)`,
   recipe: 'สูตรรวม',
   itemCategory: { component: 'ไอเทมพื้นฐาน', emblem: 'ตราสัญลักษณ์', radiant: 'ไอเทมเรเดียนท์', artifact: 'อาร์ติแฟกต์' },
@@ -775,6 +786,7 @@ const id: SeoCopy = {
   compsWith: (n) => `Comp dengan ${n}`,
   abilityValuesPending: 'Riot belum merilis angka skill untuk set ini.',
   itemTitle: (n) => `${n} – resep item TFT`,
+  emblemTitle: (n) => `${n} – comp TFT yang cocok dan pemegangnya`,
   itemH1: (n) => `${n} (item TFT)`,
   recipe: 'Resep',
   itemCategory: { component: 'Komponen', emblem: 'Emblem', radiant: 'Item Radiant', artifact: 'Artefak' },
@@ -835,6 +847,7 @@ const ptBr: SeoCopy = {
   compsWith: (n) => `Comps com ${n}`,
   abilityValuesPending: 'A Riot ainda não publicou os números das habilidades deste set.',
   itemTitle: (n) => `${n} – receita de item TFT`,
+  emblemTitle: (n) => `${n} – comps de TFT e quem segura`,
   itemH1: (n) => `${n} (item de TFT)`,
   recipe: 'Receita',
   itemCategory: { component: 'Componentes', emblem: 'Emblemas', radiant: 'Itens Radiantes', artifact: 'Artefatos' },
@@ -895,6 +908,7 @@ const es: SeoCopy = {
   compsWith: (n) => `Comps con ${n}`,
   abilityValuesPending: 'Riot aún no ha publicado los números de las habilidades de este set.',
   itemTitle: (n) => `${n} – receta de objeto de TFT`,
+  emblemTitle: (n) => `${n} – comps de TFT y quién lo lleva`,
   itemH1: (n) => `${n} (objeto de TFT)`,
   recipe: 'Receta',
   itemCategory: { component: 'Componentes', emblem: 'Emblemas', radiant: 'Objetos radiantes', artifact: 'Artefactos' },

@@ -66,18 +66,25 @@ test('no suggestion puts an emblem on a unit it is wasted on; a damage emblem on
   const picks = [...E.map((id) => [id]), ...E.flatMap((a, i) => E.slice(i).map((b) => [a, b])), [HITMAKER, RENEGADE, BODYGUARD]];
   for (const pool of pools) {
     const fit = holderFitOf(rules, pool);
-    const check = (emblemId: string, holderId: string, label: string) => {
-      assert.ok(fit(emblemId, holderId) >= HOLDER_FIT.wrong, `${label}: ${emblemId} on ${holderId}`);
+    const check = (emblemId: string, holderId: string, label: string, playersDo = false) => {
+      assert.ok(playersDo || fit(emblemId, holderId) >= HOLDER_FIT.wrong, `${label}: ${emblemId} on ${holderId}`);
       if (!isDamageEmblem(rules, emblemId) || !isTank(holderId)) return;
       const worn = pool.reduce((sum, comp) => sum + (comp.emblemUse ?? []).filter((use) => use.itemId === emblemId)
         .flatMap((use) => use.holders).filter((holder) => holder.unitId === holderId).reduce((n, holder) => n + holder.copies, 0), 0);
       assert.ok(worn >= HOLDER_FIT.minUnitCopies, `${label}: ${emblemId} on the tank ${holderId}, worn ${worn} times`);
     };
     for (const picked of picks) {
-      for (const comp of autoBuildComps(pool, rules, picked).comps) for (const copy of comp.copies) check(copy.emblemId, copy.holderId!, `builder ${picked.join('+')}`);
+      for (const comp of autoBuildComps(pool, rules, picked).comps) for (const copy of comp.copies) {
+        // `share`: the comp's players wear it on 8% of its boards or more, this unit among their holders
+        const own = copy.share !== undefined && comp.seed.emblemUse?.some((use) => use.itemId === copy.emblemId && use.holders.some((holder) => holder.unitId === copy.holderId));
+        check(copy.emblemId, copy.holderId!, `builder ${picked.join('+')}`, own);
+      }
     }
     for (const id of E) {
-      for (const row of findEmblemComps(pool, rules, [id]).suggestions) for (const f of row.fits) if (f.source === 'rule') check(id, f.holderId!, 'tab 1');
+      for (const row of findEmblemComps(pool, rules, [id]).rows) for (const f of row.fits) {
+        if (f.holderId && f.holderSource !== 'data') check(id, f.holderId, 'tab 1');
+        if (f.earlyHolderId && f.earlyHolderSource !== 'data') check(id, f.earlyHolderId, 'tab 1 before level 9');
+      }
     }
   }
 });

@@ -312,7 +312,7 @@
    "desc": "電子舞曲技能變得更猛、更好、更快、更強。\n\n(2) EDM Abilities become harder, better, faster, and stronger."
   },
   "DA_Garen19_UniqueTrait": {
-   "name": "合成電音",
+   "name": "合成波",
    "desc": "蓋倫殘血時會獲得護盾，其數值取決於他在該次戰鬥中所受到的治療與護盾效果。\n\n(1) At 35% Health, gain Shield for 4 seconds equal to 40% of Healing and Shielding received this combat."
   },
   "DA_GlitterBomb19": {
@@ -344,7 +344,7 @@
    "desc": "K/DA英雄會根據其總星等發表新曲。戰鬥開始時以及戰鬥期間，他們會從自己的每首歌曲獲得力量。\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 25%.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 8% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Malzahar19_UniqueTrait": {
-   "name": "作曲家",
+   "name": "作曲",
    "desc": "神祕樂器可能會出現在商店裡。每個樂器都會為隊伍提供魔攻，馬爾札哈獲得雙倍加成；收集全部五種樂器並達到他的傷害要求後，即可解鎖巴龍納什。\n\n(1) Mystical Instruments can appear in your Shop. There is one of each rarity.\n\nFor each one you have, your team gains 3% Ability Power. Malzahar gains double.\n\nIf he has dealt 60000 damage and you have all 5 instruments, Malzahar writes his masterpiece, unlocking Baron Nashor."
   },
   "DA_MissFortune19_UniqueTrait": {
@@ -372,7 +372,7 @@
    "desc": "銳空會帶著可部署的分身，這些分身擁有他的部分生命、能造成他的部分傷害，並且會複製他的完整和聖光道具。\n\n(1) Rakan is accompanied by 2/2/9 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
   },
   "DA_RnB19": {
-   "name": "節奏藍調",
+   "name": "R&B",
    "desc": "部署1位時，我方戰隊受到的技能傷害減少。部署2位時，梅爾與銳兒會進行靈魂連結。梅爾所受到的傷害會轉移給銳兒，銳兒會根據梅爾造成的傷害獲得治癒效果。\n\n(1) Your team takes 6% less damage from Abilities.\n(2) Your strongest Mel and Rell are soul-linked. 70% of damage Mel takes is redirected to Rell. Rell heals for 25% of damage dealt by Mel."
   },
   "DA_Seraphine19_IndieTrait": {
@@ -397,6 +397,63 @@
   "DA_Zeri19_UniqueTrait": {
    "name": "哥特",
    "desc": "每場戰鬥中，我方最強大的婕莉首次對敵軍造成傷害時，吸血蝙蝠會從敵軍身上偷取物攻，並帶回給婕莉。\n\n(1) The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her."
+  },
+  "DA_Akali_TrueDamage19_UniqueTrait": {
+   "name": "自由發揮"
+  },
+  "DA_Arcanist19": {
+   "name": "奧術大師"
+  },
+  "DA_Bodyguard19": {
+   "name": "保鑣"
+  },
+  "DA_Choreographer19": {
+   "name": "編舞者"
+  },
+  "DA_Collab19": {
+   "name": "合作"
+  },
+  "DA_Encore19": {
+   "name": "要不要來首安可曲"
+  },
+  "DA_Frontman19": {
+   "name": "主唱"
+  },
+  "DA_Gwen19_UniqueTrait": {
+   "name": "旋律之心"
+  },
+  "DA_Hitmaker19": {
+   "name": "金曲製造機"
+  },
+  "DA_Janna19_UniqueTrait": {
+   "name": "風之女神"
+  },
+  "DA_Juggernaut19": {
+   "name": "重裝戰士"
+  },
+  "DA_Manager19": {
+   "name": "經紀人"
+  },
+  "DA_Mosher19": {
+   "name": "殺戮者"
+  },
+  "DA_Prodigy19": {
+   "name": "不世之才"
+  },
+  "DA_Rell19_UniqueTrait": {
+   "name": "節奏大師"
+  },
+  "DA_Renegade19": {
+   "name": "叛徒"
+  },
+  "DA_Swiftstriker19": {
+   "name": "迅捷先鋒"
+  },
+  "DA_Teemo19_UniqueTrait": {
+   "name": "熱潮製造者"
+  },
+  "DA_Trickshot19": {
+   "name": "炫技射手"
   }
  },
  "items": {
@@ -753,6 +810,69 @@
   },
   "DA_WarmogsArmorRadiant": {
    "name": "聖光好戰者鎧甲"
+  },
+  "DA_Arcanist19_Emblem": {
+   "name": "奧術大師徽章"
+  },
+  "DA_Bodyguard19_Emblem": {
+   "name": "保鑣徽章"
+  },
+  "DA_Choreographer19_Emblem": {
+   "name": "編舞者徽章"
+  },
+  "DA_DemonVision19_Emblem": {
+   "name": "搖滾徽章"
+  },
+  "DA_Frontman19_Emblem": {
+   "name": "主唱徽章"
+  },
+  "DA_GlitterBomb19_Emblem": {
+   "name": "超流行徽章"
+  },
+  "DA_Heartsteel19_Emblem": {
+   "name": "心鋼之聲徽章"
+  },
+  "DA_Hitmaker19_Emblem": {
+   "name": "金曲製造機徽章"
+  },
+  "DA_IllBeats19_Emblem": {
+   "name": "ILLBEATS徽章"
+  },
+  "DA_IonicSpark19_Emblem": {
+   "name": "Ionic Spark徽章"
+  },
+  "DA_Jazz19_Emblem": {
+   "name": "爵士樂徽章"
+  },
+  "DA_KDA19_Emblem": {
+   "name": "K/DA徽章"
+  },
+  "DA_Manager19_Emblem": {
+   "name": "經紀人徽章"
+  },
+  "DA_Mosher19_Emblem": {
+   "name": "殺戮者徽章"
+  },
+  "DA_Oceansong19_Emblem": {
+   "name": "海灘流行樂徽章"
+  },
+  "DA_Pentakill19_Emblem": {
+   "name": "殺五社徽章"
+  },
+  "DA_Prodigy19_Emblem": {
+   "name": "不世之才徽章"
+  },
+  "DA_Renegade19_Emblem": {
+   "name": "叛徒徽章"
+  },
+  "DA_Swiftstriker19_Emblem": {
+   "name": "迅捷先鋒徽章"
+  },
+  "DA_TrueDamage19_Emblem": {
+   "name": "True Damage徽章"
+  },
+  "DA_Virtuosos19_Emblem": {
+   "name": "古典樂徽章"
   }
  },
  "augments": {

@@ -127,7 +127,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, r
       <EntityJumpSearch kind="trait" currentId={trait.apiName} />
       {/* The page is the trait's: name the emblem, "this emblem" had nothing to point at */}
       {plannerEmblemId && (
-        <EmblemLabLink emblemId={plannerEmblemId}>{tx('Comps for {name}', 'Đội hợp {name}', { name: locName(emblem) })}</EmblemLabLink>
+        <EmblemLabLink emblemIds={plannerEmblemId}>{tx('Comps for {name}', 'Đội hợp {name}', { name: locName(emblem) })}</EmblemLabLink>
       )}
       {members.length > 0 && (
         <button

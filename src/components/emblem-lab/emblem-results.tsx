@@ -1,33 +1,37 @@
 /**
  * The comps for the picked emblems: the tier list's own rows (CompLedgerRow: crests counted with the emblems on, wearers
  * on an amber plate, its Rất hợp / Hợp / Tạm chip, the drawer on click) with the Emblem Lab note under each lineup (6
- * rows, then "Xem thêm"), then the "Gợi ý" rows in a section of their own, the notes the finder hands back (numbers not
- * built yet, no comp uses every pick, who cannot take an emblem), and the row-shaped skeleton of the first load.
+ * rows, then "Xem thêm"), the comps the site suggests when no comp uses the picks, the notes the finder hands back
+ * (numbers not built yet, no comp uses every pick, who cannot take an emblem), and the row-shaped skeleton of the first
+ * load.
  */
-import React, { useCallback, useMemo, useState } from 'react';
-import { champById, itemById } from '../../data/gameData';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { champById, itemById, traitById } from '../../data/gameData';
 import type { EmblemRules } from '../../lib/emblem-lab/emblem-rules';
 import type { EmblemCompRow, EmblemFinderResult } from '../../lib/emblem-lab/types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { joinNames } from '../../lib/i18n/join-names';
 import { tx } from '../../lib/i18n/tx';
 import { DelayedReveal, FrameProgressBar, LoadingStatus, Skeleton, SkeletonLine } from '../primitives/loading-states';
-import { TacticalStateView } from '../primitives/TacticalStateView';
 import { CompLedgerRow } from '../comps/MetaCompsPage';
 import { useCompShare } from '../comps/use-comp-share';
 import { EMBLEM_PLANNER_PARAMS } from '../../lib/emblem-lab/url-params';
 import { buildSitePath } from '../../lib/seo/site-routes';
 import { regionToUrlParam, type MetaComp, type StatsRegion } from '../../types/tft';
 import { EmblemRowNote, emblemTraitMarks, emblemWearers, liftedTraits, type OpenBuilder } from './emblem-comp-row';
+import { useAnswerAnnouncement } from './use-answer-announcement';
 
 /** Rows before "Xem thêm": the first screen of a desktop list */
 const FIRST_ROWS = 6;
-/** Names in the "Không nhận …" line: enough to recognize the trait's units */
-const MAX_NATIVE_NAMES = 6;
+/** Fewer rows than this under the button are not worth a tap: they show at once */
+const MIN_HIDDEN_ROWS = 3;
+/** history.state key: the list was opened in full, so Back from a comp or the builder finds the same rows */
+const SHOW_ALL_STATE = 'emblemShowAll';
 
 export const LIST_FRAME = 'relative overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#181B22]';
 
 const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p role="status" className="text-[12.5px] leading-snug text-[#9CA3AF]">
+  <p className="text-[12.5px] leading-snug text-[#9CA3AF]">
     {children}
   </p>
 );
@@ -50,11 +54,23 @@ export const EmblemResults: React.FC<{
   reloading: boolean;
   onOpenInBuilder: OpenBuilder;
   region: StatsRegion;
-  /** Shown under a one-line note when no comp runs the picks: the comps the site builds for them */
-  emptyFallback?: React.ReactNode;
+  /** Shown under a one-line note when no comp runs the picks: the comps the site suggests for them */
+  emptyFallback: React.ReactNode;
 }> = ({ result, selection, rules, reloading, onOpenInBuilder, region, emptyFallback }) => {
   const { locName, lang, locale } = useLanguage();
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(() => window.history.state?.[SHOW_ALL_STATE] === selection.join(','));
+  const listRef = useRef<HTMLUListElement>(null);
+  const showRest = () => {
+    setShowAll(true);
+    window.history.replaceState({ ...window.history.state, [SHOW_ALL_STATE]: selection.join(',') }, '');
+  };
+  // The button is gone once pressed: the first row it brought takes the focus it held
+  const wasFull = useRef(showAll);
+  useEffect(() => {
+    if (!showAll || wasFull.current) return;
+    wasFull.current = true;
+    listRef.current?.children[FIRST_ROWS]?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
+  }, [showAll]);
   // The tier list row's own state: one open comp, "copied" ticks on the code and link buttons
   const [openId, setOpenId] = useState<string | null>(null);
   const { copiedId: copiedShareId, openShare, shareDialog } = useCompShare({ region, lang, place: 'emblem_lab' });
@@ -76,22 +92,32 @@ export const EmblemResults: React.FC<{
     },
     [lang, locale, openShare, region],
   );
-  const { rows, suggestions, status, notes } = result;
+  const { rows, status, notes } = result;
   const emblemName = (id: string) => locName(itemById.get(id)) || id;
   const hasData = rows.length > 0;
-  const shown = showAll ? rows : rows.slice(0, FIRST_ROWS);
+  const shown = showAll || rows.length < FIRST_ROWS + MIN_HIDDEN_ROWS ? rows : rows.slice(0, FIRST_ROWS);
+  const lead = rows[0];
+  const leadHolder = lead?.fits.find((fit) => fit.holderId)?.holderId;
+  // With no row, the suggested comps below say what they found (emblem-auto-build.tsx)
+  useAnswerAnnouncement(
+    lead
+      ? [
+          tx('{n} comps, first {name}', '{n} đội, đầu tiên {name}', { n: rows.length, name: locName(lead.comp) }),
+          ...(leadHolder ? [tx('{unit} holds the emblem', '{unit} cầm ấn', { unit: locName(champById.get(leadHolder)) || leadHolder })] : []),
+        ].join(', ')
+      : null,
+  );
 
-  // The parenthesis stays whole and with the last name (390px split it as "(đã có" / "tộc)")
+  // Every unit of the set with the trait, so a name left out can be read as "this one can". The parenthesis stays whole
+  // and with the last name (390px split it in two)
   const natives = notes.natives
     .filter((entry) => entry.unitIds.length > 0)
     .map((entry) => (
       <Note key={entry.emblemId}>
-        {tx('Cannot take {emblem}: {units} (already have the trait)', 'Không nhận {emblem}: {units}\u00a0(đã\u00a0có\u00a0tộc)', {
+        {tx('Cannot hold {emblem}: {units} (already {trait})', 'Không cầm được {emblem}: {units}\u00a0(đã\u00a0có\u00a0sẵn\u00a0{trait})', {
           emblem: emblemName(entry.emblemId),
-          units: entry.unitIds
-            .slice(0, MAX_NATIVE_NAMES)
-            .map((id) => locName(champById.get(id)) || id)
-            .join(', '),
+          units: joinNames(entry.unitIds.map((id) => locName(champById.get(id)) || id), locale),
+          trait: locName(traitById.get(rules.emblemById.get(entry.emblemId)!.traitId)).replace(/ /g, '\u00a0'),
         })}
       </Note>
     ));
@@ -100,7 +126,7 @@ export const EmblemResults: React.FC<{
   const decorations = useMemo(
     () =>
       new Map(
-        [...rows, ...suggestions].map((row) => [
+        rows.map((row) => [
           row.comp.id,
           {
             wearers: emblemWearers(row),
@@ -110,14 +136,14 @@ export const EmblemResults: React.FC<{
           },
         ]),
       ),
-    [rows, suggestions, rules, locName, onOpenInBuilder],
+    [rows, rules, locName, onOpenInBuilder],
   );
 
-  // The tier list's row; a data row also gets the tier list's fit chip for the same picks
+  // The tier list's row, with its fit chip for the same picks
   const ledgerRow = (row: EmblemCompRow) => {
     const extra = decorations.get(row.comp.id)!;
     return (
-      <li key={row.comp.id} data-emblem-row={row.comp.id} data-emblem-kind={row.kind}>
+      <li key={row.comp.id} data-emblem-row={row.comp.id} data-emblem-kind="data">
         <CompLedgerRow
           comp={row.comp}
           lang={lang}
@@ -144,10 +170,7 @@ export const EmblemResults: React.FC<{
       {shareDialog}
       <h2 className="sr-only">{tx('Comps for your emblems', 'Đội hình hợp ấn đã chọn')}</h2>
       {/* Not built yet is never "no comp uses it": the bracket simply predates the item counts */}
-      {status === 'no-data-yet' && (hasData || suggestions.length > 0) && (
-        <Note>{tx('Emblem numbers are being updated.', 'Số liệu ấn đang cập nhật.')}</Note>
-      )}
-      {status === 'ok' && !hasData && <Note>{noCompSentence(selection, emblemName)}</Note>}
+      {status === 'no-data-yet' && <Note>{tx('Emblem numbers are being updated.', 'Số liệu ấn đang cập nhật.')}</Note>}
       {notes.noCompUsesAll && hasData && (
         <Note>
           {tx('No comp uses all {n} emblems. The best fits come first.', 'Chưa đội nào dùng cả {n} ấn. Đội hợp hơn xếp trước.', {
@@ -156,50 +179,27 @@ export const EmblemResults: React.FC<{
           })}
         </Note>
       )}
-
-      {!hasData && suggestions.length === 0 && status !== 'no-data-yet' && emptyFallback ? (
-        // No comp runs these emblems: say so in one line, then the comps the site builds for them (owner 22/12: "nếu
-        // ko có thì show gợi ý tự động chứ")
-        <div className="space-y-3">
-          <Note>{noCompSentence(selection, emblemName)}</Note>
-          {emptyFallback}
-        </div>
-      ) : !hasData && suggestions.length === 0 ? (
-        <div className={LIST_FRAME}>
-          <FrameProgressBar active={reloading} />
-          {status === 'no-data-yet' ? (
-            <TacticalStateView variant="empty-cache" title={tx('Emblem numbers are being updated.', 'Số liệu ấn đang cập nhật.')} />
-          ) : (
-            <TacticalStateView variant="empty-search" title={noCompSentence(selection, emblemName)} />
+      {hasData ? (
+        <div className="relative">
+          <FrameProgressBar active={reloading} label={tx('Loading comps', 'Đang tải đội hình')} />
+          {/* The tier list's rows, each its own block as there (owner 21/12/2026: "tách bạch các đội hình") */}
+          <ul ref={listRef} className="comp-rows space-y-1.5">{shown.map(ledgerRow)}</ul>
+          {shown.length < rows.length && (
+            <button
+              type="button"
+              onClick={showRest}
+              className="mt-2 h-11 w-full rounded-[10px] border border-white/[0.08] bg-[#181B22] text-[13px] font-semibold text-[#E5E7EB] transition-colors hover:bg-[#1F222B] cursor-pointer"
+            >
+              {tx('Show {n} more comps', 'Xem thêm {n} đội', { n: rows.length - shown.length })}
+            </button>
           )}
         </div>
       ) : (
-        <div className="relative space-y-4">
-          <FrameProgressBar active={reloading} label={tx('Loading comps', 'Đang tải đội hình')} />
-          {hasData && (
-            // The tier list's rows, each its own block as there (owner 21/12/2026: "tách bạch các đội hình")
-            <div>
-              <ul className="space-y-1.5">{shown.map(ledgerRow)}</ul>
-              {!showAll && rows.length > FIRST_ROWS && (
-                <button
-                  type="button"
-                  onClick={() => setShowAll(true)}
-                  className="mt-2 h-11 w-full rounded-[10px] border border-white/[0.08] bg-[#181B22] text-[13px] font-semibold text-[#E5E7EB] transition-colors hover:bg-[#1F222B] cursor-pointer"
-                >
-                  {tx('Show more', 'Xem thêm')}
-                </button>
-              )}
-            </div>
-          )}
-          {/* Rule rows never mix with the numbers: their own section, below every data row */}
-          {suggestions.length > 0 && (
-            <section className="space-y-1.5">
-              <h2 className="text-[12px] font-semibold text-[#9CA3AF]">
-                {tx('Suggested from traits, not from game numbers', 'Gợi ý theo tộc hệ, không dựa trên số liệu trận')}
-              </h2>
-              <ul className="space-y-1.5">{suggestions.map(ledgerRow)}</ul>
-            </section>
-          )}
+        // No comp runs these emblems: say so in one line, then the comps the site suggests for them (owner 22/12: "nếu
+        // ko có thì show gợi ý tự động chứ")
+        <div className="space-y-3">
+          {status !== 'no-data-yet' && <Note>{noCompSentence(selection, emblemName)}</Note>}
+          {emptyFallback}
         </div>
       )}
       {natives}

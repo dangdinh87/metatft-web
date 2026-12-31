@@ -14,6 +14,10 @@
 import { generalAugmentComps, suitsAnyComp } from '../augment-fit';
 import { champById, tftData } from '../../data/gameData';
 import { compsForHandedItem } from '../../components/comps/comp-item-signals';
+import { emblemLabPool } from '../../components/comps/emblem-lab-pool';
+import { findEmblemComps } from '../emblem-lab/emblem-finder';
+import { getEmblemRules } from '../emblem-lab/emblem-rules';
+import type { EmblemCompRow } from '../emblem-lab/types';
 import { slugify } from '../seo/entity-slugs';
 import type { MetaComp, Trait } from '../../types/tft';
 import { highCostUnits, isExodiaComp } from '../exodia';
@@ -216,15 +220,45 @@ const KIND_LABEL: Record<string, { vi: string; en: string }> = {
   component: { vi: 'mảnh đồ cơ bản', en: 'component' },
 };
 
+/** The comps Emblem Lab lists for these emblems, in its order: what the page a reader opens next will say */
+function emblemRows(ids: readonly string[], comps: MetaComp[]): EmblemCompRow[] {
+  const rules = getEmblemRules(tftData.setNumber);
+  return rules ? findEmblemComps(emblemLabPool(comps), rules, ids).rows : [];
+}
+
+function emblemRowText(row: EmblemCompRow, lang: Lang): string {
+  const vi = lang === 'vi';
+  const parts = row.fits
+    .filter((fit) => fit.source === 'data')
+    .map((fit) => {
+      const holder = fit.holderId ? `${champName(fit.holderId, lang)} ${vi ? 'cầm' : 'holds'} ` : '';
+      const share = fit.share ? `, ${vi ? `có trong ${Math.round(fit.share * 100)}% số trận của đội` : `on ${Math.round(fit.share * 100)}% of its games`}` : '';
+      return `${holder}${itemName(fit.emblemId, lang)}${share}`;
+    });
+  return `${compName(row.comp, lang)} (${[...parts, compStats(row.comp, lang)].join('; ')})`;
+}
+
+const emblemLabPath = (ids: readonly string[], build = false) => `/emblem-lab?emblem=${ids.join(',')}${build ? '&view=build' : ''}`;
+
+/** "Tôi có ấn A và ấn B": the comps using both, or that there is none */
+function emblemPairLine(ids: readonly string[], comps: MetaComp[], lang: Lang): string {
+  const vi = lang === 'vi';
+  const both = emblemRows(ids, comps).filter((row) => row.itemFit.emblemHits === ids.length).slice(0, MAX_TRAIT_COMPS);
+  const names = ids.map((id) => itemName(id, lang)).join(' + ');
+  return both.length
+    ? `- ${names}: ${vi ? 'đội dùng được cả hai ấn' : 'comps that use both emblems'}: ${both.map((row) => emblemRowText(row, lang)).join('; ')}. ${vi ? 'xem thêm' : 'more'}: ${emblemLabPath(ids)}`
+    : `- ${names}: ${vi ? 'chưa đội nào hay ghép cả hai ấn; đội gợi ý dùng cả hai' : 'no comp often uses both; suggested comps that do'}: ${emblemLabPath(ids, true)}`;
+}
+
 /**
  * Lines for items that are not plain craftables (craftables keep buildItemFocusBlock): effect text, and
- * the comps that run an emblem's trait / the champions holding the item in meta comps / what a
+ * Emblem Lab's comps and holders for an emblem (the comps that run its trait when it has none) / the champions holding the item in meta comps / what a
  * component builds into.
  */
 export function buildAnyItemFocusBlock(ids: string[], comps: MetaComp[], lang: Lang): string {
   const vi = lang === 'vi';
-  return ids
-    .flatMap((id) => {
+  const emblems = ids.filter((id) => tftData.items.find((i) => i.apiName === id)?.category === 'emblem');
+  const blocks = ids.flatMap((id) => {
       const it = tftData.items.find((i) => i.apiName === id);
       if (!it || it.category === 'craftable') return [];
       const p = pathFor('item', id, 'items');
@@ -238,7 +272,14 @@ export function buildAnyItemFocusBlock(ids: string[], comps: MetaComp[], lang: L
         if (t) {
           const tp = pathFor('trait', t.apiName, 'traits');
           lines.push(`  ${vi ? 'cho tộc/hệ' : 'grants trait'}: ${traitName(t, lang)}${tp ? ` ${tp}` : ''} (${vi ? 'mốc' : 'breakpoints'} ${breakpoints(t).join('/')})`);
-          lines.push(traitCompsLine(t.apiName, comps, lang));
+          const rows = emblemRows([id], comps).slice(0, MAX_TRAIT_COMPS);
+          if (rows.length) {
+            lines.push(`  ${vi ? 'đội hợp ấn này, hợp nhất trước' : 'comps for this emblem, best fit first'}: ${rows.map((row) => emblemRowText(row, lang)).join('; ')}`);
+            lines.push(`  ${vi ? 'xem thêm' : 'more'}: ${emblemLabPath([id])}`);
+          } else {
+            lines.push(`  ${vi ? 'chưa đội nào hay ghép ấn này; đội gợi ý dùng được ấn' : 'no comp often uses this emblem; suggested comps that can'}: ${emblemLabPath([id], true)}`);
+            lines.push(traitCompsLine(t.apiName, comps, lang));
+          }
         }
       } else if (it.category === 'component') {
         const builds = tftData.items
@@ -260,8 +301,9 @@ export function buildAnyItemFocusBlock(ids: string[], comps: MetaComp[], lang: L
         );
       }
       return lines;
-    })
-    .join('\n');
+    });
+  if (emblems.length > 1) blocks.push(emblemPairLine(emblems.slice(0, 3), comps, lang));
+  return blocks.join('\n');
 }
 
 // ---------------------------------------------------------------------------

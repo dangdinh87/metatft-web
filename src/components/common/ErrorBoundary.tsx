@@ -1,5 +1,6 @@
 import React from 'react';
 import { tx } from '../../lib/i18n/tx';
+import { retryWhenOnline } from '../../utils/apiClient';
 import { isChunkLoadError, reloadOnceForChunkError } from '../../lib/chunk-reload';
 import { countPageError } from '../../lib/track-beacon';
 import { Mascot } from './mascot';
@@ -22,6 +23,7 @@ interface ErrorBoundaryState {
 
 export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { error: null };
+  private stopWaiting = () => {};
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { error };
@@ -33,9 +35,17 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     else countPageError(error, 'page');
   }
 
+  /** Another page by now: coming back online must not reload it */
+  componentWillUnmount() {
+    this.stopWaiting();
+  }
+
   private reset = () => {
     if (isChunkLoadError(this.state.error)) {
-      window.location.reload();
+      // Offline, a reload lands on the browser's own error page: it waits for the connection
+      this.stopWaiting();
+      if (navigator.onLine === false) this.stopWaiting = retryWhenOnline(() => window.location.reload());
+      else window.location.reload();
       return;
     }
     this.setState({ error: null });

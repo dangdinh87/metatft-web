@@ -37,11 +37,15 @@ export interface ItemUse {
    */
   artifactFit?: number;
   /**
-   * An emblem row with no holder in `holders`: the lineup unit `emblemUse` counts most copies on, when it has
-   * EMBLEM_COMMON_HOLDER_SHARE of them (emblemCommonHolder). Named for a pick of the emblem itself (namedHolders: the
+   * An emblem row with no holder in `holders`: the unit `emblemUse` counts most copies on (one of the lineup first),
+   * when it has EMBLEM_COMMON_HOLDER_SHARE of them (emblemCommonHolder). Named for a pick of the emblem itself (namedHolders: the
    * chip's face, Emblem Lab's wearer); a component's builds keep `holders` only, as before emblemUse.
    */
   commonHolder?: string;
+  /** The comp is on the tier list's last tier (D): a pick of an emblem lists it after the others (rankCompItemFits) */
+  weak?: true;
+  /** The comp's own average place, as the tier list shows it (emblemStrength) */
+  compPlace?: number;
 }
 
 /** Who a pick of the item itself names: its holders, else the emblem's common holder */
@@ -70,6 +74,14 @@ function pickedItemUse(usage: ReadonlyMap<string, ItemUse>, id: string): ItemUse
 
 /** How much the comp uses a full item, 0..1: its share of the boards, or an artifact's fit */
 const strengthOf = (use: ItemUse) => Math.max(use.share, use.artifactFit ?? 0);
+
+/**
+ * An emblem's share tilted by how the comp places on its own, 30% at most each way: the question is which comp to play,
+ * so of two comps that use the emblem about as often the stronger one leads (Ấn Pentakill, VN2 31/12/2026: 42% of the
+ * S comp's boards, 4.26, over 46% of the C comp's, 4.64). The shares people see and the levels stay untilted.
+ */
+export const emblemStrength = (use: ItemUse) =>
+  use.share * (1 + Math.max(-0.3, Math.min(0.3, 0.8 * (4.5 - (use.compPlace ?? use.avgPlace - use.placeDelta)))));
 
 /** The comp counts as using the item: on ITEM_HIT_SHARE of its boards, or an artifact it carries more than most */
 const isHit = (use: ItemUse) => use.share >= ITEM_HIT_SHARE || use.artifactFit !== undefined;
@@ -118,10 +130,12 @@ export function compItemUsage(comp: MetaComp): Map<string, ItemUse> {
   const out = new Map<string, ItemUse>();
   const total = itemShareBase(comp);
   const observed = Boolean(comp.itemDeltas?.length) && total > 0;
+  const ofComp = { compPlace: comp.avgPlace, ...(comp.tier === 'D' ? { weak: true as const } : {}) };
   if (observed) {
     const base = Math.max(total, ITEM_DELTA_MIN_GAMES);
     for (const d of comp.itemDeltas!) {
       out.set(canon(d.itemId), {
+        ...ofComp,
         share: Math.min(1, d.games / base),
         avgPlace: d.avgPlace,
         placeDelta: d.placeDelta,
@@ -141,6 +155,7 @@ export function compItemUsage(comp: MetaComp): Map<string, ItemUse> {
         games: use.boards,
         holders: emblemHolders(use),
         emblemOnly: true,
+        ...ofComp,
       };
       if (!row.holders.length) {
         const common = emblemCommonHolder(use, lineup);
@@ -202,11 +217,15 @@ function emblemHolders(use: EmblemUse): string[] {
     .map((holder) => holder.unitId);
 }
 
-/** No unit holds a quarter of the emblem: the lineup unit with the most copies, when it has EMBLEM_COMMON_HOLDER_SHARE of
- *  them (a unit off the lineup is no help to a reader of that lineup) */
+/**
+ * No unit holds a quarter of the emblem: the lineup unit with the most copies, when it has EMBLEM_COMMON_HOLDER_SHARE
+ * of them; else the unit off the lineup with that many. Ấn Pentakill sits on 46% of Pentakill Mordekaiser Kayle's
+ * boards, most often on Locke (21%), whom the shown lineup leaves out: nobody was named (VN2 31/12/2026).
+ */
 function emblemCommonHolder(use: EmblemUse, lineup: ReadonlySet<string>): string | undefined {
   const floor = emblemHolderFloor(use, EMBLEM_COMMON_HOLDER_SHARE);
-  return sortedEmblemHolders(use).find((holder) => lineup.has(holder.unitId) && holder.copies >= floor)?.unitId;
+  const common = sortedEmblemHolders(use).filter((holder) => holder.copies >= floor);
+  return (common.find((holder) => lineup.has(holder.unitId)) ?? common[0])?.unitId;
 }
 
 /* ---------------- Đồ giúp đội về hạng cao hơn / thấp hơn ---------------- */
@@ -237,6 +256,10 @@ export interface CompItemFit {
   score: number;
   /** Picked ids (items or components) this comp uses, in pick order, no repeats */
   hits: string[];
+  /** How many of the picked emblems this comp uses: the first sort key (itemFitRank) */
+  emblemHits: number;
+  /** It uses a picked emblem but is a D comp: after the comps using as many (itemFitRank) */
+  weak?: true;
   /**
    * Picked component → the finished items this comp builds from it, most used first (at most 2).
    * The chip shows "Chảo → Ấn Đồ Tể" instead of a bare Frying Pan (owner 11/12/2026: "chảo vàng liên quan gì?").
@@ -262,18 +285,32 @@ const LEVELS: Array<[ItemFitLevel, number, number]> = [
  * boards that lasted), and Ấn Đồ Tể on 19% of Jhin boards (TB 2.27) scored 0.71 → "Rất hợp" (owner "????").
  */
 const LEVEL_MIN_SCORE: Record<ItemFitLevel, number> = { core: 0.5, good: 0.3, ok: 0 };
+/**
+ * The same floors for an emblem, which nobody builds every game: only 3–5 comps of a server carry one on 40% of their
+ * boards, and the S+ comp's own emblem sits on 18% (VN2 31/12/2026: Ấn Ngoại Đạo on Ngoại Đạo Qiyana read "Tạm" while
+ * a D comp read "Rất hợp"). Ấn Đồ Tể on 19% of Jhin's boards stays under "Rất hợp", as the owner asked.
+ */
+const EMBLEM_MIN_SCORE: Record<ItemFitLevel, number> = { core: 0.3, good: 0.15, ok: 0 };
 const LEVEL_ORDER: ItemFitLevel[] = ['core', 'good', 'ok'];
 
-/** The ranked level, lowered until the score clears that level's absolute floor. */
-function cappedLevel(level: ItemFitLevel, score: number): ItemFitLevel {
-  for (let i = LEVEL_ORDER.indexOf(level); i < LEVEL_ORDER.length; i++) {
-    if (score >= LEVEL_MIN_SCORE[LEVEL_ORDER[i]]) return LEVEL_ORDER[i];
+/** The usage a level asks of these picks: the picks' own floors, averaged with the weights compItemFitScore uses */
+function levelFloor(level: ItemFitLevel, picks: readonly string[]): number {
+  let floor = 0;
+  let weight = 0;
+  for (const id of picks) {
+    const w = isComponent(id) ? COMPONENT_WEIGHT : 1;
+    floor += w * (isEmblem(id) ? EMBLEM_MIN_SCORE : LEVEL_MIN_SCORE)[level];
+    weight += w;
   }
-  return 'ok';
+  return weight > 0 ? floor / weight : 0;
 }
 
 export function isComponent(id: string): boolean {
   return itemById.get(canon(id))?.category === 'component';
+}
+
+function isEmblem(id: string): boolean {
+  return itemById.get(canon(id))?.category === 'emblem';
 }
 
 /** How much the comp wants one component: the shares of the items built from it (a 2-of item counts twice). */
@@ -325,9 +362,10 @@ export function compItemFitScore(
     } else {
       const use = pickedItemUse(usage, id);
       // The "lifts the comp" bonus needs as many boards as a shown "Tốt lên" row (splitItemDeltas). None for an
-      // artifact: it arrives late, so the boards holding one placed better before it did anything
+      // artifact or an emblem: they arrive late, so the boards holding one placed better before it did anything (VN2
+      // 31/12/2026: with it, Ấn Đồ Tể put EDM Vladimir, 23% of boards, above Đồ Tể Viego, 30%)
       const lift = use && use.artifactFit === undefined && use.games >= ITEM_DELTA_MIN_GAMES ? Math.max(0, -use.placeDelta) * 0.3 : 0;
-      score += use ? strengthOf(use) + lift : 0;
+      score += use ? (isEmblem(id) ? emblemStrength(use) : strengthOf(use) + lift) : 0;
       usageScore += use ? strengthOf(use) : 0;
       weight += 1;
       if (use && isHit(use) && !hits.includes(id)) hits.push(id);
@@ -349,8 +387,13 @@ export function compItemFitScore(
 }
 
 /**
- * Ranks every comp against the picks and labels the best ones like a coach would: a handful "Rất hợp",
- * then "Hợp", then "Tạm" (each also capped by LEVEL_MIN_SCORE); the rest get no level (hidden while picking).
+ * Ranks every comp against the picks and labels the best ones like a coach would: a handful "Rất hợp", then "Hợp",
+ * then "Tạm" (each also capped by the picks' floor, levelFloor); the rest get no level (hidden while picking).
+ *
+ * Emblems come first, as nobody holds two by accident: a comp using more of the picked emblems is listed above one
+ * using fewer and never reads a better level than it, and a comp that uses a picked emblem at all (ITEM_HIT_SHARE) is
+ * never hidden. Before that, Ấn K/DA + Ấn Ngoại Đạo hid the S+ comp using both and said no comp does (VN2 31/12/2026).
+ * A D comp goes after the others using as many: Ấn K/DA opened on K/DA Neeko (5.19) instead of Ngoại Đạo Qiyana (3.99).
  */
 export function rankCompItemFits(
   usageById: ReadonlyMap<string, Map<string, ItemUse>>,
@@ -359,24 +402,29 @@ export function rankCompItemFits(
   const out = new Map<string, CompItemFit>();
   if (picks.length === 0) return out;
   const scored = [...usageById]
-    .map(([id, usage]) => ({ id, ...compItemFitScore(usage, picks) }))
+    .map(([id, usage]) => {
+      const fit = compItemFitScore(usage, picks);
+      const emblems = fit.hits.filter(isEmblem);
+      return { id, ...fit, emblemHits: emblems.length, weak: emblems.some((item) => usage.get(item)?.weak) };
+    })
     .filter((x) => x.hits.length > 0 && x.score > 0)
-    .sort((a, b) => b.score - a.score);
-  const best = scored[0]?.score ?? 0;
-  let i = 0;
-  for (const [level, count, floor] of LEVELS) {
-    let taken = 0;
-    while (i < scored.length && taken < count && scored[i].score >= best * floor) {
-      out.set(scored[i].id, {
-        level: cappedLevel(level, scored[i].usage),
-        score: Math.round(scored[i].score * 1000) / 1000,
-        hits: scored[i].hits,
-        builds: scored[i].builds,
-        wearers: scored[i].wearers,
-      });
-      i++;
-      taken++;
-    }
+    .sort((a, b) => b.emblemHits - a.emblemHits || Number(a.weak) - Number(b.weak) || b.score - a.score);
+  const best = Math.max(0, ...scored.map((x) => x.score));
+  const floors = LEVEL_ORDER.map((level) => levelFloor(level, picks));
+  // One group per number of picked emblems used (its D comps apart), each ranked down the levels on its own; a group's
+  // levels start no higher than where the group above it ended
+  let group = { emblemHits: -1, weak: false, floor: 0, ranked: 0, taken: LEVELS.map(() => 0) };
+  let lowest = 0;
+  for (const { id, score, usage, hits, emblemHits, weak, builds, wearers } of scored) {
+    if (emblemHits !== group.emblemHits || weak !== group.weak) group = { emblemHits, weak, floor: lowest, ranked: 0, taken: LEVELS.map(() => 0) };
+    while (group.ranked < LEVELS.length && (group.taken[group.ranked] >= LEVELS[group.ranked][1] || score < best * LEVELS[group.ranked][2])) group.ranked++;
+    if (group.ranked === LEVELS.length && !emblemHits) break;
+    const seat = Math.min(group.ranked, LEVELS.length - 1);
+    group.taken[seat]++;
+    let shown = Math.max(seat, group.floor);
+    while (shown < LEVEL_ORDER.length - 1 && usage < floors[shown]) shown++;
+    lowest = Math.max(lowest, shown);
+    out.set(id, { level: LEVEL_ORDER[shown], score: Math.round(score * 1000) / 1000, hits, emblemHits, ...(weak ? { weak } : {}), builds, wearers });
   }
   return out;
 }
@@ -384,11 +432,12 @@ export function rankCompItemFits(
 export const ITEM_FIT_ORDER: Record<ItemFitLevel, number> = { core: 0, good: 1, ok: 2 };
 
 /**
- * Sort key of a fit, best first: Rất hợp, then Hợp, then Tạm, each by score; no fit last. The tier list's
- * "Đồ đang có" order and Emblem Lab's rows both sort by it.
+ * Sort key of a fit, best first: more of the picked emblems used (D comps last among them), then Rất hợp, Hợp, Tạm, each
+ * by score; no fit last.
+ * The tier list's "Đồ đang có" order and Emblem Lab's rows both sort by it.
  */
 export function itemFitRank(fit: CompItemFit | undefined): number {
-  return fit ? 10 - ITEM_FIT_ORDER[fit.level] * 3 + fit.score : -1;
+  return fit ? fit.emblemHits * 100 - (fit.weak ? 50 : 0) + 60 - ITEM_FIT_ORDER[fit.level] * 3 + fit.score : -1;
 }
 
 /* ---------------- Mạnh lên khi có X ---------------- */

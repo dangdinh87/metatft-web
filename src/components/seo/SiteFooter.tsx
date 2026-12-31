@@ -26,6 +26,9 @@ import { ShopAccFooterCard } from '../support/shop-acc-banner';
 import { SUPPORT_ENABLED } from '../../lib/legal-content';
 import { SupportDialog } from '../support/SupportActions';
 import { followSiteLink } from '../../lib/ui/follow-site-link';
+import { supportsEmblemLab } from '../../data/set19-verified-rules';
+import { EMBLEM_LAB_NAV_LABEL } from '../../lib/seo/emblem-lab-link';
+import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import { track } from '../../lib/track';
 
 
@@ -306,6 +309,7 @@ const FooterLobby: React.FC = () => {
 
 export const SiteFooter: React.FC = () => {
   const { locale, setLocale, switchingLocale, t } = useLanguage();
+  const emblemLabAvailable = supportsEmblemLab(useActiveSetNumber());
   const href = (route: Omit<SiteRoute, 'lang'>) => buildSitePath({ ...route, lang: locale }).pathname;
 
   const tierListHref = href({ tab: 'comps', detail: null });
@@ -331,6 +335,7 @@ export const SiteFooter: React.FC = () => {
   ];
   const toolLinks: FooterLink[] = [
     { href: href({ tab: 'builder', detail: null }), label: tx('Team builder', 'Xếp đội hình') },
+    ...(emblemLabAvailable ? [{ href: href({ tab: 'emblemLab', detail: null }), label: EMBLEM_LAB_NAV_LABEL[locale] }] : []),
     { href: href({ tab: 'players', detail: null }), label: tx('Player lookup', 'Tra cứu kỳ thủ') },
     { href: href({ tab: 'players', detail: null, leaderboard: true }), label: tx('Challenger leaderboard', 'Bảng xếp hạng Thách Đấu') },
   ];

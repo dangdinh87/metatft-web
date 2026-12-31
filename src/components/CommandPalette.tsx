@@ -31,16 +31,18 @@ import { TraitHexCrest } from './primitives/TraitHexCrest';
 import { hasObservedSample } from '../lib/observed-stats';
 import { MascotAvatar } from './common/mascot';
 import { MOD_KEY_LABEL } from '../lib/ui/modifier-key-label';
-import { EMBLEM_LAB_NAV_LABEL } from '../lib/seo/emblem-lab-link';
+import { emblemLabHref } from '../lib/seo/emblem-lab-link';
 import { useActiveSetNumber } from '../lib/sets/use-active-set';
 import { useInertBackground } from '../lib/ui/use-inert-background';
 import { useDebouncedSearch } from '../lib/ui/use-debounced-search';
+import { openSitePath } from '../lib/ui/follow-site-link';
+import { asksForEmblem, emblemLabPage, isPageName, matchPages, type PalettePage } from './palette-pages';
 
 /**
  * Palette results for one query over the bundled data + live comps. A plain function so the Enter key
  * can run it on the very latest text while the drawn list still waits out the typing debounce.
  */
-function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>, lexicon: Lexicon | null) {
+function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>, lexicon: Lexicon | null, pages: readonly PalettePage[]) {
   const q = query.trim().toLowerCase();
   // Accent-free + abbreviation matching ("vo cuc", "ie", "j4") on top of the substring checks
   const nq = normalizeSearch(query);
@@ -89,7 +91,16 @@ function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>, lexico
         hit(i.emblemTraitName) ||
         hit(i.emblemTraitNameEn)
     )
-  const items = orNamed(orInside(itemHits, tftData.items), 'item', itemById).slice(0, 5);
+  const wantsEmblem = asksForEmblem(query);
+  const itemRows = orNamed(orInside(itemHits, tftData.items), 'item', itemById);
+  const isEmblem = (i: { category?: string }): boolean => i.category === 'emblem';
+  const items = (wantsEmblem ? [...itemRows.filter(isEmblem), ...itemRows.filter((i) => !isEmblem(i))] : itemRows).slice(0, 5);
+
+  // "ấn jazz" names one emblem: the page that says who plays it opens with it picked
+  const namedEmblems = wantsEmblem ? namedIds(needs, 'item').flatMap((id) => itemById.get(id) ?? []).filter(isEmblem) : [];
+  const onlyEmblem = namedEmblems.length === 1 ? namedEmblems[0] : wantsEmblem && items.filter(isEmblem).length === 1 ? items.find(isEmblem) : undefined;
+  const emblem = pages.some((p) => p.tab === 'emblemLab') ? onlyEmblem : undefined;
+  const pageHits = q && !emblem ? matchPages(pages, query) : [];
 
   const traits = q
     ? orNamed(
@@ -140,6 +151,8 @@ function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>, lexico
     : [];
 
   const hasAny =
+    pageHits.length > 0 ||
+    Boolean(emblem) ||
     comps.length > 0 ||
     champs.length > 0 ||
     items.length > 0 ||
@@ -147,7 +160,7 @@ function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>, lexico
     augments.length > 0 ||
     wisps.length > 0;
 
-  return { comps, champs, items, traits, augments, wisps, hasAny };
+  return { pages: pageHits, emblem, comps, champs, items, traits, augments, wisps, hasAny };
 }
 
 export interface CommandPaletteProps {
@@ -170,7 +183,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onQuickPlayerSearch,
 }) => {
   const { lang, locale, locName, locDesc, locRole, t } = useLanguage();
-  const emblemLabAvailable = supportsEmblemLab(useActiveSetNumber());
+  const setNumber = useActiveSetNumber();
+  const emblemLabAvailable = supportsEmblemLab(setNumber);
+  const pages = useMemo<PalettePage[]>(
+    () => [
+      { tab: 'explorer', title: tx('Stats', 'Thống kê') },
+      { tab: 'builder', title: tx('Team Builder', 'Xếp bài') },
+      ...(emblemLabAvailable ? [emblemLabPage(locale)] : []),
+      { tab: 'database', title: tx('Database', 'Dữ liệu') },
+    ],
+    [emblemLabAvailable, locale]
+  );
   const [query, setQuery] = useState('');
   const [liveComps, setLiveComps] = useState<MetaComp[]>(META_COMPS);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -215,12 +238,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   useEffect(() => {
     if (open) prepare();
   }, [open, prepare]);
-  const results = useMemo(() => searchPalette(resultsQuery, liveComps, lexicon), [resultsQuery, liveComps, lexicon]);
+  const results = useMemo(() => searchPalette(resultsQuery, liveComps, lexicon, pages), [resultsQuery, liveComps, lexicon, pages]);
+  const openEmblemLab = (emblemId: string) => openSitePath(emblemLabHref(locale, setNumber, window.location.search, emblemId));
 
   // Every result in the order it is drawn: what the arrow keys walk and Enter opens. Shift+Enter on a
   // comp opens it in the Team Builder (the row's icon button, kept out of the tab order).
   const options = useMemo(() => {
     const out: Array<{ open: () => void; builder?: () => void }> = [];
+    if (results.emblem) out.push({ open: () => openEmblemLab(results.emblem!.apiName) });
+    for (const page of results.pages) out.push({ open: () => onNavigateTab(page.tab) });
     for (const c of results.comps) {
       out.push({
         open: () => openEntityDetail('comp', c.id),
@@ -233,7 +259,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     for (const a of results.augments) out.push({ open: () => openEntityDetail('augment', a.apiName) });
     for (let i = 0; i < results.wisps.length; i++) out.push({ open: () => onNavigateTab('database') });
     return out;
-  }, [results, lang, onOpenInBuilder, onNavigateTab]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- openEmblemLab reads the locale and set of this render
+  }, [results, lang, locale, setNumber, onOpenInBuilder, onNavigateTab]);
 
   // Fresh live comps reshuffle the rows: drop the highlight rather than let it point at another result
   useEffect(() => setActive(-1), [liveComps]);
@@ -268,13 +295,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   const trimmedQuery = query.trim();
   const looksLikeRiotId = trimmedQuery.includes('#') && trimmedQuery.length >= 4;
-
-  const quickNavLinks: Array<{ tab: PageTab; title: string }> = [
-    { tab: 'explorer', title: tx('Stats', 'Thống kê') },
-    { tab: 'builder', title: tx('Team Builder', 'Xếp bài') },
-    ...(emblemLabAvailable ? [{ tab: 'emblemLab', title: EMBLEM_LAB_NAV_LABEL[locale] } as const] : []),
-    { tab: 'database', title: tx('Database', 'Dữ liệu') },
-  ];
 
   /** Hands the reader over to the assistant (the typed query becomes the draft question). */
   const askAssistantRow = (draft: string) => (
@@ -351,8 +371,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 }
                 if (trimmedQuery) {
                   // Enter right after a keystroke: answer the text in the box, not the list still debouncing
-                  const top = query === resultsQuery ? results : searchPalette(query, liveComps, lexicon);
-                  if (top.comps[0]) {
+                  const top = query === resultsQuery ? results : searchPalette(query, liveComps, lexicon, pages);
+                  const named = top.pages.find((p) => isPageName(p, query));
+                  if (top.emblem) {
+                    openEmblemLab(top.emblem.apiName);
+                    onClose();
+                  } else if (named) {
+                    onNavigateTab(named.tab);
+                    onClose();
+                  } else if (top.comps[0]) {
                     openEntityDetail('comp', top.comps[0].id);
                     onClose();
                   } else if (top.champs[0]) {
@@ -366,6 +393,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     onClose();
                   } else if (top.augments[0]) {
                     openEntityDetail('augment', top.augments[0].apiName);
+                    onClose();
+                  } else if (top.pages[0]) {
+                    onNavigateTab(top.pages[0].tab);
                     onClose();
                   }
                 }
@@ -406,7 +436,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
           {!trimmedQuery && (
             <nav aria-label={t('cmd.quickNav')} className="flex flex-wrap gap-1 px-2 pt-2">
-              {quickNavLinks.map(({ tab, title }) => (
+              {pages.map(({ tab, title }) => (
                 <button
                   key={tab}
                   type="button"
@@ -430,6 +460,51 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           )}
           {/* Results: one listbox (sections are groups), driven by the input's arrow keys */}
           <div id={listboxId} role="listbox" aria-label={tx('Results', 'Kết quả')}>
+          {(results.emblem || results.pages.length > 0) && (
+            <div className="p-2" role="group" aria-labelledby={`${listboxId}-g-pages`}>
+              <div id={`${listboxId}-g-pages`} className="text-[10px] font-bold text-[#848B98] px-2 py-1">
+                {tx('Pages', 'Trang')}
+              </div>
+              {results.emblem && (() => {
+                const emblem = results.emblem;
+                const opt = nextOption();
+                return (
+                  <button
+                    type="button"
+                    {...opt.props}
+                    onClick={() => {
+                      openEmblemLab(emblem.apiName);
+                      onClose();
+                    }}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[6px] hover:bg-[#1F222B] text-left cursor-pointer outline-none ${opt.activeClass}`}
+                  >
+                    <img src={emblem.icon} alt="" className="w-7 h-7 rounded-[3px] object-cover shrink-0" />
+                    <span className="min-w-0 truncate text-xs font-bold text-[#F8FAFC]">
+                      {tx('Comps for {name}', 'Đội hợp {name}', { name: locName(emblem) })}
+                    </span>
+                  </button>
+                );
+              })()}
+              {results.pages.map((page) => {
+                const opt = nextOption();
+                return (
+                  <button
+                    key={page.tab}
+                    type="button"
+                    {...opt.props}
+                    onClick={() => {
+                      onNavigateTab(page.tab);
+                      onClose();
+                    }}
+                    className={`w-full flex items-center px-2.5 py-2 rounded-[6px] hover:bg-[#1F222B] text-left cursor-pointer outline-none ${opt.activeClass}`}
+                  >
+                    <span className="min-w-0 truncate text-xs font-bold text-[#F8FAFC]">{page.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {results.comps.length > 0 && (
             <div className="p-2" role="group" aria-labelledby={`${listboxId}-g-comps`}>
               <div id={`${listboxId}-g-comps`} className="text-[10px] font-bold text-[#848B98] px-2 py-1">

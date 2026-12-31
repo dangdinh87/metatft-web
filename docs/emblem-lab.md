@@ -17,11 +17,15 @@ it locked every unlockable unit by default and it was pinned to one Data Dragon 
 | `src/lib/emblem-lab/url-state.ts` | `?emblem=a,b` read/write; old `el-*` links still open |
 | `src/lib/emblem-lab/url-params.ts` | Parameter names only, no imports: App.tsx loads it on every page, so the rules and finder stay in the Emblem Lab chunk |
 | `src/lib/emblem-lab/entry.ts` | Prefill id for trait and item pages |
+| `src/lib/emblem-lab/emblem-order.ts` | The picker's groups and their fixed order |
+| `src/lib/emblem-lab/emblem-holder-fit.ts` | Who an emblem suits, 0..1, from the boards players finish with |
+| `src/lib/emblem-lab/emblem-autobuild*.ts`, `emblem-unlock.ts` | Tab 2: the answer · `-config` sizes and weights · `-evidence` numbers from the payload · `-frames` real lineups · `-search` the swaps and holders · what a locked champion needs |
 | `src/data/set19-verified-rules.ts` | `supportsEmblemLab`: live set with emblem items. No version pin |
 | `src/lib/clustering/emblem-use.ts` (server) | `MetaComp.emblemUse`, computed where `itemDeltas` is |
-| `src/components/emblem-lab/` | Page: picker (grid, folded to one row on phones after a pick), list, overview, data hooks |
+| `src/components/emblem-lab/` | Page: picker (grid, folded to one row on phones after a pick), list, overview, data hooks, `use-*` (URL, focus, double tap, screen-reader answer) |
 | `src/components/comps/comp-emblem-use.tsx` | "Ấn hay ghép" in a comp's Trang bị tab (lazy chunk, `holderBlockForComp` over `EmblemPoolContext`) |
-| `src/components/comps/emblem-pool.ts` | `emblemLabPool` (the comps Emblem Lab ranks) + `EmblemPoolContext`; main-bundle safe, no finder code |
+| `src/components/comps/emblem-lab-pool.ts` | `emblemLabPool` (the comps Emblem Lab ranks), no React: the Worker reads it too |
+| `src/components/comps/emblem-pool.ts` | The same, plus `EmblemPoolContext`; main-bundle safe, no finder code |
 
 The page reads `/api/tft/comps` with the tier list's fetcher and state, merged with the bundled guides as the tier
 list does (`mergeStaticAndLiveComps`, `src/components/comps/merge-live-comps.ts`), minus the comps it hides
@@ -43,7 +47,7 @@ emblem itself, never as demand for the components it is built from (`componentDe
 component tile counts), so a component pick on the tier list ranks exactly as before emblemUse (22/12/2026: Kiếm B.F.
 moved Cổ Điển Jhin above Cổ Phong Xayah Yuumi; Chảo Vàng found 7 comps instead of 2). An emblem row with no holder
 (nobody on 25% of its copies) gets `commonHolder`: the lineup unit with the most copies when it has ≥ 15%
-(`EMBLEM_COMMON_HOLDER_SHARE`) and ≥ 5 of them (VN2 Ấn Ngoại Đạo on Ngoại Đạo Qiyana: Ekko 24%, Gragas 21%; nobody was
+(`EMBLEM_COMMON_HOLDER_SHARE`) and ≥ 5 of them; no such lineup unit: the unit off the lineup with that many (VN2 Ấn Ngoại Đạo on Ngoại Đạo Qiyana: Ekko 24%, Gragas 21%; nobody was
 named before). It is named for a pick of the emblem itself (`namedHolders`: the chip's face, Emblem Lab's wearer),
 never for a component's builds. A malformed `emblemUse` entry is skipped, never thrown on. A comp with neither is
 "not counted"; every comp not counted, or no data row while a played comp is not counted (a GLOBAL borrow stored
@@ -56,7 +60,11 @@ One answer (owner 21/12/2026: Ấn Ngoại Đạo got Beach Pop Taliyah on the t
 here). The data rows ARE the tier list's answer for the same emblems over the same comps:
 1. Usage: `compItemUsage(comp)`; a comp uses an emblem at share ≥ `ITEM_HIT_SHARE` (8%), the tier list's hit.
 2. Rows = exactly the comps `rankCompItemFits` levels (Rất hợp / Hợp / Tạm) for the DISTINCT picks (the tier
-   list's picker toggles an item off on a second tap, so a repeat changes holders, never the answer), sorted by
+   list's picker toggles an item off on a second tap, so a repeat changes holders, never the answer). Emblem picks rank
+   by (31/12/2026): how many of the picked emblems the comp uses; D comps last among those; then the emblem's share
+   tilted ≤ 30% by the comp's own avg place (`emblemStrength`). Levels: ≥ 30% of the comp's boards Rất hợp, ≥ 15% Hợp
+   (`EMBLEM_MIN_SCORE`; an item needs more, everybody builds items). A comp that uses a pick is never hidden. Before
+   that Ấn K/DA + Ấn Ngoại Đạo hid the S+ comp using both. Sorted by
    `compareItemFit` (`src/components/comps/comp-list-order.ts`, the pieces MetaCompsPage sorts with: `itemFitRank`,
    then low sample, rare comps, tier, avg place, then list order). Each row carries that fit (`row.itemFit`) and
    shows the tier list's own chip.
@@ -73,11 +81,8 @@ here). The data rows ARE the tier list's answer for the same emblems over the sa
    its holder wears there, else it is added and takes the board's copy of that emblem off another unit (one copy
    never shows twice: Ấn Hitmaker moves from Smeech to Jhin on Cổ Điển Jhin). Steps ("Pentakill 5 → 7") are what the
    placed copies reach on their own: the board with no emblem against it with just those copies.
-5. "Gợi ý" (`result.suggestions`, ≤ 3, its own section under the data rows, never a comp that uses a pick, never a
-   comp with a low sample or under 0.5% of boards): the emblem's trait is one of the comp's own traits (`tags`) and
-   it has a reason to show: its trait reaches a new tier, or its own bonus sits on a damage dealer (`rankCarries`).
-   Holder: own bonus → the first legal carry; trait-only → a free slot, then a non-carry, cheapest first. Order:
-   copies that reach a tier, then avg place.
+5. No comp uses any pick: the page shows tab 2's comps in tab 1, under one line that says so. The finder has no
+   suggestion engine of its own.
 
 The overview (first data row per emblem) and the drawer's "Ấn hay ghép" read the same functions. The drawer lists
 the emblems the comp's counted boards use at ≥ 8%, most first, but only those whose solo pick here lists the comp as a
@@ -103,19 +108,19 @@ pages drop it) but a pick keeps it, so "Chép link" reopens the tab. Rows are `C
 strip instead of a tier, no stats, no drawer, no share link, no name hover. The note under a row lists the swaps, who
 wears what and the level-9 unit.
 
-**Máy ráp** (`src/lib/emblem-lab/emblem-autobuild.ts`, browser, lazy chunk `emblem-auto-build`): never from breakpoints
-alone (the removed solver put Rock Gnar first for 10 of 20 picks). Each listed comp (not bài dị, not a Hero Augment comp)
-is a seed: each of its real level-8 lineups (`levelBoards`), its board's items, no emblem. A beam search swaps ≤ 2
-units (3 with three distinct emblems), never an item holder, until every picked copy does something: its trait drops a
-tier without it, or (a stat stick, scored low) its own bonus sits on an item holder of the bonus' role. Score, in places
-better than an average board: the seed's avg place shrunk toward 4.5 by its games (×1.0); trait tier values from every
-comp's real lineups (each tier's step over the one below, shrunk toward 0.12 and kept within 0.04–0.22), in full for the
-emblems' traits and only as losses for the others (a swap never "improves" a real comp on paper); +0.15 per lift, −0.5
-for a stat stick (a tier the holder carries alone counts as one), +0.45 when players wear the emblem on the comp
-(emblemUse), +0.3 when a lift deepens one of the comp's own traits; swaps cost 0.09 + 0.12 × the unit's presence ± its
-unit edge; 5-costs over two and fewer than two tanks cost too. Holders: players' holder first, then own-bonus emblems on
-an item holder (one bonus per unit first), then the unit the emblem fits best (below). Level 9: the first unit of the seed's real level-9
-lineup missing from the board. Three answers, each from another comp and another lineup.
+**How a comp is suggested** (`emblem-autobuild.ts`, browser, lazy chunk): never from breakpoints alone (the removed solver
+put Rock Gnar first for 10 of 20 picks). Each listed comp (not bài dị, not a Hero Augment comp) is a seed: its real level-8
+lineups (`levelBoards`), its board's items. A beam search swaps ≤ 2 units (3 with three distinct emblems), never an item
+holder, a unit of the comp's name or one it brings in locked (`emblem-unlock.ts` reads the game's own unlock text: one answer in
+seven offered Lulu without Hyperpop), until every picked copy does something: its trait goes past the tier the lineup had
+without it, or its own bonus sits on a unit built for it. The score, in places better than an average board, and every
+weight with its reason and its measurement: `emblem-autobuild-config.ts`. Holders: players' own holder on this comp first
+(one that usually wears Thief's Gloves included: the emblem takes their place), then own-bonus emblems on an item holder,
+then the unit the emblem fits best. Level 9: the unit most of the comp's real level-9 boards have beside these eight. ≤ 3
+answers, each another comp and lineup, none much worse than the first (`maxGap`): one good comp beats three with two bad.
+
+Tab 1 and tab 2 name the same holder for a comp (112 of 122 rows on five servers, 31/12/2026). The rest: a damage emblem
+players put on a tank (tab 2 finds a damage dealer), or a holder who only joins at level 9 (tab 2 names one for level 8).
 
 `npm run test:emblem-autobuild` (fixtures `scripts/fixtures/emblem-autobuild-{VN2,GLOBAL}.json`, built by
 `npm run -s build:autobuild-fixture -- <payload|url> <out>` from the 22/12/2026 payloads): every single emblem, every
@@ -156,9 +161,24 @@ invented eight units returned the first suggestion made worse, and its words mad
   emblems are fine, at most 3, a Thief's Gloves wearer ("[Consumes 3 item slots.]") takes none.
 - Quest-only tiers (`questOnly`, Prismatic Quest style 6) are never counted.
 - K/DA counts star levels, emblem holders included: on 183 real boards where the readings differ, Riot's
-  count matched the holder's stars 178 times, "+1" once (21/12/2026). `calculateSynergies` (builder, comp
-  pages, server comp names) still adds +1 for a K/DA emblem: open issue, its own change.
+  count matched the holder's stars 178 times, "+1" once (21/12/2026). `calculateSynergies` (builder, comp pages, server
+  comp names) counts the same since 31/12/2026.
 - The two Akali forms share one roster slot (`rosterKey` = English name).
+
+## Ways in, and what they say
+
+- Links (`emblemLabHref`, `src/lib/seo/emblem-lab-link.ts`): trait page, emblem item page, builder (the board's emblems),
+  Trang Bị (the Ấn group), the tier list's item picker, footer. Every in-app link keeps `?region`, `?ranks`, `?tier`
+  (`src/lib/ui/keep-view-filters.ts`) unless it names its own; profile pages drop them.
+- ⌘K (`palette-pages.ts`): the page by name, and "Đội hợp Ấn X" for an emblem. ⌘K and the tier list's search box list the
+  comps for "Ấn X" in this page's own order (`comp-query-index.ts` grades by `emblemStrength`, D comps last; tested).
+- Assistant (`assistant-entity-focus.ts`): an emblem question gets this page's comps, holders and shares, and the link; an
+  emblem no comp uses gets the tab 2 link.
+- Server HTML (`page-seo.ts`, `emblem-lab-seo.ts`): the comps per emblem, the guide below the page (`tool-page-guides.ts`,
+  vi/en), WebApplication JSON-LD. No instructions about tapping in it.
+- Interaction rules: a pick folds the grid on one-column layouts, so a second tap on the same spot within 450 ms is that pick
+  again (`use-same-spot-tap.ts`); focus never falls back to the page (`use-focus-after.ts`); a pick replaces the history
+  entry, a link pushes one.
 
 ## Tests
 
@@ -166,7 +186,7 @@ invented eight units returned the first suggestion made worse, and its words mad
 - `test-emblem-lab.ts`: rules on the live set's data, an independent checker (`scripts/emblem-lab-fixtures.ts`)
   with mutations it must catch, a seeded 3,000-selection fuzz per fixture (holders named by the data or the board,
   legal, on the board unless flagged; the board's own emblems kept and one copy never shown twice; ≤ 3 items; steps
-  recomputed; data rows in `itemFitRank` order; "Gợi ý" apart, never a data row's comp nor a thin one), and the
+  recomputed; data rows in `itemFitRank` order), and the
   one-answer check against the tier list.
 - `test-emblem-lab-quality.ts`: golden answers keyed by `comp.id` on the frozen payloads.
 - `test-emblem-lab-platform.ts`: patch / Data Dragon bump keeps the page on, links old and new.
@@ -175,3 +195,6 @@ Fixtures: `scripts/fixtures/emblem-comps-{VN2,GLOBAL}.json`, built by `scripts/b
 the 21/12/2026 payloads (with `itemDeltas`, `analysedBoards` and the `isThinComp` fields; tests use the comps the
 page lists), with `emblemUse` approximated from `itemDeltas` (top-12 items only, holders already floored). Rebuild them from live payloads once `emblemUse` is served, then re-read the golden expectations.
 On a set change, rebuild them for the new live set (golden tests skip while the fixture's set is not loaded).
+
+`npm run test:emblem-damage`, `test:comp-signals` (the ranking), `test:comp-query-index` (⌘K), `test:assistant-real-questions`,
+`test:seo-pages` and `test:trait-order` (K/DA) cover the other places that name an emblem's comps.

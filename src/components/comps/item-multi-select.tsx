@@ -14,13 +14,17 @@ import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState }
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { itemById, resolveCanonicalItemId, tftData } from '../../data/gameData';
+import { supportsEmblemLab } from '../../data/set19-verified-rules';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { EMBLEM_LAB_NAV_LABEL } from '../../lib/seo/emblem-lab-link';
+import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import { normalizeSearch } from '../../lib/tft-aliases';
 import type { TftItem } from '../../types/tft';
 import { ChevronIcon, CloseIcon } from '../common/ui-icons';
 import { HintTooltip } from '../primitives/HintTooltip';
 import { ContentIcon } from '../database/collection-ui';
+import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
 import { FILTER_ACTIVE_TRIGGER, FILTER_ACTIVE_TRIGGER_OPEN } from '../primitives/filter-trigger-style';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
@@ -85,7 +89,8 @@ function craftableFrom(counts: ReadonlyMap<string, number>): Array<{ item: TftIt
 }
 
 export function ItemMultiSelect({ value, onChange, usage, className = '' }: ItemMultiSelectProps) {
-  const { locName } = useLanguage();
+  const { locName, locale } = useLanguage();
+  const emblemLabAvailable = supportsEmblemLab(useActiveSetNumber());
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<ItemTab>('component');
   const clearRef = useRef<HTMLButtonElement>(null);
@@ -98,6 +103,8 @@ export function ItemMultiSelect({ value, onChange, usage, className = '' }: Item
     return m;
   }, [value]);
   const picked = value.map((id) => itemById.get(id)).filter((i): i is TftItem => Boolean(i));
+
+  const pickedEmblems = picked.filter((i) => i.category === 'emblem').map((i) => i.apiName);
 
   const openMenu = useCallback(() => {
     setQuery('');
@@ -373,6 +380,14 @@ export function ItemMultiSelect({ value, onChange, usage, className = '' }: Item
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1">{crafts.map(renderCraft)}</div>
                     </section>
+                  )}
+                  {/* This filter ranks comps; who should wear the emblem is the emblem page's answer */}
+                  {emblemLabAvailable && !needle && (pickedEmblems.length > 0 || tab === 'special') && (
+                    <div className="pt-1 pb-2">
+                      <EmblemLabLink emblemIds={pickedEmblems}>
+                        {pickedEmblems.length ? tx('See who wears the emblem', 'Xem ai cầm ấn') : EMBLEM_LAB_NAV_LABEL[locale]}
+                      </EmblemLabLink>
+                    </div>
                   )}
                   {visible.length === 0 ? (
                     <p className="py-6 text-center text-[13px] text-[#848B98]">{tx('No item found', 'Không thấy trang bị nào')}</p>

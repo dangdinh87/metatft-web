@@ -28,8 +28,8 @@ export function tierThenAvgPlace(a: MetaComp, b: MetaComp): number {
 
 /**
  * The "Đồ đang có" order, best first, as the tier list shows it with no pin, search or reversed column: the fit
- * (Rất hợp, Hợp, Tạm, each by score: itemFitRank), then trustOrder, then tier and average place. Comps equal on all
- * of it keep the order they come in (Array.prototype.sort is stable), so sort them in the tier list's own order.
+ * (more of the picked emblems, then Rất hợp, Hợp, Tạm, each by score: itemFitRank), then trustOrder, then tier and
+ * average place. Comps equal on all of it keep the order they come in (Array.prototype.sort is stable), so sort them in the tier list's own order.
  */
 export function compareItemFit(a: MetaComp, b: MetaComp, fits: ReadonlyMap<string, CompItemFit>): number {
   return itemFitRank(fits.get(b.id)) - itemFitRank(fits.get(a.id)) || trustOrder(a, b) || tierThenAvgPlace(a, b);

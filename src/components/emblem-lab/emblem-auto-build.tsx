@@ -7,58 +7,43 @@
  * Rows are the tier list's own (CompLedgerRow `generated`: a "Gợi ý" strip, no stats, no drawer), the holders ringed and
  * wearing the emblem, the crests counted after the emblems.
  */
-import React, { useDeferredValue, useMemo } from 'react';
-import { champById, itemById, traitById, traitByName } from '../../data/gameData';
-import { autoBuildComps, type AutoBuildComp, type AutoCopyEffect, type AutoSwap } from '../../lib/emblem-lab/emblem-autobuild';
+import React, { useMemo } from 'react';
+import { champById, itemById, traitById } from '../../data/gameData';
+import { autoBuildComps, type AutoBuildComp } from '../../lib/emblem-lab/emblem-autobuild';
 import type { EmblemRules } from '../../lib/emblem-lab/emblem-rules';
-import type { EmblemBoardUnit, EmblemTraitStep } from '../../lib/emblem-lab/types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { joinNames } from '../../lib/i18n/join-names';
 import { tx } from '../../lib/i18n/tx';
 import type { BoardUnit, MetaComp } from '../../types/tft';
-import { ExternalLinkIcon } from '../common/ui-icons';
+import { EntityLink } from '../common/EntityLink';
 import { TIER_STRIP_W } from '../comps/comp-list-ui';
 import { CompLedgerRow } from '../comps/MetaCompsPage';
 import { FrameProgressBar } from '../primitives/loading-states';
-import { EmblemName, NoteLine, stepText, type OpenBuilder } from './emblem-comp-row';
+import { EmblemName, EmblemShare, NOTE_BLOCK, NoteLine, OpenWithEmblemsButton, stepText, type OpenBuilder } from './emblem-comp-row';
 import { EmblemHolderName } from './emblem-holder';
+import { useAnswerAnnouncement } from './use-answer-announcement';
 
-/** One assembled comp */
+/** One suggested comp, as its row draws it */
 interface GeneratedRow {
+  plan: AutoBuildComp;
   comp: MetaComp;
-  board: EmblemBoardUnit[];
-  copies: Array<{ emblemId: string; holderId?: string; effect: AutoCopyEffect }>;
-  steps: EmblemTraitStep[];
-  /** The real comp it starts from */
-  seedName?: string;
-  swaps: AutoSwap[];
-  addAt9?: AutoBuildComp['addAt9'];
 }
 
-/** Units of a tier from which a lifted trait names the comp */
-const NAMING_TIER = 4;
-
 /**
- * The row's comp: a MetaComp the tier list row can draw, named after the biggest trait the emblems lift when it
- * is a main one (Ngoại Đạo 5; NAMING_TIER), else the frame's first trait (Cổ Điển Jhin with a Hitmaker 2 on the side) and the first carry, so it never reads as the real comp it came from. No numbers: it has no games.
+ * The row's comp: a MetaComp the tier list row can draw, on the board to play for (level 9: owner 22/12/2026: "ở gợi ý
+ * nên cần show đội hình khi full form chứ nhỉ"). It keeps the name of the real comp it starts from, so a player finds
+ * it on the tier list; the search never swaps out a unit of that name. No numbers: with these emblems it has no games.
  */
-function generatedComp(id: string, board: readonly EmblemBoardUnit[], steps: readonly EmblemTraitStep[], carries: readonly string[], seed?: MetaComp): MetaComp {
-  const lifted = [...steps].sort((a, b) => b.to - a.to)[0];
-  const main = seed?.tags[0] ? traitByName.get(seed.tags[0]) : undefined;
-  const trait = lifted && (lifted.to >= NAMING_TIER || !main) ? traitById.get(lifted.traitId) : main;
-  const carryId = carries.find((c) => board.some((u) => u.champId === c))
-    ?? [...board].sort((a, b) => (champById.get(b.champId)?.cost ?? 0) - (champById.get(a.champId)?.cost ?? 0))[0]?.champId;
-  const carry = carryId ? champById.get(carryId) : undefined;
-  const name = [trait?.name ?? seed?.tags[0], carry?.name].filter(Boolean).join(' ') || seed?.name || '';
-  const nameEn = [trait?.nameEn ?? trait?.name, carry?.nameEn ?? carry?.name].filter(Boolean).join(' ') || seed?.nameEn || name;
-  const units: BoardUnit[] = board.map(({ emblemIds: _e, ...unit }) => unit);
+function generatedComp({ id, seed, full }: AutoBuildComp): MetaComp {
+  const units: BoardUnit[] = full.map(({ emblemIds: _e, ...unit }) => unit);
   return {
     id,
-    name,
-    nameEn,
+    name: seed.name,
+    nameEn: seed.nameEn,
     subtitle: '',
     tier: 'B',
-    playstyle: seed?.playstyle ?? 'Fast 8',
-    difficulty: seed?.difficulty ?? 'Trung bình',
+    playstyle: seed.playstyle,
+    difficulty: seed.difficulty,
     avgPlace: 0,
     top4Rate: 0,
     winRate: 0,
@@ -75,61 +60,39 @@ function generatedComp(id: string, board: readonly EmblemBoardUnit[], steps: rea
   };
 }
 
-/**
- * The full board a suggestion ends on: the level-8 plan plus the unit it adds at 9, on the first free hex (owner
- * 22/12/2026: "ở gợi ý nên cần show đội hình khi full form chứ nhỉ"). The emblems stay where the plan put them.
- */
-function fullBoard(comp: AutoBuildComp): EmblemBoardUnit[] {
-  if (!comp.addAt9 || comp.board.some((unit) => unit.champId === comp.addAt9!.champId)) return comp.board;
-  const taken = new Set(comp.board.map((unit) => `${unit.row}:${unit.col}`));
-  const cells = [2, 1, 3, 0].flatMap((row) => Array.from({ length: 7 }, (_, col) => ({ row, col })));
-  const cell = cells.find(({ row, col }) => !taken.has(`${row}:${col}`)) ?? { row: 2, col: 0 };
-  return [...comp.board, { champId: comp.addAt9.champId, ...cell, stars: 1, items: [], emblemIds: [] }];
-}
-
-function machineRow(comp: AutoBuildComp): GeneratedRow {
-  const board = fullBoard(comp);
-  return {
-    comp: generatedComp(comp.id, board, comp.steps, comp.carries, comp.seed),
-    board,
-    copies: comp.copies,
-    steps: comp.steps,
-    seedName: comp.seed.name,
-    swaps: comp.swaps,
-    addAt9: comp.addAt9,
-  };
-}
-
 type LocName = ReturnType<typeof useLanguage>['locName'];
 
-function decorations(row: GeneratedRow, rules: EmblemRules, locName: LocName) {
+function decorations({ full, copies, steps }: AutoBuildComp, rules: EmblemRules, locName: LocName) {
   const wearers = new Map<string, string[]>();
-  for (const unit of row.board) if (unit.emblemIds.length) wearers.set(unit.champId, [...unit.emblemIds]);
+  for (const unit of full) if (unit.emblemIds.length) wearers.set(unit.champId, [...unit.emblemIds]);
   const traitMarks = new Map<string, { icon: string; name: string }>();
-  for (const copy of row.copies) {
+  for (const copy of copies) {
     const traitId = rules.emblemById.get(copy.emblemId)?.traitId;
     const emblem = itemById.get(copy.emblemId);
     if (copy.holderId && traitId && emblem?.icon && !traitMarks.has(traitId)) traitMarks.set(traitId, { icon: emblem.icon, name: locName(emblem) });
   }
-  return { wearers, traitMarks, matchedTraits: row.steps.map((step) => step.traitId) };
+  return { wearers, traitMarks, matchedTraits: steps.map((step) => step.traitId) };
 }
 
 const AutoRowNote: React.FC<{ row: GeneratedRow; rules: EmblemRules; onOpenInBuilder: OpenBuilder }> = ({ row, rules, onOpenInBuilder }) => {
-  const { locName } = useLanguage();
+  const { locName, locale } = useLanguage();
   const unitName = (id: string) => locName(champById.get(id)) || id;
   const traitName = (id: string) => locName(traitById.get(id)) || id;
   const traitOf = (emblemId: string) => rules.emblemById.get(emblemId)?.traitId;
+  const { copies, steps, stepsAt9, swaps, addAt9, seed } = row.plan;
   const stepped = new Set<string>();
-  const { swaps } = row;
+  const back = swaps.some((swap) => swap.outId === addAt9?.champId);
+  const opened = joinNames((addAt9?.steps ?? []).map((step) => stepText(step, traitName(step.traitId))), locale);
   return (
-    <div className="flex flex-col gap-2 rounded-[8px] bg-[#1F222B] px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+    <div className={NOTE_BLOCK}>
       <div className="min-w-0 space-y-1">
         <ul className="space-y-1 text-[13px] leading-snug text-[#D1D5DB]">
-          {row.copies.map((copy, i) => {
+          {copies.map((copy, i) => {
             const traitId = traitOf(copy.emblemId);
-            // A trait's tiers are said once, on its first copy
-            const steps = traitId && !stepped.has(traitId) ? row.steps.filter((step) => step.traitId === traitId) : [];
+            // A trait's tiers are said once, on its first copy; how often players do it once per emblem
+            const own = traitId && !stepped.has(traitId) ? steps.filter((step) => step.traitId === traitId) : [];
             if (traitId) stepped.add(traitId);
+            const firstCopy = copies.findIndex((other) => other.emblemId === copy.emblemId) === i;
             return (
               <NoteLine
                 key={`${copy.emblemId}-${i}`}
@@ -143,44 +106,48 @@ const AutoRowNote: React.FC<{ row: GeneratedRow; rules: EmblemRules; onOpenInBui
                       </>
                     )}
                   </>,
-                  ...steps.map((step) => (
+                  ...own.map((step) => (
                     <span key={step.traitId} className="whitespace-nowrap tabular-nums text-[#F3F4F6]">
                       {stepText(step, traitName(step.traitId))}
+                      {stepsAt9.includes(step.traitId) && ` (${tx('at level 9', 'ở cấp 9')})`}
                     </span>
                   )),
-                  ...(copy.effect === 'own' && !steps.length
-                    ? [<span key="own" className="whitespace-nowrap text-[#9CA3AF]">{tx("the emblem's own bonus", 'hiệu ứng riêng của ấn')}</span>]
+                  ...(copy.effect === 'own' && !own.length
+                    ? [<span key="own" className="whitespace-nowrap text-[#C3C8D0]">{tx("the emblem's own bonus", 'hiệu ứng riêng của ấn')}</span>]
                     : []),
+                  ...(copy.share !== undefined && firstCopy ? [<EmblemShare key="share" share={copy.share} />] : []),
                 ]}
               />
             );
           })}
         </ul>
-        <p className="text-[12.5px] leading-snug text-[#C3C8D0]">
-          {swaps.length
-            ? swaps.map((swap) =>
-                swap.outId
-                  ? tx('Drop {out}, add {in}', 'Bỏ {out}, thêm {in}', { out: unitName(swap.outId), in: unitName(swap.inId) })
-                  : tx('Add {unit}', 'Thêm {unit}', { unit: unitName(swap.inId) }),
-              ).join('. ')
-            : tx('No swaps needed', 'Không cần đổi tướng')}
-          {row.addAt9 && (
-            <>
-              {'. '}
-              {tx('{unit} joins at level 9', '{unit} vào khi lên cấp 9', { unit: unitName(row.addAt9.champId) })}
-              {row.addAt9.steps.length > 0 && ` (${row.addAt9.steps.map((step) => stepText(step, traitName(step.traitId))).join(', ')})`}
-            </>
-          )}
-        </p>
+        <ul className="text-[12.5px] leading-snug text-[#C3C8D0]">
+          <NoteLine
+            parts={[
+              swaps.length
+                ? tx('Level 8: {changes}', 'Cấp 8: {changes}', {
+                    changes: joinNames(
+                      swaps.map((swap) => tx('{in} for {out}', 'thay {out} bằng {in}', { out: unitName(swap.outId), in: unitName(swap.inId) })),
+                      locale,
+                    ),
+                  })
+                : tx('No units to change', 'Giữ nguyên tướng'),
+              ...(addAt9 ? [`${back
+                ? tx('Level 9: bring back {unit}', 'Cấp 9: thêm lại {unit}', { unit: unitName(addAt9.champId) })
+                : tx('Level 9: add {unit}', 'Cấp 9: thêm {unit}', { unit: unitName(addAt9.champId) })}${opened ? ` (${opened})` : ''}`] : []),
+              <EntityLink
+                key="seed"
+                kind="comp"
+                id={seed.id}
+                className="inline-block whitespace-nowrap py-1 font-semibold text-[#E5E7EB] underline decoration-white/25 underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white/60"
+              >
+                {tx('See the comp', 'Xem đội gốc')}
+              </EntityLink>,
+            ]}
+          />
+        </ul>
       </div>
-      <button
-        type="button"
-        onClick={() => onOpenInBuilder(row.board.map(({ emblemIds: _e, ...unit }) => unit), locName(row.comp))}
-        className="inline-flex h-11 shrink-0 items-center gap-1.5 self-start rounded-[8px] bg-[#262A34] px-3 text-[12px] font-semibold text-[#E5E7EB] transition-colors duration-150 hover:bg-[#2E333F] sm:h-8 cursor-pointer"
-      >
-        <ExternalLinkIcon className="h-3.5 w-3.5 text-[#9CA3AF]" />
-        {tx('Open in builder with emblems', 'Mở Xếp bài kèm ấn')}
-      </button>
+      <OpenWithEmblemsButton worn={copies.some((copy) => copy.holderId)} onClick={() => onOpenInBuilder(row.comp.units, locName(row.comp))} />
     </div>
   );
 };
@@ -191,11 +158,11 @@ const noop = () => {};
 const GeneratedStrip: React.FC = () => (
   <span
     title={tx('Suggested by the site, no games yet', 'Web gợi ý, chưa có trận thật')}
-    className={`absolute inset-y-0 left-0 ${TIER_STRIP_W} flex items-center justify-center select-none px-0.5 text-center text-[11px] sm:text-[12px] font-bold leading-[1.15] text-[#15171C]`}
+    className={`absolute inset-y-0 left-0 ${TIER_STRIP_W} flex items-center justify-center select-none whitespace-nowrap font-display-num text-[13px] sm:text-[14px] font-bold leading-none text-[#15171C] [&:lang(th)]:text-[11px] sm:[&:lang(th)]:text-[12px]`}
     style={{ backgroundColor: '#9CA3AF' }}
   >
-    {/* w-min: one word a line, the strip is a tier letter's width */}
-    <span className="w-min">{tx('Idea', 'Gợi ý')}</span>
+    {/* The tier letters' narrow face: two words on one line of a strip as wide as a letter */}
+    {tx('Idea', 'Gợi ý')}
   </span>
 );
 
@@ -205,9 +172,9 @@ const GeneratedList: React.FC<{
   onOpenInBuilder: OpenBuilder;
 }> = ({ rows, rules, onOpenInBuilder }) => {
   const { lang, locName } = useLanguage();
-  const extras = useMemo(() => new Map(rows.map((row) => [row.comp.id, decorations(row, rules, locName)])), [rows, rules, locName]);
+  const extras = useMemo(() => new Map(rows.map((row) => [row.comp.id, decorations(row.plan, rules, locName)])), [rows, rules, locName]);
   return (
-    <ul className="space-y-1.5">
+    <ul className="comp-rows space-y-1.5">
       {rows.map((row) => {
         const extra = extras.get(row.comp.id)!;
         return (
@@ -236,17 +203,8 @@ const GeneratedList: React.FC<{
   );
 };
 
-const SectionHead: React.FC<{ title: string; hint: string }> = ({ title, hint }) => (
-  <div className="space-y-0.5">
-    <h3 className="text-[13px] font-semibold text-[#E5E7EB]">{title}</h3>
-    <p className="text-[12px] leading-snug text-[#9CA3AF]">{hint}</p>
-  </div>
-);
-
 const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p role="status" className="rounded-[10px] bg-[#181B22] px-3 py-3 text-[13px] leading-snug text-[#9CA3AF]">
-    {children}
-  </p>
+  <p className="rounded-[10px] bg-[#181B22] px-3 py-3 text-[13px] leading-snug text-[#C3C8D0]">{children}</p>
 );
 
 export interface EmblemAutoBuildProps {
@@ -258,29 +216,37 @@ export interface EmblemAutoBuildProps {
 }
 
 export default function EmblemAutoBuild({ pool, rules, selection, reloading, onOpenInBuilder }: EmblemAutoBuildProps) {
-  // A pick paints at once; the build (a few tens of ms) follows
-  const picks = useDeferredValue(selection);
-  const result = useMemo(() => (picks.length ? autoBuildComps(pool, rules, picks) : null), [pool, rules, picks]);
-  const rows = useMemo(() => (result?.comps ?? []).map(machineRow), [result]);
-  if (!selection.length) return <Note>{tx('Pick 1 to 3 emblems and the site builds comps around them.', 'Chọn 1 đến 3 ấn để xem nên xếp đội nào.')}</Note>;
-  const distinct = new Set(selection).size;
+  const result = useMemo(() => (selection.length ? autoBuildComps(pool, rules, selection) : null), [pool, rules, selection]);
+  const rows = useMemo(() => (result?.comps ?? []).map((plan): GeneratedRow => ({ plan, comp: generatedComp(plan) })), [result]);
+  const { locName } = useLanguage();
+  const first = rows[0]?.comp;
+  useAnswerAnnouncement(
+    result && (first ? tx('{n} suggested comps, first {name}', '{n} đội gợi ý, đầu tiên {name}', { n: rows.length, name: locName(first) }) : tx('No comp found', 'Không có đội phù hợp')),
+  );
+  if (!result) return <Note>{tx('Pick 1 to 3 emblems to see which comp to play.', 'Chọn 1 đến 3 ấn để xem nên xếp đội nào.')}</Note>;
   return (
-    <div className="relative space-y-5">
-      <h2 className="sr-only">{tx('Comps built for your emblems', 'Đội gợi ý cho ấn đã chọn')}</h2>
-      <FrameProgressBar active={reloading || picks !== selection} />
-      <section className="space-y-2">
-        <SectionHead
-          title={tx('Suggested comps', 'Đội gợi ý cho bộ ấn này')}
-          hint={tx('Strong comps from the tier list, with as few units changed as possible so every emblem does something.', 'Lấy đội mạnh trên tier list, thay ít tướng nhất để ấn nào cũng có tác dụng.')}
-        />
-        {result?.status === 'none' ? (
-          <Note>{tx('No comp fits all {n} emblems. Drop one and try again.', 'Chưa tìm được đội dùng hết {n} ấn. Bỏ bớt 1 ấn rồi thử lại.', { n: distinct })}</Note>
-        ) : result?.status === 'no-data' ? (
-          <Note>{tx('No live comps to build from yet.', 'Chưa có số liệu đội hình để gợi ý.')}</Note>
-        ) : (
-          <GeneratedList rows={rows} rules={rules} onOpenInBuilder={onOpenInBuilder} />
-        )}
-      </section>
-    </div>
+    <section className="relative space-y-2">
+      <FrameProgressBar active={reloading} />
+      <div className="space-y-0.5">
+        <h2 className="text-[13px] font-semibold text-[#E5E7EB]">{tx('Suggested comps', 'Đội gợi ý cho bộ ấn này')}</h2>
+        <p className="text-[12px] leading-snug text-[#9CA3AF]">
+          {tx(
+            'Comps from the tier list, with as few units changed as possible so every emblem does something.',
+            'Lấy đội trên tier list, thay ít tướng nhất để ấn nào cũng có tác dụng.',
+          )}
+        </p>
+      </div>
+      {result.status === 'no-data' ? (
+        <Note>{tx('No live comps to build from yet.', 'Chưa có số liệu đội hình để gợi ý.')}</Note>
+      ) : rows.length === 0 ? (
+        <Note>
+          {selection.length === 1
+            ? tx('No comp fits this emblem. Try another one.', 'Chưa có đội nào hợp ấn này. Thử ấn khác.')
+            : tx('No comp fits all {n} emblems. Drop one and try again.', 'Chưa tìm được đội dùng hết {n} ấn. Bỏ bớt 1 ấn rồi thử lại.', { n: selection.length })}
+        </Note>
+      ) : (
+        <GeneratedList rows={rows} rules={rules} onOpenInBuilder={onOpenInBuilder} />
+      )}
+    </section>
   );
 }

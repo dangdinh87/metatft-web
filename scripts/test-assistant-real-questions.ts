@@ -162,6 +162,23 @@ test('an emblem question lists the comps running its trait', () => {
   assert.doesNotMatch(text, /no-frontman \(/);
 });
 
+test("an emblem question gets Emblem Lab's comps and holder, and the link to the page", () => {
+  const emblem = item('Frontman Emblem');
+  const holder = champ('Zeri');
+  const worn = (cid: string, boards: number) =>
+    comp(cid, ['Zeri', 'Kayle'], {
+      analysedBoards: 500, gamesSampled: 500,
+      itemDeltas: [{ itemId: item('Infinity Edge'), games: 300, avgPlace: 4.2, placeDelta: 0 }],
+      emblemUse: [{ itemId: emblem, boards, copies: boards, countedBy: 'board', holders: [{ unitId: holder, copies: boards }], holderRoles: [] }],
+    } as never);
+  const text = buildFocusText(ask('sở hữu ấn hát chính nên chơi đội hình gì'), '/', [], [worn('some', 60), worn('stray', 5), worn('core', 200)], new Map(), 'vi');
+  assert.match(text, /đội hợp ấn này, hợp nhất trước: core \(Zeri cầm [^,]+, có trong 40% số trận của đội/);
+  assert.ok(text.indexOf('core (') < text.indexOf('some (') && !text.includes('stray ('), text);
+  assert.ok(text.includes(`/emblem-lab?emblem=${emblem}`));
+  const pair = buildFocusText(ask('có ấn hát chính với ấn ngoại đạo thì chơi gì'), '/', [], [worn('core', 200)], new Map(), 'vi');
+  assert.match(pair, /chưa đội nào hay ghép cả hai ấn; đội gợi ý dùng cả hai: \/emblem-lab\?emblem=[^ ,]+,[^ ]+&view=build/);
+});
+
 test("a comp's guide augments are in DATA", () => {
   const aug = tftData.augments[0];
   const c = comp('with-aug', ['Kayle'], { bestAugments: [aug.apiName] });

@@ -8,6 +8,9 @@ import { champById, itemById, tftData } from '../src/data/gameData';
 import { compConcepts, compHits, compLexicon, findComps, namedIds } from '../src/components/comps/comp-query-index';
 import { answerQuery, parseCompQuery } from '../src/components/comps/comp-query';
 import type { BoardUnit, MetaComp } from '../src/types/tft';
+import { findEmblemComps } from '../src/lib/emblem-lab/emblem-finder';
+import { getEmblemRules } from '../src/lib/emblem-lab/emblem-rules';
+import { FIXTURES as EMBLEM_FIXTURES } from './emblem-lab-fixtures';
 
 const id = (nameEn: string) => {
   const c = [...champById.values()].find((x) => x.nameEn === nameEn);
@@ -205,4 +208,32 @@ test('⌘K: a sentence or a typo still opens the page of what it names', () => {
   assert.deepEqual(namedIds(needs, 'unit'), [id('Mordekaiser')]);
   assert.deepEqual(namedIds(needs, 'item'), [itemId('Infinity Edge')]);
   assert.deepEqual(namedIds(needs, 'trait'), []);
+});
+
+test('"ấn X": the comp whose boards wear the emblem most comes first, a stray copy counts no more than the trait', () => {
+  const emblem = tftData.items.find((i) => i.nameEn === 'Jazz Emblem')!;
+  const base = { ...jinx, levelBoards: [], optionUnits: [], analysedBoards: 500, gamesSampled: 500, itemDeltas: [{ itemId: itemId('Infinity Edge'), games: 300, avgPlace: 4.3, placeDelta: 0 }] };
+  const wears = (cid: string, boards: number) =>
+    ({ ...base, id: cid, name: cid, nameEn: cid, units: [U('Garen'), U('Leona')], emblemUse: [{ itemId: emblem.apiName, boards, copies: boards, holders: [], holderRoles: [] }] }) as unknown as MetaComp;
+  const list = [wears('stray', 6), wears('some', 60), wears('core', 300)];
+  const found = findComps(list, parseCompQuery(emblem.name, compLexicon(list)).needs).map((c) => c.id);
+  assert.deepEqual(found, ['core', 'some']);
+});
+
+const emblemRules = getEmblemRules(EMBLEM_FIXTURES[0].setNumber);
+
+test('the search box answers "Ấn X" with Emblem Lab\'s comps, in its order', { skip: !emblemRules }, () => {
+  // Until 31/12/2026 "Ấn K/DA" opened on K/DA Neeko (D, 5.19) and Emblem Lab on Ngoại Đạo Qiyana (S+, 3.99)
+  let compared = 0;
+  for (const { region, comps } of EMBLEM_FIXTURES) {
+    const lexicon = compLexicon(comps);
+    for (const emblem of emblemRules!.emblems) {
+      const page = findEmblemComps(comps, emblemRules!, [emblem.id]).rows.map((row) => row.comp.id);
+      if (!page.length) continue;
+      compared += 1;
+      const found = findComps(comps, parseCompQuery(itemById.get(emblem.id)!.name, lexicon).needs).map((comp) => comp.id);
+      assert.deepEqual(found.slice(0, page.length), page, `${region} ${emblem.id}`);
+    }
+  }
+  assert.ok(compared >= 12, `only ${compared} emblems compared`);
 });

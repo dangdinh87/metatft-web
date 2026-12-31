@@ -83,7 +83,7 @@ test('item fit: comps ranked into core / good / ok, components weigh by recipe d
   assert.equal(rankCompItemFits(usages, []).size, 0);
 });
 
-test('item fit: absolute floors (a pick on a third of the boards is never "Rất hợp") + what a component builds', () => {
+test('item fit: absolute floors (a component on a third of the boards is never "Rất hợp") + what a component builds', () => {
   // VN2 11/12/2026, 3 Frying Pans: Cổ Điển Jhin wore pan emblems on 38% of its boards and still read "Cốt lõi"
   const jhin = new Map([
     ['DA_Mosher19_Emblem', use(0.19)],
@@ -103,15 +103,18 @@ test('item fit: absolute floors (a pick on a third of the boards is never "Rất
   const ie = rankCompItemFits(usages, ['TFT_Item_InfinityEdge']).get('jhin');
   assert.equal(ie?.level, 'core');
   assert.deepEqual(ie?.builds, {});
-  // A full item on 19% of the boards with a big placement lift (survivorship) ranks first but reads "Tạm"
+  // An emblem on 19% of the boards with a big placement lift: the lift is who wins with a spatula (survivorship), not
+  // what the emblem does, so the comp twice as many of whose players wear it leads. A fifth of the boards = Hợp, a
+  // third = Rất hợp: a copy is luck, no comp has one on every board
   const emblem = new Map([
     ['jhin', new Map([['DA_Mosher19_Emblem', { share: 0.19, avgPlace: 2.27, placeDelta: -1.72, games: 210, holders: [] }]])],
     ['viego', new Map([['DA_Mosher19_Emblem', { share: 0.37, avgPlace: 4.15, placeDelta: -0.45, games: 93, holders: [] }]])],
   ]);
   const mosher = rankCompItemFits(emblem, ['DA_Mosher19_Emblem']);
-  assert.ok((mosher.get('jhin')?.score ?? 0) > (mosher.get('viego')?.score ?? 0));
-  assert.equal(mosher.get('jhin')?.level, 'ok');
-  assert.equal(mosher.get('viego')?.level, 'good');
+  assert.ok((mosher.get('viego')?.score ?? 0) > (mosher.get('jhin')?.score ?? 0));
+  assert.equal(mosher.get('viego')?.level, 'core');
+  assert.equal(mosher.get('jhin')?.level, 'good');
+  assert.deepEqual([...mosher.values()].map((fit) => fit.emblemHits), [1, 1]);
 });
 
 test('item holders: every unit carrying the item, most first, noise under 25% / 5 boards dropped', () => {

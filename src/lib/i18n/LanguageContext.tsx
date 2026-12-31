@@ -509,9 +509,9 @@ function readInitialLocale(): SiteLang {
 function sanitizeCDragonText(raw: string): string {
   if (!raw) return '';
   return raw
-    .replace(/,\s*(?<!\d)%\s*\(/g, ' (+')
-    .replace(/,\s*(?<!\d)%(?=\s|$|[.,;])/g, '')
-    .replace(/(^|[\s(])(?<!\d)%\s+/g, '$1')
+    .replace(/,\s*%\s*\(/g, ' (+')
+    .replace(/,\s*%(?=\s|$|[.,;])/g, '')
+    .replace(/(^|[\s(])%\s+/g, '$1')
     .replace(/\(\s*\)/g, '')
     .replace(/[ \t]{2,}/g, ' ')
     .trim();

@@ -4,11 +4,15 @@
  * name): the data rows are the tier list's "Đồ đang có" answer for the same emblems (test-emblem-lab.ts checks that
  * for every pick), so these pin what that answer is. The fixtures' emblemUse is approximated from itemDeltas (see
  * the builder), so refresh the fixtures and re-read these once payloads carry the real field.
+ *
+ * Levels follow how often players use the emblem (an emblem on 30% of a comp's boards is a lot: a copy is luck or a
+ * spatula), and there are no rule-made rows: with no comp to show, the page falls back to "Tự xếp đội" (the owner
+ * found the rule rows' answers bad, 31/12/2026).
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { compItemUsage, ITEM_HIT_SHARE } from '../src/components/comps/comp-item-signals';
-import { builderBoard, EMBLEM_FINDER, emblemOverview, findEmblemComps, holderBlockForComp } from '../src/lib/emblem-lab/emblem-finder';
+import { builderBoard, emblemOverview, findEmblemComps, holderBlockForComp } from '../src/lib/emblem-lab/emblem-finder';
 import { getEmblemRules } from '../src/lib/emblem-lab/emblem-rules';
 import type { EmblemFit } from '../src/lib/emblem-lab/types';
 import type { MetaComp } from '../src/types/tft';
@@ -23,24 +27,21 @@ const PENTAKILL_KAYLE = 's19-pentakill19-demonvision19-kayle19';
 
 const find = (comps: MetaComp[], ...selection: string[]) => findEmblemComps(comps, rules!, selection);
 const holderOf = (row: { fits: { holderId?: string }[] }) => row.fits[0].holderId;
-/** Data rows, then the "Gợi ý" rows */
-const allRows = (result: ReturnType<typeof find>) => [...result.rows, ...result.suggestions];
 /** A comp whose items were never counted (no itemDeltas, no emblemUse), as a bracket built before the counts */
 const uncounted = ({ emblemUse: _use, itemDeltas: _deltas, ...comp }: MetaComp) => comp as MetaComp;
 
 test('golden VN2: each emblem\'s home comp is #1 with the holder players use and the tier list\'s level', { skip }, () => {
-  // Ấn Pentakill: 38% of Pentakill Mordekaiser's boards, worn by Nidalee; 6 Pentakill + 1 reaches 7. Hợp: the
-  // tier list keeps Rất hợp for an item on half the boards
+  // Ấn Pentakill: 38% of Pentakill Mordekaiser's boards, worn by Nidalee; 6 Pentakill + 1 reaches 7
   const pentakill = find(VN2.comps, EMBLEM.pentakill);
   assert.equal(pentakill.rows[0].comp.id, PENTAKILL_MORDEKAISER);
   assert.equal(holderOf(pentakill.rows[0]), 'DA_Nidalee19');
-  assert.equal(pentakill.rows[0].itemFit?.level, 'good');
+  assert.equal(pentakill.rows[0].itemFit.level, 'core');
   assert.deepEqual(pentakill.rows[0].steps, [{ traitId: 'DA_Pentakill19', from: 5, to: 7 }]);
-  // Ấn IllBeats: Kai'Sa on 274 of the 341 boards
+  // Ấn IllBeats: a third of the boards, Kai'Sa on 274 of the 341
   const illbeats = find(VN2.comps, EMBLEM.illbeats);
   assert.equal(illbeats.rows[0].comp.id, 's19-illbeats19-demonvision19-draven19');
   assert.equal(holderOf(illbeats.rows[0]), 'DA_Kaisa19');
-  assert.equal(illbeats.rows[0].itemFit?.level, 'good');
+  assert.equal(illbeats.rows[0].itemFit.level, 'core');
   // Ấn Beach Pop: 62% of Beach Pop Taliyah's boards, Yuumi
   const beachPop = find(VN2.comps, EMBLEM.beachPop);
   assert.equal(beachPop.rows[0].comp.id, 's19-oceansong19-zac19-taliyah19');
@@ -51,11 +52,11 @@ test('golden VN2: each emblem\'s home comp is #1 with the holder players use and
   assert.equal(kda.rows[0].comp.id, 's19-kda19-neeko19');
   assert.equal(holderOf(kda.rows[0]), 'DA_SeraphineIndie19');
   assert.equal(kda.rows[0].itemFit?.level, 'core');
-  // Ấn Hitmaker: Cổ Điển Jhin, Jhin (106 boards) ahead of Smeech (67); on a fifth of the boards = Tạm
+  // Ấn Hitmaker: Cổ Điển Jhin, Jhin (106 boards) ahead of Smeech (67); on a fifth of the boards = Hợp
   const hitmaker = find(VN2.comps, EMBLEM.hitmaker);
   assert.equal(hitmaker.rows[0].comp.id, 's19-virtuosos19-jhin19-vladimir19');
   assert.equal(holderOf(hitmaker.rows[0]), 'DA_Jhin19');
-  assert.equal(hitmaker.rows[0].itemFit?.level, 'ok');
+  assert.equal(hitmaker.rows[0].itemFit.level, 'good');
   // Ấn Pháp Sư: no comp carries it on 8% of its boards, none is an Arcanist comp
   assert.equal(find(VN2.comps, EMBLEM.arcanist).status, 'empty');
 });
@@ -68,7 +69,6 @@ test('golden VN2: Ấn Ngoại Đạo = Beach Pop Taliyah, Tạm, on Taliyah, as
   assert.equal(renegade.rows[0].itemFit?.wearers['DA_Renegade19_Emblem']?.[0], 'DA_Taliyah19');
   assert.equal(holderOf(renegade.rows[0]), 'DA_Taliyah19');
   assert.equal(renegade.rows[0].fits[0].holderSource, 'data');
-  assert.deepEqual(renegade.suggestions, [], 'no rule row next to it');
 });
 
 test('golden VN2: the chip\'s wearer holds it on the tier list row\'s own board (review 21/12/2026)', { skip }, () => {
@@ -98,22 +98,18 @@ test('golden VN2: the chip\'s wearer holds it on the tier list row\'s own board 
   assert.deepEqual(hitmaker.steps, [{ traitId: 'DA_Hitmaker19', from: 0, to: 2 }], 'what the one copy brings');
 });
 
-test('golden VN2: Pentakill Kayle is no answer for one Ấn Pentakill (3 → 4 reaches no breakpoint); Kayle stays on boards', { skip }, () => {
+test('golden VN2: a comp whose players never wear the emblem is no answer, even with the trait on its board', { skip }, () => {
+  // Pentakill Kayle fields 3 Pentakill and nobody there wears the emblem: no row, with one copy or two
   const rows = find(VN2.comps, EMBLEM.pentakill).rows;
-  assert.ok(!rows.some((row) => row.comp.id === PENTAKILL_KAYLE), 'a "Gợi ý" needs a new breakpoint for a trait-only emblem');
+  assert.ok(!rows.some((row) => row.comp.id === PENTAKILL_KAYLE));
   assert.ok(rows[0].board.some((unit) => unit.champId === 'DA_Kayle19'), 'Pentakill Mordekaiser fields Kayle (no unlock filter)');
-  // Two copies reach Pentakill 5 there: the comp comes back as a "Gợi ý" with its step, below the data rows
-  const both = find(VN2.comps, EMBLEM.pentakill, EMBLEM.pentakill);
-  assert.ok(!both.rows.some((row) => row.comp.id === PENTAKILL_KAYLE));
-  const two = both.suggestions.find((row) => row.comp.id === PENTAKILL_KAYLE);
-  assert.equal(two?.kind, 'suggestion');
-  assert.deepEqual(two?.steps, [{ traitId: 'DA_Pentakill19', from: 3, to: 5 }]);
+  assert.ok(!find(VN2.comps, EMBLEM.pentakill, EMBLEM.pentakill).rows.some((row) => row.comp.id === PENTAKILL_KAYLE));
 });
 
 test('golden VN2: Phi Thường Malzahar leads once the payload counts Prodigy under its placeholder id', { skip }, () => {
   // The fixture predates the alias (no Prodigy row anywhere): the server's 19.2 sample has 42% of Prodigy Malzahar's
   // boards, Amumu holding, written under Riot's placeholder id; the finder resolves it through the alias
-  assert.equal(find(VN2.comps, EMBLEM.prodigy).status, 'empty', 'no data, and no Gợi ý with a reason to show');
+  assert.equal(find(VN2.comps, EMBLEM.prodigy).status, 'empty', 'no data: the page shows what "Tự xếp đội" builds');
   const comps = VN2.comps.map((comp) => comp.id !== 's19-prodigy19-malzahar19-braum19' ? comp : {
     ...comp,
     emblemUse: [{ itemId: 'TFT_Emblem_CHANGEME', boards: 160, copies: 160, countedBy: 'board' as const, share: 0.42, holders: [{ unitId: 'DA_Amumu19', copies: 120 }] }],
@@ -129,7 +125,8 @@ test('golden VN2: a late-game holder is flagged with a holder for the boards bef
   const row = find(VN2.comps, EMBLEM.juggernaut).rows.find((entry) => entry.comp.id === 's19-swiftstriker19-jazz19-zeri19')!;
   assert.equal(row.fits[0].holderId, 'DA_Smeech19');
   assert.equal(row.fits[0].lateGame, true);
-  // Unstoppable and damage per max Health: a frontliner's or a fighter's (players put 13% of them on a carry), not Zeri's
+  // Unstoppable and damage per max Health: a frontliner's or a fighter's (players put 13% of them on a carry), not Zeri's.
+  // The payload names nobody else wearing one on 10% of the copies, so the rules pick
   assert.equal(row.fits[0].earlyHolderId, 'DA_Leona19');
 });
 
@@ -154,28 +151,19 @@ test('golden VN2: no chip wearer → the unit the tier list\'s board shows weari
   assert.ok(two.notes.natives.find((entry) => entry.emblemId === EMBLEM.pentakill)!.unitIds.includes('DA_Kayle19'));
 });
 
-test('golden VN2 and GLOBAL: every first row has a reason players or the board give; the rest is empty', { skip }, () => {
+test('golden VN2 and GLOBAL: every row is one players use the emblem in; the rest is empty', { skip }, () => {
   for (const fixture of [VN2, GLOBAL]) {
     for (const emblem of rules!.emblems) {
-      const top = allRows(find(fixture.comps, emblem.id))[0];
-      if (!top) continue;
-      const label = `${fixture.region} ${emblem.id} ${top.comp.id}`;
-      if (top.kind === 'data') assert.ok((compItemUsage(top.comp).get(emblem.id)?.share ?? 0) >= ITEM_HIT_SHARE, label);
-      else {
-        assert.ok(top.comp.tags.some((tag) => rules!.traitByName.get(tag)?.apiName === emblem.traitId), `${label}: own trait`);
-        assert.ok(top.steps.length > 0 || emblem.ownEffect, `${label}: a breakpoint, or the emblem's own bonus`);
+      for (const row of find(fixture.comps, emblem.id).rows) {
+        assert.ok((compItemUsage(row.comp).get(emblem.id)?.share ?? 0) >= ITEM_HIT_SHARE, `${fixture.region} ${emblem.id} ${row.comp.id}`);
       }
     }
   }
-  // VN2 has nothing to say for these: no comp uses them on 8% of its boards (Prodigy: the fixture predates its
-  // alias) and no listed comp where the emblem reaches a new breakpoint or puts its bonus on a carry (Hyperpop and
-  // True Damage sit at their top breakpoint; Frontman Renekton and Manager Xayah are comps the tier list hides).
-  // Arcanist has no comp of its trait.
+  // VN2 has no comp for these: none uses them on 8% of its boards (Prodigy: the fixture predates its alias)
   const empty = rules!.emblems.filter((emblem) => find(VN2.comps, emblem.id).status === 'empty').map((emblem) => emblem.id);
   assert.deepEqual(empty.sort(), [
-    'DA_Arcanist19_Emblem', 'DA_Frontman19_Emblem', 'DA_GlitterBomb19_Emblem', 'DA_Manager19_Emblem', 'DA_Prodigy19_Emblem',
-    // Its one suggestion wore it on Galio, a tank (owner 31/12/2026: "tank mà đeo ấn dame")
-    'DA_Swiftstriker19_Emblem', 'DA_TrueDamage19_Emblem',
+    'DA_Arcanist19_Emblem', 'DA_Frontman19_Emblem', 'DA_GlitterBomb19_Emblem', 'DA_Heartsteel19_Emblem', 'DA_IonicSpark19_Emblem',
+    'DA_Jazz19_Emblem', 'DA_Manager19_Emblem', 'DA_Prodigy19_Emblem', 'DA_Swiftstriker19_Emblem', 'DA_TrueDamage19_Emblem', 'DA_Virtuosos19_Emblem',
   ]);
   // Choreographer: 9% of Heartsteel Alune's boards, on Leona (under the old 30-board floor, a hit for the tier list)
   const choreographer = find(VN2.comps, 'DA_Choreographer19_Emblem').rows[0];
@@ -183,32 +171,31 @@ test('golden VN2 and GLOBAL: every first row has a reason players or the board g
   assert.equal(holderOf(choreographer), 'DA_Leona19');
 });
 
-test('a "Gợi ý" for a trait-only emblem always reaches a new breakpoint (Ionic Spark, True Damage, Hyperpop…)', { skip }, () => {
+test('a breakpoint is claimed only when the board with the emblems reaches it, and "still short" when it does not', { skip }, () => {
   for (const fixture of [VN2, GLOBAL]) {
-    for (const emblem of rules!.emblems.filter((entry) => !entry.ownEffect)) {
-      for (const copies of [1, 2]) {
-        const selection = Array<string>(copies).fill(emblem.id);
-        for (const row of allRows(find(fixture.comps, ...selection))) {
-          if (!row.fits.some((fit) => fit.source === 'rule')) continue;
-          assert.ok(row.steps.some((step) => step.traitId === emblem.traitId), `${fixture.region} ${emblem.id} ×${copies} ${row.comp.id}`);
+    for (const emblem of rules!.emblems) {
+      for (const copies of [1, 2, 3]) {
+        for (const row of find(fixture.comps, ...Array<string>(copies).fill(emblem.id)).rows) {
+          const label = `${fixture.region} ${emblem.id} ×${copies} ${row.comp.id}`;
+                    for (const step of row.steps) assert.ok(step.to > step.from && rules!.traits.get(step.traitId)!.breakpoints.includes(step.to), label);
+          for (const stand of row.stands) {
+            assert.ok(!row.steps.some((step) => step.traitId === stand.traitId), `${label}: one line per trait`);
+            assert.ok(stand.count >= stand.tier && (stand.next === undefined || stand.next > stand.count), label);
+          }
         }
       }
     }
   }
-  // The examples reviewers met: Ionic Spark 3 → 4 on Ionic Spark Jazz Jinx (3/5/7), True Damage and Hyperpop at 5 → 6
-  const offered = (id: string) => allRows(find(VN2.comps, id)).map((row) => row.comp.id);
-  assert.ok(!offered(EMBLEM.ionicSpark).includes('s19-ionicspark19-jazz19-jinx19'));
-  assert.deepEqual(offered(EMBLEM.trueDamage), []);
-  assert.deepEqual(offered(EMBLEM.hyperpop), []);
 });
 
-test('an emblem with a bonus of its own is suggested on a damage carry, never on a tank', { skip }, () => {
-  // Ấn Ngoại Đạo (+40% crit damage) went to Gragas (three tank items), Ấn Tốc Kích to Dr. Mundo
+test('an emblem with an attack bonus never sits on a tank unless players put it there', { skip }, () => {
   const tanks = ['DA_Gragas19', 'DA_DrMundo19', 'DA_Amumu19'];
   for (const fixture of [VN2, GLOBAL]) {
     for (const emblem of rules!.emblems.filter((entry) => entry.ownEffect)) {
-      for (const row of find(fixture.comps, emblem.id).suggestions) {
-        assert.ok(!tanks.includes(row.fits[0].holderId!), `${fixture.region} ${emblem.id} ${row.comp.id} → ${row.fits[0].holderId}`);
+      for (const row of find(fixture.comps, emblem.id).rows) {
+        const [fit] = row.fits;
+        if (fit.holderSource === 'data') continue;
+        assert.ok(!tanks.includes(fit.holderId!), `${fixture.region} ${emblem.id} ${row.comp.id} → ${fit.holderId}`);
       }
     }
   }
@@ -245,7 +232,7 @@ test('no item counted anywhere = "no-data-yet", never "empty"; measured and unus
   assert.equal(pending.status, 'no-data-yet');
   const pentakill = find(unmeasured, EMBLEM.pentakill, EMBLEM.jazz);
   assert.equal(pentakill.status, 'no-data-yet');
-  assert.ok(allRows(pentakill).length > 0, 'something to show');
+  assert.ok(pentakill.rows.length > 0, 'something to show');
   // The tier list's fallback: a listed build counts, never as a share of boards; its holder is the unit the listed
   // build puts it on, or nobody (no chip wearer without counted boards), never a pick of the rules
   for (const row of pentakill.rows) {
@@ -257,7 +244,7 @@ test('no item counted anywhere = "no-data-yet", never "empty"; measured and unus
     }
   }
   // A copy with no place never reads "few players use it" when nobody counted
-  assert.ok(allRows(pentakill).every((row) => row.fits.every((fit) => fit.source !== 'none' || fit.reason === 'not-measured')));
+  assert.ok(pentakill.rows.every((row) => row.fits.every((fit) => fit.source !== 'none' || fit.reason === 'not-measured')));
   // emblemUse alone counts too: only a comp with neither is "not measured"
   const emblemOnly = VN2.comps.map(({ itemDeltas: _deltas, ...comp }) => comp as MetaComp);
   assert.notEqual(find(emblemOnly, EMBLEM.arcanist).status, 'no-data-yet');
@@ -288,25 +275,26 @@ test('a copy with no place says why: rare here, or no holder the numbers name fo
   assert.deepEqual(rock.fits.map((fit) => fit.source === 'none' && fit.reason), ['rare', false]);
 });
 
-test('several picks: only data counts as "players run every pick", a Gợi ý copy groups only with a breakpoint', { skip }, () => {
+test('several picks: "no comp uses them all" follows the data, whatever the order they were picked in', { skip }, () => {
   // [Rock, Pentakill]: no comp's data covers both; the note explaining the order must show
-  const pair = find(VN2.comps, EMBLEM.rock, EMBLEM.pentakill);
-  assert.equal(pair.notes.noCompUsesAll, true);
-  for (const row of pair.rows) {
-    const counted = row.fits.filter((fit) => fit.source === 'data' || (fit.source === 'rule' && row.steps.some((step) => step.traitId === rules!.emblemById.get(fit.emblemId)!.traitId)));
-    assert.equal(row.usable, counted.length, row.comp.id);
-  }
-  // [Hitmaker, Mosher]: Cổ Điển Jhin's data covers both, on Jhin
-  const jhin = find(VN2.comps, EMBLEM.hitmaker, EMBLEM.mosher);
-  assert.equal(jhin.notes.noCompUsesAll, false);
-  assert.deepEqual(jhin.rows[0].fits.map((fit) => fit.holderId), ['DA_Jhin19', 'DA_Jhin19']);
+  assert.equal(find(VN2.comps, EMBLEM.rock, EMBLEM.pentakill).notes.noCompUsesAll, true);
+  // [Hitmaker, Mosher]: Cổ Điển Jhin's data covers both. Players put either on Jhin; two on him cost two of his three
+  // damage items, so one goes to the next holder the data names (Smeech wears 67 of the Hitmaker copies)
+  const holders = (...selection: string[]) => {
+    const result = find(VN2.comps, ...selection);
+    assert.equal(result.notes.noCompUsesAll, false);
+    return Object.fromEntries(result.rows[0].fits.map((fit) => [fit.emblemId, fit.holderId]));
+  };
+  const either = holders(EMBLEM.hitmaker, EMBLEM.mosher);
+  assert.deepEqual(either, holders(EMBLEM.mosher, EMBLEM.hitmaker), 'the order of the picks changes nothing');
+  assert.equal(new Set(Object.values(either)).size, 2, JSON.stringify(either));
 });
 
 test('one answer everywhere: overview, drawer block and finder name the same comp and holder', { skip }, () => {
   const overview = emblemOverview(VN2.comps, rules!);
   assert.equal(overview.rows.length, rules!.emblems.length);
   for (const { emblem, top } of overview.rows) {
-    const first = find(VN2.comps, emblem.id).rows.find((row) => row.kind === 'data');
+    const first = find(VN2.comps, emblem.id).rows[0];
     assert.equal(top?.comp.id, first?.comp.id, emblem.id);
     if (!top) continue;
     // The drawer names only holders players use, never the rules' pick
@@ -367,25 +355,21 @@ test('the drawer names an emblem only on a comp Emblem Lab lists for it picked a
   }
 });
 
-test('an emblem on 8%+ of a comp\'s boards that the tier list ranks under its floor is no drawer line (VN2 Ấn Hitmaker, 22/12/2026)', { skip }, () => {
-  // Prod VN2 22/12/2026: Ionic Spark Jazz Jinx carried Ấn Hitmaker on 10% of its boards (Smeech) and its drawer named
-  // it, while Emblem Lab and the tier list's "Đồ đang có" list only Cổ Điển Jhin (score 0.6, floor 0.3 × that)
+test('an emblem on 8%+ of a comp\'s boards is a row and a drawer line, however strong the best comp for it is', { skip }, () => {
+  // Prod VN2 22/12/2026: Ionic Spark Jazz Jinx carried Ấn Hitmaker on 10% of its boards (Smeech). A floor relative to
+  // the best comp hid it from the page and the tier list alike; a player holding that emblem in that comp lost it
   const JAZZ_JINX = 's19-ionicspark19-jazz19-jinx19';
   const jinx = VN2.comps.find((comp) => comp.id === JAZZ_JINX)!;
   const boards = Math.round((jinx.analysedBoards ?? 0) * 0.1);
   const hitmaker = { itemId: EMBLEM.hitmaker, boards, copies: boards, countedBy: 'board' as const, share: 0.1, holders: [{ unitId: 'DA_Smeech19', copies: Math.round(boards * 0.6) }] };
   const withHitmaker: MetaComp = { ...jinx, emblemUse: [...(jinx.emblemUse ?? []), hitmaker] };
   const pool = VN2.comps.map((comp) => (comp.id === JAZZ_JINX ? withHitmaker : comp));
-  assert.ok((compItemUsage(withHitmaker).get(EMBLEM.hitmaker)?.share ?? 0) >= ITEM_HIT_SHARE, 'its own boards carry it on 8%+');
-  assert.deepEqual(find(pool, EMBLEM.hitmaker).rows.map((row) => row.comp.id), ['s19-virtuosos19-jhin19-vladimir19']);
-  assert.equal(holderBlockForComp(withHitmaker, rules!, pool).some((line) => line.emblemId === EMBLEM.hitmaker), false);
-  // Ranked over a pool where it leads, the same comp gets the line, with Emblem Lab's holder: the pool decides
-  const alone = [withHitmaker];
-  const row = find(alone, EMBLEM.hitmaker).rows[0];
-  assert.equal(row.comp.id, JAZZ_JINX);
-  const line = holderBlockForComp(withHitmaker, rules!, alone).find((entry) => entry.emblemId === EMBLEM.hitmaker);
+  const rows = find(pool, EMBLEM.hitmaker).rows;
+  assert.deepEqual(rows.map((row) => row.comp.id), ['s19-virtuosos19-jhin19-vladimir19', JAZZ_JINX]);
+  assert.equal(rows[1].itemFit.level, 'ok');
+  const line = holderBlockForComp(withHitmaker, rules!, pool).find((entry) => entry.emblemId === EMBLEM.hitmaker);
   assert.equal(line?.holderId, 'DA_Smeech19');
-  assert.equal(line?.holderId, row.fits[0].holderId);
+  assert.equal(line?.holderId, rows[1].fits[0].holderId);
   // A page with no comps to rank shows no block
   assert.deepEqual(holderBlockForComp(withHitmaker, rules!, []), []);
 });

@@ -285,7 +285,9 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
 
       {/* Equipped mini item icons scaled strictly within portrait frame width */}
       {hasEquippedItems && (
-        <div className={`flex items-center justify-center ${ITEM_GAP_MAP[size]} -mt-1.5 z-20`}>
+        // A highlighted xxs portrait gives 6px a side to its ring: its items take them back, or the emblem's wearer has the
+        // smallest items of the row
+        <div className={`flex items-center justify-center ${ITEM_GAP_MAP[size]} -mt-1.5 z-20 ${highlight && size === 'xxs' ? '-mx-1.5 self-stretch' : ''}`}>
           {equippedItems.map((itemId, idx) => {
             const it = itemById.get(itemId);
             if (!it) return null;
@@ -310,7 +312,9 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
 
       {showName ? (
         hasEquippedItems && showCost ? (
+          // The picture's alt is the name screen readers get; once is enough
           <span
+            aria-hidden="true"
             title={`${displayName} (${champ.cost})`}
             className={`mt-0.5 px-0.5 ${NAME_WIDTH_MAP[size]} inline-flex items-center justify-center gap-0.5 ${NAME_TEXT_MAP[size]} font-medium text-[#CBD5E1] leading-tight`}
           >
@@ -319,6 +323,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
           </span>
         ) : (
           <span
+            aria-hidden="true"
             title={displayName}
             className={`mt-0.5 px-0.5 ${NAME_WIDTH_MAP[size]} truncate text-center ${NAME_TEXT_MAP[size]} font-medium text-[#CBD5E1] leading-tight`}
           >

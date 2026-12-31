@@ -23,12 +23,13 @@ export function buildNameSwaps(dataset: TftSetDataset, localized: (apiName: stri
   }
   return [...pairs.entries()]
     .sort((a, b) => b[0].length - a[0].length)
-    .map(([en, loc]) => [new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(en)}(?![\\p{L}\\p{N}])`, 'gu'), loc] as const);
+    // The character before is matched and put back (swapNames), not looked behind: Safari before 16.4 cannot read `(?<!`
+    .map(([en, loc]) => [new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(en)}(?![\\p{L}\\p{N}])`, 'gu'), loc] as const);
 }
 
 export function swapNames(text: string, swaps: NameSwaps): string {
   if (!text || !swaps.length) return text;
   let out = text;
-  for (const [re, loc] of swaps) out = out.replace(re, loc);
+  for (const [re, loc] of swaps) out = out.replace(re, (_match, before: string) => before + loc);
   return out;
 }

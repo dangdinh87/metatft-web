@@ -9,7 +9,7 @@ import type { SiteLang } from './site-config';
  * reads text a visitor cannot see. Numbers come from lib/tft-shop, the table the tools use. vi/en; other locales
  * show no guide.
  */
-export type ToolGuideKey = 'rollAcademy' | 'tools' | 'builder' | 'players' | 'artifacts' | 'radiantItems' | 'cheatSheet' | 'universe';
+export type ToolGuideKey = 'emblemLab' | 'rollAcademy' | 'tools' | 'builder' | 'players' | 'artifacts' | 'radiantItems' | 'cheatSheet' | 'universe';
 
 export interface ToolPageGuide {
   sections: Array<{ heading: string; text: string }>;
@@ -23,6 +23,33 @@ const pool = (cost: number) => POOL_SIZE_BY_COST[cost];
 const levelGold = (level: number) => Math.ceil((XP_TO_NEXT_LEVEL[level] ?? 0) / XP_PURCHASE.xp) * XP_PURCHASE.gold;
 
 const VI: Record<ToolGuideKey, ToolPageGuide> = {
+  emblemLab: {
+    sections: [
+      {
+        heading: 'Cách chọn đội theo ấn',
+        text: 'Chọn ấn bạn đang có hoặc sắp ghép, tối đa 3 ấn, chọn trùng cũng được. Đội dùng được nhiều ấn bạn chọn nhất đứng trước, sau đó xét người chơi hay ghép ấn đó tới đâu và hạng trung bình của đội. Mỗi hàng ghi rõ tướng cầm ấn.',
+      },
+      {
+        heading: 'Khi nào xem tab Tự xếp đội',
+        text: 'Khi ấn của bạn ít người chơi, hoặc bạn cầm 2, 3 ấn mà không đội nào dùng hết. Tab này lấy một đội trên bảng xếp hạng, đổi vài tướng để ấn nào cũng có tác dụng rồi chỉ tướng nên cầm. Đây là đội gợi ý nên chưa có hạng trung bình.',
+      },
+    ],
+    faqHeading: 'Hỏi nhanh về ấn',
+    faq: [
+      {
+        question: 'Ấn nên đưa cho tướng nào?',
+        answer: 'Tướng chưa thuộc tộc/hệ của ấn và còn trống ô đồ. Ấn cộng sát thương thì đưa cho tướng gây sát thương, ấn cộng máu hay giáp thì đưa cho tướng đỡ đòn. Tướng đã có sẵn tộc/hệ đó không cầm được ấn của chính nó.',
+      },
+      {
+        question: 'Có Xẻng Vàng hoặc Chảo Vàng thì có nên ghép ấn không?',
+        answer: 'Nên, khi ấn đưa đội bạn lên mốc tộc/hệ mới. Nếu ghép xong mà mốc vẫn đứng yên thì ấn gần như phí một ô đồ: giữ Xẻng, Chảo lại hoặc chọn ấn khác.',
+      },
+      {
+        question: 'Có 2 ấn khác nhau thì chơi đội nào?',
+        answer: 'Chọn cả 2 ấn ở trên. Đội dùng được cả hai sẽ đứng đầu; không có đội nào thì xem tab Tự xếp đội.',
+      },
+    ],
+  },
   rollAcademy: {
     sections: [
       {
@@ -202,6 +229,33 @@ const VI: Record<ToolGuideKey, ToolPageGuide> = {
 };
 
 const EN: Record<ToolGuideKey, ToolPageGuide> = {
+  emblemLab: {
+    sections: [
+      {
+        heading: 'How to pick a comp for your emblems',
+        text: 'Pick the emblems you have or are about to build, up to three, duplicates included. Comps that use the most of your emblems come first, then the order follows how often players build the emblem on the comp and how the comp places. Every row names the champion who holds each emblem.',
+      },
+      {
+        heading: 'When to open the Build a comp tab',
+        text: 'When few players run your emblem, or no comp uses all two or three you hold. The tab takes a comp from the tier list, swaps a few champions until every emblem does something, and names the holder. These are suggestions, so they have no average placement yet.',
+      },
+    ],
+    faqHeading: 'Quick questions about emblems',
+    faq: [
+      {
+        question: 'Who should hold an emblem?',
+        answer: 'A champion without that trait and with a free item slot. Damage emblems go on damage dealers, health and resistance emblems on frontliners. A champion who already has the trait cannot equip its emblem.',
+      },
+      {
+        question: 'I have a Spatula or a Frying Pan. Should I build an emblem?',
+        answer: 'Yes, when it takes your board to a new trait breakpoint. If the breakpoint does not change, the emblem mostly wastes an item slot: keep the component or build another emblem.',
+      },
+      {
+        question: 'Which comp fits two different emblems?',
+        answer: 'Pick both above. Comps that use both come first; if there is none, open the Build a comp tab.',
+      },
+    ],
+  },
   rollAcademy: {
     sections: [
       {
