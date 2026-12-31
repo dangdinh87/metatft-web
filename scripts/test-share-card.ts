@@ -90,7 +90,10 @@ test('preview addresses round-trip, and robots.txt lets the preview crawlers rea
   const build = encodeBoardState(META_COMPS[0].units);
   assert.deepEqual(parseShareCardUrl(at(buildCardPath(build, 'Đội của tôi', 'vi'))), { kind: 'build', build, title: 'Đội của tôi', lang: 'vi' });
   for (const bad of ['/og/comp/vi/XX/a.png', '/og/comp/vi/VN2/%3Cscript%3E.png', '/og/comp/vi/VN2/a.jpg', '/og/']) assert.equal(parseShareCardUrl(at(bad)), null, bad);
+  // The general group: AhrefsBot has its own, without the cards (test-robots-render-apis.ts)
   const blocked = buildRobotsTxt('https://metatft.cc')
+    .split('User-agent: ')
+    .find((group) => group.startsWith('*'))!
     .split('\n')
     .filter((l) => l.startsWith('Disallow: '))
     .map((l) => new RegExp(`^${l.slice(10).replace(/[.+^${}()|[\]\\?]/g, '\\$&').replace(/\*/g, '.*')}`));

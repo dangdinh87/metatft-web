@@ -7,12 +7,17 @@ import { isLikelyBot as isCrawlerUserAgent } from '../src/lib/geo/visitor-geo';
 
 type Rule = { allow: boolean; path: string };
 
-function rulesOf(txt: string): Rule[] {
-  return txt
-    .split('\n')
-    .map((l) => /^(Allow|Disallow):\s*(\S*)/i.exec(l.trim()))
-    .filter((m): m is RegExpExecArray => Boolean(m && m[2]))
-    .map((m) => ({ allow: m[1].toLowerCase() === 'allow', path: m[2] }));
+/** The rules `agent` obeys: its own group when it has one, else the `*` group (a named group replaces the general one). */
+function rulesOf(txt: string, agent = '*'): Rule[] {
+  const groups = new Map<string, Rule[]>();
+  let current: Rule[] = [];
+  for (const line of txt.split('\n').map((l) => l.trim())) {
+    const ua = /^User-agent:\s*(\S+)/i.exec(line);
+    if (ua) groups.set(ua[1].toLowerCase(), (current = []));
+    const rule = /^(Allow|Disallow):\s*(\S+)/i.exec(line);
+    if (rule) current.push({ allow: rule[1].toLowerCase() === 'allow', path: rule[2] });
+  }
+  return groups.get(agent.toLowerCase()) ?? groups.get('*') ?? [];
 }
 
 function matches(pattern: string, url: string): boolean {
@@ -67,6 +72,17 @@ test('pages stay crawlable, filtered page URLs stay blocked', () => {
   assert.equal(allowed(rules, '/news/ban-cap-nhat-dtcl-19-1'), true);
   assert.equal(allowed(rules, '/?region=KR'), false);
   assert.equal(allowed(rules, '/stats?tier=MASTER'), false);
+});
+
+test('AhrefsBot skips the share cards and obeys every general rule; everyone else still reads the cards', () => {
+  const txt = buildRobotsTxt('https://metatft.cc');
+  const ahrefs = rulesOf(txt, 'AhrefsBot');
+  // Its group replaces `*`: a rule left out would open that part of the site to it
+  assert.deepEqual(ahrefs.filter((r) => r.path !== '/og/'), rules);
+  const card = '/og/comp/vi/VN2/s19-a.png';
+  assert.equal(allowed(ahrefs, card), false);
+  for (const url of ['/', '/en/augments/fourcing', '/api/news/articles']) assert.equal(allowed(ahrefs, url), true, url);
+  for (const agent of ['facebookexternalhit', 'Googlebot', 'bingbot']) assert.equal(allowed(rulesOf(txt, agent), card), true, agent);
 });
 
 test('crawler user agents are recognised, browsers are not', () => {

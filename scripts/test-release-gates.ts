@@ -324,7 +324,12 @@ test('_headers: hashed champion art is immutable for a year, /tft icons cached a
   // /tft names carry no hash: cached, never immutable
   const tft = rules[idx('/tft/*')];
   assert.ok(tft, '/tft/* rule');
-  assert.deepEqual(tft.lines, ['Cache-Control: public, max-age=86400, stale-while-revalidate=604800']);
+  assert.equal(tft.lines[0], 'Cache-Control: public, max-age=86400, stale-while-revalidate=604800');
+  // Served without the Worker, so its security headers are written here
+  assert.match(fs.readFileSync(path.join(ROOT, 'wrangler.jsonc'), 'utf8'), /"!\/tft\/\*"/);
+  for (const h of ['X-Frame-Options: DENY', 'Referrer-Policy: ', "Content-Security-Policy: frame-ancestors 'none'"]) {
+    assert.ok(tft.lines.some((l) => l.startsWith(h)), `/tft/* ${h}`);
+  }
   // Vite's hashed bundle keeps its year
   assert.deepEqual(rules[idx('/assets/*')].lines, ['Cache-Control: public, max-age=31536000, immutable']);
 });

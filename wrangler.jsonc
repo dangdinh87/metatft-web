@@ -33,6 +33,8 @@
       "!/icons/*",
       "!/ui/*",
       "!/textures/*",
+      // Set icons, by far the most requested files (~33k Worker requests a day): cache headers in public/_headers
+      "!/tft/*",
       "!/favicon.svg",
       "!/favicon.png"
     ]

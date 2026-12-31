@@ -18,8 +18,12 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 # Set data icons (trait SVGs, emblem PNGs). Their names carry no hash, so a day like the folders above,
 # not immutable (they went out with max-age=0: ~50 revalidations per page view, audit P3-29).
+# Served without the Worker (wrangler.jsonc run_worker_first), so the headers it used to add are repeated here.
 /tft/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests
 
 # Champion art is content-addressed (…/{build}/{sha256}.webp, src/lib/champion-assets/registry.ts): a file
 # never changes in place, so a year. Must stay below /art/*: rules that match together are merged, and the

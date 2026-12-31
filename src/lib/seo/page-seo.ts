@@ -1242,10 +1242,13 @@ function mentionedEntityLinks(lang: SiteLang, text: string, limit = 8) {
   ];
   const seen = new Set<string>();
   const out: Array<{ href: string; text: string }> = [];
+  // A plain substring check first: compiling ~290 Unicode regexes cost an isolate ~215 ms on its first augment page
+  // (31/12/2026), and nearly every name is absent from the text anyway
+  const lowerText = text.toLowerCase();
   // Longest names first, so "Thief's Gloves" wins over a shorter name inside it
   for (const c of candidates.sort((a, b) => b.name.length - a.name.length)) {
     if (out.length >= limit) break;
-    if (c.name.length < 3 || seen.has(c.href)) continue;
+    if (c.name.length < 3 || seen.has(c.href) || !lowerText.includes(c.name.toLowerCase())) continue;
     if (!new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(c.name)}(?![\\p{L}\\p{N}])`, 'iu').test(text)) continue;
     seen.add(c.href);
     out.push({ href: c.href, text: c.name });
@@ -2731,19 +2734,30 @@ export const CRAWLABLE_API_PREFIXES = [
   '/api/news/',
 ] as const;
 
+/** Rules for every crawler. A named group replaces this one instead of adding to it, so each group repeats them. */
+const ROBOTS_RULES = [
+  'Allow: /',
+  ...CRAWLABLE_API_PREFIXES.map((p) => `Allow: ${p}`),
+  'Disallow: /api/',
+  'Disallow: /*?*region=',
+  'Disallow: /*?*tier=',
+  'Disallow: /*?*set=',
+  'Disallow: /*?*sort=',
+  'Disallow: /*?*filter=',
+  'Disallow: /*?*detail=',
+  'Disallow: /*?*lang=',
+];
+
 export function buildRobotsTxt(origin: string): string {
   return [
     'User-agent: *',
-    'Allow: /',
-    ...CRAWLABLE_API_PREFIXES.map((p) => `Allow: ${p}`),
-    'Disallow: /api/',
-    'Disallow: /*?*region=',
-    'Disallow: /*?*tier=',
-    'Disallow: /*?*set=',
-    'Disallow: /*?*sort=',
-    'Disallow: /*?*filter=',
-    'Disallow: /*?*detail=',
-    'Disallow: /*?*lang=',
+    ...ROBOTS_RULES,
+    '',
+    // Ahrefs reads links, not pictures: its bot was ~46% of the CPU spent drawing share cards (~0.8 s each, 31/12/2026).
+    // Crawlers that show the card (Facebook, Zalo, Google…) keep the general rules.
+    'User-agent: AhrefsBot',
+    ...ROBOTS_RULES,
+    `Disallow: ${SHARE_CARD_PREFIX}`,
     '',
     `Sitemap: ${origin}/sitemap.xml`,
     '',
