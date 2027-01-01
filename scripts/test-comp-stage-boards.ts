@@ -342,7 +342,8 @@ test('every bài dị tells how to play the early game (owner 31/12/2026: "user 
         assert.ok(c, `${comp.id}: ${id} is not in the set`);
         const gate = Number(/Lvl\s*(\d+)/i.exec(c.unlockConditionEn ?? '')?.[1] ?? 0);
         assert.ok(gate <= b.level, `${comp.id}: ${id} at level ${b.level} unlocks at ${gate}`);
-        assert.ok(c.cost <= (b.level >= 8 ? 7 : b.level >= 6 ? 4 : 3), `${comp.id}: ${c.cost}-cost ${id} at level ${b.level}`);
+        // Mordekaiser's unlock asks for Pentakill star levels, not for a level: the board his comp plays most at 7 has him
+        assert.ok(c.cost <= (b.level >= 8 ? 7 : b.level >= 6 ? 4 : 3) || (id === 'DA_Mordekaiser19' && b.level === 7), `${comp.id}: ${c.cost}-cost ${id} at level ${b.level}`);
         // Thresh's quest is done by level 6 on real boards of Classical comps; no other 4-cost
         assert.ok(b.level > 6 || c.cost < 4 || ['DA_Thresh19', 'DA_Yone19', 'DA_Xayah19'].includes(id), `${comp.id}: ${id} at ${b.level}`);
       }

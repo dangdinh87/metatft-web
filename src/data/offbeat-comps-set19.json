@@ -1,6 +1,243 @@
 {
   "comps": [
     {
+      "id": "baidi-mordekaiser-dai-bac",
+      "name": "Mordekaiser Đại Bác",
+      "nameEn": "Rapid Firecannon Mordekaiser",
+      "subtitle": "Chủ lực: Mordekaiser cầm Đại Bác Liên Thanh · Yorick đỡ đòn",
+      "subtitleEn": "Carry: Mordekaiser with Rapid Firecannon · Yorick tanks",
+      "offbeat": {
+        "hook": "Tạo tác bị chê quá phế, vào tay Mordekaiser thì đứng yên một chỗ mà đập",
+        "hookEn": "Everyone calls this artifact useless. Mordekaiser stands still with it and keeps swinging",
+        "addedPatch": "19.2",
+        "addedAt": "2027-01-02T02:30",
+        "capUnits": [
+          "DA_Kayle19"
+        ],
+        "signature": {
+          "unit": "DA_Mordekaiser19",
+          "item": "DA_Artifact_RapidFireCannon"
+        },
+        "opening": {
+          "carry": [
+            "DA_Gnar19",
+            "DA_Kayle19",
+            "DA_Mordekaiser19"
+          ],
+          "carryOf": "DA_Mordekaiser19",
+          "tank": [
+            "DA_Yorick19",
+            "DA_Olaf19"
+          ],
+          "carousel": [
+            "TFT_Item_RecurveBow",
+            "TFT_Item_NeedlesslyLargeRod",
+            "TFT_Item_NegatronCloak"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Gnar19",
+                "DA_Karthus19",
+                "DA_Olaf19",
+                "DA_Annie19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Gnar19",
+                "DA_Karthus19",
+                "DA_Olaf19",
+                "DA_Annie19",
+                "DA_Viego19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Gnar19",
+                "DA_Karthus19",
+                "DA_Olaf19",
+                "DA_Annie19",
+                "DA_Viego19",
+                "DA_Kayn19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Kayle19",
+                "DA_Gnar19",
+                "DA_Karthus19",
+                "DA_Olaf19",
+                "DA_Viego19",
+                "DA_Yorick19",
+                "DA_Mordekaiser19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Kayle19",
+                "DA_Mordekaiser19",
+                "DA_Karthus19",
+                "DA_Olaf19",
+                "DA_Viego19",
+                "DA_Yorick19",
+                "DA_Garen19",
+                "DA_Mel19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Gnar, Olaf, Karthus là đủ 3 Pentakill, thêm Annie. Giữ lại mọi tướng Pentakill để lát nữa mở khóa Mordekaiser. Ghép Cuồng Đao Guinsoo với Ấn Đồ Tể cho Gnar cầm tạm.",
+              "en": "Gnar, Olaf and Karthus make 3 Pentakill, plus Annie. Keep every Pentakill unit, you need them to unlock Mordekaiser. Build Guinsoo's Rageblade and the Slayer Emblem, and let Gnar hold them for now."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2, có Viego thì đưa vào. Cấp 7 ở 3-5 là mở khóa Kayle. Gom đủ 9 cấp sao Pentakill thì mở khóa Mordekaiser, nhưng chưa ghép đủ đồ thì khoan chuyển đồ qua, Mordekaiser lúc này rất dễ chết.",
+              "en": "Level 6 at 3-2 and put Viego in. Level 7 at 3-5 unlocks Kayle. 9 Pentakill star levels unlock Mordekaiser, but do not move the items over until he can hold a full set: he dies very easily before that."
+            },
+            {
+              "stage": 4,
+              "vi": "Cấp 8 ở 4-2: Yorick đỡ đòn, thêm Garen với Mel. Kayle cầm Cuồng Đao với Đại Bác thay Gnar.",
+              "en": "Level 8 at 4-2: Yorick tanks, add Garen and Mel. Kayle takes Guinsoo's Rageblade and Rapid Firecannon from Gnar."
+            },
+            {
+              "stage": 5,
+              "vi": "Chuyển hết đồ về Mordekaiser. Lên cấp 9 khoảng 5-2, rút Kayle, thêm Nidalee với Rell, rồi roll tìm Mordekaiser 2 sao. Hàng trước cũng phải 2 sao.",
+              "en": "Move every item to Mordekaiser. Reach level 9 around 5-2, take Kayle out, add Nidalee and Rell, then roll for a 2-star Mordekaiser. The front line has to be 2-star too."
+            }
+          ]
+        }
+      },
+      "tier": "A",
+      "playstyle": "Fast 9",
+      "difficulty": "Khó",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Viego19",
+          "row": 0,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Olaf19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Yorick19",
+          "row": 0,
+          "col": 3,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_Redemption",
+            "TFT_Item_RedBuff"
+          ]
+        },
+        {
+          "champId": "DA_Garen19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Rell19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Mordekaiser19",
+          "row": 2,
+          "col": 6,
+          "stars": 2,
+          "items": [
+            "DA_Artifact_RapidFireCannon",
+            "TFT_Item_GuinsoosRageblade",
+            "DA_Mosher19_Emblem"
+          ]
+        },
+        {
+          "champId": "DA_Karthus19",
+          "row": 3,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Nidalee19",
+          "row": 3,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Mel19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": [
+            "TFT_Item_Morellonomicon",
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_StatikkShiv"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Gnar19",
+        "DA_Karthus19",
+        "DA_Olaf19",
+        "DA_Annie19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_RecurveBow",
+        "TFT_Item_NeedlesslyLargeRod",
+        "TFT_Item_NegatronCloak"
+      ],
+      "whenToPlay": [
+        "Ra được Đại Bác Liên Thanh, ví dụ từ Lõi Lò Rèn Thần Thoại",
+        "Ở 2-1 có Lõi Nồi Nấu Ăn: tặng sẵn 1 Chảo Vàng để ghép Ấn Đồ Tể",
+        "Đầu trận ra nhiều Gnar, Olaf, Karthus"
+      ],
+      "guide": [
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-2",
+        "Vì sao hợp: Mordekaiser chỉ đánh được một ô sát bên. Đại Bác thêm 1 ô, tung chiêu xong thêm 1 ô, cứ hạ gục một địch lại thêm 1 ô",
+        "Mordekaiser chỉ cần tung chiêu một lần: kéo 4 kẻ địch lại gần, rồi tới hết trận mỗi đòn đánh thành một cú nện lan 2 ô và hút máu 20%",
+        "Đồ Mordekaiser: Đại Bác Liên Thanh, Cuồng Đao Guinsoo, Ấn Đồ Tể. Thiếu Đại Bác hoặc thiếu Ấn thì thay bằng Áo Choàng Bóng Tối",
+        "Ấn Đồ Tể ghép từ Chảo Vàng với Áo Choàng Bạc. Mordekaiser cầm Ấn, thêm Viego là đủ 2 Đồ Tể",
+        "Mở khóa Mordekaiser: gom đủ 9 cấp sao từ các tướng Pentakill khác nhau, ví dụ Olaf, Gnar, Karthus, Viego 2 sao thêm 1 Yorick",
+        "Chưa ra Mordekaiser thì Gnar cầm đồ, mở được Kayle thì đưa qua Kayle, sau đó chuyển hết về Mordekaiser",
+        "Đỡ đòn bằng Yorick trước Garen: Yorick hồi máu theo sức mạnh phép thuật, mà Pentakill cộng thêm sức mạnh phép thuật",
+        "Xếp chỗ: Viego, Olaf, Yorick, Garen, Rell đứng hàng trên. Mordekaiser bên phải, sau lưng là Mel với Nidalee, Karthus góc trái",
+        "Gặp Alistar với Aurora thì khó: Mordekaiser bị khống chế liên tục là không đánh được",
+        "Đồ hiếm: Mordekaiser hợp Cuồng Đao Guinsoo Ánh Sáng. Không ra Đại Bác thì Giáp Tay Seeker cũng hợp",
+        "Cấp 10: đưa Kayle quay lại, mở khóa được Rakan thì lấy Rakan"
+      ],
+      "tags": [
+        "Bài dị",
+        "Pentakill",
+        "Fast 9"
+      ]
+    },
+    {
       "id": "baidi-nunu-lan-cau",
       "name": "Nunu Lăn Cầu",
       "nameEn": "Snowball Nunu",
@@ -4424,6 +4661,32 @@
     }
   ],
   "coachingEn": {
+    "baidi-mordekaiser-dai-bac": {
+      "tags": [
+        "Offbeat",
+        "Pentakill",
+        "Fast 9"
+      ],
+      "whenToPlay": [
+        "You get Rapid Firecannon, for example from the Portable Forge augment",
+        "Cooking Pot at 2-1: it comes with a Frying Pan for the Slayer Emblem",
+        "You find Gnar, Olaf and Karthus early"
+      ],
+      "guide": [
+        "Leveling: Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, Lv 9 @ 5-2",
+        "Why it works: Mordekaiser only reaches the hex next to him. Rapid Firecannon adds 1 hex, his cast adds 1 more, and every takedown adds another",
+        "Mordekaiser only has to cast once: he pulls 4 enemies in, then every attack for the rest of the fight is a 2-hex slam with 20% Omnivamp",
+        "Mordekaiser items: Rapid Firecannon, Guinsoo's Rageblade, Slayer Emblem. Missing the Firecannon or the emblem? Use Edge of Night instead",
+        "The Slayer Emblem is a Frying Pan plus a Negatron Cloak. With it on Mordekaiser, Viego completes 2 Slayer",
+        "Unlock Mordekaiser with 9 star levels from different Pentakill units, such as 2-star Olaf, Gnar, Karthus and Viego plus 1 Yorick",
+        "Until Mordekaiser shows up Gnar holds the items, then Kayle once she is unlocked, and in the end everything goes to Mordekaiser",
+        "Put tank items on Yorick before Garen: Yorick heals with Ability Power, and Pentakill gives him more of it",
+        "Positioning: Viego, Olaf, Yorick, Garen and Rell in front. Mordekaiser on the right with Mel and Nidalee behind him, Karthus in the left corner",
+        "Alistar with Aurora is the hard matchup: a Mordekaiser who is stunned all fight never gets to attack",
+        "Rare items: Radiant Guinsoo's Rageblade on Mordekaiser. Without Rapid Firecannon, Seeker's Armguard fits too",
+        "At level 10 bring Kayle back, or play Rakan if you have unlocked him"
+      ]
+    },
     "baidi-nunu-lan-cau": {
       "tags": [
         "Offbeat",
