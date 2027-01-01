@@ -578,7 +578,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                         </div>
                       ))}
                     </div>
-                    <div className="mt-2 flex items-center gap-1.5">
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       <CopyTeamCodeButton units={comp.units} place="augment" compId={comp.id} showIcon={false} className={GHOST_BTN_SM} />
                       <EntityLink kind="comp" id={comp.id} className={GHOST_BTN_SM}>
                         {tx('Comp guide', 'Chi tiết đội hình')}

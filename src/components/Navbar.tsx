@@ -111,8 +111,8 @@ const CHEAT_SHEET_NEW_UNTIL = navNewUntil('2026-12-28');
 /** Artifact and radiant tier lists (/tao-tac, /anh-sang) */
 const SPECIAL_ITEMS_NEW_UNTIL = navNewUntil('2026-12-29');
 
-/** Locales whose nav labels fit in one row next to the search box at 1280px+. */
-const INLINE_NAV_LOCALES: ReadonlySet<SiteLang> = new Set<SiteLang>(['vi', 'en', 'ko', 'ja', 'zh-tw']);
+/** Locales whose nav labels fit in one row next to the search box at 1280px+ (Japanese does not: 57px too long). */
+const INLINE_NAV_LOCALES: ReadonlySet<SiteLang> = new Set<SiteLang>(['vi', 'en', 'ko', 'zh-tw']);
 
 const LANG_FLAG: Record<SiteLang, string> = {
   vi: 'vn.svg',
@@ -772,7 +772,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           })()}
 
           {/* One-row header on wide screens: the links sit inline after the set picker. Long
-              locales (es, pt-br, th, id) keep them in the second row, where they never collide
+              locales (ja, es, pt-br, th, id) keep them in the second row, where they never collide
               with the search box. With the shop button in the row, tighter tabs and a shorter search box make its
               room (also on days Tin Tức carries "Mới"). */}
           {inlineNav && renderNav(`hidden xl:flex h-full items-center gap-0.5 ml-1 ${showShop ? '[&>*]:px-1.5' : ''}`, 'nav-active-indicator-inline')}

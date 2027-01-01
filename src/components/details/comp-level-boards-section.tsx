@@ -136,7 +136,7 @@ export const CompLevelBoardsSection: React.FC<{
           )}
         </p>
       ) : (
-        <ul className="mt-2 grid gap-1.5 xl:grid-cols-2">
+        <ul className="mt-2 grid grid-cols-1 gap-1.5 xl:grid-cols-2">
           {boards.map((b) => {
             return (
               <li key={b.key} data-copy-scope className={`${WELL} p-2.5`}>

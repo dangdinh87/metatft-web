@@ -152,7 +152,7 @@ export const ProfileHero: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="flex shrink-0 gap-6 max-lg:order-3 max-lg:basis-full md:gap-10 lg:gap-7 xl:gap-10">
+        <div className="flex shrink-0 flex-wrap gap-x-6 gap-y-4 max-lg:order-3 max-lg:basis-full md:gap-x-10 lg:gap-x-7 xl:gap-x-10">
           {recent > 0 && (
             <div>
               <p className="text-[12px] text-[#8B919C]">{tx('Last {n} games', '{n} trận gần nhất', { n: recent })}</p>
