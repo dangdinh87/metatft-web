@@ -13,6 +13,8 @@ import {
   type CommitLookups,
   type CommitUnit,
 } from '../../lib/comp-commit-conditions';
+import { spendLevelOfPlaystyle } from '../../lib/comp-level-plan';
+import { rollingBoard } from './comp-lineup';
 
 /** Lines the clustering engine / EN fallback write for every comp: they say nothing about this one. */
 const GENERIC_WHEN_TO_PLAY = [
@@ -38,7 +40,17 @@ function unitNames(): Array<{ id: string; names: string[] }> {
   return [...champById.values()].map((c) => ({ id: c.apiName, names: [c.name, c.nameEn ?? ''].filter(Boolean) }));
 }
 
-type Named = Pick<MetaComp, 'units' | 'name' | 'nameEn'>;
+type Named = Pick<MetaComp, 'units' | 'name' | 'nameEn'> & Partial<Pick<MetaComp, 'playstyle' | 'levelBoards'>>;
+
+/** Stars a unit has on the first board shown at the level the comp rolls at. Without one: a 5-cost is 1★ before level 9 */
+function starsWhenRolling(comp: Named): (unit: CommitUnit) => number {
+  const beforeNine = spendLevelOfPlaystyle(comp.playstyle ?? '') < 9;
+  const board = rollingBoard(comp);
+  return ({ champId, stars }) => {
+    if (board) return board.units.includes(champId) ? (board.stars?.[board.units.indexOf(champId)] ?? stars) : 0;
+    return beforeNine && (champById.get(champId)?.cost ?? 0) >= 5 ? 1 : stars;
+  };
+}
 
 function commitLookups(comp: Named, nameOf: (id: string) => string): CommitLookups {
   const title = `${comp.name} ${comp.nameEn ?? ''}`;
@@ -48,7 +60,7 @@ function commitLookups(comp: Named, nameOf: (id: string) => string): CommitLooku
       const c = champById.get(id);
       return !!c && (title.includes(c.name) || (!!c.nameEn && title.includes(c.nameEn)));
     });
-  return { costOf: (id) => champById.get(id)?.cost ?? 0, nameOf, headlineIds };
+  return { costOf: (id) => champById.get(id)?.cost ?? 0, nameOf, headlineIds, starsWhenRolling: starsWhenRolling(comp) };
 }
 
 /** The units, with their stars, to have before committing: what the "Chốt bài khi" lines are written from */

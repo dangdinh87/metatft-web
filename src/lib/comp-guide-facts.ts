@@ -128,28 +128,27 @@ export interface CapAddition {
 
 /**
  * Units players add when they level past the comp's lineup: taken from the lineups they really end on at
- * the higher levels. A level's lineup only counts when it keeps every unit of the comp's lineup (an
- * extension of this comp, not a different board), and a unit is listed once, at the lowest level it shows.
+ * the higher levels. One lineup per level, the first the page shows (`sameCompVariants`, `named` = the comp's title
+ * units) that keeps the comp's lineup and everyone added before it: a level up is one more unit, and "Cấp 9 thêm Pyke,
+ * Samira" had put two boards together, one of them never shown (31 lines of 98 comps, 01/01/2027).
  */
 export function capAdditionsFromLevelBoards(
   lineup: readonly string[],
   levelBoards: LevelBoardStat[] | undefined,
+  named: Iterable<string> = [],
   limit = 3
 ): CapAddition[] {
   if (!levelBoards?.length || lineup.length === 0) return [];
-  const base = new Set(lineup);
+  const board = new Set(lineup);
+  const title = [...named];
   const out: CapAddition[] = [];
-  const seen = new Set<string>();
   for (const lv of [...levelBoards].sort((a, b) => a.level - b.level)) {
     if (lv.level <= lineup.length) continue;
-    for (const v of lv.variants) {
-      const kept = v.units.filter((id) => base.has(id)).length;
-      if (kept < base.size) continue;
-      for (const id of v.units) {
-        if (base.has(id) || seen.has(id)) continue;
-        seen.add(id);
-        out.push({ champId: id, level: lv.level });
-      }
+    const next = sameCompVariants(lv.variants, title).find((v) => [...board].every((id) => v.units.includes(id)));
+    for (const id of next?.units ?? []) {
+      if (board.has(id)) continue;
+      board.add(id);
+      out.push({ champId: id, level: lv.level });
     }
   }
   return out.slice(0, limit);
@@ -237,13 +236,13 @@ export interface LevelStepTemplate {
   gold: string;
   hp: string;
   action: string;
+  /** `action` in a few words, for the quick start's strip: the level and the gold already stand above it */
+  note?: string;
 }
 
 export interface LevelStep extends LevelStepTemplate {
   /** Added because most ranked games end at this level, past where the comp's own plan stops */
   fromData?: boolean;
-  /** `action` without the "most games end at this level" sentence put before it */
-  tip?: string;
 }
 
 /** "5-1" → "5-2", "3-7" → "4-1" (a stage has 7 rounds) */
@@ -277,7 +276,7 @@ export function planLevelSteps(
       ? template.map((t) => ({ ...t, levels: [...t.levels] }))
       : plan.map(({ lv, stage }) => {
           const t = covering(lv);
-          return { stage, levels: [lv], gold: t?.gold ?? '', hp: t?.hp ?? '', action: t?.action ?? fallbackAction(lv) };
+          return { stage, levels: [lv], gold: t?.gold ?? '', hp: t?.hp ?? '', action: t?.action ?? fallbackAction(lv), ...(t?.note ? { note: t.note } : {}) };
         });
   if (endLevel === null || steps.length === 0) return steps;
   const top = Math.max(...steps.flatMap((s) => s.levels));
@@ -294,6 +293,7 @@ export function planLevelSteps(
       gold: t?.gold ?? '',
       hp: t?.hp ?? '',
       action: t?.action ?? fallbackAction(lv),
+      ...(t?.note ? { note: t.note } : {}),
       ...(lv === endLevel ? { fromData: true } : {}),
     });
   }

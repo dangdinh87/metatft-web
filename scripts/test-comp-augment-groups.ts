@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import comps from '../src/data/meta-comps-set19.json';
 import weights from '../src/data/augment-weights-set19.json';
 import { augmentById, champById, itemById, tftData } from '../src/data/gameData';
+import { compCarouselPriority } from '../src/components/comps/ItemBagOptimizer';
 import { augmentGroupText } from '../src/components/comps/comp-augment-groups';
 import { augmentFamily, compAugmentGroups } from '../src/lib/comp-augment-groups';
 import type { MetaComp } from '../src/types/tft';
@@ -39,6 +40,8 @@ test('the units, traits and items a reason names are on the board', () => {
       if (g.kind === 'component') {
         const made = c.units.flatMap((u) => u.items).filter((i) => itemById.get(i)?.category !== 'emblem' && itemById.get(i)?.composition?.includes(g.component!));
         assert.equal(g.n, made.length, c.id);
+        // The block right above it on the page must ask for it too
+        assert.ok(compCarouselPriority(c).includes(g.component!), `${c.id}: ${g.component} is not in "Đi chợ nên lấy"`);
       }
       if (g.kind === 'trait') {
         const name = tftData.traits.find((t) => t.apiName === g.trait)!.name;

@@ -47,6 +47,11 @@ export function rollLevelOfPlaystyle(playstyle: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
+/** The level a comp spends its gold at: "Slow Roll 6" → 6, "Fast 9" → 9, else 8 */
+export function spendLevelOfPlaystyle(playstyle: string): number {
+  return rollLevelOfPlaystyle(playstyle) ?? (Number(/^Fast (\d+)$/.exec(playstyle)?.[1]) || 8);
+}
+
 /** The plan with the levels after the roll level moved back when it leaves that level too early; else unchanged. */
 export function holdRollLevel(plan: readonly LevelPlanStep[], playstyle: string): LevelPlanStep[] {
   const roll = rollLevelOfPlaystyle(playstyle);

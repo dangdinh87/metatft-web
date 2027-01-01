@@ -7,6 +7,8 @@ import { champById } from '../../data/gameData';
 import { UNIT_MIN_BOARDS } from '../../lib/clustering/comp-signals';
 import type { LevelBoardVariant } from '../../lib/clustering/level-boards';
 import { sameUnits } from '../../lib/clustering/real-board';
+import { sameCompVariants } from '../../lib/comp-guide-facts';
+import { spendLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import type { BoardUnit, Champion, MetaComp } from '../../types/tft';
 
@@ -29,7 +31,7 @@ export function titleNamesChampion(title: string, champName: string | undefined)
 }
 
 /** Units the comp is named after ("Cổ Điển Jhin Vladimir" → Jhin, Vladimir), in either language's title. */
-export function unitsNamedInTitle(comp: MetaComp, units: BoardUnit[]): Set<string> {
+export function unitsNamedInTitle(comp: Pick<MetaComp, 'name' | 'nameEn'>, units: BoardUnit[]): Set<string> {
   const titles = [comp.name, comp.nameEn ?? ''];
   const named = new Set<string>();
   for (const u of units) {
@@ -43,8 +45,16 @@ export function unitsNamedInTitle(comp: MetaComp, units: BoardUnit[]): Set<strin
  * The comp's title units among its lineup, for `sameCompVariants(stat.variants, compNamedUnits(comp))`:
  * the level boards then take the most played board that has them as the reference (audit P2-5).
  */
-export function compNamedUnits(comp: MetaComp): string[] {
+export function compNamedUnits(comp: Pick<MetaComp, 'name' | 'nameEn' | 'units'>): string[] {
   return [...unitsNamedInTitle(comp, comp.units)];
+}
+
+/** The first board shown at the level the comp rolls at ("Slow Roll 6" → 6, "Fast 8" → 8), when it has one */
+export function rollingBoard(
+  comp: Pick<MetaComp, 'name' | 'nameEn' | 'units'> & Partial<Pick<MetaComp, 'playstyle' | 'levelBoards'>>
+): LevelBoardVariant | undefined {
+  const level = spendLevelOfPlaystyle(comp.playstyle ?? '');
+  return sameCompVariants(comp.levelBoards?.find((l) => l.level === level)?.variants ?? [], compNamedUnits(comp))[0];
 }
 
 /** Find a free hex for a cap unit: backline for ranged, frontline for melee. */

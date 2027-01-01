@@ -1,7 +1,7 @@
 /**
- * "Lõi nên lấy" of an open comp and of the comp page (owner 01/01/2027: "nghiên cứu lõi"): the kinds of augment the
- * comp wants, each with the reason on one line and up to three examples. Kinds, not a ranked list of names: a player is
- * offered 3 of 361. No numbers: no source has any (lib/comp-augment-groups.ts).
+ * "Lõi nên lấy": the "Lõi" tab of an open comp and the comp page (owner 01/01/2027: "nghiên cứu lõi"): the kinds of
+ * augment the comp wants, the reason, up to three examples. Kinds, not a ranked list of names: a player is offered 3 of
+ * 361. No numbers: no source has any (lib/comp-augment-groups.ts).
  */
 import React, { useMemo } from 'react';
 import { augmentById, champById, itemById, tftData } from '../../data/gameData';
@@ -61,7 +61,23 @@ export function augmentGroupText(g: CompAugmentGroup, locName: LocName, locale: 
   }
 }
 
-export const CompAugmentGroups: React.FC<{ comp: MetaComp; kinds?: 3 | 4; className?: string }> = ({ comp, kinds = 3, className = '' }) => {
+const AugmentWord: React.FC<{ id: string; name: string }> = ({ id, name }) => {
+  const aug = augmentById.get(id)!;
+  return (
+    <AugmentTooltipTrigger augmentId={id} className="inline-flex min-w-0 max-w-full">
+      <EntityLink kind="augment" id={id} className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 hover:brightness-125">
+        <img data-tooltip-hotspot src={aug.icon} alt="" width={24} height={24} loading="lazy" className="size-6 shrink-0 rounded-[5px] bg-[#181B22] object-cover" />
+        <span className={`truncate text-[12px] font-semibold ${LEVEL_TEXT[aug.tierLevel] ?? LEVEL_TEXT[1]}`}>{name}</span>
+      </EntityLink>
+    </AugmentTooltipTrigger>
+  );
+};
+
+export const CompAugmentGroups: React.FC<{ comp: MetaComp; kinds?: 3 | 4; className?: string }> = ({
+  comp,
+  kinds = 3,
+  className = '',
+}) => {
   const { lang, locName } = useLanguage();
   // Augments Riot switched off this patch are not advice: the next one takes their place
   const { ids: off } = useDisabledAugments();
@@ -70,7 +86,7 @@ export const CompAugmentGroups: React.FC<{ comp: MetaComp; kinds?: 3 | 4; classN
   return (
     <section className={`space-y-2.5 ${className}`}>
       <DrawerSectionTitle>{tx('Augments to take', 'Lõi nên lấy')}</DrawerSectionTitle>
-      <ul className={`grid gap-x-8 gap-y-3 ${kinds === 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2'}`}>
+      <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
         {groups.map((g) => {
           const { title, why } = augmentGroupText(g, locName, lang);
           return (
@@ -79,17 +95,9 @@ export const CompAugmentGroups: React.FC<{ comp: MetaComp; kinds?: 3 | 4; classN
                 <span className="text-[13px] font-semibold text-[#F3F4F6]">{title}</span> · {why}
               </p>
               <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5">
-                {g.augmentIds.map((id) => {
-                  const aug = augmentById.get(id)!;
-                  return (
-                    <AugmentTooltipTrigger key={id} augmentId={id} className="inline-flex min-w-0 max-w-full">
-                      <EntityLink kind="augment" id={id} className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 hover:brightness-125">
-                        <img data-tooltip-hotspot src={aug.icon} alt="" width={24} height={24} loading="lazy" className="size-6 shrink-0 rounded-[5px] bg-[#181B22] object-cover" />
-                        <span className={`truncate text-[12px] font-semibold ${LEVEL_TEXT[aug.tierLevel] ?? LEVEL_TEXT[1]}`}>{locName(aug)}</span>
-                      </EntityLink>
-                    </AugmentTooltipTrigger>
-                  );
-                })}
+                {g.augmentIds.map((id) => (
+                  <AugmentWord key={id} id={id} name={locName(augmentById.get(id)!)} />
+                ))}
               </div>
             </li>
           );

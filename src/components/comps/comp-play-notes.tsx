@@ -15,20 +15,26 @@ import { SMEECH_ID, smeechOpener } from '../../lib/smeech/smeech-unlock';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
 import { DrawerSectionTitle } from './comp-list-ui';
+import { plannedUnits } from './comp-stage-plan';
 
 /** A contested comp that loses this much (places) is worth leaving early */
 const CONTEST_COSTLY = 0.5;
 
 /**
- * The board's units a player has to unlock, cheapest first (the order they come up in a game). An offbeat guide is
- * written by hand and says the order itself: Vladimir (5 cost) comes before Thresh (4), who needs his casts.
+ * The units a player has to unlock, cheapest first (the order they come up in a game): the board's, and those the
+ * stage plan says to add ("Cấp 10 thêm Rakan": 24 of 98 comps named one without saying how to get it, 01/01/2027). An
+ * offbeat guide is written by hand and says the order itself: Vladimir (5 cost) comes before Thresh (4), who needs his
+ * casts.
  */
-export function lockedUnitsOf(comp: Pick<MetaComp, 'units'> & Partial<Pick<MetaComp, 'offbeat' | 'guide'>>): Champion[] {
+export function lockedUnitsOf(
+  comp: Pick<MetaComp, 'units'> & Partial<Pick<MetaComp, 'offbeat' | 'guide'>>,
+  planned: readonly string[] = []
+): Champion[] {
   const seen = new Set<string>();
   const steps = comp.offbeat ? (comp.guide ?? []).join('\n') : '';
   const stepOf = (c: Champion) => (steps.includes(c.name) ? steps.indexOf(c.name) : steps.length);
-  return comp.units
-    .map((u) => champById.get(u.champId))
+  return [...comp.units.map((u) => u.champId), ...planned]
+    .map((id) => champById.get(id))
     .filter((c): c is Champion => Boolean(c?.unlockCondition) && !seen.has(c!.apiName) && Boolean(seen.add(c!.apiName)))
     .sort((a, b) => stepOf(a) - stepOf(b) || a.cost - b.cost || a.apiName.localeCompare(b.apiName));
 }
@@ -61,9 +67,9 @@ const SmeechOpenHint: React.FC<{ comp: Pick<MetaComp, 'units' | 'earlyUnits'> }>
   );
 };
 
-export const CompUnlockNeeds: React.FC<{ comp: Pick<MetaComp, 'units' | 'earlyUnits' | 'offbeat' | 'guide'>; className?: string }> = ({ comp, className = '' }) => {
+export const CompUnlockNeeds: React.FC<{ comp: MetaComp; className?: string }> = ({ comp, className = '' }) => {
   const { lang, locName } = useLanguage();
-  const locked = useMemo(() => lockedUnitsOf(comp), [comp]);
+  const locked = useMemo(() => lockedUnitsOf(comp, plannedUnits(comp, lang)), [comp, lang]);
   if (locked.length === 0) return null;
   return (
     <section className={`space-y-2.5 ${className}`}>

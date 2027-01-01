@@ -383,7 +383,8 @@ export const HexBoard: React.FC<HexBoardProps> = ({
             ) : (
               /* Empty tile: a rim lit from above around a sunken face, like the game's bench and board slots */
               <div
-                className={`hex-clip h-full w-full p-[1.5px] transition-[filter] duration-150 group-hover/hex:brightness-125 ${
+                // Lights up under the pointer only where a press does something (the builder)
+                className={`hex-clip h-full w-full p-[1.5px] ${interactive ? 'transition-[filter] duration-150 group-hover/hex:brightness-125' : ''} ${
                   isSelected
                     ? 'bg-[#5B6475]'
                     : 'bg-[linear-gradient(180deg,#414857_0%,#2A2F3A_45%,#1F232C_100%)] group-data-[drop]/hex:bg-none group-data-[drop]/hex:bg-[#F3F4F6]'

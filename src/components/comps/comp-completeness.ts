@@ -9,12 +9,13 @@
 import type { MetaComp } from '../../types/tft';
 import { buildCompItemHolders } from './comp-item-holders';
 import { buildCarouselSlots } from './comp-carousel-priority';
-import { getLevelTimings } from './comp-detail-data';
+import { getLevelSteps } from './comp-detail-data';
 import { buildOpenerBoard, buildRerollBoard, rerollLevelOf } from './comp-stage-boards';
 import { observedLevels } from './level-tab-stats';
 import { alignLineupWithPresence } from '../../lib/clustering/lineup-presence-align';
-import { compCoachingLines } from './comp-coaching-lines';
-import { buildStagePlan } from './comp-stage-plan';
+import { compCoachingLines, compCommitUnits } from './comp-coaching-lines';
+import { rollingBoard } from './comp-lineup';
+import { buildLevelPlan } from './comp-stage-plan';
 import { compAugmentGroups } from '../../lib/comp-augment-groups';
 
 export type CompSection =
@@ -55,7 +56,7 @@ export function missingCompSections(comp: MetaComp): CompSection[] {
 
   if (buildCompItemHolders(comp).every((h) => h.combos.length === 0 && h.guideItems.length === 0)) missing.push('item-holders');
   if (buildCarouselSlots(comp).length === 0) missing.push('carousel');
-  if (getLevelTimings(comp).length === 0) missing.push('leveling');
+  if (getLevelSteps(comp).length === 0) missing.push('leveling');
 
   const hexes = new Set(comp.units.map((u) => `${u.row}-${u.col}`));
   if (comp.units.length < 6 || hexes.size !== comp.units.length) missing.push('board');
@@ -66,12 +67,22 @@ export function missingCompSections(comp: MetaComp): CompSection[] {
   if (alignLineupWithPresence(comp) !== comp) missing.push('board-presence');
 
   // 'Điều kiện chốt bài' read off the board: a 3★ unit or a 2★ item carry (template lines named absent units, 20/12)
-  if (compCoachingLines(comp, [], [], false).whenToPlay.length === 0) missing.push('commit-conditions');
+  // ... and, for a comp that commits on 2★ units, ones players do have when it rolls (Smeech 2★ at level 8, 01/01/2027)
+  const commit = compCommitUnits(comp);
+  const rolling = rollingBoard(comp);
+  const tooEarly = commit.some((u) => u.stars < 3 && rolling && !rolling.units.includes(u.champId));
+  if (compCoachingLines(comp, [], [], false).whenToPlay.length === 0 || tooEarly) missing.push('commit-conditions');
 
-  // Cách chơi từng giai đoạn: stages 2 to 5, the opening units and the units to have, all named (31/12/2026)
-  const plan = buildStagePlan(comp, 'vi');
-  const named = plan.flatMap((s) => s.lines).filter((l) => l.units);
-  if ([2, 3, 4, 5].some((n) => !plan.some((s) => s.stage === n)) || !plan[0]?.lines[0]?.units || !named.some((l) => l.units?.some((u) => u.stars))) {
+  // Lên cấp: from stage 2 to stage 5, every level with its advice or its units, the opening units and the units to have
+  const plan = buildLevelPlan(comp, 'vi');
+  const rounds = plan.flatMap((c) => (c.round ? [Number(c.round[0])] : []));
+  if (
+    rounds[0] !== 2 ||
+    Math.max(...rounds) < 5 ||
+    !plan[0].groups.some((g) => g.kind === 'open') ||
+    !plan.some((c) => c.groups.some((g) => g.kind === 'need')) ||
+    plan.some((c) => c.notes.length === 0 && c.groups.length === 0 && !c.gold)
+  ) {
     missing.push('stage-plan');
   }
 

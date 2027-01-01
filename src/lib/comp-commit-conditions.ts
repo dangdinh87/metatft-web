@@ -11,7 +11,10 @@
  *   1. units shown at 3★ that hold items (reroll carries), item count then cost first, at most 3;
  *   2. else units shown at 3★ (a reroll comp whose carries are itemless on this board), at most 2;
  *   3. else the item carries (≥2 items) at 2★, the comp's name units first, at most 2 — a 1★ carry is the
- *      5-cost added late (Lee Sin 1★, Smeech 1★ on Fast 8 boards), never what a player commits on.
+ *      5-cost added late (Lee Sin 1★, Smeech 1★ on Fast 8 boards), never what a player commits on. Their stars are
+ *      those of the board at the level the comp rolls at, not of the finished one: 19 of 98 live comps asked for a
+ *      unit players do not have there yet (Cổ Điển Jhin, Fast 8: Smeech 2★, who unlocks at level 9; Heartsteel
+ *      Aphelios: Aphelios 2★, 1★ on that board; 01/01/2027). The unit the comp is named after stays, at those stars.
  * Coaching notes that name a unit absent from the comp (main board and its level boards) are dropped.
  *
  * Pure: no game data import, callers pass cost / name lookups (so Node tests run it directly).
@@ -28,6 +31,8 @@ export interface CommitLookups {
   nameOf: (champId: string) => string;
   /** Unit ids named in the comp title: they lead the carry fallback */
   headlineIds?: readonly string[];
+  /** Stars this unit has on the board at the level the comp rolls at; 0 = it joins later */
+  starsWhenRolling?: (unit: CommitUnit) => number;
 }
 
 const MAX_REROLL_CONDITIONS = 3;
@@ -48,8 +53,14 @@ export function commitConditionUnits(units: readonly CommitUnit[], lookups: Comm
   const threeStarHolders = threeStar.filter((u) => u.items.length > 0);
   if (threeStarHolders.length > 0) return [...threeStarHolders].sort(order).slice(0, MAX_REROLL_CONDITIONS);
   if (threeStar.length > 0) return [...threeStar].sort(order).slice(0, MAX_CARRY_CONDITIONS);
-  const carries = units.filter((u) => u.items.length >= 2 && u.stars >= 2);
-  return [...carries].sort(order).slice(0, MAX_CARRY_CONDITIONS);
+  const carries = units.filter((u) => u.items.length >= 2 && u.stars >= 2).sort(order);
+  const { starsWhenRolling } = lookups;
+  const inTime = starsWhenRolling
+    ? carries
+        .map((u) => ({ ...u, stars: Math.min(u.stars, starsWhenRolling(u)) }))
+        .filter((u) => u.stars >= 2 || (u.stars === 1 && headline.has(u.champId)))
+    : carries;
+  return (inTime.length > 0 ? inTime : carries).slice(0, MAX_CARRY_CONDITIONS);
 }
 
 /** "Qiyana 3★", "Xayah 2★"…: the lines of the 'Điều kiện chốt bài' block. */

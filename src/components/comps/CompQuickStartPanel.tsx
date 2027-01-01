@@ -5,22 +5,20 @@ import { compNamedUnits, placeVariant } from './comp-lineup';
 import { champById } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { useIsPhone } from '../../lib/ui/use-is-phone';
 import { tx } from '../../lib/i18n/tx';
 import type { BoardUnit, MetaComp } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { HexBoard } from '../common/HexBoard';
-import { CompAugmentGroups } from './comp-augment-groups';
 import { CompCarouselPriority } from './comp-carousel-priority';
-import { DrawerSectionTitle } from './comp-list-ui';
 import { CompContestNote, CompUnlockNeeds } from './comp-play-notes';
 import { sameUnits } from '../../lib/clustering/real-board';
 import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
 import type { BoardSpot } from './comp-search-board';
 import { buildLevelTabs } from './comp-stage-boards';
 import { CompQuickHolders } from './comp-quick-holders';
-import { CompStagePlan } from './comp-stage-steps';
-import { levelingPlanLabel } from './leveling-plan-label';
+import { CompLevelStrip } from './comp-stage-steps';
 import { OffbeatOpeningSteps } from './offbeat-opening-steps';
 
 /**
@@ -33,27 +31,21 @@ import { OffbeatOpeningSteps } from './offbeat-opening-steps';
  *    healthy ones, so "Cấp 10 · TB 1.71" read as "go level 10 to place 1.7". Under the tab, the boards of that
  *    stage: Cấp N = the lineups players end on, without an avg place (15/12/2026: the boards of a level are the players
  *    who went out there; a fast-8 comp's level-8 lineup read "5.58").
- *  - Right: the picked board, the leveling path on one line, how to unlock its locked units, the carousel order and
- *    what being contested costs (comp-play-notes.tsx).
- *  - Under the boards (31/12/2026, owner: "màn hình bắt đầu nhanh cần đầy đủ thông tin cho user"): who holds which items
- *    (comp-quick-holders.tsx), the kinds of augment to take (comp-augment-groups.tsx, 01/01/2027) and how to play each
- *    stage (comp-stage-steps.tsx).
+ *  - Right: the picked board (small, no cards on hover: owner 01/01/2027 "chỗ này cần nhỏ hơn và ko cho hover tướng") and
+ *    the carousel order. The column is as wide as that board.
+ *  - Under the boards: who holds which items (comp-quick-holders.tsx).
+ *  - Across both columns: the leveling strip with its advice and units (comp-stage-steps.tsx), then the kinds of augment
+ *    to take (comp-augment-groups.tsx), how to unlock the locked units and what being contested costs (comp-play-notes.tsx).
+ * Everything a player asks for is here (owner 31/12/2026: "cần đầy đủ thông tin cho user"), as pictures and short words,
+ * never paragraphs (owner 01/01/2027: "metatft.com làm rất gọn, sao mình làm gớm z ?").
  * Gone from this tab: the Đầu game / Cấp độ / Linh hoạt switch, "Ưu tiên trang bị" (8 components ×5…×1),
  * "Tướng chủ lực" (its stats are in the "Trang bị" tab), "Điều kiện thắng" (S/A/B grades with no data
  * behind them) and the core/flex block (now in the "Tướng" tab).
  */
 
-export interface LevelTimingStep {
-  stage: string;
-  lv: string;
-  gold: string;
-  note: string;
-}
-
 export interface CompQuickStartPanelProps {
   comp: MetaComp;
   lang: Language;
-  timings: LevelTimingStep[];
   /** The board a search drew on the row: the panel opens on it */
   openAt?: BoardSpot;
 }
@@ -72,10 +64,10 @@ const EARLY_TAB = 'early';
 export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   comp,
   lang,
-  timings,
   openAt,
 }) => {
-  const { t } = useLanguage();
+  const { t, locName } = useLanguage();
+  const isPhone = useIsPhone();
   const en = lang === 'en';
   // "Đầu game" = one row per level below the first level tab, then the reroll level and the levels players end on
   // (comp-stage-boards.ts).
@@ -167,10 +159,11 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
     rows[0];
 
   return (
-    // Two columns on a computer. On a phone the columns dissolve (`contents`) and the blocks follow one order: boards,
-    // the picked board right under them (a tap on a level still shows it), items, how to play, then the rest
-    <div className="p-4 flex flex-col gap-y-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-8">
-      {/* LEFT: stage tabs + the boards of that stage, who holds items, how to play each stage */}
+    // Two columns on a computer, the right one as wide as the board. On a phone the columns dissolve (`contents`) and the
+    // blocks follow one order: boards, the picked board right under them (a tap on a level still shows it), items,
+    // leveling, then the rest
+    <div className="p-4 flex flex-col gap-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-x-8 lg:gap-y-7">
+      {/* LEFT: stage tabs + the boards of that stage, who holds items */}
       <div className="contents lg:block lg:min-w-0 lg:space-y-6">
         <div className="order-1 min-w-0 space-y-3">
           <div
@@ -236,19 +229,13 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
 
           {tab === EARLY_TAB && (
             <p className="text-[12px] leading-snug text-[#8B919C]">
-              {tx(
-                "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.",
-                'Bàn mẫu để tham khảo: các tướng rẻ hay đi cùng đội, chủ lực cầm món đầu tiên.'
-              )}
+              {tx('Sample openers, for reference.', 'Bàn mẫu để tham khảo.')}
             </p>
           )}
           {openLevel?.reroll && (openLevel.suggested || openLevel.share !== undefined) && (
             <p className="text-[12px] leading-snug text-[#8B919C]">
               {openLevel.suggested
-                ? tx(
-                    "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.",
-                    'Bàn gợi ý lúc reroll: các tướng cần lên 3 sao, thêm tướng cầm đồ và tướng rẻ cho đủ ô, vị trí như bàn cuối.'
-                  )
+                ? tx('Suggested board while you roll.', 'Bàn gợi ý lúc reroll.')
                 : tx('{share}% of games end at level {level}', '{share}% số trận dừng ở cấp {level}', {
                     share: Math.round(openLevel.share ?? 0),
                     level: openLevel.level,
@@ -259,8 +246,8 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
           {openLevel && !openLevel.reroll && openLevel.level <= 6 && openLevel.share !== undefined && (
             <p className="text-[12px] leading-snug text-[#8B919C]">
               {tx(
-                'Real boards of games that ended at this level: what players had on board here, not a board to aim for.',
-                'Bàn cờ thật của các trận dừng ở cấp này: xem lúc đó thường có tướng nào, không phải đội hình cần hướng tới.'
+                'Real boards of games that ended at this level, not a board to aim for.',
+                'Bàn cờ thật của các trận dừng ở cấp này, không phải đội hình cần hướng tới.'
               )}
             </p>
           )}
@@ -292,36 +279,40 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                     on ? 'bg-white/[0.05]' : 'hover:bg-white/[0.03]'
                   }`}
                 >
-                  <div className={`min-w-0 flex-1 ${r.inline ? 'sm:flex sm:items-end sm:gap-3' : ''}`}>
+                  <div className={`min-w-0 flex-1 ${r.inline ? 'md:flex md:gap-3' : ''}`}>
                     {r.label && (
-                      // h-9 = the portraits, so the label and the copy button line up with them, not with the stars above
+                      // As tall as the portraits and under their stars (12px), so the label lines up with the faces
                       <div
-                        className={`text-[12px] font-semibold text-[#E5E7EB] max-sm:mb-1 ${
-                          r.inline ? 'sm:flex sm:h-9 sm:min-w-9 sm:shrink-0 sm:items-center sm:whitespace-nowrap' : 'mb-1'
+                        className={`text-[12px] font-semibold text-[#E5E7EB] max-md:mb-1 ${
+                          r.inline ? 'md:mt-3 md:flex md:h-[46px] md:min-w-11 md:shrink-0 md:items-center md:whitespace-nowrap' : 'mb-1'
                         }`}
                       >
                         {r.label}
                       </div>
                     )}
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1 md:gap-y-2">
                       {r.units.map((u, i) => (
                         // Keyed by unit: a unit kept from the previous row stays put, a new one slides in
                         <motion.span
                           key={`${u.champId}-${r.units.slice(0, i).filter((x) => x.champId === u.champId).length}`}
-                          className="inline-flex"
+                          className="inline-flex flex-col items-center md:w-[58px]"
                           initial={{ opacity: 0, x: 10 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ duration: 0.2, ease: 'easeOut', delay: Math.min(i, 9) * 0.025 }}
                         >
-                          <ChampPortrait champId={u.champId} stars={u.stars} size="xs" link={false} />
+                          <ChampPortrait champId={u.champId} stars={u.stars} size={isPhone ? 'xs' : 'sm8'} link={false} />
+                          {/* The board beside shows no cards, so the faces get their names here; seven fit a phone's line without */}
+                          <span aria-hidden="true" className="mt-1 w-[62px] text-center text-[12px] leading-[1.15] tracking-[-0.2px] text-[#C9CDD4] max-md:hidden">
+                            {locName(champById.get(u.champId))}
+                          </span>
                         </motion.span>
                       ))}
                     </div>
                   </div>
                   {/* Phone: the copy button sits on the label line, so 7 units fit on one line under it */}
                   <span
-                    className={`shrink-0 inline-flex ${r.label ? 'max-sm:absolute max-sm:right-2 max-sm:top-1' : ''} ${
-                      r.inline ? 'sm:h-9 sm:items-center sm:self-end' : ''
+                    className={`shrink-0 inline-flex ${r.label ? 'max-md:absolute max-md:right-2 max-md:top-1' : ''} ${
+                      r.inline ? 'md:mt-3 md:h-[46px] md:items-center md:self-start' : ''
                     }`}
                   >
                     <CopyTeamCodeButton
@@ -339,41 +330,27 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
           </motion.div>
         </div>
         <CompQuickHolders comp={comp} className="order-3" />
-        <CompStagePlan comp={comp} className="order-4" />
-        <OffbeatOpeningSteps comp={comp} lang={lang} className="order-4" />
       </div>
 
-      {/* RIGHT: board, leveling path, carousel */}
-      <div className="contents lg:block lg:min-w-0 lg:space-y-5">
-        <div className="order-2 w-full flex justify-center">
+      {/* RIGHT: the picked board, the carousel */}
+      <div className="contents lg:block lg:min-w-0 lg:space-y-6">
+        {/* As wide as the host lets it: HexBoard sizes its hexes from here. The names are a hover away on the row */}
+        <div data-tooltip-cards="off" className="order-2 mx-auto flex w-full max-w-[400px] justify-center">
           <HexBoard units={active?.units ?? comp.units} animateUnits />
         </div>
-
-        {timings.length > 0 && (
-          <section className="order-5 space-y-2.5">
-            <DrawerSectionTitle>
-              {tx('Leveling: {plan}', 'Lên cấp: {plan}', { plan: levelingPlanLabel(comp.playstyle) })}
-            </DrawerSectionTitle>
-            {/* One line like MetaTFT: level, stage, gold; the advice sits in the tooltip */}
-            <ol className="grid grid-cols-[repeat(auto-fit,minmax(64px,1fr))] gap-x-2 gap-y-2">
-              {timings.slice(0, 6).map((step, i) => (
-                <li key={`${step.stage}-${step.lv}-${i}`} title={step.note} className="min-w-0 leading-tight">
-                  <div className="text-[11px] text-[#8B919C] truncate">{step.lv}</div>
-                  <div className="mt-0.5 font-mono-num text-[15px] font-semibold text-[#F3F4F6]">{step.stage}</div>
-                  <div className="font-mono-num text-[11px] text-[#F5C451] leading-snug">{step.gold}</div>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        <CompUnlockNeeds comp={comp} className="order-6" />
-        <CompCarouselPriority comp={comp} title={t('comps.drawer.carousel')} className="order-7" />
-        <CompContestNote comp={comp} className="order-8" />
+        <CompCarouselPriority comp={comp} title={t('comps.drawer.carousel')} className="order-5" />
       </div>
 
-      {/* Across both columns, the kinds side by side: under one column it made the panel 200px taller */}
-      <CompAugmentGroups comp={comp} className="order-3 lg:col-span-2" />
+      <div className="order-4 space-y-5 lg:col-span-2">
+        <CompLevelStrip comp={comp} />
+        <OffbeatOpeningSteps comp={comp} lang={lang} />
+      </div>
+
+      {/* Halves here: an unlock condition then fits on one line */}
+      <div className="order-6 grid gap-x-8 gap-y-6 empty:hidden lg:col-span-2 lg:grid-cols-2">
+        <CompUnlockNeeds comp={comp} />
+        <CompContestNote comp={comp} />
+      </div>
     </div>
   );
 };

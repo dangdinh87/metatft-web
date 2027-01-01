@@ -21,6 +21,8 @@ import type { BoardSpot } from './comp-search-board';
 import { buildOpenerBoard } from './comp-stage-boards';
 import { CompDrawerSkeleton, DRAWER_BODY_MIN_H } from './comp-drawer-skeleton';
 import { CompUnitsPanel, hasUnitsPanelContent } from './comp-units-panel';
+import { compAugmentGroups } from '../../lib/comp-augment-groups';
+import { CompAugmentGroups } from './comp-augment-groups';
 import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
 import { CompHeroAugmentNeed, compNeededHeroAugment } from './comp-hero-augment-need';
 import { CompItemsPanel } from './comp-items-panel';
@@ -42,7 +44,6 @@ import {
 
 import {
   buildCompItemDeltas,
-  getLevelTimings,
   suggestLv9CapUnits,
   sortUnitsCarryFirst,
 } from './comp-detail-data';
@@ -138,22 +139,16 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
   // Item holders for the "Trang bị" tab: one source with the comp page (comp-item-holders.ts)
   const itemHolders = useMemo<CompItemHolder[]>(() => (expanded ? buildCompItemHolders(comp) : []), [expanded, comp]);
 
-  const timings = useMemo(
-    () => (expanded ? getLevelTimings(comp) : []),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
-    [expanded, comp, lang]
-  );
-
-  // No augment list with numbers (Định 08/12/2026, "data quá nhỏ"): match data carries no augments. The quick start
+  // No augment list with numbers (Định 08/12/2026, "data quá nhỏ"): match data carries no augments. The "Lõi" tab
   // says which KINDS to take and why instead (comp-augment-groups.tsx, 01/01/2027).
   const recommendedAugments: Augment[] = [];
 
   // Wisps were picked from a hash of the comp id ("variety"), not from any data about the comp: none
   // until a real per-comp source exists (Set 19 has no wisps anyway)
   const recommendedWisps: TftWisp[] = [];
-  const hasAugmentsContent =
-    recommendedAugments.length + recommendedWisps.length + uniqueGuideNotes(localized.guide).length > 0 ||
-    compNeededHeroAugment(comp) !== null;
+  const hasAugmentGroups = useMemo(() => expanded && compAugmentGroups(comp).length > 0, [expanded, comp]);
+  const hasPanelContent = recommendedAugments.length + recommendedWisps.length + uniqueGuideNotes(localized.guide).length > 0;
+  const hasAugmentsContent = hasAugmentGroups || hasPanelContent || compNeededHeroAugment(comp) !== null;
 
   // "Tướng" tab: core/flex units, star table, commit conditions; hidden when the comp has none of them
   const hasUnitsContent = useMemo(
@@ -173,7 +168,7 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
         <div
           role="tablist"
           aria-label={tx('Comp details', 'Chi tiết đội hình')}
-          className="flex items-end gap-0.5 min-w-0 max-w-full scroll-row"
+          className="flex items-end gap-0.5 max-[24.3rem]:gap-0 min-w-0 max-w-full scroll-row"
           // Arrow keys move between tabs (roving tabindex: only the active tab is in the Tab order)
           onKeyDown={(e) => {
             if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
@@ -191,9 +186,9 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
             [
               ['quickstart', tx('Quick start', 'Bắt đầu nhanh')],
               ['bis', tx('Items', 'Trang bị')],
+              ['augments', tx('Augments', 'Lõi')],
               ['units', tx('Units', 'Tướng')],
               ['board', tx('Positioning', 'Xếp vị trí')],
-              ['augments', tx('Augments', 'Lõi & Bùa')],
             ] as const
           )
             // Nothing to show for this comp: hide the tab rather than open an empty box
@@ -211,7 +206,8 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
                 setTabEases(true);
                 setActiveTab(tabKey);
               }}
-              className={`relative h-8 px-3 rounded-t-[8px] text-[12px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              // Five tabs fit a 360px phone without scrolling (rem, so Tailwind sorts it after max-sm)
+              className={`relative h-8 px-3 max-sm:px-2 max-[24.3rem]:px-1.5 rounded-t-[8px] text-[12px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === tabKey ? 'text-white' : 'text-[#C3C8D0] hover:text-white'
               }`}
             >
@@ -304,7 +300,6 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
               key={openAt ? `${openAt.tab}:${openAt.lineup?.join() ?? ''}` : 'usual'}
               comp={comp}
               lang={lang}
-              timings={timings}
               openAt={openAt}
             />
           </div>
@@ -342,10 +337,12 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
             <CompUnitsPanel comp={comp} units={sortedUnits} whenToPlay={localized.whenToPlay} className="p-4 sm:p-5" />
           )}
 
-          {/* TAB 4: AUGMENTS, SET WISPS & ANY HAND-WRITTEN COACHING (comp-augments-panel.tsx) */}
+          {/* TAB 4: AUGMENTS: the one the comp needs, the kinds it wants, then any hand-written coaching */}
           {activeTab === 'augments' && (
             <>
-            <CompHeroAugmentNeed comp={comp} className="px-4 pt-4" />
+            <CompHeroAugmentNeed comp={comp} className="px-4 pt-4 sm:px-5" />
+            <CompAugmentGroups comp={comp} kinds={4} className="p-4 sm:p-5" />
+            {hasPanelContent && (
             <CompAugmentsPanel
               augments={recommendedAugments}
               wisps={recommendedWisps}
@@ -354,6 +351,7 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
               // a bài dị from its creator's guide
               provisional={Boolean(tftData.provisional) && !comp.isLiveClustered && !comp.offbeat}
             />
+            )}
             </>
           )}
       </motion.div>

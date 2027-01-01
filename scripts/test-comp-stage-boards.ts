@@ -6,7 +6,7 @@ import offbeat from '../src/data/offbeat-comps-set19.json';
 import openers from '../src/data/openers-set19.json';
 import { champById, tftData } from '../src/data/gameData';
 import { defaultBoardUnits, defaultLevelOf } from '../src/components/comps/comp-default-board';
-import { getLevelTimings, suggestLv9CapUnits } from '../src/components/comps/comp-detail-data';
+import { getLevelSteps, suggestLv9CapUnits } from '../src/components/comps/comp-detail-data';
 import { compCarouselPriority } from '../src/components/comps/ItemBagOptimizer';
 import { buildOpenerBoard, buildRerollBoard, buildLevelTabs, buildStageBoards, hasThinRerollBoards, rerollLevelOf, STAGE_LEVELS } from '../src/components/comps/comp-stage-boards';
 import { holdRollLevel, holdRollLevelInGuide, MIN_ROLL_ROUNDS, parseLevelPlan } from '../src/lib/comp-level-plan';
@@ -299,8 +299,8 @@ test('a reroll comp opens on 7–8 units, its level-9 board stays in its own tab
 
 test('a reroll comp stays on its roll level long enough to roll', () => {
   const round = (stage: string) => Number(stage[0]) * 7 + Number(stage[2]);
-  assert.deepEqual(getLevelTimings(qiyana).map((t) => t.stage), ['2-3', '3-1', '3-2', '4-5', '5-5', '6-5']);
-  assert.ok(getLevelTimings(qiyana).every((t) => t.gold !== ''));
+  assert.deepEqual(getLevelSteps(qiyana).map((t) => t.stage), ['2-3', '3-1', '3-2', '4-5', '5-5', '6-5']);
+  assert.ok(getLevelSteps(qiyana).every((t) => t.gold !== ''));
   for (const comp of all) {
     const roll = rerollLevelOf(comp);
     const plan = holdRollLevel(parseLevelPlan(comp.guide), comp.playstyle);

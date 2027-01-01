@@ -9,6 +9,7 @@
  */
 import gives from '../data/augment-gives-set19.json';
 import weights from '../data/augment-weights-set19.json';
+import { compCarouselPriority } from '../components/comps/ItemBagOptimizer';
 import { augmentById, calculateSynergies, champById, itemById, tftData } from '../data/gameData';
 import type { BoardUnit, MetaComp } from '../types/tft';
 import { augmentFit } from './augment-fit';
@@ -63,16 +64,17 @@ const KIND_OF: Record<string, CompAugmentKind> = {
 /** "Thợ Rèn Kiếm", "Thợ Rèn Kiếm II": the same augment in another amount */
 export const augmentFamily = (id: string): string => id.replace(/(_Gold|_Silver|_Prismatic|PlusPlus|Plus|\+|I{1,3}|\d)+$/, '').toLowerCase();
 
-/** The component most of the comp's items are made from, and in how many of them */
-function mainComponent(units: readonly BoardUnit[]): { id: string; n: number } | null {
+/** The component to take first in "Đi chợ nên lấy" that is in enough of the comp's items, and in how many of them: the
+ *  two sit on one screen, and the one in most items is not always the one the carry waits for (14 of 98 comps) */
+function mainComponent(comp: MetaComp): { id: string; n: number } | null {
   const count = new Map<string, number>();
-  for (const itemId of units.flatMap((u) => u.items)) {
+  for (const itemId of comp.units.flatMap((u) => u.items)) {
     const item = itemById.get(itemId);
     if (!item || item.category === 'emblem') continue;
     for (const c of new Set(item.composition ?? [])) count.set(c, (count.get(c) ?? 0) + 1);
   }
-  const [top] = [...count].sort((a, b) => b[1] - a[1]);
-  return top && top[1] >= MIN_COMPONENT ? { id: top[0], n: top[1] } : null;
+  const id = compCarouselPriority(comp).find((c) => (count.get(c) ?? 0) >= MIN_COMPONENT);
+  return id ? { id, n: count.get(id)! } : null;
 }
 
 const unique = (ids: readonly string[]) => [...new Set(ids)];
@@ -86,7 +88,7 @@ function traitUnits(comp: MetaComp, traitId?: string): number {
 /** Every augment with a reason on this board (also what scripts/build-augment-weights.ts learns from) */
 export function augmentCandidates(comp: MetaComp): AugmentCandidate[] {
   const out: AugmentCandidate[] = [];
-  const component = mainComponent(comp.units);
+  const component = mainComponent(comp);
   for (const [id, g] of Object.entries(GIVES)) {
     if (g.gives === 'components') {
       if (component && g.ids?.includes(component.id)) out.push({ id, key: 'component', kind: 'component', units: [], component: component.id, n: component.n, share: 1 });

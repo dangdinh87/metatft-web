@@ -54,6 +54,13 @@ test('cap units: only from higher-level lineups that extend this comp', () => {
   ]);
   assert.deepEqual(out, [{ champId: 'Ahri', level: 5 }, { champId: 'Rell', level: 6 }]);
   assert.deepEqual(capAdditionsFromLevelBoards(lineup, undefined), []);
+  // Two boards of one level are never put together, and the next level grows from the one that was named
+  const two = capAdditionsFromLevelBoards(lineup, [
+    lb(5, 40, 4, [['A', 'B', 'C', 'D', 'Pyke'], ['A', 'B', 'C', 'D', 'Samira']]),
+    lb(6, 20, 3, [['A', 'B', 'C', 'D', 'Samira', 'Rell'], ['A', 'B', 'C', 'D', 'Pyke', 'Ahri']]),
+  ]);
+  assert.deepEqual(two[0], { champId: 'Pyke', level: 5 });
+  assert.ok(!two.some((u) => u.champId === 'Samira'));
 });
 
 test('carousel: components of the items the holders build, carry first', () => {
