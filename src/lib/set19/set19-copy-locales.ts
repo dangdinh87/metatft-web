@@ -69,7 +69,7 @@ export const SET19_SEO_COPY_EXTRA: Partial<Record<SiteLang, Set19SeoCopy>> = {
     newHeading: 'S19 新內容',
     new: [
       { title: '解鎖英雄', text: '部分英雄要在對戰中完成任務後才會出現在商店。' },
-      { title: '稜鏡任務', text: '從強化符文取得的稀有羈絆任務，完成後即可開啟該羈絆的稜鏡階段。' },
+      { title: '稜鏡任務', text: '從增幅裝置取得的稀有羈絆任務，完成後即可開啟該羈絆的稜鏡階段。' },
       { title: '動態音樂', text: '棋盤上的每個樂團都會為戰鬥音樂加上一層旋律。' },
     ],
     bandsHeading: '樂團羈絆',
@@ -138,7 +138,7 @@ export const SET19_SEO_COPY_EXTRA: Partial<Record<SiteLang, Set19SeoCopy>> = {
     newHeading: 'Novidades do Set 19',
     new: [
       { title: 'Campeões desbloqueáveis', text: 'Alguns campeões só entram na sua loja depois que você conclui a missão deles na partida.' },
-      { title: 'Missões Prismáticas', text: 'Uma missão rara de Característica obtida por Aumento; ao concluí-la, você ganha o nível Prismático da Característica.' },
+      { title: 'Missões Prismáticas', text: 'Uma missão rara de Característica obtida por Aprimoramento; ao concluí-la, você ganha o nível Prismático da Característica.' },
       { title: 'Música dinâmica', text: 'Cada banda no tabuleiro adiciona uma camada à música do combate.' },
     ],
     bandsHeading: 'Características de banda',

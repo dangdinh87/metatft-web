@@ -1038,30 +1038,24 @@ function buildTabPage(
   return base;
 }
 
-/** Champion page: its items in each comp and its base stats (both on the page as icons and numbers). vi/en only */
+/** Champion page: its items in each comp and its base stats (both on the page as icons and numbers), in the languages with a guide */
 function unitBuildsHtml(lang: SiteLang, id: string, name: string, comps: readonly MetaComp[]): string {
-  if (lang !== 'vi' && lang !== 'en') return '';
-  const vi = lang === 'vi';
-  const c = champById.get(id);
+  const guide = entityPageGuide(lang);
+  if (!guide) return '';
   const builds = comps
     .map((m) => ({ m, u: m.units.find((u) => u.champId === id) }))
     .filter((x) => (x.u?.items.length ?? 0) >= 2)
     .slice(0, 6)
     .map(({ m, u }) => {
       const items = u!.items.map((i) => itemLink(lang, i)).filter(nonNull);
-      const stars = u!.stars > 1 ? ` ${u!.stars}★` : '';
+      const unit = `${escapeHtml(name)}${u!.stars > 1 ? ` ${u!.stars}★` : ''}`;
       const comp = link(pathFor(lang, 'comps', { kind: 'comp', id: m.id }), compName(lang, m));
-      return `<li>${comp}: ${escapeHtml(name)}${stars} ${vi ? 'cầm' : 'with'} ${items.map((i) => link(i.href, i.text)).join(', ')}</li>`;
+      return `<li>${comp}: ${guide.unitBuild(unit, items.map((i) => link(i.href, i.text)).join(', '))}</li>`;
     });
-  const s = c?.stats;
-  const stats = s
-    ? vi
-      ? `Máu ${s.hp}, Giáp ${s.armor}, Kháng Phép ${s.magicResist}, Sát Thương ${s.damage}, Tốc Độ Đánh ${s.attackSpeed}, tầm đánh ${s.range} ô, Năng Lượng ${s.initialMana}/${s.mana}.`
-      : `Health ${s.hp}, Armor ${s.armor}, Magic Resist ${s.magicResist}, Attack Damage ${s.damage}, Attack Speed ${s.attackSpeed}, range ${s.range}, Mana ${s.initialMana}/${s.mana}.`
-    : '';
+  const s = champById.get(id)?.stats;
   return (
-    section(vi ? `Lên đồ ${name} theo từng đội hình` : `${name} items in each comp`, builds.length ? `<ul class="mt-2 grid gap-1 text-[13px]">${builds.join('')}</ul>` : '') +
-    section(vi ? `Chỉ số ${name} (1 sao)` : `${name} base stats (1-star)`, para(stats))
+    section(guide.unitBuilds(name), builds.length ? `<ul class="mt-2 grid gap-1 text-[13px]">${builds.join('')}</ul>` : '') +
+    section(guide.unitStats(name), para(s ? guide.unitStatsLine(s) : ''))
   );
 }
 
@@ -1233,7 +1227,7 @@ function buildItemPage(
   return {
     title: (it.category === 'emblem' ? copy.emblemTitle : copy.itemTitle)(name, COPY_CTX),
     description: truncate(
-      withDescTail(`${name}: ${/[.!?…]$/.test(desc.trim()) ? desc.trim() : `${desc.trim()}.`}${recipeText}${usedInText}`, it.category === 'emblem' ? copy.emblemDescTail : copy.itemDescTail),
+      withDescTail(lang, `${name}: ${sentence(lang, desc)}${recipeText}${usedInText}`, it.category === 'emblem' ? copy.emblemDescTail : copy.itemDescTail),
       158
     ),
     h1: copy.itemH1(name),
@@ -1276,7 +1270,7 @@ function buildTraitPage(lang: SiteLang, id: string, comps: MetaComp[]): PagePart
 
   return {
     title: (hasComps && copy.traitCompsTitle ? copy.traitCompsTitle : copy.traitTitle)(name, COPY_CTX),
-    description: truncate(`${lead}${lead && ' '}${name}: ${intro.replace(/[.。]$/, '')}.${bpText}${champText}`, 158),
+    description: truncate(`${lead}${lead && ' '}${name}: ${sentence(lang, intro)}${bpText}${champText}`, 158),
     h1: (hasComps && copy.traitCompsH1 ? copy.traitCompsH1 : copy.traitH1)(name, COPY_CTX),
     body:
       para(desc) +
@@ -1300,11 +1294,16 @@ function buildTraitPage(lang: SiteLang, id: string, comps: MetaComp[]): PagePart
   };
 }
 
-/** Appends a locale's closing sentence to a description shorter than ~90 characters. */
-function withDescTail(text: string, tail: string | undefined): string {
+/** The text with a full stop unless it already ends a sentence: 。 in Japanese and Chinese */
+function sentence(lang: SiteLang, text: string): string {
   const trimmed = text.trim();
-  if (!tail || trimmed.length >= 90) return trimmed;
-  return `${/[.!?。]$/.test(trimmed) ? trimmed : `${trimmed}.`} ${tail}`;
+  return /[.!?…。！？]$/.test(trimmed) ? trimmed : `${trimmed}${lang === 'ja' || lang === 'zh-tw' ? '。' : '.'}`;
+}
+
+/** Appends a locale's closing sentence to a description shorter than ~90 characters. */
+function withDescTail(lang: SiteLang, text: string, tail: string | undefined): string {
+  const trimmed = text.trim();
+  return !tail || trimmed.length >= 90 ? trimmed : `${sentence(lang, trimmed)} ${tail}`;
 }
 
 function escapeRegExp(text: string): string {
@@ -1312,8 +1311,19 @@ function escapeRegExp(text: string): string {
 }
 
 /**
+ * What may not touch a name in running text, before and after it: letters and digits where words are spaced. Korean
+ * adds its particle to the name, Japanese only tells a katakana name from a longer one, Chinese has no word break.
+ */
+const NAME_EDGES: Partial<Record<SiteLang, readonly [string, string]>> = {
+  ko: ['(?<![\\p{L}\\p{N}])', ''],
+  ja: ['(?<![\\p{Script=Katakana}ー])', '(?![\\p{Script=Katakana}ー])'],
+  'zh-tw': ['', ''],
+};
+const WORD_EDGES = ['(?<![\\p{L}\\p{N}])', '(?![\\p{L}\\p{N}])'] as const;
+
+/**
  * Traits, items and champions whose names appear in an effect text ("Gain 1 Thief's Gloves" →
- * Thief's Gloves), as links. Whole-word matches only, names under 3 characters skipped.
+ * Thief's Gloves), as links. Whole names only, those under 3 characters skipped.
  */
 function mentionedEntityLinks(lang: SiteLang, text: string, limit = 8) {
   const candidates = [
@@ -1329,11 +1339,12 @@ function mentionedEntityLinks(lang: SiteLang, text: string, limit = 8) {
   // A plain substring check first: compiling ~290 Unicode regexes cost an isolate ~215 ms on its first augment page
   // (31/12/2026), and nearly every name is absent from the text anyway
   const lowerText = text.toLowerCase();
+  const [before, after] = NAME_EDGES[lang] ?? WORD_EDGES;
   // Longest names first, so "Thief's Gloves" wins over a shorter name inside it
   for (const c of candidates.sort((a, b) => b.name.length - a.name.length)) {
     if (out.length >= limit) break;
     if (c.name.length < 3 || seen.has(c.href) || !lowerText.includes(c.name.toLowerCase())) continue;
-    if (!new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(c.name)}(?![\\p{L}\\p{N}])`, 'iu').test(text)) continue;
+    if (!new RegExp(`${before}${escapeRegExp(c.name)}${after}`, 'iu').test(text)) continue;
     seen.add(c.href);
     out.push({ href: c.href, text: c.name });
   }
@@ -1388,7 +1399,7 @@ function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[], live: b
   return {
     title: copy.augmentTitle(titleName, tierLabel, COPY_CTX),
     // Short effects ("Gain 2 gold") get a closing line so the snippet is not a bare fragment
-    description: truncate(withDescTail(`${name} (${tierLabel}): ${desc}`, copy.augmentDescTail), 158),
+    description: truncate(withDescTail(lang, `${name} (${tierLabel}): ${desc}`, copy.augmentDescTail), 158),
     h1: copy.augmentH1(name),
     body,
     // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter

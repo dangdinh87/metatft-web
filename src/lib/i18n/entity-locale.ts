@@ -30,7 +30,7 @@ export interface EntityText {
 export interface EntityLocaleTable {
   set: number;
   locale: string;
-  /** Names only (e.g. a new set before CommunityDragon ships it): not enough for indexable pages */
+  /** Kept out of search: names only (a new set before CommunityDragon ships it), or a language without page guides */
   partial?: boolean;
   champions: Record<string, { name: string; abilityName?: string; abilityDesc?: string; unlock?: string }>;
   traits: Record<string, EntityText>;
@@ -150,7 +150,7 @@ export function patchDatasetWithLocale(table: EntityLocaleTable): void {
 
 /**
  * True when a complete localized entity table exists for this locale + set (no download: just the glob
- * keys). Names-only tables (PARTIAL_ENTITY_TABLES) still localize the UI but return false here.
+ * keys). Tables kept out of search (PARTIAL_ENTITY_TABLES) still localize the UI but return false here.
  */
 export function hasEntityLocaleData(locale: SiteLang, setNumber: number): boolean {
   if (locale === 'vi' || locale === 'en') return true;

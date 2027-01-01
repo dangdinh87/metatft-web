@@ -1,7 +1,6 @@
 {
  "set": 19,
  "locale": "pt-br",
- "partial": true,
  "champions": {
   "DA_Ahri19": {
    "name": "Ahri",
@@ -2789,7 +2788,7 @@
   "Stack AP items on Zoe with Annie and Taric in front. Renekton makes 3 Beach Pop. Try to keep a win streak.": "Empilhe itens de AP na Zoe, com Annie e Taric na frente. Renekton fecha 3 Pop Praiano. Tente manter uma sequência de vitórias.",
   "Level 6 at 3-2, level 7 at 3-5. Add Illaoi, Lucian, Galio and K'Sante: all four are in the final team. Augments: 1 economy, 2 item.": "Nível 6 no 3-2, nível 7 no 3-5. Adicione Illaoi, Lucian, Galio e K'Sante: os quatro estão no time final. Aprimoramentos: 1 de economia, 2 de itens.",
   "Level 8 at 4-2 on a win streak, 4-1 on a loss streak. Whichever of Ahri and Yuumi hits 2 stars first takes Zoe’s items.": "Nível 8 no 4-2 com sequência de vitórias, 4-1 com sequência de derrotas. Quem chegar primeiro a 2★, Ahri ou Yuumi, fica com os itens da Zoe.",
-  "Keep a Senna on the bench: dropping her in at level 9 makes the 9 traits that unlock Smeech.": "Mantenha uma Senna no banco: colocá-la no nível 9 forma os 9 traços que liberam o Smeech.",
+  "Keep a Senna on the bench: dropping her in at level 9 makes the 9 traits that unlock Smeech.": "Mantenha uma Senna no banco: colocá-la no nível 9 forma as 9 características que liberam o Smeech.",
   "Pentakill Mordekaiser": "Pentakill Mordekaiser",
   "Carry: Mordekaiser · Garen, Yorick tank, Mel + Rell": "Carry: Mordekaiser · Garen, Yorick de tanque, Mel + Rell",
   "Mordekaiser at 3-1, opponents ask for your hack": "Mordekaiser no 3-1, os oponentes pedem seu hack",
@@ -2875,7 +2874,7 @@
   "4 cheap Bodyguards hold the line: Jax, Kennen, Lillia, Nasus. Jax holds Guinsoo’s until K'Sante takes it. Win streak or loss streak both work.": "4 Guarda-costas baratos seguram a linha de frente: Jax, Kennen, Lillia, Nasus. O Jax segura a Fúria de Guinsoo até o K'Sante pegá-la. Sequência de vitórias ou de derrotas funciona.",
   "Level 6 at 3-2, hold 50 gold and roll lightly for K'Sante. Pick up Sett, Kayn and Ezreal.": "Nível 6 no 3-2, segure 50 de ouro e faça rolls leves pelo K'Sante. Pegue Sett, Kayn e Ezreal.",
   "At level 7 field 4 Heartsteel (K'Sante, Sett, Kayn, Ezreal) to unlock Alune. A 2-star Alune unlocks Aphelios, then go to 8 for a 3-star K'Sante.": "No nível 7, coloque 4 Heartsteel (K'Sante, Sett, Kayn, Ezreal) para liberar a Alune. Uma Alune 2★ libera o Aphelios; depois suba para o 8 por um K'Sante 3★.",
-  "You get Rapid Firecannon, for example from the Portable Forge augment": "Você consegue o Canhão Fumegante, por exemplo, pelo aumento Forja Portátil",
+  "You get Rapid Firecannon, for example from the Portable Forge augment": "Você consegue o Canhão Fumegante, por exemplo, pelo aprimoramento Forja Portátil",
   "Cooking Pot at 2-1: it comes with a Frying Pan for the Slayer Emblem": "Panelinha no 2-1: ela vem com uma Frigideira para o Emblema de Dizimador",
   "You find Gnar, Olaf and Karthus early": "Você encontra Gnar, Olaf e Karthus cedo",
   "Why it works: Mordekaiser only reaches the hex next to him. Rapid Firecannon adds 1 hex, his cast adds 1 more, and every takedown adds another": "Por que funciona: o Mordekaiser só alcança o hex ao lado dele. O Canhão Fumegante adiciona 1 hex, a habilidade dele adiciona mais 1, e cada abate adiciona outro",
@@ -2907,7 +2906,7 @@
   "Level 8, step 2: Thresh comes after Vladimir. He needs 250 seconds of captivated enemies, and every Vladimir cast captivates 3. Add Nasus for 2 Classical": "Nível 8, passo 2: Thresh vem depois de Vladimir. Ele precisa de 250 segundos de inimigos cativados, e cada conjuração de Vladimir cativa 3. Adicione Nasus para 2 de Música Clássica",
   "To unlock Thresh faster: Bard with Morellonomicon + Void Staff, since Vladimir captivates any debuffed enemy on his own": "Para liberar Thresh mais rápido: Bardo com Morellonomicon + Cajado do Vazio, já que Vladimir cativa sozinho qualquer inimigo com efeito negativo",
   "Level 8 board: Thresh, Galio, Swain, Nunu (4 Frontman) with Vladimir, Bard, Jax, K'Sante": "Tabuleiro do nível 8: Thresh, Galio, Swain, Nunu e Willump (4 Líder de Banda) com Vladimir, Bardo, Jax, K'Sante",
-  "Level 9: add Vi and swap Swain for Mel to reach 9 traits and unlock Smeech. Smeech in, Galio out": "Nível 9: adicione Vi e troque Swain por Mel para chegar a 9 traços e liberar Smeech. Smeech entra, Galio sai",
+  "Level 9: add Vi and swap Swain for Mel to reach 9 traits and unlock Smeech. Smeech in, Galio out": "Nível 9: adicione Vi e troque Swain por Mel para chegar a 9 características e liberar Smeech. Smeech entra, Galio sai",
   "Save gold at level 8, reach level 9 around 4-5 to 4-7, then roll for 2-star Vladimir in stage 5": "Economize ouro no nível 8, chegue ao nível 9 por volta de 4-5 a 4-7 e então dê roll atrás de Vladimir 2★ no estágio 5",
   "Juggernaut emblem from Smeech goes on Smeech, Slayer emblem on Vi. Thief's Gloves go on Smeech, Vi or Nunu": "O emblema de Colosso do Smeech vai no Smeech, o emblema de Dizimador no Vi. Luvas do Ladrão vão no Smeech, no Vi ou no Nunu e Willump",
   "Vladimir only has 2 range: everyone stands in the bottom 2 rows, only Thresh goes up front. Evelynn and Qiyana are the worst matchups": "Vladimir tem só 2 de alcance: todos ficam nas 2 fileiras de trás, só Thresh vai na frente. Evelynn e Qiyana são os piores confrontos",
@@ -2994,7 +2993,7 @@
   "At 175 Fame Illaoi reaches Platinum: every cast drops 1 gold": "Com 175 de Fama, Illaoi chega à Platina: cada conjuração solta 1 de ouro",
   "Level 7 with 4 different Prodigy or Heartsteel units unlocks Alune": "Nível 7 com 4 unidades diferentes de Prodígio ou Heartsteel libera Alune",
   "Illaoi holds the Prodigy Emblem, Archangel's Staff, Titan's Resolve (Warmog's or Gargoyle work too); Malzahar holds Jeweled Gauntlet, Rabadon's Deathcap, Giant Slayer": "Illaoi segura Emblema de Prodígio, Cajado do Arcanjo, Determinação Titânica (Warmog ou Placa Gargolítica também servem); Malzahar segura Manopla Adornada, Capuz da Morte de Rabadon, Mata-Gigantes",
-  "Augments: Hedge Fund, Invested++, Heroic Grab Bag": "Aumentos: Fundo de Garantia, Invested++, Saco de Brindes Heroico",
+  "Augments: Hedge Fund, Invested++, Heroic Grab Bag": "Aprimoramentos: Fundo de Garantia, Invested++, Saco de Brindes Heroico",
   "With gold to spare go level 9–10 to unlock Baron, add Mundo at 10 and chase 3-star 5-costs": "Com ouro sobrando, suba para o nível 9–10 para liberar o Barão, coloque o Mundo no 10 e busque unidades de custo 5 com 3★",
   "Early Frying Pan + Tear to build the Prodigy Emblem": "Frigideira + Lágrima no início para montar o Emblema de Prodígio",
   "Xayah on board to unlock Wukong": "Xayah no tabuleiro para liberar o Wukong",

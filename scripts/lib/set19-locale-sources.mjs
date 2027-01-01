@@ -76,6 +76,9 @@ const LEVEL_NEEDED = {
   es: (n) => `Req. Nv. ${n} - `,
 };
 
+/** Shown to players, kept out of search until src/lib/seo/entity-page-guides.ts has their guide (owner, 02/01/2027) */
+const CLOSED_LOCALES = new Set(['th', 'id']);
+
 const sameName = (a, b) => (a || '').toLowerCase().replace(/’/g, "'") === (b || '').toLowerCase().replace(/’/g, "'");
 const clean = (s) => s?.replace(/[\u2060\ufeff]/g, '').replace(/&nbsp;|\u00a0/g, ' ').trim();
 
@@ -85,7 +88,7 @@ const clean = (s) => s?.replace(/[\u2060\ufeff]/g, '').replace(/&nbsp;|\u00a0/g,
  */
 export function buildLocaleTable({ root, locale, dataset, en, loc }) {
   const memory = readLines(root, locale);
-  const table = { set: 19, locale, partial: true, champions: {}, traits: {}, items: {}, augments: {}, comps: {} };
+  const table = { set: 19, locale, ...(CLOSED_LOCALES.has(locale) && { partial: true }), champions: {}, traits: {}, items: {}, augments: {}, comps: {} };
   const missing = new Map();
   const count = { official: 0, ours: 0, english: 0 };
   /** Same English name under another Riot code: how units and items that only our data lists get their name */

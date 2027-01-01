@@ -83,7 +83,7 @@ function tidy(locale: string, text: string): string {
   if (locale === 'pt-br') return t.replace(/(\d),(?=\d{3}(?!\d))/g, '$1.');
   if (locale !== 'zh-tw') return t;
   const wide: Record<string, string> = { ',': '，', ':': '：', ';': '；' };
-  return t.replaceAll('強化符文', '強化').replace(/([\p{Script=Han}）)」])([,:;])\s*/gu, (_m, before: string, mark: string) => before + wide[mark]);
+  return t.replaceAll('強化符文', '增幅裝置').replace(/([\p{Script=Han}）)」])([,:;])\s*/gu, (_m, before: string, mark: string) => before + wide[mark]);
 }
 
 function problem(locale: string, line: string, translated: unknown): string {

@@ -88,7 +88,7 @@ import {
 import { getEntityLocaleTable } from '../src/lib/i18n/entity-locale-tables';
 
 // Entity pages are indexable in a locale only when that locale has entity data for the live set
-// Indexable only with a complete table: names-only tables (partial) localize the page but stay noindex
+// Tables marked partial (names only, or a language without page guides) localize the page but stay noindex
 setEntityDataProbe((lang, setNumber) => {
   const table = getEntityLocaleTable(lang, setNumber);
   return table !== null && !table.partial;
