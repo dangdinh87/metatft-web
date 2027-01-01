@@ -26,6 +26,7 @@ import { useChatScrollAnchor } from './use-chat-scroll-anchor';
 import { ArrowDownIcon, ArrowUpIcon, CloseIcon, FlagIcon, NewChatIcon, StopIcon } from '../common/ui-icons';
 import { useAssistantChat, type ChatBubble, type DuplicateNotice } from './use-assistant-chat';
 import { navigateInApp } from './assistant-navigate';
+import { useShopAccVisible } from '../support/shop-acc-banner';
 import { Mascot, type MascotMood } from '../common/mascot';
 import type { ReportTarget } from './ReportToTelegramModal';
 
@@ -42,15 +43,15 @@ const SHOP_CHIP = 'Có acc ĐTCL nào rẻ rẻ không shop?';
 /**
  * Four starter chips (owner 17/12/2026: "cải thiện bộ câu hỏi khác", "tầm 4 câu thôi", "thoải mái, vui vẻ hơn"), picked from what readers
  * really ask Choncc (assistant_chats 11–17/12): the easy-climb chip is the most tapped and stays; Exodia and emblems
- * are typed most. The Vietnamese site ends with the shop chip, which gets the fixed answer with the admin's Zalo
- * (shop-acc-intent.ts, no model call); other languages get Smeech's 9 traits there instead.
+ * are typed most. Visitors who may see the shop (useShopAccVisible) get the shop chip last, with the fixed answer and the
+ * admin's Zalo (shop-acc-intent.ts, no model call); everyone else gets Smeech's 9 traits there instead.
  */
-function starterChips(locale: string): string[] {
+function starterChips(shop: boolean): string[] {
   return [
     tx('Easiest comp to climb with this patch?', 'Leo rank bản này đánh đội nào cho dễ thở?'),
     tx('Which Exodia comp is strong right now?', 'Muốn chơi Exodia thì đội nào đang ngon?'),
     tx('I have a Classical Emblem. What do I play?', 'Lỡ cầm Ấn Cổ Điển rồi, chơi gì giờ?'),
-    locale === 'vi' ? SHOP_CHIP : tx('How do I hit 9 traits to unlock Smeech?', 'Kích 9 tộc/hệ mở Smeech kiểu gì đây?'),
+    shop ? SHOP_CHIP : tx('How do I hit 9 traits to unlock Smeech?', 'Kích 9 tộc/hệ mở Smeech kiểu gì đây?'),
   ];
 }
 
@@ -108,6 +109,7 @@ export default function AssistantChatPanel({
 }) {
   const { lang, locale } = useLanguage();
   const contentLang = lang === 'en' ? 'en' : 'vi';
+  const shopVisible = useShopAccVisible();
   const { comps, live: compsLive } = useAssistantComps(contentLang, region);
   // The page locale goes with each question: Choncc answers /es readers in Spanish (audit P2-32)
   const { messages, streaming, send, stop, reset, regenerate, cooldown, cooldownLeft, duplicate, clearDuplicate } = useAssistantChat(
@@ -272,7 +274,7 @@ export default function AssistantChatPanel({
           <div className="mb-3">
             <p className="mb-2 px-0.5 text-xs text-[#8B98A9]">{tx('Suggestions', 'Gợi ý')}</p>
             <div className="flex flex-wrap gap-1.5">
-              {starterChips(locale).map((s) => (
+              {starterChips(shopVisible).map((s) => (
                 <button
                   key={s}
                   type="button"

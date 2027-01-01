@@ -54,11 +54,12 @@ export function touchShopAccMemory(memory: ShopAccMemory, now: number): ShopAccM
 }
 
 /**
- * Who may see the shop at all (owner 31/12/2026: "nước ngoài ko show"): the Vietnamese site opened from Vietnam.
- * `country` is null when unknown (no cookie: crawlers, local dev); then the language decides.
+ * Who may see the shop at all (owner 31/12/2026: "nước ngoài ko show"; 01/01/2027: "chỉ ip việt hiện"): the Vietnamese
+ * site opened from a Vietnamese IP. `country` is null when unknown (Tor, no cookie, crawlers): the shop stays hidden.
+ * Local dev has no Worker cookie: run `document.cookie = 'mt_cc=VN'` and reload to see it.
  */
 export function shopAccVisible(locale: string, country: string | null): boolean {
-  return locale === 'vi' && (country === null || country === 'VN');
+  return locale === 'vi' && country === 'VN';
 }
 
 /** The corner popup, once shown, stays away this long whatever the visitor does with it. */

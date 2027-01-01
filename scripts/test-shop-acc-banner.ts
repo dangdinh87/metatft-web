@@ -17,11 +17,17 @@ import {
 const NOW = Date.UTC(2026, 11, 10, 3, 0);
 const second = { visits: 2, lastSeen: NOW - 1 };
 
-test('the shop shows on the Vietnamese site opened from Vietnam only (owner 31/12/2026)', () => {
+test('the shop shows on the Vietnamese site opened from a Vietnamese IP only (owner 31/12/2026, 01/01/2027)', () => {
   assert.equal(shopAccVisible('vi', 'VN'), true);
-  assert.equal(shopAccVisible('vi', null), true); // country unknown: the language decides
+  assert.equal(shopAccVisible('vi', null), false); // country unknown (Tor, no cookie, crawlers): not a Vietnamese IP
   for (const country of ['US', 'JP', 'KR', 'AU']) assert.equal(shopAccVisible('vi', country), false);
   for (const locale of ['en', 'es', 'pt-br', 'ko']) assert.equal(shopAccVisible(locale, 'VN'), false);
+});
+
+test("Choncc's shop chip follows the same rule, not the language alone", () => {
+  const source = readFileSync('src/components/assistant/AssistantChatPanel.tsx', 'utf8');
+  assert.ok(source.includes('shop ? SHOP_CHIP :'), 'the chip depends on the shop rule');
+  assert.ok(source.includes('const shopVisible = useShopAccVisible();') && source.includes('starterChips(shopVisible)'), 'and the rule is the shared one');
 });
 
 test('the footer card waits for a returning visitor', () => {

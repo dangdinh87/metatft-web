@@ -23,10 +23,13 @@ import { ExternalLinkIcon } from '../common/ui-icons';
 import { SocialMark } from './community-links';
 import { track } from '../../lib/track';
 
-/** The shop shows on the Vietnamese site to visitors in Vietnam only. */
+/** Read once per page load: the country cookie lasts 24 h, and a tab left open longer must not lose the shop. */
+const VISITOR_COUNTRY = readVisitorCountry();
+
+/** The shop shows on the Vietnamese site to visitors with a Vietnamese IP only. */
 export function useShopAccVisible(): boolean {
   const { locale } = useLanguage();
-  return shopAccVisible(locale, readVisitorCountry());
+  return shopAccVisible(locale, VISITOR_COUNTRY);
 }
 
 const MEMORY_KEY = 'metatft:shop-acc';
