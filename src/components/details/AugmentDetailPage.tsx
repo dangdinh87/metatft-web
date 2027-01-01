@@ -8,9 +8,10 @@ import {
   champById,
   tftData,
 } from '../../data/gameData';
+import { englishDesc, englishName } from '../../data/english-text';
 import { META_COMPS } from '../../data/metaComps';
 import { findCompOrMergeHome } from '../../lib/comp-merge-home';
-import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type {
   Augment,
@@ -21,6 +22,7 @@ import type {
 import { fetchEntityStats, fetchMetaComps } from '../../utils/apiClient';
 import { fetchAugmentStages } from '../../lib/stats/insights-client';
 import { augmentOwner } from '../../lib/augment-owner';
+import { augmentCategory, augmentCategoryLabel } from '../../lib/augment-category';
 import type { AugmentStageInsight } from '../../lib/stats/insights-types';
 import { UNIQUE_AUGMENTS } from '../database/unique-entities';
 import { augmentPickReason } from '../../lib/augment-comps';
@@ -57,29 +59,6 @@ function getTierLevelColor(tierLevel: 1 | 2 | 3): string {
 }
 
 const STAGE_LIST: readonly ('2-1' | '3-2' | '4-2')[] = ['2-1', '3-2', '4-2'];
-
-type CanonicalAugCategory = 'economy' | 'items' | 'combat' | 'traits';
-
-function resolveAugCategoryKey(aug: Augment): CanonicalAugCategory {
-  const raw = (aug.categoryEn || aug.category || '').toLowerCase();
-  if (raw.includes('econ') || raw.includes('kinh tế')) return 'economy';
-  if (raw.includes('item') || raw.includes('trang bị')) return 'items';
-  if (raw.includes('trait') || raw.includes('tộc')) return 'traits';
-  return 'combat';
-}
-
-function localizeAugCategoryLabel(cat: CanonicalAugCategory, lang: Language): string {
-  if (lang === 'en') {
-    if (cat === 'economy') return 'Economy';
-    if (cat === 'items') return 'Items';
-    if (cat === 'traits') return 'Traits';
-    return 'Combat';
-  }
-  if (cat === 'economy') return 'Kinh tế';
-  if (cat === 'items') return 'Trang bị';
-  if (cat === 'traits') return 'Tộc / Hệ';
-  return 'Giao tranh';
-}
 
 /** Observed placement shares (%); null when no sampled histogram exists. */
 function normalizeHist(hist: number[] | undefined): number[] | null {
@@ -122,7 +101,7 @@ const ResilientAugIcon: React.FC<{ src?: string; alt: string; className?: string
 
 function detectLinkedTrait(aug: Augment): Trait | undefined {
   const textVi = `${aug.name} ${aug.desc}`.toLowerCase();
-  const textEn = `${aug.nameEn || ''} ${aug.descEn || ''}`.toLowerCase();
+  const textEn = `${englishName(aug)} ${englishDesc(aug)}`.toLowerCase();
   // Sort longer names first to avoid substring collisions (e.g. Thuật Sư vs Thuật Sĩ)
   const sortedTraits = [...tftData.traits].sort(
     (a, b) => b.name.length - a.name.length
@@ -130,9 +109,7 @@ function detectLinkedTrait(aug: Augment): Trait | undefined {
   for (const tr of sortedTraits) {
     const vnHit = tr.name.length >= 4 && textVi.includes(tr.name.toLowerCase());
     const enHit =
-      Boolean(tr.nameEn) &&
-      (tr.nameEn as string).length >= 4 &&
-      textEn.includes((tr.nameEn as string).toLowerCase());
+      englishName(tr).length >= 4 && textEn.includes(englishName(tr).toLowerCase());
     if (vnHit || enHit) {
       return tr;
     }
@@ -148,7 +125,7 @@ const PILL = 'inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[6px] bg-[#111
 
 /** Name without its strength suffix: "Blind Box++" / "Tons of Stats II" → the same augment family */
 const familyName = (aug: Augment) =>
-  (aug.nameEn || aug.name)
+  (englishName(aug) || aug.name)
     .replace(/\+*$/, '')
     .replace(/\s+(I|II|III)$/, '')
     .trim()
@@ -248,7 +225,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
 
   const augStatsMap = useMemo(() => new Map(augRows.map((r) => [r.id, r])), [augRows]);
   const liveRow = aug ? augStatsMap.get(aug.apiName) : undefined;
-  const catKey = useMemo(() => (aug ? resolveAugCategoryKey(aug) : 'combat'), [aug]);
+  const catKey = useMemo(() => (aug ? augmentCategory(aug) : 'combat'), [aug]);
 
   // Set 19 trait and hero augments name their owner in the id (DA_KDA19_…, DA_19_KDACirclet, DA_Elise19_…);
   // older ids fall back to finding a trait name in the text
@@ -300,7 +277,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         !inFamily.has(cand.apiName) &&
         familyName(cand) !== self &&
         cand.tierLevel === aug.tierLevel &&
-        resolveAugCategoryKey(cand) === catKey
+        augmentCategory(cand) === catKey
     )
       .map((cand) => ({ aug: cand, row: augStatsMap.get(cand.apiName) }))
       // Observed ones first, best average place on top; the rest keep the catalogue order
@@ -366,7 +343,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
   const augName = locName(aug);
   const augDescLines = cleanDescLines(locDesc(aug));
   const tierLevelLabel = t(`aug.level.${aug.tierLevel}`);
-  const catLabel = localizeAugCategoryLabel(catKey, lang);
+  const catLabel = augmentCategoryLabel(aug);
   const stages = STAGE_LIST.filter((st) => !aug.stages || aug.stages.length === 0 || aug.stages.includes(st));
   const top4Share = kpi?.placeHist ? kpi.placeHist.slice(0, 4).reduce((a, b) => a + b, 0) : null;
   const liveStages = (stageStats?.stages ?? []).filter((st) => stages.includes(st.stage as (typeof STAGE_LIST)[number]));

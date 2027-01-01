@@ -51,3 +51,16 @@ for (const [locale, book] of Object.entries(BOOKS)) {
     assert.deepEqual(broken, [], `${locale}: translations with different {placeholders}`);
   });
 }
+
+test('the Worker renders /faq with the phrasebook translations (npm run i18n:phrases -- --faq)', () => {
+  const faq = JSON.parse(fs.readFileSync(path.resolve('src/data/i18n/home-faq.json'), 'utf8')) as Record<string, Record<string, string>>;
+  const source = fs.readFileSync(path.resolve('src/lib/seo/home-faq.ts'), 'utf8');
+  for (const [locale, book] of Object.entries(BOOKS)) {
+    const keys = Object.keys(faq[locale] ?? {});
+    assert.ok(keys.length >= 25, `${locale}: ${keys.length} phrases`);
+    for (const en of keys) {
+      assert.equal(faq[locale][en], book[en], `${locale}: ${en}`);
+      assert.ok(source.includes(en.slice(0, 40).replace(/'/g, "'")), `${en} is no longer on /faq`);
+    }
+  }
+});

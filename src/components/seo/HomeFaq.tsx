@@ -1,15 +1,13 @@
 /**
  * /faq page (linked from the footer). Uses the same generator as the server-rendered FAQPage
- * JSON-LD (lib/seo/home-faq.ts), so the structured data always matches what users read. Heading and
- * intro follow the page locale (tx; the server copy is INFO_PAGE_COPY); the answers are VI/EN, so
- * other locales read the English ones, marked lang="en".
+ * JSON-LD (lib/seo/home-faq.ts), so the structured data always matches what users read.
  */
 import React, { useEffect, useState } from 'react';
 import { PBE_SET } from '../../data/set-registry';
 import { META_COMPS } from '../../data/metaComps';
 import { tftData } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
-import { tx } from '../../lib/i18n/tx';
+import { phraseOf, tx } from '../../lib/i18n/tx';
 import { buildHomeFaq, isPbePreview, type FaqEntry } from '../../lib/seo/home-faq';
 import { fetchEntityStats, fetchMetaComps } from '../../utils/apiClient';
 import type { StatsRegion } from '../../types/tft';
@@ -21,7 +19,7 @@ export const FaqPage: React.FC<{ region: StatsRegion }> = ({ region }) => {
   const { locale } = useLanguage();
   const lang = locale === 'vi' ? 'vi' : 'en';
   const [faq, setFaq] = useState<FaqEntry[] | null>(() =>
-    buildHomeFaq({ lang, comps: META_COMPS, patch: currentPatch(), pbeSet: PBE_SET?.setNumber ?? null })
+    buildHomeFaq({ lang: locale, phrases: phraseOf, comps: META_COMPS, patch: currentPatch(), pbeSet: PBE_SET?.setNumber ?? null })
   );
   // Ranked games behind the numbers (undefined until the sync status arrives)
   const [matchesSampled, setMatchesSampled] = useState<number | undefined>(undefined);
@@ -41,7 +39,8 @@ export const FaqPage: React.FC<{ region: StatsRegion }> = ({ region }) => {
         setMatchesSampled(sync?.matchesSampled ?? 0);
         setFaq(
           buildHomeFaq({
-            lang,
+            lang: locale,
+            phrases: phraseOf,
             comps: comps.length ? comps : META_COMPS,
             patch: currentPatch(),
             matchesSampled: sync?.matchesSampled,
@@ -62,7 +61,7 @@ export const FaqPage: React.FC<{ region: StatsRegion }> = ({ region }) => {
     return () => {
       cancelled = true;
     };
-  }, [lang, region]);
+  }, [lang, locale, region]);
 
   return (
     <article className="max-w-[760px] py-4">
@@ -79,7 +78,7 @@ export const FaqPage: React.FC<{ region: StatsRegion }> = ({ region }) => {
             )}
       </p>
       {faq?.length ? (
-        <dl lang={lang === locale ? undefined : lang} className="mt-8 grid gap-7">
+        <dl className="mt-8 grid gap-7">
           {faq.map((f) => (
             <div key={f.question}>
               <dt className="text-[15px] font-semibold text-[#E4E7EC]">{f.question}</dt>

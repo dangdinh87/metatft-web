@@ -1,5 +1,6 @@
 import { THREE_SLOT_ITEM_IDS } from '../lib/three-slot-items';
 import type { AcademyItemDefinition, AcademyRules } from '../lib/roll-academy/types';
+import { englishDesc } from './english-text';
 import reviewedArt from './roll-academy-item-art.json';
 import { loadedSetBundle } from './set-datasets';
 
@@ -79,7 +80,7 @@ export function getAcademyItemCatalog(rules: Pick<AcademyRules, 'setNumber' | 'p
       description, descriptionEn, icon,
       stats: stats ? { ...item.effects, ...stats } : item.effects, supported: !special,
       slots: threeSlotItems.has(item.apiName) ? 3 : 1,
-      unique: Boolean(emblem) || /\bunique\s*[-–:]?\s*only (?:1|one)\b|\bone per champion\b/i.test(item.descEn ?? ''),
+      unique: Boolean(emblem) || /\bunique\s*[-–:]?\s*only (?:1|one)\b|\bone per champion\b/i.test(englishDesc(item)),
       excludesChampionIds,
       recipe: item.composition.length === 2 ? [first, second] : undefined,
     }];

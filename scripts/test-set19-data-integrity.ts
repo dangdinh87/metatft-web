@@ -179,23 +179,20 @@ test('alias step renames the PBE code, or drops it when Riot\'s code is already 
   assert.deepEqual(d.augments.map((a) => a.apiName), ['DA_VIPAccess', 'DA_Steamroll']);
 });
 
-test('locale trait text keeps Riot\'s English breakpoint lines: the mid-patch numbers apply there too', () => {
-  for (const [locale, table] of Object.entries({ ko, ja, es })) {
-    const copy = structuredClone(table) as { traits: Record<string, { desc?: string }> };
-    applySet19TextCorrectionsToLocale(copy, [midpatch]);
-    const penta = copy.traits.DA_Pentakill19?.desc ?? '';
-    if (!penta) continue;
-    assert.match(penta, /\(5\) 35% \(AD \+ AP\)/, `${locale} Pentakill`);
-    assert.doesNotMatch(penta, /\(5\) 30% \(AD \+ AP\)/, `${locale} Pentakill`);
-    assert.deepEqual(applySet19TextCorrectionsToLocale(copy, [midpatch]).text, 0, `${locale}: idempotent`);
-  }
+test('a table that still holds English breakpoint lines takes the mid-patch numbers', () => {
+  const copy = { traits: { DA_Pentakill19: { desc: '(3) 20% (AD + AP)\n(5) 30% (AD + AP)' } } };
+  applySet19TextCorrectionsToLocale(copy, [midpatch]);
+  assert.match(copy.traits.DA_Pentakill19.desc, /\(5\) 35% \(AD \+ AP\)/);
+  assert.deepEqual(applySet19TextCorrectionsToLocale(copy, [midpatch]).text, 0, 'idempotent');
 });
 
 test('committed locale tables carry the mid-patch numbers and Riot names of the restored augments', () => {
   for (const [locale, table] of Object.entries({ ko, ja, es })) {
     const t = table as { traits: Record<string, { desc?: string }>; augments: Record<string, { name?: string }> };
     const penta = t.traits.DA_Pentakill19?.desc ?? '';
-    if (penta) assert.match(penta, /\(5\) 35% \(AD \+ AP\)/, `${locale} Pentakill`);
+    // After a change to the English numbers run `npm run i18n:set19`: the tables take them from there
+    assert.match(penta, /^\(5\) 35%/m, `${locale} Pentakill`);
+    assert.doesNotMatch(penta, /\(AD \+ AP\)/, `${locale} Pentakill: stat names in the page language`);
     const aliases = Object.entries((riot as { augments: Record<string, { aliasOf?: string; locales?: Record<string, string> }> }).augments).filter(
       ([, fix]) => fix.aliasOf && fix.locales?.[locale]
     );

@@ -6,6 +6,7 @@
  * pictures: with `data-capture` on <html> it gets its brand line.
  */
 import React, { useEffect, useRef, useState } from 'react';
+import { englishName } from '../../data/english-text';
 import { getCostColor, tftData } from '../../data/gameData';
 import {
   AUGMENT_ROUNDS, AUGMENT_TIERS, BASE_GOLD, CHEAT_SHEET_PATCH, CHEAT_SHEET_SET, ROUNDS, STAGE_DAMAGE, augmentTierChance,
@@ -302,7 +303,7 @@ interface TopicEntry {
 }
 const pic = (name: string) => `/cheat-sheet/rewards/${name}.webp`;
 /** Read while rendering: the set's data can arrive after this module */
-const TraitIcon: React.FC = () => <img src={tftData.traits.find((t) => t.nameEn === 'Hyperpop')?.icon} alt="" className="size-5 object-contain" />;
+const TraitIcon: React.FC = () => <img src={tftData.traits.find((t) => englishName(t) === 'Hyperpop')?.icon} alt="" className="size-5 object-contain" />;
 
 const TOPICS: ReadonlyArray<{ group: () => string; entries: readonly TopicEntry[] }> = [
   {

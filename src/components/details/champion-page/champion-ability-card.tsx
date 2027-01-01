@@ -16,13 +16,13 @@ const EMPHASIS_STAR = 2;
 type Stats = Champion['stats'];
 
 /** Base stats as Blitz shows them: one row of six tiles, 1★ values (mana sits under the ability name). */
-const TILES: Array<{ stat: TftStatKey; en: string; vi: string; value: (s: Stats) => React.ReactNode }> = [
-  { stat: 'hp', en: 'Health', vi: 'Máu', value: (s) => statAtStar(s.hp, 1.8, 1) },
-  { stat: 'armor', en: 'Armor', vi: 'Giáp', value: (s) => s.armor },
-  { stat: 'mr', en: 'Magic resist', vi: 'Kháng phép', value: (s) => s.magicResist },
-  { stat: 'ad', en: 'Attack damage', vi: 'Sát thương', value: (s) => statAtStar(s.damage, 1.5, 1) },
-  { stat: 'as', en: 'Attack speed', vi: 'Tốc độ đánh', value: (s) => s.attackSpeed },
-  { stat: 'range', en: 'Range', vi: 'Tầm đánh', value: (s) => s.range },
+const TILES: Array<{ stat: TftStatKey; label: () => string; value: (s: Stats) => React.ReactNode }> = [
+  { stat: 'hp', label: () => tx('Health', 'Máu'), value: (s) => statAtStar(s.hp, 1.8, 1) },
+  { stat: 'armor', label: () => tx('Armor', 'Giáp'), value: (s) => s.armor },
+  { stat: 'mr', label: () => tx('Magic resist', 'Kháng phép'), value: (s) => s.magicResist },
+  { stat: 'ad', label: () => tx('Attack damage', 'Sát thương'), value: (s) => statAtStar(s.damage, 1.5, 1) },
+  { stat: 'as', label: () => tx('Attack speed', 'Tốc độ đánh'), value: (s) => s.attackSpeed },
+  { stat: 'range', label: () => tx('Range', 'Tầm đánh'), value: (s) => s.range },
 ];
 
 export const ChampionAbilityCard: React.FC<{ champ: Champion }> = ({ champ }) => {
@@ -63,7 +63,7 @@ export const ChampionAbilityCard: React.FC<{ champ: Champion }> = ({ champ }) =>
             <div key={t.stat} className="rounded-[8px] bg-white/[0.04] px-2.5 py-2">
               <dt className="flex items-center gap-1 truncate text-[12px] text-[#9CA3AF]">
                 <TftStatIcon stat={t.stat} className="w-3.5 h-3.5" />
-                {lang === 'en' ? t.en : t.vi}
+                {t.label()}
               </dt>
               <dd className="mt-0.5 font-display-num text-[15px] font-semibold text-[#F3F4F6]">{t.value(s)}</dd>
             </div>

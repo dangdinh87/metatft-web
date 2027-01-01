@@ -17,6 +17,7 @@ import {
 } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { augmentCategoryLabel } from '../../lib/augment-category';
 import type { EntityStatRow } from '../../types/tft';
 import { ChampionImage } from '../common/ChampionImage';
 import { EntityLink } from '../common/EntityLink';
@@ -36,7 +37,7 @@ const Glyph: React.FC<{ src?: string; className?: string }> = ({ src, className 
 
 /** Picture, name and one short line under it: cost + trait icons, recipe, or breakpoints */
 function useRowIdentity(row: EntityStatRow): { picture: React.ReactNode; name: string; sub: React.ReactNode } | null {
-  const { lang, t, locName } = useLanguage();
+  const { t, locName } = useLanguage();
   if (row.entityType === 'units') {
     const ch = champById.get(row.id);
     if (!ch) return null;
@@ -87,7 +88,7 @@ function useRowIdentity(row: EntityStatRow): { picture: React.ReactNode; name: s
   }
   const aug = augmentById.get(row.id);
   if (!aug) return null;
-  const category = lang === 'en' ? aug.categoryEn || aug.category : aug.category;
+  const category = augmentCategoryLabel(aug);
   return {
     picture: <Glyph src={aug.icon} className="w-9 h-9 rounded-[6px] bg-[#111318] object-cover" />,
     name: locName(aug),

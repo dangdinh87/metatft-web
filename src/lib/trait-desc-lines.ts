@@ -1,3 +1,5 @@
+import statLabels from '../data/i18n/stat-labels.json';
+
 /**
  * Riot trait text, cleaned into display lines. Shared by the trait tooltip and the trait detail page.
  *
@@ -57,6 +59,12 @@ export function cleanTraitDescLines(desc: string, keepRaw: (raw: string) => bool
   return out;
 }
 
+const STAT_NAME = [...new Set(Object.values(statLabels).flatMap((names) => Object.values(names)))]
+  .sort((a, b) => b.length - a.length)
+  .map((w) => w.replace(/[.]/g, '\\.'))
+  .join('|');
+const STAT_NAMES = new RegExp(`\\(((?:${STAT_NAME})(?: \\+ (?:${STAT_NAME}))*)\\)`, 'gu');
+
 /**
  * Stat names CDragon wraps in parentheses where the game draws a stat glyph ("(Tốc Độ Đánh) 25%", "2% (SMCK + SMPT)")
  * read as plain words; "; " before one becomes " · " ("1 Nhạc Cụ · Tốc Độ Đánh 25%, Năng Lượng 5"). Only a capitalised
@@ -67,6 +75,8 @@ export function readableStatText(line: string): string {
   return line
     .replace(/;\s*(?=\(\p{Lu})/gu, ' · ')
     .replace(/\((\p{Lu}[\p{L} +]{1,23})\)/gu, '$1')
+    // Scripts without capitals: only our own stat names ("(공격 속도) 25%")
+    .replace(STAT_NAMES, '$1')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }

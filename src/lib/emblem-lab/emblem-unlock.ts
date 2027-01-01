@@ -8,6 +8,7 @@
  * another kind (85 gold, rerolls before Stage 2) are 'never': the unit comes from the comp's own real boards or not
  * at all.
  */
+import { englishName, englishUnlock } from '../../data/english-text';
 import { champById, traitById } from '../../data/gameData';
 import { titleNamesChampion } from '../../components/comps/comp-lineup';
 import type { EmblemRules } from './emblem-rules';
@@ -33,13 +34,13 @@ export function unlockNeedOf(rules: EmblemRules, champId: string): UnlockNeed | 
 
 function readNeed(rules: EmblemRules, champId: string): UnlockNeed | undefined {
   // "… without True Damage Akali unlocked" names what must not be there
-  const text = (champById.get(champId)?.unlockConditionEn ?? '').replace(/\bwithout\b.*$/i, '');
+  const text = englishUnlock(champById.get(champId)).replace(/\bwithout\b.*$/i, '');
   if (!text) return undefined;
   if (/\bgold\b|before Stage/i.test(text)) return { kind: 'never' };
   const self = rules.units.get(champId)?.rosterKey;
   const ids = [...rules.units.values()].filter((unit) => unit.rosterKey !== self && titleNamesChampion(text, unit.rosterKey)).map((unit) => unit.id);
   if (ids.length) return { kind: 'units', ids };
-  const traitIds = [...rules.traits.keys()].filter((id) => titleNamesChampion(text, traitById.get(id)?.nameEn));
+  const traitIds = [...rules.traits.keys()].filter((id) => titleNamesChampion(text, englishName(traitById.get(id))));
   if (!traitIds.length) return undefined;
   const stars = /(\d+) unique star levels/i.exec(text);
   if (stars) return { kind: 'stars', traitIds, n: Number(stars[1]) };

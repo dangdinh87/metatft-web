@@ -43,7 +43,7 @@ export const OffbeatOpeningSteps: React.FC<{ comp: Pick<MetaComp, 'offbeat'>; la
   const steps = comp.offbeat?.opening?.steps ?? [];
   const names = useMemo(() => champNames(lang), [lang]);
   const pattern = useMemo(
-    () => new RegExp(`(${[...names.keys()].sort((a, b) => b.length - a.length).map(escapeRe).join('|')})(?![\\p{L}\\p{N}])`, 'u'),
+    () => new RegExp(`(${[...names.keys()].sort((a, b) => b.length - a.length).map(escapeRe).join('|')})${[...names.keys()].some((n) => /[^\u0000-\u024f]/.test(n)) ? '' : '(?![\\p{L}\\p{N}])'}`, 'u'),
     [names]
   );
   if (steps.length === 0) return null;

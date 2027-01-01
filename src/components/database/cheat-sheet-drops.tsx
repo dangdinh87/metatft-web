@@ -3,6 +3,7 @@
  * rewards. The data carries Vietnamese and English; other locales read the English text.
  */
 import React, { useState } from 'react';
+import { englishName } from '../../data/english-text';
 import { getCostColor, itemById, tftData } from '../../data/gameData';
 import {
   AUGMENT_ROUNDS, AUGMENT_RUNS, AUGMENT_TIERS, CAROUSELS, ENCOUNTERS, ENCOUNTER_GROUPS, ORBS, PVE_DROPS, REWARD_ICONS, TRAIT_REWARDS, augmentTierChance, pveSummary, rewardParts,
@@ -87,7 +88,7 @@ export const Encounters: React.FC<{ l: 'vi' | 'en' }> = ({ l }) => (
           </h3>
           <ul className="mt-1">
             {list.map((e) => {
-              const host = tftData.champions.find((c) => c.nameEn === e.host);
+              const host = tftData.champions.find((c) => englishName(c) === e.host);
               return (
                 <li key={e.name.en} className="flex items-center gap-3 py-1.5">
                   {/* Every host is a unit of the set but the crab */}
@@ -292,7 +293,7 @@ export const TraitRewards: React.FC<{ l: 'vi' | 'en' }> = ({ l }) => {
   return (
     <div className="grid items-start gap-2 md:grid-cols-2">
       {TRAIT_REWARDS.map((t) => {
-        const trait = tftData.traits.find((x) => x.nameEn === t.traitEn);
+        const trait = tftData.traits.find((x) => englishName(x) === t.traitEn);
         return (
           <section key={t.traitEn} className={PANEL}>
             <h3 className={`${HEAD} flex items-center gap-2`}>

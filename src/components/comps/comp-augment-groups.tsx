@@ -80,7 +80,7 @@ export const CompAugmentGroups: React.FC<{ comp: MetaComp; kinds?: 3 | 4; titled
   titled = true,
   className = '',
 }) => {
-  const { lang, locName } = useLanguage();
+  const { locale, locName } = useLanguage();
   // Augments Riot switched off this patch are not advice: the next one takes their place
   const { ids: off } = useDisabledAugments();
   const groups = useMemo(() => compAugmentGroups(comp, { kinds, off }), [comp, kinds, off]);
@@ -90,7 +90,7 @@ export const CompAugmentGroups: React.FC<{ comp: MetaComp; kinds?: 3 | 4; titled
       {titled && <DrawerSectionTitle>{tx('Augments to take', 'Lõi nên lấy')}</DrawerSectionTitle>}
       <ul className="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-2">
         {groups.map((g) => {
-          const { title, why } = augmentGroupText(g, locName, lang);
+          const { title, why } = augmentGroupText(g, locName, locale);
           return (
             <li key={`${g.kind}-${g.trait ?? ''}`}>
               <p className="text-[12px] leading-snug text-[#8B919C]">

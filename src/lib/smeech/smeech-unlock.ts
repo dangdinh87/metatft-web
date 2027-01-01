@@ -7,6 +7,7 @@
  * the answers with it. Every board returned is counted again by `calculateSynergies`, the site's own counter.
  */
 import { STAR_LEVEL_COUNTED_TRAITS, calculateSynergies, champById, countBoardSlots, itemById, playableChampions, traitByName } from '../../data/gameData';
+import { englishUnlock } from '../../data/english-text';
 import type { ActiveTrait, BoardUnit, Trait } from '../../types/tft';
 import { SMEECH_ID } from './smeech-id';
 
@@ -14,7 +15,7 @@ export { SMEECH_ID };
 
 /** Level and trait count, read from the set's own condition; null in a set without Smeech */
 export function smeechRule(): { level: number; traits: number } | null {
-  const m = /Lvl (\d+) - Activate (\d+) or more non-unique traits/i.exec(champById.get(SMEECH_ID)?.unlockConditionEn ?? '');
+  const m = /Lvl (\d+) - Activate (\d+) or more non-unique traits/i.exec(englishUnlock(champById.get(SMEECH_ID)));
   return m ? { level: Number(m[1]), traits: Number(m[2]) } : null;
 }
 

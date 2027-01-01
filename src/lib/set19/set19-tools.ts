@@ -3,6 +3,8 @@
  * the Set 19 dataset's own description text. Nothing is hard-coded: when Riot changes a
  * breakpoint or a percentage, the tools follow the data. Pure and dependency-free (types only).
  */
+import { LEVEL_PREFIX } from './set19-data';
+import { englishDesc } from '../../data/english-text';
 import type { Champion, TftSetDataset, Trait } from '../../types/tft';
 
 /* -------------------------------------------------------------------------- */
@@ -151,15 +153,19 @@ function statIcons(label: string): StatIcon[] {
 export function buildGuFeng(dataset: TftSetDataset, en: boolean): GuFengData | null {
   const trait = findTrait(dataset, (t) => t.nameEn === 'Gu Feng' || /Heavenscale/i.test(t.apiName));
   if (!trait) return null;
-  const tiers = parseTierLines(pickDesc(trait, en)).map<ScalingTier>((tier) => {
+  // The formula is read from the English (or Vietnamese) line; a localized page only lends its words for the stats
+  const shown = new Map(parseTierLines(pickDesc(trait, en)).map((tier) => [tier.units, tier.text]));
+  const tiers = parseTierLines((en && englishDesc(trait)) || trait.desc).map<ScalingTier>((tier) => {
     const terms: ScalingTerm[] = [];
+    const text = shown.get(tier.units) ?? tier.text;
+    const words = [...text.matchAll(TERM)].map((m) => m[3].trim());
     if (PER_LEVEL.test(tier.text)) {
-      for (const m of tier.text.matchAll(TERM)) {
+      for (const [i, m] of [...tier.text.matchAll(TERM)].entries()) {
         const label = m[3].trim();
-        terms.push({ amount: Number(m[1].replace(',', '.')), percent: m[2] === '%', label, icons: statIcons(label) });
+        terms.push({ amount: Number(m[1].replace(',', '.')), percent: m[2] === '%', label: words[i] ?? label, icons: statIcons(label) });
       }
     }
-    return { units: tier.units, adds: ADDS.test(tier.text), terms, text: tier.text };
+    return { units: tier.units, adds: ADDS.test(tier.text), terms, text };
   });
   if (!tiers.some((t) => t.terms.length)) return null;
   return { traitName: en ? trait.nameEn || trait.name : trait.name, tiers: tiers.sort((a, b) => a.units - b.units), units: tiers.map((t) => t.units) };
@@ -232,7 +238,6 @@ export interface UnlockChains {
   standalone: number;
 }
 
-const LEVEL_PREFIX = /^(?:Từ cấp|Yêu Cầu Cấp|Req\. Lvl)\s+(\d+)\s*[-:]\s*/i;
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 interface Needle {

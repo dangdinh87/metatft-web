@@ -27,6 +27,7 @@ import {
 import { ACTIVE_SET_NUMBER, onActiveSetChange } from '../../data/set-registry';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { augmentCategoryLabel } from '../../lib/augment-category';
 import type { Champion, TftItem } from '../../types/tft';
 import { getUnitGoldValue } from '../../utils/tftGold';
 import type { DetailEntityKind } from '../details/detailTypes';
@@ -1712,7 +1713,7 @@ export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
   className,
   children,
 }) => {
-  const { lang, locName, locDesc, t } = useLanguage();
+  const { locName, locDesc, t } = useLanguage();
   const aug = augmentById.get(augmentId);
   if (!aug || disabled) {
     return <>{children}</>;
@@ -1723,7 +1724,7 @@ export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
     const augDesc = locDesc(aug);
     const levelCls = AUGMENT_LEVEL_CLS[aug.tierLevel] ?? AUGMENT_LEVEL_CLS[2];
     const levelLabel = t(`aug.level.${aug.tierLevel}`);
-    const categoryLabel = lang === 'en' ? aug.categoryEn || aug.category : aug.category;
+    const categoryLabel = augmentCategoryLabel(aug);
 
     return (
       <div className="">

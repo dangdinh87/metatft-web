@@ -51,6 +51,7 @@ import { TftSelect } from '../primitives/TftSelect';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { ComparePlayers } from './ComparePlayers';
 import { ProfileView } from './player-profile/ProfileView';
+import { leakText } from './player-profile/leak-text';
 import type { MatchListHelpers } from './player-profile/ProfileMatchList';
 import { readCompareIds } from '../../lib/players/compare';
 import { PlayerProfileSkeleton } from '../common/page-skeletons';
@@ -793,6 +794,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     // Only real weaknesses from the server analysis; the "good" items say nothing actionable
     const leaks = (localizedLeak?.leaks ?? [])
       .filter((lk) => !/^(TỐT|GOOD)$/i.test((lk.severity || '').trim()))
+      .map(leakText)
       .map((lk) => ({ title: cleanCopy(lk.title), evidence: cleanCopy(lk.evidence), fix: cleanCopy(lk.fix) }));
     const noteParts: string[] = [];
     if (switchedFromRegion)

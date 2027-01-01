@@ -1,5 +1,6 @@
 import openers from '../../data/openers-set19.json';
-import { calculateSynergies, champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
+import { englishName, englishUnlock } from '../../data/english-text';
+import { calculateSynergies, champById, itemById, resolveCanonicalItemId, traitByName } from '../../data/gameData';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
@@ -38,15 +39,15 @@ const notEmblem = (itemId: string) => !/_Emblem/i.test(itemId);
 function unlockLevelOf(champId: string): number {
   const c = champById.get(champId);
   if (!c?.unlockCondition) return -1;
-  const m = /Lvl\s*(\d+)/i.exec(c.unlockConditionEn || '') || /Cấp\s*(\d+)/i.exec(c.unlockCondition);
+  const m = /Lvl\s*(\d+)/i.exec(englishUnlock(c)) || /Cấp\s*(\d+)/i.exec(c.unlockCondition);
   return m ? Number(m[1]) : 0;
 }
 
-const hasTraitEn = (c: Champion, names: readonly string[]) => (c.traitsEn ?? []).some((t) => names.includes(t));
+const hasTraitEn = (c: Champion, names: readonly string[]) => c.traits.some((t) => names.includes(englishName(traitByName.get(t))));
 
 /** "3 unique K/DA or Renegade champions" → { count: 3, traits: ['K/DA', 'Renegade'] } */
 function traitCountUnlock(champId: string): { count: number; traits: string[] } | null {
-  const m = /^(?:Req\. Lvl \d+ - )?(\d+) unique (.+) champions$/i.exec(champById.get(champId)?.unlockConditionEn ?? '');
+  const m = /^(?:Req\. Lvl \d+ - )?(\d+) unique (.+) champions$/i.exec(englishUnlock(champById.get(champId)));
   return m ? { count: Number(m[1]), traits: m[2].split(/\s+or\s+|,\s*/) } : null;
 }
 
@@ -65,7 +66,7 @@ function missingEnablers(champId: string, board: readonly string[]): number {
  */
 function questLevel(champId: string): number {
   const c = champById.get(champId);
-  if (/before Stage 2|with \d+ items?$/i.test(c?.unlockConditionEn ?? '')) return 4;
+  if (/before Stage 2|with \d+ items?$/i.test(englishUnlock(c))) return 4;
   return (c?.cost ?? 5) <= 2 ? 5 : 6;
 }
 

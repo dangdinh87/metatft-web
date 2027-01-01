@@ -33,6 +33,7 @@ import type {
 } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { augmentCategoryLabel } from '../../lib/augment-category';
 import { fetchEntityStats, retryWhenOnline } from '../../utils/apiClient';
 import { rankBySearch, searchRank, searchRankCeiling } from '../../lib/search/fold-search';
 import { openEntityDetail } from '../details/detailTypes';
@@ -305,7 +306,7 @@ const ExplorerTableSkeleton: React.FC<{ label: string }> = ({ label }) => (
  * is nothing observed to rank them by; this is what the tab shows until real picks exist.
  */
 const AugmentInfoList: React.FC<{ augments: Augment[] }> = ({ augments }) => {
-  const { lang, t, locName, locDesc } = useLanguage();
+  const { t, locName, locDesc } = useLanguage();
   return (
     <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
       <p className="px-4 pt-3 pb-1 text-[12px] text-[#8B93A5]">
@@ -317,7 +318,7 @@ const AugmentInfoList: React.FC<{ augments: Augment[] }> = ({ augments }) => {
       <ul className="">
         {augments.map((aug) => {
           const lvLabel = t(`aug.level.${aug.tierLevel}` as const);
-          const catText = lang === 'en' ? aug.categoryEn || aug.category : aug.category;
+          const catText = augmentCategoryLabel(aug);
           return (
             <li key={aug.apiName}>
               <AugmentTooltipTrigger augmentId={aug.apiName} className="block">
@@ -1585,7 +1586,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                   ? t('aug.level.2')
                                   : t('aug.level.1');
                             const catText =
-                              lang === 'en' ? aug.categoryEn || aug.category : aug.category;
+                              augmentCategoryLabel(aug);
 
                             return (
                               <AugmentTooltipTrigger augmentId={aug.apiName}>

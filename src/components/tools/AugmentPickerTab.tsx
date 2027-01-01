@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { augmentById, champById, tftData } from '../../data/gameData';
+import { englishName } from '../../data/english-text';
+import { augmentById, champById, tftData, traitByName } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
 import type { Augment } from '../../types/tft';
-import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { AugmentTooltipTrigger } from '../common/TftTooltip';
 import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { tx } from '../../lib/i18n/tx';
+import { augmentCategoryLabel } from '../../lib/augment-category';
 import { UNIQUE_AUGMENTS } from '../database/unique-entities';
 import { parseSearchTerms, matchesAllTerms, buildSearchHaystack } from '../comps/comp-search';
 import { compPlan, pickBestSlot, scoreAugment, type AugStage, type CompTrait, type TieBreakReason } from './augment-pick-rank';
@@ -17,17 +19,6 @@ type AugRarity = 1 | 2 | 3;
 // Riot's match API has no augment data, so a pick is judged only by the target comp, the stage and the
 // augment's category: no win rate, tier or average place feeds the score (see augment-pick-rank.ts).
 const DEFAULT_STAGE: AugStage = '2-1';
-
-function localizeAugCategory(aug: Augment, lang: Language): string {
-  if (lang === 'en') {
-    if (aug.categoryEn) return aug.categoryEn;
-    if (aug.category === 'Kinh tế') return 'Economy';
-    if (aug.category === 'Trang bị') return 'Items';
-    if (aug.category === 'Tộc/Hệ') return 'Traits';
-    return 'Combat';
-  }
-  return aug.category || 'Giao tranh';
-}
 
 export const AugmentPickerTab: React.FC = () => {
   const { lang, t, locName, locDesc } = useLanguage();
@@ -76,16 +67,16 @@ export const AugmentPickerTab: React.FC = () => {
     for (const unit of targetComp.units) {
       const champ = champById.get(unit.champId);
       if (!champ) continue;
-      seen.set(champ.name, { name: champ.name, nameEn: champ.nameEn });
+      seen.set(champ.name, { name: champ.name, nameEn: englishName(champ), label: champ.nameEn });
       champ.traits.forEach((name, i) => {
-        if (!seen.has(name)) seen.set(name, { name, nameEn: champ.traitsEn?.[i] });
+        if (!seen.has(name)) seen.set(name, { name, nameEn: englishName(traitByName.get(name)), label: champ.traitsEn?.[i] });
       });
     }
     return [...seen.values()];
   }, [targetComp]);
   const setNames = useMemo<CompTrait[]>(() => [
-    ...tftData.traits.map((t) => ({ name: t.name, nameEn: t.nameEn })),
-    ...tftData.champions.map((c) => ({ name: c.name, nameEn: c.nameEn })),
+    ...tftData.traits.map((t) => ({ name: t.name, nameEn: englishName(t) })),
+    ...tftData.champions.map((c) => ({ name: c.name, nameEn: englishName(c) })),
   ], []);
   const bestAugmentCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -106,11 +97,11 @@ export const AugmentPickerTab: React.FC = () => {
 
   const evaluatedSlots = useMemo(() => {
     const compTitle = locName(targetComp);
-    const categoryName = (aug: Augment) => localizeAugCategory(aug, lang).toLowerCase();
+    const categoryName = (aug: Augment) => augmentCategoryLabel(aug).toLowerCase();
     const tieText = (reason: TieBreakReason, aug: Augment): string => {
       switch (reason.kind) {
         case 'trait':
-          return tx('Tie broken: works with {trait} in this comp', 'Ngang điểm: hợp {trait} trong đội hình', { trait: lang === 'en' ? reason.trait.nameEn ?? reason.trait.name : reason.trait.name });
+          return tx('Tie broken: works with {trait} in this comp', 'Ngang điểm: hợp {trait} trong đội hình', { trait: lang === 'en' ? (reason.trait.label || reason.trait.nameEn) ?? reason.trait.name : reason.trait.name });
         case 'generic':
           return tx('Tie broken: the others are built for traits or champions this comp does not play', 'Ngang điểm: các lõi kia dành cho tộc hoặc tướng đội hình này không dùng');
         case 'plan':
@@ -227,7 +218,7 @@ export const AugmentPickerTab: React.FC = () => {
                         {locName(aug)}
                       </span>
                       <div className="text-[11px] text-[#9CA3AF] mt-0.5">
-                        {localizeAugCategory(aug, lang)} · {t(`aug.level.${aug.tierLevel}`)}
+                        {augmentCategoryLabel(aug)} · {t(`aug.level.${aug.tierLevel}`)}
                       </div>
                     </div>
                   </div>
@@ -316,7 +307,7 @@ export const AugmentPickerTab: React.FC = () => {
                   {locName(a)}
                 </div>
                 <div className="text-[11px] text-[#9CA3AF] truncate">
-                  {localizeAugCategory(a, lang)} · {t(`aug.level.${a.tierLevel}`)}
+                  {augmentCategoryLabel(a)} · {t(`aug.level.${a.tierLevel}`)}
                 </div>
               </div>
             </button>

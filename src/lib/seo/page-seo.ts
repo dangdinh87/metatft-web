@@ -31,7 +31,8 @@ import { buildNameSwaps, swapNames, type NameSwaps } from '../i18n/localize-comp
 import { listCanonicalEntityIds } from './entity-slugs';
 import { EMBLEM_LAB_LABEL, EMBLEM_LAB_NAV_LABEL } from './emblem-lab-link';
 import { EMBLEM_LAB_SEO } from './emblem-lab-seo';
-import { HUB_COPY, INFO_PAGE_COPY, LEADERBOARD_NAV_LABEL, OFFBEAT_NAV_LABEL, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
+import homeFaqPhrases from '../../data/i18n/home-faq.json';
+import { HUB_COPY, INFO_PAGE_COPY, LEADERBOARD_NAV_LABEL, OFFBEAT_NAV_LABEL, OFFBEAT_PAGE_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
 import { buildHomeFaq, CRAWL_INTERVAL_MINUTES, formatSyncTime, rankComps, sampleSentence, trustedComps, type FaqEntry } from './home-faq';
 import { CONTACT_TELEGRAM_LABEL, CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL, LEGAL_UPDATED, legalCopy } from '../legal-content';
 import { socialChannelsFor } from '../social-channels';
@@ -436,16 +437,45 @@ function compSwaps(): NameSwaps | null {
   let swaps = swapsByTable.get(activeTable);
   if (!swaps) {
     const t = activeTable;
-    swaps = buildNameSwaps(tftData, (api) => t.champions[api]?.name ?? t.traits[api]?.name);
+    swaps = buildNameSwaps(tftData, (api) => t.champions[api]?.name ?? t.traits[api]?.name, t.locale);
     swapsByTable.set(t, swaps);
   }
   return swaps;
 }
 
+/** An English line of a comp (subtitle, hook, guide): the language's translation, else English with its names swapped */
+function compText(text = ''): string {
+  const swaps = compSwaps();
+  return activeTable?.comps?.[text] ?? (swaps ? swapNames(text, swaps) : text);
+}
+
+/** "Leveling", "Item priority" and ", then " of the two guide lines our generator writes for every comp */
+const GUIDE_WORDS: Partial<Record<SiteLang, [string, string, string]>> = {
+  ko: ['레벨업', '아이템 우선순위', ', 이후 '],
+  ja: ['レベル上げ', 'アイテム優先度', '、その後 '],
+  'zh-tw': ['升級節奏', '裝備優先順序', '，之後 '],
+  th: ['การขึ้นเลเวล', 'ลำดับไอเทม', ' จากนั้น '],
+  id: ['Naik level', 'Prioritas item', ', lalu '],
+  'pt-br': ['Níveis', 'Prioridade de itens', ', depois '],
+  es: ['Niveles', 'Prioridad de objetos', ', luego '],
+};
+
+/** A guide line of a comp in the page's language */
+function compGuideLine(lang: SiteLang, line: string): string {
+  const words = GUIDE_WORDS[lang];
+  const m = /^(Leveling|Item priority): (.+)$/.exec(line);
+  if (!words || !m) return compText(line);
+  if (m[1] === 'Leveling') return `${words[0]}: ${m[2].replace(', then ', words[2])}`;
+  const local = (en: string) => {
+    const item = tftData.items.find((i) => i.nameEn?.toLowerCase() === en.toLowerCase());
+    return item ? loc(lang, item) : en;
+  };
+  return `${words[1]}: ${m[2].split(', ').map(local).join(', ')}`;
+}
+
 function compName(lang: SiteLang, c: MetaComp): string {
   const name = usesEn(lang) ? c.nameEn || c.name : c.name;
-  const swaps = usesEn(lang) ? compSwaps() : null;
-  return swaps ? swapNames(name, swaps) : name;
+  return usesEn(lang) ? compText(name) : name;
 }
 
 /**
@@ -642,11 +672,10 @@ function pagesOutsideTabs(lang: SiteLang): string {
   );
 }
 
-/** `textLang`: the language of the answers when it differs from the page (VI/EN copy on other locales) */
-function faqHtml(faq: FaqEntry[], heading: string, textLang?: string): string {
+function faqHtml(faq: FaqEntry[], heading: string): string {
   return section(
     heading,
-    `<dl${textLang ? ` lang="${textLang}"` : ''} class="mt-2 space-y-3 text-[13px]">${faq
+    `<dl class="mt-2 space-y-3 text-[13px]">${faq
       .map(
         (f) =>
           `<div><dt class="font-semibold text-[#E4E7EC]">${escapeHtml(f.question)}</dt><dd class="mt-1 text-[#C9CDD4]">${escapeHtml(f.answer)}</dd></div>`
@@ -1417,8 +1446,9 @@ function buildCompPage(
   if (!c) return null;
   const name = distinctCompNames(lang, universe, liveIds(comps, live)).get(c.id) ?? compName(lang, c);
   const copy = copyOf(lang);
-  const subtitle = usesEn(lang) ? c.subtitleEn || c.subtitle : c.subtitle;
-  const guide = holdRollLevelInGuide(usesEn(lang) ? COMP_COACHING_EN[c.id]?.guide ?? [] : c.guide, c.playstyle);
+  const subtitle = usesEn(lang) ? compText(c.subtitleEn || c.subtitle) : c.subtitle;
+  const plan = holdRollLevelInGuide(usesEn(lang) ? COMP_COACHING_EN[c.id]?.guide ?? [] : c.guide, c.playstyle);
+  const guide = usesEn(lang) ? plan.map((line) => compGuideLine(lang, line)) : plan;
   const units = [...c.units].sort((a, b) => (champById.get(a.champId)?.cost ?? 0) - (champById.get(b.champId)?.cost ?? 0));
   const carries = units.filter((u) => u.items.length >= 2);
   // A guide without ranked boards behind it gets its tier only, never placeholder numbers. Live numbers
@@ -1659,42 +1689,46 @@ function buildContactPage(lang: SiteLang): PageParts {
  */
 function buildOffbeatPage(lang: SiteLang): PageParts {
   const vi = lang === 'vi';
+  const copy = OFFBEAT_PAGE_COPY[lang];
   const comps = OFFBEAT_COMPS;
   const list = comps.length
     ? `<ol class="mt-3 grid gap-2 text-[13px] leading-snug text-[#C9CDD4] list-decimal pl-5">${comps
         .map((c) => {
           const en = COMP_COACHING_EN[c.id];
-          const name = vi ? c.name : c.nameEn || c.name;
-          const hook = vi ? c.offbeat?.hook : c.offbeat?.hookEn;
-          const tip = (vi ? c.guide : en?.guide ?? c.guide)?.[0];
+          const name = compName(lang, c);
+          const hook = vi ? c.offbeat?.hook : compText(c.offbeat?.hookEn);
+          const tip = vi ? c.guide?.[0] : compGuideLine(lang, (en?.guide ?? c.guide)?.[0] ?? '');
           const video =
-            (c.offbeat?.videoUrl ? ` ${link(c.offbeat.videoUrl, vi ? 'Xem video' : 'Watch the video')}` : '') +
+            (c.offbeat?.videoUrl ? ` ${link(c.offbeat.videoUrl, vi ? 'Xem video' : copy?.video ?? 'Watch the video')}` : '') +
             (c.offbeat?.fbUrl ? ` ${link(c.offbeat.fbUrl, 'Facebook')}` : '');
           return `<li><strong class="text-[#E4E7EC]">${escapeHtml(name)}</strong>${hook ? `: ${escapeHtml(hook)}.` : ''}${tip ? ` ${escapeHtml(tip)}.` : ''}${video}</li>`;
         })
         .join('')}</ol>`
     : '';
   return {
-    title: vi ? `Bài Dị ĐTCL Mùa ${SET_NUMBER} (${PATCH}): ${comps.length} Giáo Án Dị Có Video` : `Offbeat TFT Set ${SET_NUMBER} comps with guide videos`,
+    title: vi ? `Bài Dị ĐTCL Mùa ${SET_NUMBER} (${PATCH}): ${comps.length} Giáo Án Dị Có Video` : copy?.title(SET_NUMBER) ?? `Offbeat TFT Set ${SET_NUMBER} comps with guide videos`,
     description: vi
       ? `${comps.length} bài dị ĐTCL (DTCL) Mùa ${SET_NUMBER}, bản ${PATCH}: đội hình, đồ, đội đầu game, cách lên cấp và video hướng dẫn từng bài.`
-      : `${comps.length} offbeat TFT Set ${SET_NUMBER} comps: board, items, how to play and guide videos.`,
-    h1: vi ? `Bài dị ĐTCL Mùa ${SET_NUMBER}` : `Offbeat TFT Set ${SET_NUMBER} comps`,
+      : copy?.description(comps.length, SET_NUMBER) ?? `${comps.length} offbeat TFT Set ${SET_NUMBER} comps: board, items, how to play and guide videos.`,
+    h1: vi ? `Bài dị ĐTCL Mùa ${SET_NUMBER}` : copy?.h1(SET_NUMBER) ?? `Offbeat TFT Set ${SET_NUMBER} comps`,
     body:
       para(
         vi
           ? 'Giáo án lạ, nằm ngoài bảng xếp bậc. Mỗi bài có đội hình đầy đủ, đồ cho chủ lực, cách lên cấp, kèm video hướng dẫn trên TikTok.'
-          : 'Odd builds kept outside the tier list. Each comes with its full board, carry items and levelling plan, with our TikTok guide videos.'
+          : copy?.intro ?? 'Odd builds kept outside the tier list. Each comes with its full board, carry items and levelling plan, with our TikTok guide videos.'
       ) + list + toolGuideHtml(lang, 'offbeat'),
     indexable: comps.length > 0,
   };
 }
 
-/** /faq: the tier-list FAQ with live numbers. Head in the page locale; answers VI/EN (other locales read English, lang="en"). */
+/** /faq: the tier-list FAQ with live numbers, in the page's language. */
 function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | null | undefined): PageParts | null {
-  const faqLang: SiteLang = lang === 'vi' ? 'vi' : 'en';
+  const phrases = (homeFaqPhrases as Partial<Record<SiteLang, Record<string, string>>>)[lang];
   const faq = buildHomeFaq({
-    lang: faqLang,
+    lang,
+    phrases: (en) => phrases?.[en],
+    compName: (c) => compName(lang, c),
+    entityName: (e) => loc(lang, e),
     comps,
     patch: PATCH,
     matchesSampled: sync?.matchesSampled,
@@ -1708,7 +1742,6 @@ function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | nul
     items: sync?.entityStats?.items,
     augments: sync?.entityStats?.augments,
   });
-  if (!faq) return null;
   const head = INFO_PAGE_COPY[lang].faq;
   return {
     title: head.title,
@@ -1716,7 +1749,7 @@ function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | nul
     // both before and after a new set's first ranked games (the answers themselves say which applies)
     description: head.description,
     h1: head.h1,
-    body: faqHtml(faq, head.h1, faqLang === lang ? undefined : faqLang),
+    body: faqHtml(faq, head.h1),
     extraJsonLd: [faqJsonLd(faq)],
   };
 }
@@ -2023,7 +2056,16 @@ function buildSet19Page(lang: SiteLang, origin: string): PageParts | null {
   if (!data) return null;
   const copy = set19SeoCopy(lang);
   const en = lang !== 'vi';
-  const unlocks = buildUnlockables(data);
+  const unlocks = buildUnlockables(data).map((u) =>
+    activeTable
+      ? {
+          ...u,
+          nameEn: loc(lang, u),
+          conditionEn: activeTable.champions[u.apiName]?.unlock ?? u.conditionEn,
+          traits: u.traits.map((t) => ({ ...t, nameEn: compText(t.nameEn) })),
+        }
+      : u
+  );
   const bands = buildBands(data);
   if (unlocks.length === 0) return null;
   const url = `${origin}${buildSitePath({ lang, tab: 'comps', detail: null, set19: true }).pathname}`;

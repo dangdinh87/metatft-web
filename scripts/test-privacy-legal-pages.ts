@@ -88,7 +88,7 @@ test('donation buttons: on by owner decision 11/12/2026', () => {
   assert.equal(SUPPORT_ENABLED, true);
 });
 
-test('/legal, /faq and /contact heads follow the page locale; VI/EN body text is marked as such', () => {
+test('/legal, /faq and /contact follow the page locale; the English legal text is marked as such', () => {
   const sync: SeoSyncInfo = { matchesSampled: 1000, lastSyncAt: '2026-12-10T01:00:00Z', windowDays: 7 };
   const legalKo = buildPageSeo({ pathname: pathOf({ tab: 'comps', detail: null, legal: true }, 'ko'), origin });
   assert.match(legalKo.title, /법적 고지/);
@@ -100,7 +100,8 @@ test('/legal, /faq and /contact heads follow the page locale; VI/EN body text is
 
   const faqKo = buildPageSeo({ pathname: pathOf({ tab: 'comps', detail: null, faq: true }, 'ko'), origin, comps: liveComps(), sync });
   assert.match(faqKo.title, /자주 묻는 질문/);
-  assert.match(faqKo.bodyHtml, /<dl lang="en"/);
+  assert.doesNotMatch(faqKo.bodyHtml, /<dl lang=/);
+  assert.match(faqKo.bodyHtml, /<dt[^>]*>[^<]*[가-힣]/);
   const faqEn = buildPageSeo({ pathname: pathOf({ tab: 'comps', detail: null, faq: true }, 'en'), origin, comps: liveComps(), sync });
   assert.doesNotMatch(faqEn.bodyHtml, /<dl lang=/);
 

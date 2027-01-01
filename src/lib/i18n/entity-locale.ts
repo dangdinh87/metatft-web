@@ -13,6 +13,7 @@
  *
  * Server code must not import this module (import.meta.glob); it uses entity-locale-tables.ts.
  */
+import { keepEnglish } from '../../data/english-text';
 import { indexesForSet } from '../../data/gameData';
 import { getActiveSetNumber, onPrepareActiveSet } from '../../data/set-registry';
 import { primeSlugIndexes } from '../seo/entity-slugs';
@@ -31,10 +32,12 @@ export interface EntityLocaleTable {
   locale: string;
   /** Names only (e.g. a new set before CommunityDragon ships it): not enough for indexable pages */
   partial?: boolean;
-  champions: Record<string, { name: string; abilityName?: string; abilityDesc?: string }>;
+  champions: Record<string, { name: string; abilityName?: string; abilityDesc?: string; unlock?: string }>;
   traits: Record<string, EntityText>;
   items: Record<string, EntityText>;
   augments: Record<string, EntityText>;
+  /** English line → translation for the hand-written comps (hooks, steps, coaching) */
+  comps?: Record<string, string>;
 }
 
 const loaders = import.meta.glob<{ default: EntityLocaleTable }>('../../data/i18n/set*/*.json');
@@ -62,17 +65,23 @@ export function localizeCompText(text: string, setNumber = getActiveSetNumber())
   return swaps ? swapNames(text, swaps) : text;
 }
 
-/** Seeded comps and their English coaching text of a set, rewritten in place with localized names. */
-function localizeSetComps(setNumber: number): void {
+/** Seeded comps and their English coaching text of a set, rewritten in place: the line's translation, else localized names. */
+function localizeSetComps(setNumber: number, lines: Record<string, string> = {}): void {
   const bundle = loadedSetBundle(setNumber);
   if (!bundle) return;
-  for (const c of bundle.comps) {
-    if (c.nameEn) c.nameEn = localizeCompText(c.nameEn, setNumber);
-    if (c.subtitleEn) c.subtitleEn = localizeCompText(c.subtitleEn, setNumber);
+  const say = (text: string) => lines[text] ?? localizeCompText(text, setNumber);
+  for (const c of [...bundle.comps, ...(bundle.offbeatComps ?? [])]) {
+    if (c.nameEn) c.nameEn = say(c.nameEn);
+    if (c.subtitleEn) c.subtitleEn = say(c.subtitleEn);
+    if (c.offbeat) {
+      c.offbeat.hookEn = say(c.offbeat.hookEn);
+      for (const step of c.offbeat.opening?.steps ?? []) step.en = say(step.en);
+    }
   }
   for (const entry of Object.values(bundle.coachingEn)) {
     entry.tags = entry.tags.map((t) => localizeCompText(t, setNumber));
-    entry.whenToPlay = entry.whenToPlay.map((t) => localizeCompText(t, setNumber));
+    entry.whenToPlay = entry.whenToPlay.map(say);
+    entry.guide = entry.guide.map((t) => lines[t] ?? t);
   }
 }
 
@@ -88,7 +97,7 @@ export function patchDatasetWithLocale(table: EntityLocaleTable): void {
   // Same for comp titles: map the English names before they are replaced
   compNameSwaps.set(
     table.set,
-    buildNameSwaps(tftData, (api) => table.champions[api]?.name ?? table.traits[api]?.name)
+    buildNameSwaps(tftData, (api) => table.champions[api]?.name ?? table.traits[api]?.name, table.locale)
   );
   const roles = ROLE_LABELS[table.locale];
 
@@ -96,6 +105,7 @@ export function patchDatasetWithLocale(table: EntityLocaleTable): void {
   for (const trait of tftData.traits) {
     const e = table.traits[trait.apiName];
     if (!e?.name) continue;
+    keepEnglish(trait);
     trait.nameEn = e.name;
     if (e.desc) trait.descEn = e.desc;
     traitByName.set(e.name, trait);
@@ -104,9 +114,11 @@ export function patchDatasetWithLocale(table: EntityLocaleTable): void {
   for (const champ of tftData.champions) {
     const e = table.champions[champ.apiName];
     if (e?.name) {
+      keepEnglish(champ);
       champ.nameEn = e.name;
       if (e.abilityName) champ.ability.nameEn = e.abilityName;
       if (e.abilityDesc) champ.ability.descEn = e.abilityDesc;
+      if (e.unlock) champ.unlockConditionEn = e.unlock;
     }
     if (roles?.[champ.role]) champ.roleLabelEn = roles[champ.role];
     // champion.traits holds Vietnamese trait names → map each to the (now localized) trait name
@@ -116,6 +128,7 @@ export function patchDatasetWithLocale(table: EntityLocaleTable): void {
   for (const item of tftData.items) {
     const e = table.items[item.apiName];
     if (e?.name) {
+      keepEnglish(item);
       item.nameEn = e.name;
       if (e.desc) item.descEn = e.desc;
     }
@@ -127,11 +140,12 @@ export function patchDatasetWithLocale(table: EntityLocaleTable): void {
   for (const aug of tftData.augments) {
     const e = table.augments[aug.apiName];
     if (!e?.name) continue;
+    keepEnglish(aug);
     aug.nameEn = e.name;
     if (e.desc) aug.descEn = e.desc;
   }
 
-  localizeSetComps(table.set);
+  localizeSetComps(table.set, table.comps);
 }
 
 /**

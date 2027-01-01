@@ -7,6 +7,7 @@
  * This is the rule layer of the old planner (catalog / placement / engine, removed 21/12/2026 with its beam
  * search and scores); docs/emblem-lab.md says why.
  */
+import { englishDesc, englishName, englishUnlock } from '../../data/english-text';
 import { champById, indexesForSet, STAR_LEVEL_COUNTED_TRAITS } from '../../data/gameData';
 import { loadedSetBundle } from '../../data/set-datasets';
 import type { Champion, TftItem, Trait } from '../../types/tft';
@@ -231,7 +232,7 @@ function buildRules(setNumber: number, indexes: SetIndexes): EmblemRules | null 
   const itemSlots = new Map<string, number>();
   for (const item of dataset.items) {
     // Riot writes the rule into the item text: "[Consumes 3 item slots.]"
-    const slots = Number(/consumes (\d+) item slots/i.exec(item.descEn ?? '')?.[1]);
+    const slots = Number(/consumes (\d+) item slots/i.exec(englishDesc(item))?.[1]);
     if (slots > 1) itemSlots.set(item.apiName, slots);
   }
 
@@ -265,20 +266,20 @@ const FOR_THE_TEAM = /\byour team\b|team bonuses|\bsummon the\b|\ballies who\b|\
 const KEEPS_ALIVE = /Health\)|\(Durability|Armor|Shield|gains? (?:Health|Durability)/;
 
 function traitUse(trait: Trait): EmblemTraitRule['use'] {
-  const text = (trait.descEn ?? '').replace(/<[^>]*>/g, ' ');
+  const text = englishDesc(trait).replace(/<[^>]*>/g, ' ');
   return FOR_THE_TEAM.test(text) ? 'team' : KEEPS_ALIVE.test(text) ? 'holders' : 'damage';
 }
 
 function unitRule(champion: Champion, traitByName: ReadonlyMap<string, Trait>): EmblemUnitRule {
   // "Req. Lvl 9 - …" / "At Level 8+: …" in Riot's unlock text
-  const unlockLevel = Number(/(?:Req\.?\s*Lvl|Level)\s*(\d+)/i.exec(champion.unlockConditionEn ?? '')?.[1] ?? 0);
+  const unlockLevel = Number(/(?:Req\.?\s*Lvl|Level)\s*(\d+)/i.exec(englishUnlock(champion))?.[1] ?? 0);
   return {
     id: champion.apiName,
     cost: champion.cost,
     traitIds: [...new Set(champion.traits.flatMap((name) => traitByName.get(name)?.apiName ?? []))],
     lateGame: champion.cost >= LATE_GAME_COST || unlockLevel >= LATE_GAME_LEVEL,
     slots: champion.slots ?? 1,
-    rosterKey: champion.nameEn ?? champion.name,
+    rosterKey: englishName(champion) || champion.name,
   };
 }
 
@@ -303,7 +304,7 @@ function effectText(text: string): string {
 
 /** 'ap' / 'ad' when the trait's bonus text names one damage stat and not the other (EmblemDefinition.damage) */
 export function traitDamage(trait: Pick<Trait, 'desc' | 'descEn'>): 'ap' | 'ad' | undefined {
-  const text = trait.descEn ?? '';
+  const text = englishDesc(trait);
   const ap = text ? /\bAP\b|Ability Power/.test(text) : /SMPT|Sức Mạnh Phép Thuật/.test(trait.desc ?? '');
   const ad = text ? /\bAD\b|Attack Damage/.test(text) : /SMCK|Sức Mạnh Công Kích/.test(trait.desc ?? '');
   return ap === ad ? undefined : ap ? 'ap' : 'ad';
@@ -326,7 +327,7 @@ export function suitsEmblemDamage(rules: EmblemRules, champId: string, emblemId:
 /** The sentences of the emblem's text that are a bonus of its own */
 function ownSentences(item: TftItem): string[] {
   // No lookbehind: Safari before 16.4 cannot read one and drops the whole file
-  return plainText(item.descEn || item.desc)
+  return plainText(englishDesc(item) || item.desc)
     .replace(/\.\s+(?=\p{Lu})/gu, '.\n')
     .split(/\n+/)
     .map((sentence) => sentence.trim())
@@ -346,8 +347,8 @@ const STAT_WORDS = /^(Attack|Damage|Ability|Power|Armor|Magic|Resist|Health|Mana
  * Ấn Hitmaker alone on Qiyana is a wasted item (owner 31/12/2026).
  */
 function ownEffectNeedsTrait(item: TftItem, trait: Trait): boolean {
-  const traitText = plainText(trait.descEn ?? '').toLowerCase();
-  const traitName = (trait.nameEn ?? '').toLowerCase();
+  const traitText = plainText(englishDesc(trait)).toLowerCase();
+  const traitName = englishName(trait).toLowerCase();
   return ownSentences(item).some((sentence) => {
     if (/^the holder gains the /i.test(sentence)) return false;
     if (traitName && sentence.toLowerCase().includes(traitName)) return true;

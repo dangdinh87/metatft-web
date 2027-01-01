@@ -67,21 +67,23 @@ export function computeLeakHeuristic(profile: PlayerProfile, lang: 'vi' | 'en' =
 
   // Gold: dying with unspent gold in losses
   if (avgGoldBot4 >= GOLD_LEAK_THRESHOLD) {
-    leaks.push(
-      isEn
+    leaks.push({
+      kind: 'gold',
+      numbers: { gold: avgGoldBot4, games: bot4.length },
+      ...(isEn
         ? {
-            severity: 'CAO',
+            severity: 'CAO' as const,
             title: 'Dying with unspent gold in bottom-4 games',
             evidence: `Averaged ${avgGoldBot4}g left unspent across ${bot4.length} bottom-4 (5th–8th) finishes.`,
             fix: 'Below 35 HP or by Stage 4-5, roll down to 0–10g for 2★ upgrades instead of saving for interest.',
           }
         : {
-            severity: 'CAO',
+            severity: 'CAO' as const,
             title: 'Chết ôm vàng ở các trận Out Top',
             evidence: `Trung bình còn thừa ${avgGoldBot4} vàng khi bị loại trong ${bot4.length} trận hạng 5–8.`,
             fix: 'Khi máu dưới 35 hoặc vòng 4-5, hãy roll xuống 0–10 vàng tìm nâng cấp 2★ thay vì cố giữ lãi.',
-          }
-    );
+          }),
+    });
   } else {
     leaks.push({
       severity: 'TỐT',
@@ -95,21 +97,23 @@ export function computeLeakHeuristic(profile: PlayerProfile, lang: 'vi' | 'en' =
 
   // Items: anti-heal and armor/MR shred coverage
   if (antiHealPct < UTILITY_ITEM_MIN_PCT || shredPct < UTILITY_ITEM_MIN_PCT) {
-    leaks.push(
-      isEn
+    leaks.push({
+      kind: 'utility',
+      numbers: { heal: antiHealPct, shred: shredPct },
+      ...(isEn
         ? {
-            severity: 'CAO',
+            severity: 'CAO' as const,
             title: 'Low anti-heal or armor/MR shred coverage',
             evidence: `Anti-heal in ${antiHealPct}% of games, armor/MR shred in ${shredPct}%.`,
             fix: 'Build Red Buff, Morellonomicon or Sunfire Cape, plus Last Whisper, Void Staff or Ionic Spark, so frontlines do not outlast your carry.',
           }
         : {
-            severity: 'CAO',
+            severity: 'CAO' as const,
             title: 'Thiếu đồ giảm hồi máu / xuyên kháng',
             evidence: `Chỉ ${antiHealPct}% trận có đồ Vết Thương Sâu và ${shredPct}% trận có đồ Phân Tách/Cào Xé.`,
             fix: 'Ưu tiên một món Bùa Đỏ / Quỷ Thư Morello / Áo Choàng Lửa và một món Cung Xanh / Trượng Hư Vô / Nỏ Sét để không kẹt trước tuyến đầu.',
-          }
-    );
+          }),
+    });
   } else {
     leaks.push({
       severity: 'TỐT',
@@ -123,21 +127,23 @@ export function computeLeakHeuristic(profile: PlayerProfile, lang: 'vi' | 'en' =
 
   // Comps: narrow pool is easy to contest
   if (uniqueComps <= NARROW_POOL_MAX_COMPS && matches.length >= NARROW_POOL_MIN_GAMES) {
-    leaks.push(
-      isEn
+    leaks.push({
+      kind: 'pool',
+      numbers: { comps: uniqueComps, games: matches.length },
+      ...(isEn
         ? {
-            severity: 'TRUNG BÌNH',
+            severity: 'TRUNG BÌNH' as const,
             title: 'Narrow comp pool',
             evidence: `Only ${uniqueComps} distinct comps across your last ${matches.length} games.`,
             fix: 'Learn one AD line and one AP line so you can pivot off whatever items you open with.',
           }
         : {
-            severity: 'TRUNG BÌNH',
+            severity: 'TRUNG BÌNH' as const,
             title: 'Ít đội hình, dễ bị tranh bài',
             evidence: `Chỉ chơi ${uniqueComps} đội hình trong ${matches.length} trận gần nhất.`,
             fix: 'Luyện thêm một bài sát thương vật lý và một bài sát thương phép để đổi hướng theo mảnh đồ.',
-          }
-    );
+          }),
+    });
   } else {
     leaks.push({
       severity: 'TỐT',

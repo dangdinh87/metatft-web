@@ -43,6 +43,11 @@ export function txViEn(en: string, vi: string, params?: TxParams): string {
   return fill(activeLocale === 'vi' ? vi : en, params);
 }
 
+/** The active locale's translation of a phrase, for text built outside components (home-faq.ts); undefined → English */
+export function phraseOf(en: string): string | undefined {
+  return books[activeLocale]?.[en];
+}
+
 const loaders = import.meta.glob<{ PHRASEBOOK: Record<string, string> }>('./phrasebook/*.ts');
 
 /** Loads the phrasebook for a locale once. Resolves immediately for vi/en or missing books. */

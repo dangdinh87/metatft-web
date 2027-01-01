@@ -1,4 +1,5 @@
 import React from 'react';
+import statLabels from '../../data/i18n/stat-labels.json';
 import { TftStatIcon, type TftStatKey } from './TftIcons';
 
 /**
@@ -22,8 +23,12 @@ const STAT_TOKEN_KEY: Record<string, TftStatKey> = {
   'Chống Chịu': 'durability', Durability: 'durability',
   'Hút Máu Toàn Phần': 'omnivamp', Omnivamp: 'omnivamp',
 };
+// The other languages' names for the same stats, as our localized texts write them: "(주문력) 27/40/400"
+for (const names of Object.values(statLabels)) {
+  for (const [stat, word] of Object.entries(names)) STAT_TOKEN_KEY[word] ??= stat === 'manaregen' ? 'mana' : (stat as TftStatKey);
+}
 
-const STAT_WORD = Object.keys(STAT_TOKEN_KEY).sort((a, b) => b.length - a.length).join('|');
+const STAT_WORD = Object.keys(STAT_TOKEN_KEY).sort((a, b) => b.length - a.length).map((w) => w.replace(/[.]/g, '\\.')).join('|');
 /** "(SMPT)" or combos joined by "+" or "/" — the capture group holds the inner text. */
 const STAT_TOKEN_RE = new RegExp(`\\(((?:${STAT_WORD})(?:\\s*[/+]\\s*(?:${STAT_WORD}))*)\\)`, 'g');
 const STAR_TRIPLE_RE = /(\d+(?:[.,]\d+)?%?)\/(\d+(?:[.,]\d+)?%?)\/(\d+(?:[.,]\d+)?%?)/g;
@@ -39,23 +44,33 @@ const KIND_CLASS: Record<ValueKind, string> = {
   plain: 'text-[#F5C451]',
 };
 
-/** Damage phrases (vi + en) and the kind they mark; also coloured themselves where they appear. */
-const DAMAGE_PHRASE_RE = /(sát thương vật lý|physical damage|sát thương phép|magic damage|sát thương chuẩn|true damage)/gi;
-const phraseKind = (phrase: string): ValueKind => {
-  const p = phrase.toLowerCase();
-  if (p.includes('vật lý') || p.includes('physical')) return 'physical';
-  if (p.includes('phép') || p.includes('magic')) return 'magic';
-  return 'true';
+/** Damage phrases (vi + en, then ko, ja, zh-tw, th, pt-br, es) and the kind they mark; also coloured themselves where they appear. */
+const DAMAGE_PHRASES: Record<'physical' | 'magic' | 'true', string[]> = {
+  physical: ['sát thương vật lý', 'physical damage', '물리 피해', '物理ダメージ', '物理傷害', 'ความเสียหายกายภาพ', 'dano físico', 'daño físico'],
+  magic: ['sát thương phép', 'magic damage', '마법 피해', '魔法ダメージ', '魔法傷害', 'ความเสียหายเวท', 'dano mágico', 'daño mágico'],
+  true: ['sát thương chuẩn', 'true damage', '고정 피해', '確定ダメージ', '真實傷害', 'ความเสียหายจริง', 'dano verdadeiro', 'daño verdadero'],
 };
+const PHRASE_KIND = new Map(Object.entries(DAMAGE_PHRASES).flatMap(([kind, phrases]) => phrases.map((p) => [p, kind as ValueKind] as const)));
+const DAMAGE_PHRASE = [...PHRASE_KIND.keys()].join('|');
+const DAMAGE_PHRASE_RE = new RegExp(`(${DAMAGE_PHRASE})`, 'gi');
+const DAMAGE_PHRASE_ONCE_RE = new RegExp(DAMAGE_PHRASE, 'i');
+const phraseKind = (phrase: string): ValueKind => PHRASE_KIND.get(phrase.toLowerCase()) ?? 'true';
+/** Thai names the damage before its number: "ความเสียหายเวท (…) 100/150/2500" */
+const THAI_PHRASE_BEFORE_RE = /(ความเสียหาย(?:กายภาพ|เวท|จริง))[^.\n;]{0,24}$/;
+const HEAL_BEFORE_RE = /(hồi|heal|회복|回復|治療|ฮีล|cura)/;
+const HEAL_AFTER_RE = /^\s*(máu|health)\b|^[^.\n;。]{0,8}(회복|回復)/i;
+const SHIELD_RE = /(lá chắn|shield|보호막|シールド|護盾|โล่|escudo)/;
 
 /** Kind of a star triple: the damage phrase that follows it in the same clause, else a heal/shield word just before. */
 function valueKind(text: string, start: number, end: number): ValueKind {
-  const after = text.slice(end, end + 48).split(/[.\n;]|\d+\/\d+/)[0];
-  const damage = after.match(/sát thương vật lý|physical damage|sát thương phép|magic damage|sát thương chuẩn|true damage/i);
+  const after = text.slice(end, end + 48).split(/[.\n;。]|\d+\/\d+/)[0];
+  const damage = after.match(DAMAGE_PHRASE_ONCE_RE);
   if (damage) return phraseKind(damage[0]);
+  const thai = THAI_PHRASE_BEFORE_RE.exec(text.slice(Math.max(0, start - 48), start));
+  if (thai) return phraseKind(thai[1]);
   const before = text.slice(Math.max(0, start - 28), start).toLowerCase();
-  if (/(hồi|heal)/.test(before) || /^\s*(máu|health)\b/i.test(after)) return 'heal';
-  if (/(lá chắn|shield)/.test(before + after.toLowerCase())) return 'shield';
+  if (HEAL_BEFORE_RE.test(before) || HEAL_AFTER_RE.test(after)) return 'heal';
+  if (SHIELD_RE.test(before + after.toLowerCase())) return 'shield';
   return 'plain';
 }
 

@@ -1,6 +1,7 @@
 /** Comp names in the page's language: same text as the one-pattern-per-name pass, without running every pattern. Run: npm run test:localize-comp-name */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { COMP_COACHING_EN, META_COMPS, OFFBEAT_COMPS } from '../src/data/metaComps';
 import { tftData } from '../src/data/gameData';
 import { buildNameSwaps, swapNames, type NameSwaps } from '../src/lib/i18n/localize-comp-name';
@@ -43,6 +44,20 @@ for (const locale of ['ko', 'ja', 'zh-tw', 'es'] as const) {
     }
     assert.ok(texts.length > 100, `${texts.length} texts`);
     if (locale === 'ko') assert.ok(changed > 50, `only ${changed} texts held a name to swap`);
+  });
+}
+
+/** The engine writes the subtitle itself, in English and Vietnamese only (meta-engine.ts) */
+for (const locale of ['ko', 'ja', 'zh-tw', 'th', 'id', 'pt-br', 'es'] as const) {
+  test(`${locale}: the subtitle of a comp found in the matches has no English sentence left`, () => {
+    const engine = readFileSync('src/lib/clustering/meta-engine.ts', 'utf8');
+    const line = /subtitleEn: `\$\{carryNamesEn\.join\(' & '\)\}([^`]+)`/.exec(engine)?.[1];
+    assert.ok(line, 'the engine still writes this subtitle');
+    const table = getEntityLocaleTable(locale, tftData.setNumber);
+    const swaps = buildNameSwaps(tftData, (api) => table?.champions[api]?.name ?? table?.traits[api]?.name, locale);
+    const out = swapNames(`Jinx${line}`, swaps);
+    assert.doesNotMatch(out, /Found in|ranked games/, out);
+    assert.match(out, / • \S/, out);
   });
 }
 

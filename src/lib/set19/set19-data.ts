@@ -109,7 +109,8 @@ export function foldText(input: string): string {
     .toLowerCase();
 }
 
-const LEVEL_PREFIX = /^(?:Yêu Cầu Cấp|Req\. Lvl)\s+(\d+)\s*-\s*/i;
+/** "Req. Lvl 7 - " in front of an unlock condition, in every language of the site */
+export const LEVEL_PREFIX = /^(?:Từ cấp|Yêu Cầu Cấp|Req\. Lvl|요구 사항:|要件: Lv|任務等級|เงื่อนไข เลเวล|Syarat: Lvl|Req\. Nv\.)\s*(\d+)(?:레벨)?\s*[-:]\s*/i;
 
 /** "Yêu Cầu Cấp 7 - 4 tướng ..." → { level: 7, text: "4 tướng ..." } (level null when there is none). */
 export function splitCondition(raw: string): { level: number | null; text: string } {
@@ -139,21 +140,23 @@ export interface PrismaticTrait {
 const PRISMATIC_ORDER = ['DA_Heartsteel19', 'DA_Pentakill19', 'DA_IonicSpark19', 'DA_TrueDamage19', 'DA_KDA19'];
 
 /** "(7) text" line of a trait description, without the quest-only marker in parentheses. */
-function tierLine(desc: string | undefined, count: number): string {
+function tierLine(desc: string | undefined, count: number, questOnly = false): string {
   const line = (desc || '').split('\n').find((l) => l.trim().startsWith(`(${count})`)) || '';
   return line
     .replace(`(${count})`, '')
-    .replace(/\s*\((mốc Kim Cương|Prismatic tier)[^)]*\)\s*$/i, '')
+    // In any language the quest-only line ends with that marker: "(mốc Kim Cương: …)", "（…）"
+    .replace(questOnly ? /\s*[(（][^()（）]*[)）][.。]?\s*$/ : /\s*\((mốc Kim Cương|Prismatic tier)[^)]*\)\s*$/i, '')
     .trim();
 }
 
 /** Split Riot's augment text "Gain …, <gift>.  <quest>" into gift and quest. */
 function splitQuest(desc: string | undefined): { gift: string; quest: string } {
   const flat = (desc || '').replace(/\n/g, ' ');
-  const at = flat.indexOf('.  ');
-  const head = at >= 0 ? flat.slice(0, at) : flat;
-  const quest = at >= 0 ? flat.slice(at + 3).trim() : '';
-  const comma = head.indexOf(',');
+  // Two paragraphs; Chinese and Japanese end the first with "。", Thai with nothing
+  const at = /[.。]? {2,}/.exec(flat);
+  const head = at ? flat.slice(0, at.index) : flat;
+  const quest = at ? flat.slice(at.index + at[0].length).trim() : '';
+  const comma = head.search(/[,，、]/);
   return { gift: comma >= 0 ? head.slice(comma + 1).trim() : '', quest };
 }
 
@@ -180,7 +183,7 @@ export function buildPrismaticTraits(dataset: TftSetDataset): PrismaticTrait[] {
         giftEn: en.gift,
         top: topCount ? { count: topCount, text: tierLine(t.desc, topCount), textEn: tierLine(t.descEn, topCount) } : null,
         prismatic: prism
-          ? { count: prism.minUnits, text: tierLine(t.desc, prism.minUnits), textEn: tierLine(t.descEn, prism.minUnits) }
+          ? { count: prism.minUnits, text: tierLine(t.desc, prism.minUnits, true), textEn: tierLine(t.descEn, prism.minUnits, true) }
           : null,
         champions: dataset.champions
           .filter((c) => !c.isSummon && c.traits.includes(t.name))

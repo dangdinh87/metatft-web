@@ -14,6 +14,7 @@
  *   6. the category that pays off at this stage: economy early, items mid, combat late.
  * Only augments that still match on all six stay tied.
  */
+import { englishDesc, englishName } from '../../data/english-text';
 import type { Augment } from '../../types/tft';
 
 export type AugStage = '2-1' | '3-2' | '4-2';
@@ -64,7 +65,10 @@ export function scoreAugment(aug: Augment, stage: AugStage, compBestAugments: re
 
 export interface CompTrait {
   name: string;
+  /** The English name, on every page: what the augment's English text is searched for */
   nameEn?: string;
+  /** The name to show when the page is not Vietnamese */
+  label?: string;
 }
 
 export interface TieBreakContext {
@@ -102,7 +106,7 @@ const REROLL_WORDS = /\b(rerolls?|shop refresh(es)?)\b/i;
 /** +1 when the English text fits the comp's plan, −1 when it only serves the other damage type, else 0. */
 function planFit(aug: Augment, plan: CompPlan | undefined): number {
   if (!plan) return 0;
-  const text = `${aug.nameEn ?? ''} ${aug.descEn ?? ''}`;
+  const text = `${englishName(aug)} ${englishDesc(aug)}`;
   let fit = 0;
   const adWords = AD_WORDS.test(text);
   const apWords = AP_WORDS.test(text);
@@ -117,7 +121,8 @@ const fold = (text: string) => text.toLowerCase();
 /** Traits of the comp whose name appears in the augment's name or description (either language). */
 export function matchingTraits(aug: Augment, traits: readonly CompTrait[]): CompTrait[] {
   const vi = fold(`${aug.name}\n${aug.desc}`);
-  const en = fold(`${aug.nameEn ?? ''}\n${aug.descEn ?? ''}`);
+  // The English text, not the page's: ロック (Rock) is also inside ブロック. The Vietnamese names match on every page
+  const en = fold(`${englishName(aug)}\n${englishDesc(aug)}`);
   return traits.filter((t) => {
     const name = fold(t.name);
     const nameEn = t.nameEn ? fold(t.nameEn) : '';

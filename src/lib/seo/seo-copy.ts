@@ -198,6 +198,58 @@ export const OFFBEAT_NAV_LABEL: Record<SiteLang, string> = {
   'pt-br': 'Comps fora do meta',
   es: 'Comps fuera del meta',
 };
+/** Head and intro of the off-meta page (/offbeat-comps); `n` comps of set `set`. VI and EN have their own in page-seo.ts */
+export const OFFBEAT_PAGE_COPY: Partial<Record<SiteLang, { title: (set: number) => string; h1: (set: number) => string; description: (n: number, set: number) => string; intro: string; video: string }>> = {
+  ko: {
+    title: (set) => `롤토체스 시즌 ${set} 사파 덱과 공략 영상`,
+    h1: (set) => `롤토체스 시즌 ${set} 사파 덱`,
+    description: (n, set) => `롤토체스 시즌 ${set} 사파 덱 ${n}개: 배치, 아이템, 운영법, 공략 영상.`,
+    intro: '티어표에 없는 특이한 덱입니다. 덱마다 전체 배치, 캐리 아이템, 레벨업 계획과 TikTok 공략 영상이 있습니다.',
+    video: '영상 보기',
+  },
+  ja: {
+    title: (set) => `TFT セット${set}の変わり種構成と解説動画`,
+    h1: (set) => `TFT セット${set}の変わり種構成`,
+    description: (n, set) => `TFT セット${set}の変わり種構成${n}個：盤面、アイテム、立ち回り、解説動画。`,
+    intro: 'ティアリストには載せていない変わった構成です。それぞれに最終盤面、キャリーのアイテム、レベル上げの流れ、TikTokの解説動画があります。',
+    video: '動画を見る',
+  },
+  'zh-tw': {
+    title: (set) => `聯盟戰棋 S${set} 非主流陣容與教學影片`,
+    h1: (set) => `聯盟戰棋 S${set} 非主流陣容`,
+    description: (n, set) => `聯盟戰棋 S${set} 的 ${n} 套非主流陣容：站位、裝備、玩法與教學影片。`,
+    intro: '不列入陣容排行的特殊玩法。每套都有完整棋盤、主力裝備、升級節奏，以及 TikTok 教學影片。',
+    video: '觀看影片',
+  },
+  th: {
+    title: (set) => `คอมพ์แปลก TFT เซ็ต ${set} พร้อมวิดีโอสอนเล่น`,
+    h1: (set) => `คอมพ์แปลก TFT เซ็ต ${set}`,
+    description: (n, set) => `คอมพ์แปลก TFT เซ็ต ${set} จำนวน ${n} คอมพ์: การจัดบอร์ด ไอเทม วิธีเล่น และวิดีโอสอนเล่น`,
+    intro: 'คอมพ์แปลกที่ไม่อยู่ในเทียร์ลิสต์ แต่ละคอมพ์มีบอร์ดเต็ม ไอเทมของตัวแครี่ แผนขึ้นเลเวล และวิดีโอสอนเล่นบน TikTok',
+    video: 'ดูวิดีโอ',
+  },
+  id: {
+    title: (set) => `Comp off-meta TFT Set ${set} dan video panduan`,
+    h1: (set) => `Comp off-meta TFT Set ${set}`,
+    description: (n, set) => `${n} comp off-meta TFT Set ${set}: board, item, cara main, dan video panduan.`,
+    intro: 'Build unik di luar tier list. Tiap comp punya board lengkap, item carry, rencana naik level, dan video panduan di TikTok.',
+    video: 'Tonton video',
+  },
+  'pt-br': {
+    title: (set) => `Comps fora do meta do TFT Set ${set} com vídeos`,
+    h1: (set) => `Comps fora do meta do TFT Set ${set}`,
+    description: (n, set) => `${n} comps fora do meta do TFT Set ${set}: tabuleiro, itens, como jogar e vídeos de guia.`,
+    intro: 'Composições diferentes, fora da tier list. Cada uma traz o tabuleiro completo, os itens do carregador, o plano de níveis e um vídeo de guia no TikTok.',
+    video: 'Ver vídeo',
+  },
+  es: {
+    title: (set) => `Comps fuera del meta de TFT Set ${set} con videos`,
+    h1: (set) => `Comps fuera del meta de TFT Set ${set}`,
+    description: (n, set) => `${n} comps fuera del meta de TFT Set ${set}: tablero, objetos, cómo jugarlas y videos guía.`,
+    intro: 'Composiciones distintas, fuera de la tier list. Cada una trae el tablero completo, los objetos del carry, el plan de niveles y un video guía en TikTok.',
+    video: 'Ver video',
+  },
+};
 export const LEADERBOARD_NAV_LABEL: Record<SiteLang, string> = {
   vi: 'Bảng xếp hạng Thách Đấu',
   en: 'Challenger leaderboard',

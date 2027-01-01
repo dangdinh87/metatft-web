@@ -660,6 +660,9 @@ export interface LeakFinderResult {
     title: string;
     evidence: string;
     fix: string;
+    /** Which weakness, with its numbers: the page writes it in its own language (leak-text.ts) */
+    kind?: 'gold' | 'utility' | 'pool';
+    numbers?: Record<string, number>;
   }[];
   strongestStyle: string;
 }

@@ -9,14 +9,29 @@ import type { TftSetDataset } from '../../types/tft';
 /** English name → the locale's name, longest first. `re` is built the first time a text holds `en`. */
 export type NameSwaps = Array<{ en: string; loc: string; re?: RegExp }>;
 
+/**
+ * Words the engine writes into a comp's subtitle (meta-engine.ts), as each language's pages say them:
+ * "Carries: Gwen, Zeri, Vi" (also seo-copy carriesText) and "Gwen & Zeri • Found in ranked games".
+ */
+const ENGINE_WORDS: Record<string, Record<string, string>> = {
+  ko: { Carries: '메인 딜러', 'Found in ranked games': '랭크 게임에서 발견' },
+  ja: { Carries: 'キャリー', 'Found in ranked games': 'ランク戦で発見' },
+  'zh-tw': { Carries: '主力', 'Found in ranked games': '來自積分對局' },
+  th: { Carries: 'ตัวแครี่', 'Found in ranked games': 'พบในเกมแรงค์' },
+  id: { Carries: 'Carry', 'Found in ranked games': 'Ditemukan di game ranked' },
+  'pt-br': { Carries: 'Carregadores', 'Found in ranked games': 'Encontrada em partidas ranqueadas' },
+  es: { 'Found in ranked games': 'Vista en partidas clasificatorias' },
+};
+
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Swap list from a dataset whose `nameEn` fields still hold the English names.
  * @param localized apiName → localized name (undefined when the table has none)
+ * @param locale adds the locale's ENGINE_WORDS
  */
-export function buildNameSwaps(dataset: TftSetDataset, localized: (apiName: string) => string | undefined): NameSwaps {
-  const pairs = new Map<string, string>();
+export function buildNameSwaps(dataset: TftSetDataset, localized: (apiName: string) => string | undefined, locale = ''): NameSwaps {
+  const pairs = new Map<string, string>(Object.entries(ENGINE_WORDS[locale] ?? {}));
   for (const e of [...dataset.traits, ...dataset.champions]) {
     const en = e.nameEn;
     const loc = localized(e.apiName);
