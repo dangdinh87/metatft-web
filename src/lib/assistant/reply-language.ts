@@ -32,8 +32,24 @@ const SCRIPTS: Array<[RegExp, ReplyLanguage]> = [
 const VIETNAMESE = /[đơưăạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
 
 /**
- * The reply language when the question's script says so, otherwise null (keep the site language:
- * a plain Latin question may be English or Vietnamese typed without accents).
+ * Everyday words of a Vietnamese question typed without marks. One proves nothing ("nao" is Portuguese, "bai", "do" and
+ * "an" are words elsewhere too), several different ones do.
+ */
+const UNMARKED_VIETNAMESE = new Set(
+  'doi hinh nao choi tuong trang cho manh nhat danh duoc dc khong gi bai voi thi lam sao nen toc loi mon hop len vong nguoi muon dang ngon can nhieu bi cua hay co do an'.split(' ')
+);
+const MIN_UNMARKED_WORDS = 3;
+
+/** "doi hinh nao manh nhat": three different Vietnamese words, and at least half of the question */
+function isUnmarkedVietnamese(text: string): boolean {
+  const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
+  const hits = words.filter((w) => UNMARKED_VIETNAMESE.has(w));
+  return new Set(hits).size >= MIN_UNMARKED_WORDS && hits.length * 2 >= words.length;
+}
+
+/**
+ * The reply language when the question's script says so, or it is clearly Vietnamese without marks (27/12/2026: such
+ * questions on /en pages were answered in English); otherwise null: keep the site language.
  */
 export function detectReplyLanguage(text: string): ReplyLanguage | null {
   const letters = text.replace(/[\s\d\p{P}\p{S}]/gu, '').length;
@@ -47,5 +63,5 @@ export function detectReplyLanguage(text: string): ReplyLanguage | null {
     const hits = text.match(re)?.length ?? 0;
     if (hits >= 2 && hits / letters >= 0.3) return lang;
   }
-  return VIETNAMESE.test(text) ? { code: 'vi', name: 'Vietnamese (tiếng Việt)', scripts: [] } : null;
+  return VIETNAMESE.test(text) || isUnmarkedVietnamese(text) ? { code: 'vi', name: 'Vietnamese (tiếng Việt)', scripts: [] } : null;
 }

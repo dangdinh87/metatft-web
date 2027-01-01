@@ -28,7 +28,7 @@ import { d1AiAnswerBudget, releaseAiAnswerRow, reserveAiAnswerRow, STALE_RESERVA
 import { readAssistantChats } from '../src/lib/assistant/assistant-chat-log';
 import { NodeSqliteAdapter } from '../src/lib/db/nodeSqlite';
 import { patchBubbleMayAutoOpen } from '../src/lib/articles/patch-update-notice';
-import { historyForRequest, questionKey, type ChatBubble } from '../src/components/assistant/use-assistant-chat';
+import { conversationSpan, historyForRequest, questionKey, type ChatBubble } from '../src/components/assistant/use-assistant-chat';
 
 // ---------------------------------------------------------------------------
 // fetch stub
@@ -213,6 +213,26 @@ test('a streamed answer releases its reservation only after its own log row is w
   assert.deepEqual(order, ['insert started', 'insert done', 'release']);
 });
 
+test('a long conversation is logged as one: same key and a turn that goes on, though only the last turns are sent', async () => {
+  const b = (role: 'user' | 'assistant', content: string): ChatBubble => ({ id: String(uniq()), role, content, status: 'done' });
+  const history: ChatBubble[] = Array.from({ length: 6 }, (_, i) => [b('user', `câu số ${i + 1}`), b('assistant', 'ok nha')]).flat();
+  const rows: Array<{ conv: string; turn: number }> = [];
+  respond = () => sseResponse('ok nha');
+  const reader = meta();
+  for (const question of ['câu số 7', 'câu số 8']) {
+    history.push(b('user', question));
+    const sent = historyForRequest(history);
+    assert.notEqual(sent[0].content, 'câu số 1', 'the widget sends the last turns only');
+    const before = rows.length;
+    const res = await handleAssistantChat({ messages: sent, ...conversationSpan(history) }, reader, baseEnv({ logChat: async (e) => void rows.push({ conv: e.conv, turn: e.turn }) }));
+    await res.text();
+    for (let n = 0; n < 50 && rows.length === before; n++) await new Promise((r) => setTimeout(r, 1));
+    history.push(b('assistant', 'ok nha'));
+  }
+  assert.deepEqual(rows.map((r) => r.turn), [7, 8]);
+  assert.equal(rows[0].conv, rows[1].conv);
+});
+
 test('a spent budget answers from site data without calling any model', async () => {
   calls = [];
   respond = () => sseResponse('should not be called');
@@ -370,6 +390,9 @@ test('reports: a site path only, and a cap on everyone together (P3-2)', async (
 
 test('"đội hình mới nhất" is a tier list question, not a patch notes one (P3-20)', () => {
   for (const q of ['Đội hình mới nhất là gì?', 'meta mới nhất', 'tier list mới nhất']) assert.equal(needsOfficialNews(q), false, q);
+  // "thấy đội" without marks reads "thay doi": a not-found message pasted in the chat came back with Riot's patch notes as its source
+  for (const q of ['Không tìm thấy đội hình này', 'không thấy đội nào hợp', 'khong thay doi hinh do']) assert.equal(needsOfficialNews(q), false, q);
+  for (const q of ['bản này thay đổi gì', 'riot co thay doi gi khong']) assert.equal(needsOfficialNews(q), true, q);
   for (const q of ['bản cập nhật mới nhất', 'đội hình mới nhất sau bản 19.1', 'patch mới nhất có gì', 'tin tức mới nhất']) {
     assert.equal(needsOfficialNews(q), true, q);
   }

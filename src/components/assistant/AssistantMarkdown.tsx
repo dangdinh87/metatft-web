@@ -5,7 +5,8 @@
  */
 import type { ReactNode } from 'react';
 import { AssistantEntityLink } from './AssistantEntityLink';
-import { normalizeAssistantLinks, resolveAssistantHref } from './assistant-navigate';
+import { normalizeAssistantLinks } from '../../lib/assistant/answer-links';
+import { resolveAssistantHref } from './assistant-navigate';
 
 const INLINE = /\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
 

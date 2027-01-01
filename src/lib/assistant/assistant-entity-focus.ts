@@ -11,7 +11,8 @@
  *   boards come closest, instead of "không cần mở khóa" or a dodge;
  * - comps whose guide suggests an augment ("bài nào chơi Cặp Đôi Hoàn Cảnh").
  */
-import { generalAugmentComps, suitsAnyComp } from '../augment-fit';
+import { augmentPickReason } from '../augment-comps';
+import { augmentFit, generalAugmentComps, suitsAnyComp } from '../augment-fit';
 import { champById, tftData } from '../../data/gameData';
 import { compsForHandedItem } from '../../components/comps/comp-item-signals';
 import { emblemLabPool } from '../../components/comps/emblem-lab-pool';
@@ -23,6 +24,8 @@ import type { MetaComp, Trait } from '../../types/tft';
 import { highCostUnits, isExodiaComp } from '../exodia';
 import { hasObservedSample } from '../observed-stats';
 import { champName, itemName, pathFor } from './assistant-knowledge';
+import { augmentReason } from './assistant-augment-reason';
+import { emblemWearerLines, manyEmblemsLine } from './assistant-comp-focus';
 import type { AssistantChatMessage } from './assistant-shared-types';
 
 type Lang = 'vi' | 'en';
@@ -30,6 +33,7 @@ type Lang = 'vi' | 'en';
 const MAX_FOCUS_ITEMS = 2;
 const MAX_TRAIT_COMPS = 3;
 const MAX_ITEM_HOLDERS = 4;
+const MAX_AUGMENT_COMPS = 3;
 /**
  * "của" / "of" / "the" are dropped or added by readers ("kiếm tay bạc" for "Kiếm Của Tay Bạc"). Not "an":
  * that is "Ấn" without accents, and dropping it turned "Pentakill cần mấy tướng" into the Pentakill Emblem.
@@ -187,17 +191,19 @@ export function traitCompsLine(traitId: string, comps: MetaComp[], lang: Lang): 
 // Item focus for every kind
 // ---------------------------------------------------------------------------
 
-function holdersInComps(id: string, comps: MetaComp[], lang: Lang): string[] {
+export function holdersInComps(id: string, comps: MetaComp[], lang: Lang): string[] {
   const vi = lang === 'vi';
   // Artifacts and radiants: the comps and holders the tier list's "Đồ đang có" answers with, best fit first
   const handed = compsForHandedItem(comps, id, MAX_ITEM_HOLDERS);
   if (handed.length) {
-    return handed.map(({ comp, holders }) => {
-      const who = holders[0];
-      const cp = who ? pathFor('unit', who, 'champions') : null;
-      const unit = who ? `${champName(who, lang)}${cp ? ` ${cp}` : ''} ` : '';
-      return `${unit}(${vi ? 'trong' : 'in'} ${compName(comp, lang)}, ${compStats(comp, lang)})`;
-    });
+    // A comp with no holder on record says nothing about who to give it to
+    const held = handed.filter(({ holders }) => holders.length);
+    if (held.length) {
+      return held.map(({ comp, holders: [who] }) => {
+        const cp = pathFor('unit', who, 'champions');
+        return `${champName(who, lang)}${cp ? ` ${cp}` : ''} (${vi ? 'trong' : 'in'} ${compName(comp, lang)}, ${compStats(comp, lang)})`;
+      });
+    }
   }
   const out: string[] = [];
   const seen = new Set<string>();
@@ -240,6 +246,10 @@ function emblemRowText(row: EmblemCompRow, lang: Lang): string {
 
 const emblemLabPath = (ids: readonly string[], build = false) => `/emblem-lab?emblem=${ids.join(',')}${build ? '&view=build' : ''}`;
 
+/** The first comp Emblem Lab lists that uses every one of these emblems */
+export const compForEmblems = (ids: readonly string[], comps: MetaComp[]): MetaComp | undefined =>
+  emblemRows(ids, comps).find((row) => row.itemFit.emblemHits === ids.length)?.comp;
+
 /** "Tôi có ấn A và ấn B": the comps using both, or that there is none */
 function emblemPairLine(ids: readonly string[], comps: MetaComp[], lang: Lang): string {
   const vi = lang === 'vi';
@@ -247,7 +257,10 @@ function emblemPairLine(ids: readonly string[], comps: MetaComp[], lang: Lang): 
   const names = ids.map((id) => itemName(id, lang)).join(' + ');
   return both.length
     ? `- ${names}: ${vi ? 'đội dùng được cả hai ấn' : 'comps that use both emblems'}: ${both.map((row) => emblemRowText(row, lang)).join('; ')}. ${vi ? 'xem thêm' : 'more'}: ${emblemLabPath(ids)}`
-    : `- ${names}: ${vi ? 'chưa đội nào hay ghép cả hai ấn; đội gợi ý dùng cả hai' : 'no comp often uses both; suggested comps that do'}: ${emblemLabPath(ids, true)}`;
+    : [
+        `- ${names}: ${vi ? `chưa đội nào hay ghép đủ ${ids.length} ấn này; đội gợi ý dùng đủ` : `no comp often uses all ${ids.length}; suggested comps that do`}: ${emblemLabPath(ids, true)}`,
+        manyEmblemsLine(ids, comps, lang),
+      ].filter(Boolean).join('\n');
 }
 
 /**
@@ -255,7 +268,7 @@ function emblemPairLine(ids: readonly string[], comps: MetaComp[], lang: Lang): 
  * Emblem Lab's comps and holders for an emblem (the comps that run its trait when it has none) / the champions holding the item in meta comps / what a
  * component builds into.
  */
-export function buildAnyItemFocusBlock(ids: string[], comps: MetaComp[], lang: Lang): string {
+export function buildAnyItemFocusBlock(ids: string[], comps: MetaComp[], lang: Lang, askedUnits: readonly string[] = []): string {
   const vi = lang === 'vi';
   const emblems = ids.filter((id) => tftData.items.find((i) => i.apiName === id)?.category === 'emblem');
   const blocks = ids.flatMap((id) => {
@@ -273,6 +286,7 @@ export function buildAnyItemFocusBlock(ids: string[], comps: MetaComp[], lang: L
           const tp = pathFor('trait', t.apiName, 'traits');
           lines.push(`  ${vi ? 'cho tộc/hệ' : 'grants trait'}: ${traitName(t, lang)}${tp ? ` ${tp}` : ''} (${vi ? 'mốc' : 'breakpoints'} ${breakpoints(t).join('/')})`);
           const rows = emblemRows([id], comps).slice(0, MAX_TRAIT_COMPS);
+          lines.push(...emblemWearerLines(id, comps, lang, askedUnits, rows.length > 0));
           if (rows.length) {
             lines.push(`  ${vi ? 'đội hợp ấn này, hợp nhất trước' : 'comps for this emblem, best fit first'}: ${rows.map((row) => emblemRowText(row, lang)).join('; ')}`);
             lines.push(`  ${vi ? 'xem thêm' : 'more'}: ${emblemLabPath([id])}`);
@@ -355,15 +369,20 @@ export function traitCountUnlockLine(champId: string, comps: MetaComp[], lang: L
     : `  meta boards with the most active non-unique traits: ${best.join('; ')}. Short of the count: add a cheap unit, or an emblem of a trait NOT yet on the board (an emblem of an active trait adds nothing), to open another trait's first breakpoint.`;
 }
 
+/** The comps listed for an augment, best first: same list as its page; trait and hero augments, the comps whose guide names them */
+export function augmentCompsOf(augmentId: string, comps: MetaComp[]): MetaComp[] {
+  const general = generalAugmentComps(augmentId, comps, MAX_AUGMENT_COMPS);
+  return (general.length ? general : comps.filter((m) => m.bestAugments?.includes(augmentId)).sort(byPlacement)).slice(0, MAX_AUGMENT_COMPS);
+}
+
 /** Comps whose guide suggests this augment ("bài nào chơi Cặp Đôi Hoàn Cảnh"). */
 export function augmentCompsLine(augmentId: string, comps: MetaComp[], lang: Lang): string {
   const vi = lang === 'vi';
   if (suitsAnyComp(augmentId)) return vi ? '  (lõi này đội nào cũng dùng được: chọn bài theo đồ và tướng đang có)' : '  (any comp can use this augment: pick the comp by the items and units in hand)';
-  // Same list as the augment's page; trait and hero augments: the comps whose guide names them
-  const general = generalAugmentComps(augmentId, comps, 3);
-  const list = (general.length ? general : comps.filter((m) => m.bestAugments?.includes(augmentId)).sort(byPlacement))
-    .slice(0, 3)
-    .map((m) => `${compName(m, lang)} (${compStats(m, lang)})`);
+  const list = augmentCompsOf(augmentId, comps).map((m) => {
+    const fit = augmentPickReason(augmentId, m) ?? augmentFit(augmentId, m);
+    return `${compName(m, lang)} (${compStats(m, lang)}${fit ? `; ${vi ? 'vì' : 'because'} ${augmentReason(fit, lang)}` : ''})`;
+  });
   return list.length
     ? `  ${vi ? 'đội hình meta hợp lõi này' : 'meta comps that suit it'}: ${list.join('; ')}`
     : vi

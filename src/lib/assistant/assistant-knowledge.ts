@@ -114,7 +114,7 @@ function offbeatLine(c: MetaComp, lang: Lang): string {
   const board = c.units.map((u) => champName(u.champId, lang)).join(', ');
   return `- ${name}${hook ? ` — ${hook}` : ''} · ${c.playstyle} · board: ${board}${
     carries.length ? ` · carries: ${carries.join('; ')}` : ''
-  } · path /?comp=${c.id}`;
+  } · path /bai-di?comp=${c.id}`;
 }
 
 /** Live prismatic augment ranking, or an explicit "no data" line so the model never guesses. */

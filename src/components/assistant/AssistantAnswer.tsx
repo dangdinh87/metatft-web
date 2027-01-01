@@ -8,10 +8,9 @@ import type { MetaComp } from '../../types/tft';
 import { needsOfficialNews } from '../../lib/assistant/official-news-intent';
 import { tx } from '../../lib/i18n/tx';
 import { useMemo } from 'react';
-import { repairCompLinks } from '../../lib/assistant/comp-link-repair';
+import { repairAnswerLinks } from '../../lib/assistant/answer-links';
 import { repairCompStats, type StatComp } from '../../lib/assistant/comp-stat-repair';
 import { AssistantCompCard, compIdsInText, stripStandaloneCompLinks } from './AssistantCompCard';
-import { normalizeAssistantLinks } from './assistant-navigate';
 import { ShopAccChatLinks } from '../support/shop-acc-banner';
 import { AssistantMarkdown } from './AssistantMarkdown';
 import { AssistantThinkingStatus } from './assistant-thinking-status';
@@ -37,6 +36,7 @@ export function AssistantAnswer({
   busy,
   question,
   comps,
+  compsLive,
   lang,
   copied,
   onCopy,
@@ -51,6 +51,8 @@ export function AssistantAnswer({
   /** The user message this reply answers. */
   question?: string;
   comps: MetaComp[];
+  /** `comps` is the live list, not the bundled one */
+  compsLive: boolean;
   lang: 'vi' | 'en';
   copied: boolean;
   onCopy: () => void;
@@ -61,10 +63,10 @@ export function AssistantAnswer({
   const live = m.status === 'streaming';
   const smoothed = useSmoothedText(m.content, live);
   const settled = smoothed.settled;
-  // Links follow the comp the text names (the model sometimes copies a neighbour comp's path), and the
-  // tier / avg placement written for a named comp are the ones the model was given (it sometimes invents)
+  // Links go to a page that exists, the one their text names (the model copies a neighbour comp's path or makes one up),
+  // and the tier / avg placement written for a named comp are the ones the model was given (it sometimes invents)
   const statComps = useMemo(() => modelSeenComps(comps, m.compStats), [comps, m.compStats]);
-  const repair = (s: string) => repairCompStats(repairCompLinks(normalizeAssistantLinks(s), comps), statComps);
+  const repair = (s: string) => repairCompStats(repairAnswerLinks(s, { comps, live: compsLive }), statComps);
   const text = repair(smoothed.text);
   const content = repair(m.content);
   const finished = (m.status === 'done' || m.status === 'stopped') && settled;

@@ -12,17 +12,39 @@
 import type { EntityStatRow, MetaComp, StatsRegion } from '../../types/tft';
 import { parseStatsRegion } from '../riot/client';
 import type { UnitItemInsight } from '../stats/insights-types';
+import { foldSearch } from '../search/fold-search';
 import { buildCheatSheetFocus } from './assistant-cheat-sheet';
 import { buildAssistantKnowledge, buildFallbackReply, champName, itemName } from './assistant-knowledge';
 import {
   asksExodia,
   buildAnyItemFocusBlock,
+  compForEmblems,
   buildExodiaBlock,
   entityOfPath,
   findFocusItemsAnyKind,
   type PageEntity,
+  traitOfEmblem,
 } from './assistant-entity-focus';
-import { tftData } from '../../data/gameData';
+import {
+  artifactInCompLine,
+  asksArtifact,
+  asksContested,
+  asksPrismaticTraits,
+  asksTraitCount,
+  compLines,
+  compsInFocus,
+  countsTraits,
+  mostTraitsLine,
+  prismaticTraitsLine,
+  bestTogether,
+  compRunningAll,
+  compsTogether,
+  togetherLine,
+  uncontestedLine,
+} from './assistant-comp-focus';
+import { asksLevel11, asksOffbeat, asksOpening, augmentTierLine, costLine, costsAsked, exodiaChampionLines, level11Line, offbeatInFocus, offbeatLines, offbeatWithLine, unknownAugmentLine, unknownItemLine, unlistedRewardsLine } from './assistant-topic-focus';
+import { emblemOfTrait, readQuestion, type QuestionNames } from './assistant-question-reader';
+import { champById, tftData, traitByName } from '../../data/gameData';
 import {
   buildAugmentFocusBlock,
   buildFocusBlock,
@@ -32,6 +54,7 @@ import {
   findFocusChampions,
   findFocusItems,
   findFocusTraits,
+  itemsFromAugment,
   guessUnclearChampions,
 } from './assistant-focus';
 import { detectReplyLanguage } from './reply-language';
@@ -381,6 +404,14 @@ async function loadFocusInsights(ids: string[], env: AssistantHandlerEnv): Promi
   return out;
 }
 
+/** A conversation's length is the client's word: kept within reason */
+const MAX_LOGGED_TURN = 200;
+
+/** Entities of one kind given in full: "có ấn A, B, C" is three, more would crowd out the answer */
+const MAX_FOCUS_ITEMS = 3;
+const MAX_FOCUS_TRAITS = 2;
+const MAX_FOCUS_AUGMENTS = 2;
+
 /**
  * Every FOCUS block for this question: champions, items of any kind, traits and augments named in it,
  * the item / augment / trait of the page the reader is on (listed after what the question names), and the
@@ -395,24 +426,81 @@ export function buildFocusText(
   lang: 'vi' | 'en',
   augmentStats?: EntityStatRow[]
 ): string {
-  const page = entityOfPath(path);
+  const onPage = entityOfPath(path);
   const withPage = (ids: string[], kind: 'item' | 'augment' | 'trait', max: number) =>
     page?.kind === kind && !ids.includes(page.id) ? [...ids, page.id].slice(0, Math.max(max, ids.length + 1)) : ids;
-  const itemIds = withPage([...new Set([...findFocusItems(windowed), ...findFocusItemsAnyKind(windowed)])].slice(0, 2), 'item', 3);
-  const craftableIds = itemIds.filter((id) => tftData.items.find((i) => i.apiName === id)?.category === 'craftable');
-  const otherItemIds = itemIds.filter((id) => !craftableIds.includes(id));
+  const vi = lang === 'vi';
+  const latest = [...windowed].reverse().find((m) => m.role === 'user')?.content ?? '';
+  const asksCost = costsAsked(latest).length > 0;
+  const names = readQuestion(windowed);
+  const read = asksCost && names.earlier ? { ...names, ...NO_NAMES, earlier: false } : names;
+  const asked = read.earlier ? NO_NAMES : read;
+  // A question that names an item, a trait or an augment of its own is not about the page's, unless it says "món này"
+  const page = onPage && isAboutPageEntity(onPage, latest, asked, asksCost || read.unknownItem) ? onPage : null;
+  const nothingNamed = read.earlier || !(read.unknownAugment || read.unknownItem || [read.units, read.items, read.traits, read.augments, read.play].some((x) => x.length) || asksCost);
+
+  const named = [...new Set([...findFocusItems(windowed), ...findFocusItemsAnyKind(windowed), ...read.items])].slice(0, MAX_FOCUS_ITEMS);
+  const itemIds = withPage(named, 'item', MAX_FOCUS_ITEMS);
+  const categoryOf = (id: string) => tftData.items.find((i) => i.apiName === id)?.category;
+  const craftableIds = itemIds.filter((id) => categoryOf(id) === 'craftable');
+  const emblemIds = named.filter((id) => categoryOf(id) === 'emblem');
+  // "Rock" of "ấn rock" is the emblem, not a second question about the trait
+  const emblemTraits = new Set(emblemIds.map((id) => traitOfEmblem(id)?.apiName));
+  const traitIds = [...new Set([...findFocusTraits(windowed).filter((id) => !emblemTraits.has(id)), ...read.traits])].slice(0, MAX_FOCUS_TRAITS);
+  const augmentIds = withPage([...new Set([...findFocusAugments(windowed), ...read.augments])].slice(0, MAX_FOCUS_AUGMENTS), 'augment', MAX_FOCUS_AUGMENTS);
+  const compsAsked = compsInFocus(windowed, path, comps, nothingNamed, asked);
+  // "jhin đồ tể": he only gets there with the emblem. Not for "Heartsteel Ahri", a comp that fields her
+  const lacks = (traitId: string) => focusIds.length > 0 && !focusIds.some((id) => champById.get(id)?.traits.some((n) => traitByName.get(n)?.apiName === traitId));
+  const missingEmblems = compsAsked.some((m) => m.units.some((u) => focusIds.includes(u.champId))) ? [] : traitIds.filter(lacks).map(emblemOfTrait).filter((id): id is string => Boolean(id));
+  const otherItemIds = [...new Set([...itemIds.filter((id) => !craftableIds.includes(id)), ...missingEmblems])];
+  const askedItems = [...named.filter((id) => categoryOf(id) !== 'component'), ...missingEmblems, ...augmentIds.flatMap(itemsFromAugment)];
+
+  const offbeat = offbeatInFocus(windowed, nothingNamed);
+  const together = compsTogether({ ...read, units: focusIds, items: named, traits: traitIds }, comps, lang);
+  // Emblems and nothing else: Emblem Lab's line says which comps use them all. A comp that only runs their traits is no proof
+  const onlyEmblems = emblemIds.length === together.keys.length;
+  // One comp has all that was named: its openers, levels and items answer "đầu game thế nào", "ấn cho ai"
+  const best = offbeat.length || together.list.some((x) => compsAsked.includes(x.m)) ? undefined : onlyEmblems ? compForEmblems(emblemIds, comps) ?? compRunningAll(emblemIds, comps) : bestTogether(together);
+
   return [
-    buildFocusBlock(focusIds, comps, focusInsights, lang),
+    ...compsAsked.map((m) => compLines(m, lang).join('\n')),
+    ...compsAsked.slice(0, 1).flatMap((m) => named.filter((id) => categoryOf(id) === 'artifact').map((id) => artifactInCompLine(id, m, comps, lang))),
+    ...offbeat.map((m) => offbeatLines(m, lang)),
+    read.unknownAugment ? unknownAugmentLine(lang) : '',
+    read.unknownItem ? unknownItemLine(lang) : '',
+    onlyEmblems ? '' : togetherLine(together, lang),
+    best ? compLines(best, lang, false).join('\n') : '',
+    buildFocusBlock(focusIds, comps, focusInsights, lang, [...new Set(askedItems)], { withOpening: asksOpening(latest), withArtifacts: asksArtifact(latest) }),
     buildItemFocusBlock(craftableIds, comps, lang),
-    buildAnyItemFocusBlock(otherItemIds, comps, lang),
-    buildTraitFocusBlock(withPage(findFocusTraits(windowed), 'trait', 2), lang, comps),
-    buildAugmentFocusBlock(withPage(findFocusAugments(windowed), 'augment', 2), lang, augmentStats, comps),
-    asksExodia(windowed) ? buildExodiaBlock(comps, lang) : '',
+    buildAnyItemFocusBlock(otherItemIds, comps, lang, focusIds),
+    buildTraitFocusBlock(withPage(traitIds, 'trait', MAX_FOCUS_TRAITS), lang, comps),
+    buildAugmentFocusBlock(augmentIds, lang, augmentStats, comps),
+    asksExodia(windowed) ? [buildExodiaBlock(comps, lang), exodiaChampionLines(focusIds, comps, lang)].filter(Boolean).join('\n') : '',
     buildCheatSheetFocus(windowed, lang),
-    page ? `- ${lang === 'vi' ? 'trang đang xem' : 'page the reader is on'}: ${path} → ${pageEntityLabel(page, lang)}` : '',
+    asksOffbeat(latest) ? focusIds.map((id) => offbeatWithLine(id, lang)).join('\n') : '',
+    asksLevel11(latest) ? level11Line(lang) : '',
+    unlistedRewardsLine(latest, traitIds, lang),
+    costLine(latest, comps, lang),
+    augmentIds.length ? '' : augmentTierLine(latest, lang),
+    asksContested(latest, read.play) ? uncontestedLine(comps, lang) : '',
+    asksTraitCount(latest) || augmentIds.some(countsTraits) ? mostTraitsLine(comps, lang) : '',
+    asksPrismaticTraits(latest) ? prismaticTraitsLine(comps, lang) : '',
+    read.earlier
+      ? `- ${vi ? 'câu mới không nêu tên gì: các tên trên lấy từ câu hỏi trước, dùng chúng nếu câu mới nói tiếp chuyện đó' : 'the latest question names nothing: the names above are from the question before, use them if it goes on about that'}`
+      : '',
+    onPage ? `- ${vi ? 'trang đang xem' : 'page the reader is on'}: ${path} → ${pageEntityLabel(onPage, lang)}` : '',
   ]
     .filter(Boolean)
     .join('\n');
+}
+
+const NO_NAMES: QuestionNames = { units: [], items: [], traits: [], augments: [], play: [] };
+
+/** "có 2 lõi vàng thì đi đội gì" on an item's page is not about the item; "chơi bài nào", "món này cho ai" are */
+function isAboutPageEntity(page: PageEntity, text: string, names: QuestionNames, asksElse: boolean): boolean {
+  if (/(?:^|[^\p{L}])(?:này|nay|this)(?!\p{L})/iu.test(text)) return true;
+  if (asksElse || names.items.length || names.traits.length || names.augments.length) return false;
+  return page.kind === 'augment' || !/\b(?:loi|augments?)\b/.test(foldSearch(text));
 }
 
 function pageEntityLabel(page: PageEntity, lang: 'vi' | 'en'): string {
@@ -432,7 +520,7 @@ export async function handleAssistantChat(
 ): Promise<Response> {
   const startedAt = Date.now();
   if (jsonByteLength(body) > MAX_CHAT_BODY_BYTES) return fail(413, 'input_too_long');
-  const payload = (body ?? {}) as { messages?: unknown; path?: unknown; lang?: unknown; locale?: unknown; region?: unknown };
+  const payload = (body ?? {}) as { messages?: unknown; path?: unknown; lang?: unknown; locale?: unknown; region?: unknown; opening?: unknown; turn?: unknown };
   const history = prepareChatHistory(payload.messages);
   if (!history.ok) return fail(history.status, history.error);
   const { all, windowed } = history;
@@ -499,11 +587,15 @@ export async function handleAssistantChat(
 
   // Chat log: one row per answer, written once the stream has ended (or the reader left)
   const users = all.filter((m) => m.role === 'user');
+  // The widget sends the last turns only: from the 5th question on, the first one it sends changes every time, and each
+  // question was logged as a conversation of its own. So it also says how the conversation opened and how long it is
+  const opening = str(payload.opening, ASSISTANT_LIMITS.maxPromptChars).trim();
+  const asked = Number.isInteger(payload.turn) && Number(payload.turn) > 0 ? Math.min(Number(payload.turn), MAX_LOGGED_TURN) : 0;
   const log = env.logChat
     ? async (source: string, answer: string, complete: boolean) => {
         await env.logChat?.({
-          conv: await conversationKey(env.chatLogSalt ?? '', meta.ip, users[0].content),
-          turn: users.length,
+          conv: await conversationKey(env.chatLogSalt ?? '', meta.ip, opening || users[0].content),
+          turn: Math.max(users.length, asked),
           lang,
           region,
           path,

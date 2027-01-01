@@ -9,7 +9,7 @@ import { META_COMPS } from '../../data/metaComps';
 import { champById, getPlaceTextColor } from '../../data/gameData';
 import { isModifiedClick } from '../../lib/seo/entity-link';
 import { tx } from '../../lib/i18n/tx';
-import type { MetaComp } from '../../types/tft';
+import type { MetaComp, StatsRegion } from '../../types/tft';
 import { pickCarry } from '../../lib/assistant/comp-carry';
 import { fetchMetaComps } from '../../utils/apiClient';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
@@ -17,7 +17,8 @@ import { ChampPortrait } from '../common/ChampPortrait';
 import { ItemIcon } from '../common/ItemIcon';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { hasObservedSample } from '../../lib/observed-stats';
-import { navigateInApp, normalizeAssistantLinks, resolveAssistantHref } from './assistant-navigate';
+import { normalizeAssistantLinks } from '../../lib/assistant/answer-links';
+import { navigateInApp, resolveAssistantHref } from './assistant-navigate';
 import { COMP_ID_SOURCE } from '../../lib/comp-id-pattern';
 
 const COMP_LINK = new RegExp(`\\]\\(/comps/(${COMP_ID_SOURCE})\\)`, 'g');
@@ -47,19 +48,24 @@ export function stripStandaloneCompLinks(text: string, ids: string[]): string {
     .trim();
 }
 
-/** Live comps for the reader's language (same cache as the tier list), bundled comps until then. */
-export function useAssistantComps(lang: 'vi' | 'en'): MetaComp[] {
-  const [comps, setComps] = useState<MetaComp[]>(META_COMPS);
+/**
+ * Live comps of the server the reader is viewing (same cache as the tier list), bundled comps until then. The server
+ * matters: Choncc answers from that server's list, and on 27/12/2026 5 of VN2's 41 comps were not on GLOBAL's. With
+ * GLOBAL's list here they had no card, and "R&B Rell" was sent to an id VN2 has no page for.
+ */
+export function useAssistantComps(lang: 'vi' | 'en', region: StatsRegion): { comps: MetaComp[]; live: boolean } {
+  const [loaded, setLoaded] = useState<{ key: string; comps: MetaComp[] } | null>(null);
+  const key = `${lang}:${region}`;
   useEffect(() => {
     let alive = true;
-    fetchMetaComps({ lang })
-      .then(({ comps: live }) => alive && live.length && setComps(live))
+    fetchMetaComps({ lang, region })
+      .then(({ comps, failure }) => alive && comps.length && !failure && setLoaded({ key, comps }))
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [lang]);
-  return comps;
+  }, [key, lang, region]);
+  return loaded?.key === key ? { comps: loaded.comps, live: true } : { comps: META_COMPS, live: false };
 }
 
 export function AssistantCompCard({

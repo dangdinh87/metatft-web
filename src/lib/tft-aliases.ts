@@ -19,7 +19,7 @@ export function normalizeSearch(raw: string): string {
 /** Item English name → common abbreviations / nicknames. */
 const ITEM_ALIASES: Record<string, string[]> = {
   'Infinity Edge': ['ie'],
-  "Guinsoo's Rageblade": ['guinsoo', 'rageblade', 'cuong dao'],
+  "Guinsoo's Rageblade": ['guinsoo', 'rageblade', 'cuong dao', 'cuon dao'],
   Bloodthirster: ['bt', 'huyet kiem'],
   'Blue Buff': ['bua xanh', 'blue'],
   'Red Buff': ['bua do', 'red'],
@@ -55,6 +55,13 @@ const ITEM_ALIASES: Record<string, string[]> = {
   'Spatula': ['xeng'],
   'Frying Pan': ['chao'],
   'B.F. Sword': ['bf'],
+  // "lu đần" is how players joke it
+  "Luden's Tempest": ['luden', 'lu dan'],
+  "Zhonya's Paradox": ['zhonya'],
+  "Randuin's Omen": ['randuin'],
+  "Zeke's Herald": ['zeke'],
+  "Zz'Rot Portal": ['zzrot'],
+  "Seeker's Armguard": ['seeker'],
 };
 
 /** Champion English name → common nicknames. */
@@ -87,13 +94,19 @@ const CHAMPION_ALIASES: Record<string, string[]> = {
   Seraphine: ['sera'],
 };
 
-/** Trait English name → how it is typed without its symbol. */
+/** Trait English name → what players call it (its emblem goes by the same names) */
 const TRAIT_ALIASES: Record<string, string[]> = {
   'R&B': ['rnb'],
+  Hitmaker: ['tai to mat lon'],
+};
+
+/** Augment English name → what players call it */
+const AUGMENT_ALIASES: Record<string, string[]> = {
+  "He's Electric": ['anh hung sam set'],
 };
 
 const ALIAS_INDEX = new Map<string, string[]>(
-  Object.entries({ ...ITEM_ALIASES, ...CHAMPION_ALIASES, ...TRAIT_ALIASES }).map(([name, aliases]) => [normalizeSearch(name), aliases])
+  Object.entries({ ...ITEM_ALIASES, ...CHAMPION_ALIASES, ...TRAIT_ALIASES, ...AUGMENT_ALIASES }).map(([name, aliases]) => [normalizeSearch(name), aliases])
 );
 
 interface Searchable {

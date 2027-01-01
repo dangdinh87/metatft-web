@@ -122,6 +122,12 @@ export function questionKey(text: string): string {
   return text.toLowerCase().normalize('NFC').replace(/[\s\p{P}\p{S}]+/gu, ' ').trim();
 }
 
+/** How the conversation opened and how many questions it has: historyForRequest drops the early ones */
+export function conversationSpan(history: ChatBubble[]): { opening: string; turn: number } {
+  const asked = history.filter((m) => m.role === 'user');
+  return { opening: asked[0]?.content.trim().slice(0, ASSISTANT_LIMITS.maxPromptChars) ?? '', turn: asked.length };
+}
+
 /**
  * The turns sent to the server: strictly question, answer, question… ending on the last question.
  * A failed answer is not sent, so its question would sit next to the following one: the later of two
@@ -204,6 +210,7 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion, locale:
           signal: ctrl.signal,
           body: JSON.stringify({
             messages: historyForRequest(history),
+            ...conversationSpan(history),
             path: window.location.pathname,
             lang,
             locale,

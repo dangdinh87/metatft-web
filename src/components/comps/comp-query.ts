@@ -118,6 +118,9 @@ export const namesEntity = (needs: readonly QueryNeed[]): boolean => needs.some(
 /** foldSearch, with the "+" of tier S+ kept as a word of its own */
 const fold = (raw: string): string => foldSearch(raw.replace(/(^|[^\p{L}\p{N}])s\+/giu, '$1splus'));
 
+/** "ký" and "kí", "sĩ" and "sỹ" are one syllable written two ways: a name with one is also known by the other */
+const otherSpellings = (text: string): string[] => [text.replace(/\b(k|l|m|h|t|s|qu)y\b/g, '$1i'), text.replace(/\b(k|l|m|h|t|s|qu)i\b/g, '$1y')];
+
 export function buildLexicon(concepts: readonly Concept[], available?: ReadonlySet<string>): Lexicon {
   const phrases: Phrase[] = [];
   const byCompact = new Map<string, Phrase[]>();
@@ -125,8 +128,8 @@ export function buildLexicon(concepts: readonly Concept[], available?: ReadonlyS
   for (const concept of concepts) {
     byKey.set(concept.key, concept);
     const seen = new Set<string>();
-    for (const raw of [...concept.names, ...(concept.aliases ?? [])]) {
-      const text = fold(raw);
+    const written = [...concept.names, ...(concept.aliases ?? [])].map((raw) => ({ raw, text: fold(raw) }));
+    for (const { raw, text } of [...written, ...written.flatMap(({ raw, text }) => otherSpellings(text).map((t) => ({ raw, text: t })))]) {
       if (!text || seen.has(text)) continue;
       seen.add(text);
       const compact = text.replace(/ /g, '');
@@ -158,6 +161,9 @@ function wordsOf(raw: string): Word[] {
 }
 
 const isFiller = (w: Word): boolean => FILLER.has(w.text) || /^\d+$/.test(w.text);
+
+/** Whether every word is an everyday one ("chơi gì ngon"): such a phrase names nothing by itself */
+export const isEveryday = (text: string): boolean => wordsOf(text).every(isFiller);
 
 const conceptsOf = (phrases: readonly Phrase[]): Concept[] => [...new Set(phrases.map((p) => p.concept))];
 

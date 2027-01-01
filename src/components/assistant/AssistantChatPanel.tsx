@@ -19,6 +19,7 @@ import { tx } from '../../lib/i18n/tx';
 import { CHAT_LOG_RETENTION_DAYS } from '../../lib/legal-content';
 import { buildSitePath } from '../../lib/seo/site-routes';
 import type { StatsRegion } from '../../types/tft';
+import { answerPlainText, repairAnswerLinks } from '../../lib/assistant/answer-links';
 import { AssistantAnswer } from './AssistantAnswer';
 import { useAssistantComps } from './AssistantCompCard';
 import { useChatScrollAnchor } from './use-chat-scroll-anchor';
@@ -107,7 +108,7 @@ export default function AssistantChatPanel({
 }) {
   const { lang, locale } = useLanguage();
   const contentLang = lang === 'en' ? 'en' : 'vi';
-  const comps = useAssistantComps(contentLang);
+  const { comps, live: compsLive } = useAssistantComps(contentLang, region);
   // The page locale goes with each question: Choncc answers /es readers in Spanish (audit P2-32)
   const { messages, streaming, send, stop, reset, regenerate, cooldown, cooldownLeft, duplicate, clearDuplicate } = useAssistantChat(
     contentLang,
@@ -158,7 +159,7 @@ export default function AssistantChatPanel({
 
   const copy = async (m: ChatBubble) => {
     try {
-      await navigator.clipboard.writeText(m.content);
+      await navigator.clipboard.writeText(answerPlainText(repairAnswerLinks(m.content, { comps, live: compsLive })));
       setCopiedId(m.id);
       window.setTimeout(() => setCopiedId((id) => (id === m.id ? null : id)), 1500);
     } catch {
@@ -234,6 +235,7 @@ export default function AssistantChatPanel({
                     busy={streaming}
                     question={questionBefore(messages, idx)}
                     comps={comps}
+                    compsLive={compsLive}
                     lang={contentLang}
                     copied={copiedId === m.id}
                     onCopy={() => void copy(m)}

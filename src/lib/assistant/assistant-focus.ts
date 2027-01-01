@@ -6,6 +6,7 @@
  * like "lên đồ gì cho Ashe" got "Ashe is not meta, check /database" instead of an answer.
  */
 import { champById, playableChampions, tftData } from '../../data/gameData';
+import { foldSearch } from '../search/fold-search';
 import { slugify } from '../seo/entity-slugs';
 import type { EntityStatRow, MetaComp } from '../../types/tft';
 import type { UnitItemInsight } from '../stats/insights-types';
@@ -14,14 +15,21 @@ import { OFFBEAT_COMPS } from '../../data/metaComps';
 import { champName, itemName, pathFor } from './assistant-knowledge';
 import { cleanTraitDescLines } from '../trait-desc-lines';
 import type { AssistantChatMessage } from './assistant-shared-types';
-import { augmentCompsLine, traitCompsLine, traitCountUnlockLine } from './assistant-entity-focus';
+import { augmentCompsLine, augmentCompsOf, holdersInComps, traitCompsLine, traitCountUnlockLine } from './assistant-entity-focus';
+import { compsWithUnit, fitsInLine, heldArtifactsLine, heroCompsLine, heroOfAugment, openerLine, roleArtifactsLine, rowLabel, traitReachLine } from './assistant-comp-focus';
+import { readQuestion } from './assistant-question-reader';
+import { augmentFitLine, costsAsked } from './assistant-topic-focus';
 
 type Lang = 'vi' | 'en';
 
-const MAX_FOCUS = 2;
+const MAX_FOCUS = 3;
+/** Champions a misspelt name may mean: more would be a list, not a question back */
+const MAX_GUESSES = 2;
 const MAX_ITEMS = 5;
 const MAX_BUILDS = 3;
 const MAX_COMPS = 3;
+/** With this many names found, one more long word is a word, not a misspelt third name */
+const MAX_TYPO_AFTER = 2;
 /** Items held in fewer than this share (%) of the champion's games are niche, not advice. */
 const MIN_ITEM_PICK = 3;
 const MIN_BUILD_PICK = 1;
@@ -48,10 +56,12 @@ function championsInText(text: string): string[] {
   }
   // A misspelt second name next to an exact one ("đội hình zeri thì sao mở được smech") counts too:
   // on 12/12/2026 only Zeri was grounded and the model said Smeech needs no unlock.
-  if (found.length < MAX_FOCUS) {
+  if (found.length < MAX_TYPO_AFTER) {
     const typo = championFromTypo(q, found);
     if (typo && !found.includes(typo)) found.push(typo);
   }
+  // Nicknames and short forms the comp search box knows ("moder", "mf"), and the champion of a named Hero Augment
+  for (const id of readQuestion([{ role: 'user', content: text }]).units) if (champById.has(id) && !found.includes(id)) found.push(id);
   return found;
 }
 
@@ -77,6 +87,9 @@ function editDistance(a: string, b: string): number {
   return row[b.length];
 }
 
+/** Words of the game a letter away from a champion ("boards" is not Bard) */
+const NOT_A_SLIP = new Set(['board', 'boards', 'these', 'those']);
+
 /**
  * Misspelt champion name ("reketon" → Renekton) or a first name alone ("renata"): one word of
  * 5+ letters within 1 edit (2 for 7+ letter names) of exactly one champion. Ties are skipped.
@@ -89,7 +102,7 @@ function championFromTypo(q: string, exclude: string[] = []): string | null {
       return c ? [c.name, c.nameEn].filter(Boolean).flatMap((n) => slugify(n as string).split('-')) : [];
     })
   );
-  const all = q.trim().split(/\s+/).filter((w) => !exact.has(w));
+  const all = q.trim().split(/\s+/).filter((w) => !exact.has(w) && !NOT_A_SLIP.has(w));
   const words = all.filter((w) => w.length >= 5);
   // The start of one name only ("aphe" → Aphelios, "xaya" → Xayah): readers abbreviate long names
   const prefixes = all.filter((w) => w.length >= 4);
@@ -124,7 +137,7 @@ function championFromTypo(q: string, exclude: string[] = []): string | null {
 export function guessUnclearChampions(messages: AssistantChatMessage[]): string[] {
   const latest = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
   if (championsInText(latest).length) return [];
-  const words = ` ${slugify(latest).replace(/-/g, ' ')} `.trim().split(/\s+/).filter((w) => w.length >= 5);
+  const words = ` ${slugify(latest).replace(/-/g, ' ')} `.trim().split(/\s+/).filter((w) => w.length >= 5 && !NOT_A_SLIP.has(w));
   const scored = new Map<string, number>();
   for (const c of playableChampions) {
     const parts = slugify(c.nameEn ?? c.name).split('-');
@@ -136,7 +149,7 @@ export function guessUnclearChampions(messages: AssistantChatMessage[]): string[
       scored.set(c.apiName, Math.min(d, scored.get(c.apiName) ?? d));
     }
   }
-  return [...scored.entries()].sort((a, b) => a[1] - b[1]).slice(0, MAX_FOCUS).map(([id]) => id);
+  return [...scored.entries()].sort((a, b) => a[1] - b[1]).slice(0, MAX_GUESSES).map(([id]) => id);
 }
 
 /** Champion of a /champions/<slug> page the reader is on (locale prefix allowed). */
@@ -147,13 +160,22 @@ function championOfPath(path: string): string | null {
   return playableChampions.find((c) => pathFor('unit', c.apiName, 'champions') === slug)?.apiName ?? null;
 }
 
-/** Up to two champions this question is about, most specific first. */
+/** "ghép gì ra vô cực", "công thức huyết kiếm": an item's components */
+const asksRecipe = (text: string): boolean => {
+  const q = foldSearch(text);
+  return /\bghep (?:\w+ ){0,2}(?:gi|nao|ra|sao|the nao|thanh)\b|\bcong thuc\b|\brecipes?\b|\bhow (?:do i|to) (?:make|craft|build)\b/.test(q) && readQuestion([{ role: 'user', content: text }]).items.length > 0;
+};
+
+/** Up to three champions this question is about, most specific first. */
 export function findFocusChampions(messages: AssistantChatMessage[], path: string): string[] {
   const users = messages.filter((m) => m.role === 'user');
   const latest = users[users.length - 1]?.content ?? '';
+  const asksElse = asksRecipe(latest) || costsAsked(latest).length > 0 || readQuestion([{ role: 'user', content: latest }]).unknownItem;
   let ids = championsInText(latest);
-  // Follow-up without a name ("còn đồ thì sao?"): keep talking about the previous question's champion
-  if (!ids.length && users.length > 1) ids = championsInText(users[users.length - 2].content);
+  // Follow-up without a name ("còn đồ thì sao?"): keep talking about the previous question's champion. What an item is
+  // made of, or "toàn tướng 5 vàng", has nothing to do with it
+  if (!ids.length && users.length > 1 && !asksElse) ids = championsInText(users[users.length - 2].content);
+  if (!ids.length && !asksElse) ids = readQuestion(messages).units.filter((id) => champById.has(id));
   const onPage = championOfPath(path);
   if (onPage && !ids.includes(onPage)) ids.push(onPage);
   return ids.slice(0, MAX_FOCUS);
@@ -169,7 +191,32 @@ function itemRef(id: string, lang: Lang): string {
   return `${itemName(id, lang)}${p ? ` ${p}` : ''}`;
 }
 
-function championLines(id: string, comps: MetaComp[], insight: UnitItemInsight | null, lang: Lang): string[] {
+/** What an item asked about does on this champion: its place, and the builds with it */
+function askedItemLines(champId: string, itemIds: readonly string[], insight: UnitItemInsight | null, lang: Lang): string[] {
+  const vi = lang === 'vi';
+  const tb = vi ? 'TB' : 'avg';
+  return itemIds.flatMap((id) => {
+    if (!knownItem(id)) return [];
+    const stat = insight?.items.find((i) => i.id === id);
+    const head = `  ${vi ? 'món đang hỏi trên' : 'the item asked about, on'} ${champName(champId, lang)}: ${itemRef(id, lang)}`;
+    if (!stat) return [`${head} (${vi ? 'chưa có số liệu cho cặp này: nói theo hiệu ứng, không bịa số' : 'no numbers for this pair: go by its effect, never invent any'})`];
+    const builds = (insight?.builds ?? []).filter((b) => b.items.includes(id)).sort((a, b) => a.avgPlace - b.avgPlace).slice(0, 2);
+    return [
+      `${head} ${tb} ${stat.avgPlace.toFixed(2)}, top 4 ${Math.round(stat.top4Rate)}%${insight ? ` (${vi ? 'TB chung của tướng' : "the champion's own"} ${insight.avgPlace.toFixed(2)})` : ''}${
+        builds.length ? `; ${vi ? 'bộ có món này' : 'builds with it'}: ${builds.map((b) => `${b.items.map((i) => itemName(i, lang)).join(' + ')} (${tb} ${b.avgPlace.toFixed(2)})`).join('; ')}` : ''
+      }`,
+    ];
+  });
+}
+
+interface ChampionAsked {
+  /** Boards and steps to open with */
+  withOpening?: boolean;
+  /** Asks for artifacts: say so when there is nothing on them */
+  withArtifacts?: boolean;
+}
+
+function championLines(id: string, comps: MetaComp[], insight: UnitItemInsight | null, lang: Lang, askedItems: readonly string[], { withOpening = true, withArtifacts = false }: ChampionAsked): string[] {
   const c = champById.get(id);
   if (!c) return [];
   const vi = lang === 'vi';
@@ -200,13 +247,17 @@ function championLines(id: string, comps: MetaComp[], insight: UnitItemInsight |
     lines.push(
       `  ${vi ? 'Lõi Anh Hùng' : 'hero augment'}: ${lang === 'en' ? hero.nameEn || hero.name : hero.name}${hp ? ` ${hp}` : ''}${desc ? ` — ${desc}` : ''}`
     );
+    const heroComps = heroCompsLine(hero.apiName, comps, lang);
+    if (heroComps) lines.push(heroComps);
   }
+  lines.push(...askedItemLines(id, askedItems, insight, lang));
 
   const ranked = (insight?.items ?? [])
     .filter((i) => i.pickRate >= MIN_ITEM_PICK && knownItem(i.id))
     .sort((a, b) => a.avgPlace - b.avgPlace);
   const items = ranked.filter((i) => craftable(i.id)).slice(0, MAX_ITEMS);
-  const special = ranked.filter((i) => !craftable(i.id)).slice(0, 2);
+  // One emblem or artifact asked about has its own line above: with another's number next to it, the answer mixed them up
+  const special = askedItems.some((i) => !craftable(i)) ? [] : ranked.filter((i) => !craftable(i.id)).slice(0, 2);
   if (items.length) {
     lines.push(
       `  ${vi ? 'đồ tốt nhất (TB khi cầm, top 4)' : 'best items (avg when holding, top 4)'}: ${items
@@ -242,21 +293,29 @@ function championLines(id: string, comps: MetaComp[], insight: UnitItemInsight |
     );
   }
 
-  const inComps = comps
-    .filter((m) => m.units.some((u) => u.champId === id))
-    .sort((a, b) => a.avgPlace - b.avgPlace)
-    .slice(0, MAX_COMPS);
-  for (const m of inComps) {
+  const artifacts = heldArtifactsLine(id, comps, lang);
+  if (artifacts) lines.push(artifacts);
+  else if (withArtifacts && !special.some((i) => itemOf(i.id)?.category === 'artifact')) lines.push(roleArtifactsLine(id, comps, lang));
+
+  const inComps = compsWithUnit(id, comps).slice(0, MAX_COMPS);
+  for (const { comp: m, lead } of inComps) {
     const held = m.units.find((u) => u.champId === id)?.items ?? [];
     const stats = hasObservedSample(m) ? `, ${tb} ${m.avgPlace.toFixed(2)}` : '';
+    const row = rowLabel(m, id, lang);
     lines.push(
-      `  ${vi ? 'trong đội hình' : 'in comp'}: ${lang === 'en' ? m.nameEn || m.name : m.name} (${vi ? 'hạng' : 'tier'} ${m.tier}${stats}) /comps/${m.id}${
-        held.length ? ` · ${vi ? 'cầm' : 'holds'} ${held.map((i) => itemName(i, lang)).join(', ')}` : ''
-      }`
+      `  ${vi ? 'trong đội hình' : 'in comp'}: ${lang === 'en' ? m.nameEn || m.name : m.name} (${vi ? 'hạng' : 'tier'} ${m.tier}${stats}) /comps/${m.id} · ${
+        lead ? (vi ? 'là chủ lực' : 'its carry') : vi ? 'tướng phụ' : 'a supporting unit'
+      }${row ? `, ${row}` : ''}${held.length ? ` · ${vi ? 'cầm' : 'holds'} ${held.map((i) => itemName(i, lang)).join(', ')}` : ''}`
     );
   }
-  lines.push(...offbeatOpeningLines(id, lang));
-  if (!inComps.length) lines.push(vi ? '  (không nằm trong đội hình meta nào ở DATA)' : '  (not in any meta comp in DATA)');
+  if (withOpening) lines.push(...offbeatOpeningLines(id, lang));
+  const opens = openerLine(id, comps, lang);
+  if (opens) lines.push(opens);
+  if (!inComps.length) {
+    lines.push(vi ? '  (không nằm trong bàn cuối của đội hình meta nào ở DATA: nói rõ điều đó)' : '  (on no meta comp’s final board in DATA: say so)');
+    const fits = fitsInLine(id, comps, lang);
+    if (fits) lines.push(fits);
+  }
   return lines;
 }
 
@@ -271,7 +330,7 @@ export function offbeatOpeningLines(id: string, lang: Lang): string[] {
     .flatMap((c) => {
       const { boards, steps } = c.offbeat!.opening!;
       return [
-        `  ${vi ? 'đầu game của bài dị' : 'early game of the offbeat comp'} "${vi ? c.name : c.nameEn || c.name}" (/?comp=${c.id}):`,
+        `  ${vi ? 'đầu game của bài dị' : 'early game of the offbeat comp'} "${vi ? c.name : c.nameEn || c.name}" (/bai-di?comp=${c.id}):`,
         ...boards.map((b) => `    ${vi ? 'cấp' : 'level'} ${b.level}: ${b.units.map((u) => champName(u, lang)).join(', ')}`),
         ...steps.map((s) => `    ${vi ? 'giai đoạn' : 'stage'} ${s.stage}: ${vi ? s.vi : s.en}`),
       ];
@@ -283,9 +342,12 @@ export function buildFocusBlock(
   ids: string[],
   comps: MetaComp[],
   insights: Map<string, UnitItemInsight | null>,
-  lang: Lang
+  lang: Lang,
+  /** Items named next to the champions, or handed out by a named augment */
+  askedItems: readonly string[] = [],
+  asked: ChampionAsked = {}
 ): string {
-  return ids.flatMap((id) => championLines(id, comps, insights.get(id) ?? null, lang)).join('\n');
+  return ids.flatMap((id) => championLines(id, comps, insights.get(id) ?? null, lang, askedItems, asked)).join('\n');
 }
 
 // ---------------------------------------------------------------------------
@@ -402,6 +464,28 @@ const AUGMENT_TIER: Record<1 | 2 | 3, { vi: string; en: string }> = {
   3: { vi: 'Kim Cương', en: 'Prismatic' },
 };
 
+/** Full items an augment hands out ("Nhận 1 Cuồng Đao Guinsoo"), longest names first so a name inside another is not one */
+export function itemsFromAugment(augmentId: string): string[] {
+  let desc = tftData.augments.find((a) => a.apiName === augmentId)?.desc ?? '';
+  const found: string[] = [];
+  const full = tftData.items.filter((i) => i.category === 'craftable' || i.category === 'artifact').sort((a, b) => b.name.length - a.name.length);
+  for (const i of full) {
+    if (found.length >= 2 || !desc.includes(`1 ${i.name}`)) continue;
+    found.push(i.apiName);
+    desc = desc.replaceAll(i.name, '');
+  }
+  return found;
+}
+
+function handedItemsLine(augmentId: string, comps: MetaComp[], lang: Lang): string {
+  const vi = lang === 'vi';
+  const list = itemsFromAugment(augmentId).map((id) => {
+    const holders = holdersInComps(id, comps, lang);
+    return `${itemRef(id, lang)}${holders.length ? ` → ${vi ? 'tướng hay cầm' : 'usually held by'}: ${holders.slice(0, 3).join('; ')}` : ''}`;
+  });
+  return list.length ? `  ${vi ? 'lõi này cho' : 'this augment gives'}: ${list.join(' | ')}` : '';
+}
+
 export function buildAugmentFocusBlock(ids: string[], lang: Lang, stats?: EntityStatRow[], comps: MetaComp[] = []): string {
   const vi = lang === 'vi';
   return ids
@@ -420,7 +504,10 @@ export function buildAugmentFocusBlock(ids: string[], lang: Lang, stats?: Entity
         row
           ? `  ${vi ? 'số liệu' : 'stats'}: ${vi ? 'hạng trung bình' : 'avg placement'} ${row.avgPlace.toFixed(2)} · ${row.games} ${vi ? 'trận' : 'games'}`
           : `  ${vi ? 'chưa đủ trận để có số liệu thứ hạng — nói rõ, đừng bịa số' : 'not enough games for placement stats — say so, never invent numbers'}`,
-        comps.length ? augmentCompsLine(id, comps, lang) : '',
+        handedItemsLine(id, comps, lang),
+        heroOfAugment(id) ? heroCompsLine(id, comps, lang) : comps.length ? augmentCompsLine(id, comps, lang) : '',
+        // One list per augment: the site's own when it has one
+        heroOfAugment(id) || augmentCompsOf(id, comps).length ? '' : augmentFitLine(id, comps, lang),
       ].filter(Boolean);
     })
     .join('\n');
@@ -471,6 +558,7 @@ export function buildTraitFocusBlock(ids: string[], lang: Lang, comps: MetaComp[
           unique ? (vi ? ' (tộc/hệ độc nhất: có 1 tướng là kích hoạt)' : ' (unique trait: active with its one champion)') : ''
         }`,
         `  ${vi ? 'tướng' : 'champions'}: ${champs.join('; ') || (vi ? '(không có)' : '(none)')}`,
+        unique ? '' : traitReachLine(id, comps, lang),
         desc ? `  ${vi ? 'hiệu ứng' : 'effect'}: ${desc}` : '',
         comps.length && !unique ? traitCompsLine(id, comps, lang) : '',
       ].filter(Boolean);

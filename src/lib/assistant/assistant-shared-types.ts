@@ -20,6 +20,9 @@ export interface AssistantChatRequest {
   lang?: 'vi' | 'en';
   /** The page's language; Choncc answers in it when the question's own language is unclear (P2-32) */
   locale?: SiteLang;
+  /** First question of the conversation and how many there have been: `messages` holds the last ones only (chat log) */
+  opening?: string;
+  turn?: number;
 }
 
 /** Limits enforced on the server and mirrored in the UI so users see the cap before sending. */

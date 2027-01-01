@@ -176,7 +176,7 @@ test("an emblem question gets Emblem Lab's comps and holder, and the link to the
   assert.ok(text.indexOf('core (') < text.indexOf('some (') && !text.includes('stray ('), text);
   assert.ok(text.includes(`/emblem-lab?emblem=${emblem}`));
   const pair = buildFocusText(ask('có ấn hát chính với ấn ngoại đạo thì chơi gì'), '/', [], [worn('core', 200)], new Map(), 'vi');
-  assert.match(pair, /chưa đội nào hay ghép cả hai ấn; đội gợi ý dùng cả hai: \/emblem-lab\?emblem=[^ ,]+,[^ ]+&view=build/);
+  assert.match(pair, /chưa đội nào hay ghép đủ 2 ấn này; đội gợi ý dùng đủ: \/emblem-lab\?emblem=[^ ,]+,[^ ]+&view=build/);
 });
 
 test("a comp's guide augments are in DATA", () => {
