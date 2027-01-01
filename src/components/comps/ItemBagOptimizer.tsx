@@ -106,9 +106,11 @@ onActiveSetChange(() => {
 /**
  * Carousel order for a comp: the components its item holders really build from (main carry ×3, main tank ×2,
  * other holders ×1), most needed first. The comp's hand-written list only when no unit holds items: that
- * list put B.F. Sword first for an AP comp like K/DA Neeko.
+ * list put B.F. Sword first for an AP comp like K/DA Neeko. A bài dị whose opening plan names the order wins.
  */
 export function compCarouselPriority(comp: MetaComp, limit = 4): string[] {
+  const planned = comp.offbeat?.opening?.carousel;
+  if (planned?.length) return planned.slice(0, limit);
   const { primaryCarry, primaryTank } = compCoreRoles(comp);
   const holders = comp.units
     .filter((u) => u.items.length > 0)

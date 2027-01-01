@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import comps from '../src/data/meta-comps-set19.json';
 import offbeat from '../src/data/offbeat-comps-set19.json';
 import openers from '../src/data/openers-set19.json';
-import { champById } from '../src/data/gameData';
+import { champById, tftData } from '../src/data/gameData';
 import { defaultBoardUnits, defaultLevelOf } from '../src/components/comps/comp-default-board';
-import { getLevelTimings } from '../src/components/comps/comp-detail-data';
+import { getLevelTimings, suggestLv9CapUnits } from '../src/components/comps/comp-detail-data';
+import { compCarouselPriority } from '../src/components/comps/ItemBagOptimizer';
 import { buildOpenerBoard, buildRerollBoard, buildLevelTabs, buildStageBoards, hasThinRerollBoards, rerollLevelOf, STAGE_LEVELS } from '../src/components/comps/comp-stage-boards';
 import { holdRollLevel, holdRollLevelInGuide, MIN_ROLL_ROUNDS, parseLevelPlan } from '../src/lib/comp-level-plan';
 import type { BoardUnit, MetaComp } from '../src/types/tft';
@@ -321,6 +322,8 @@ test('rerollLevelOf reads only Slow Roll playstyles', () => {
 });
 
 const OFFBEAT_COMPS = offbeat.comps as unknown as MetaComp[];
+/** Names the stage texts shorten */
+const SHORT_ITEM_NAMES: Record<string, string[]> = { TFT_Item_GuinsoosRageblade: ['Cuồng Đao'], TFT_Item_TearOfTheGoddess: ['Nước Mắt'] };
 
 test('every bài dị tells how to play the early game (owner 31/12/2026: "user ko biết đầu game chơi gì")', () => {
   assert.ok(OFFBEAT_COMPS.length > 0);
@@ -360,4 +363,35 @@ test('every bài dị tells how to play the early game (owner 31/12/2026: "user 
     assert.ok(parseLevelPlan(comp.guide).length >= 4, `${comp.id}: no level plan`);
     assert.ok(buildLevelTabs(comp).early.length > 0, `${comp.id}: no "Đầu game" tab`);
   }
+});
+
+test('"Đi chợ nên lấy" of a bài dị starts with what its stage text says to take (Nunu: icons said Tear, text said Guinsoo, 01/01/2027)', () => {
+  let read = 0;
+  for (const comp of OFFBEAT_COMPS) {
+    const shown = compCarouselPriority(comp);
+    for (const { vi } of comp.offbeat!.opening!.steps) {
+      const line = /(?:^|\. )((?:Vòng đi chợ|Đi chợ)[^.]*)/.exec(vi)?.[1];
+      if (!line) continue;
+      const said = tftData.items
+        .filter((it) => it.category === 'component' || it.category === 'craftable')
+        .flatMap((it) => [it.name, ...(SHORT_ITEM_NAMES[it.apiName] ?? [])].map((name) => ({ it, at: line.indexOf(name) })))
+        .filter((x) => x.at >= 0)
+        .sort((a, b) => a.at - b.at)[0];
+      assert.ok(said, `${comp.id}: no item in "${line}"`);
+      const want = said.it.category === 'component' ? [said.it.apiName] : said.it.composition ?? [];
+      assert.ok(want.includes(shown[0]), `${comp.id}: text says ${said.it.name}, icons start with ${shown[0]}`);
+      read += 1;
+    }
+  }
+  assert.ok(read >= 5, `read ${read} carousel lines`);
+});
+
+test('add-on units come at the level after the lineup, the ones named by hand first (Nunu: "Cấp 9 · Aphelios" beside 9 units)', () => {
+  for (const comp of OFFBEAT_COMPS) {
+    for (const { champ, level } of suggestLv9CapUnits(comp, [], 'vi')) {
+      assert.ok(level! > comp.units.length && level! <= 10, `${comp.id}: ${champ.name} at level ${level}, lineup has ${comp.units.length}`);
+    }
+  }
+  const nunu = OFFBEAT_COMPS.find((c) => c.id === 'baidi-nunu-lan-cau')!;
+  assert.deepEqual(suggestLv9CapUnits(nunu, [], 'vi').map((x) => [x.champ.apiName, x.level]), [['DA_MissFortune19', 10]]);
 });

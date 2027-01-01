@@ -30,6 +30,8 @@ interface CompPositioningPanelProps {
   earlyUnits: BoardUnit[];
   activeSynergies: ActiveTrait[];
   lv9CapUnits: { champ: Champion; sharedTrait?: string; level?: number }[];
+  /** The add-on units were read from real higher-level boards, not picked by trait or by hand */
+  capFromBoards: boolean;
 }
 
 const UnitStrip: React.FC<{ units: BoardUnit[] }> = ({ units }) => (
@@ -50,6 +52,7 @@ export const CompPositioningPanel: React.FC<CompPositioningPanelProps> = ({
   earlyUnits,
   activeSynergies,
   lv9CapUnits,
+  capFromBoards,
 }) => {
   const { locName } = useLanguage();
   const options: { key: BoardPhase; title: string; sub: string; units: BoardUnit[] }[] = [
@@ -104,7 +107,7 @@ export const CompPositioningPanel: React.FC<CompPositioningPanelProps> = ({
 
         {lv9CapUnits.length > 0 && (
           <section className="space-y-2">
-            <DrawerSectionTitle note={tx('seen on real high-level boards', 'theo các trận lên cấp cao hơn')}>
+            <DrawerSectionTitle note={capFromBoards ? tx('seen on real high-level boards', 'theo các trận lên cấp cao hơn') : undefined}>
               {tx('Add when you level up', 'Thêm khi lên cấp')}
             </DrawerSectionTitle>
             <div className="flex flex-wrap gap-2">

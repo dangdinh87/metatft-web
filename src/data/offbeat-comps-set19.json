@@ -1,6 +1,241 @@
 {
   "comps": [
     {
+      "id": "baidi-nunu-lan-cau",
+      "name": "Nunu Lăn Cầu",
+      "nameEn": "Snowball Nunu",
+      "subtitle": "Chủ lực: Nunu 2 món hồi năng lượng + 1 món hút máu · Shyvana đỡ đòn",
+      "subtitleEn": "Carry: Nunu with 2 mana items + 1 healing item · Shyvana tanks",
+      "offbeat": {
+        "hook": "Quả cầu càng lăn càng to, một mình Nunu gây 22.000 sát thương",
+        "hookEn": "The ball grows with every cast: Nunu alone dealt 22,000 damage",
+        "addedPatch": "19.2",
+        "addedAt": "2027-01-01T17:00",
+        "capUnits": [
+          "DA_MissFortune19"
+        ],
+        "signature": {
+          "unit": "DA_Nunu19",
+          "item": "TFT_Item_BlueBuff"
+        },
+        "opening": {
+          "carry": [
+            "DA_Yunara19",
+            "DA_Jinx19"
+          ],
+          "carryOf": "DA_Jinx19",
+          "tank": [
+            "DA_Elise19",
+            "DA_Shyvana19"
+          ],
+          "carousel": [
+            "TFT_Item_RecurveBow",
+            "TFT_Item_NeedlesslyLargeRod",
+            "TFT_Item_BFSword",
+            "TFT_Item_SparringGloves"
+          ],
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Yunara19",
+                "DA_Elise19",
+                "DA_Sett19",
+                "DA_Illaoi19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Yunara19",
+                "DA_Elise19",
+                "DA_Sett19",
+                "DA_Illaoi19",
+                "DA_Renekton19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Yunara19",
+                "DA_Elise19",
+                "DA_Sett19",
+                "DA_Illaoi19",
+                "DA_Renekton19",
+                "DA_Galio19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Yunara19",
+                "DA_Jinx19",
+                "DA_Elise19",
+                "DA_Sett19",
+                "DA_Illaoi19",
+                "DA_Renekton19",
+                "DA_Galio19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Jinx19",
+                "DA_Elise19",
+                "DA_Sett19",
+                "DA_Illaoi19",
+                "DA_Renekton19",
+                "DA_Galio19",
+                "DA_Lucian19",
+                "DA_Shyvana19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Chơi Hát Chính với Yunara: Elise, Sett, Illaoi đứng trước, Yunara bắn phía sau. Vòng đi chợ lấy mảnh ghép Cuồng Đao Guinsoo trước, rồi tới Vô Cực Kiếm, ghép xong cho Yunara cầm.",
+              "en": "Play Frontman with Yunara: Elise, Sett and Illaoi in front, Yunara shooting behind. On carousels take Guinsoo components first, then Infinity Edge, and build both on Yunara."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 ở 3-2 thêm Galio, cấp 7 ở 3-5. Ghép đồ của Nunu thì đưa Illaoi cầm tạm: tung chiêu nhiều sẽ được Đĩa Bạch Kim, từ đó mỗi lần tung chiêu ra 1 vàng. Giữ càng nhiều vàng thì được đĩa càng nhanh.",
+              "en": "Level 6 at 3-2 for Galio, level 7 at 3-5. Park Nunu's items on Illaoi: enough casts take Illaoi Platinum, and every cast then drops 1 gold. The more gold you hold, the sooner that happens."
+            },
+            {
+              "stage": 4,
+              "vi": "Cấp 7 để Yunara cầm đủ 3 món là mở khóa Jinx, rồi chuyển hết đồ qua Jinx. Cấp 8 ở 4-2 rút Yunara, thêm Shyvana với Lucian là đủ 6 Hát Chính. Đừng roll cạn vàng ở cấp 8.",
+              "en": "At level 7, 3 items on Yunara unlock Jinx: move them all to Jinx. At level 8 (4-2) Yunara leaves, Shyvana and Lucian complete 6 Frontman. Do not roll to zero at level 8."
+            },
+            {
+              "stage": 5,
+              "vi": "Lên cấp 9 càng sớm càng tốt, khoảng 5-2, rồi roll tìm Nunu và Yuumi. Có Nunu thì rút Renekton, lấy lại đồ từ Illaoi. Có Yuumi thì kéo hết Bàn Phối Nhạc qua Máu.",
+              "en": "Reach level 9 as soon as you can, around 5-2, then roll for Nunu and Yuumi. Nunu replaces Renekton and takes the items back from Illaoi. Once Yuumi is in, put the whole Illbeats mix into Health."
+            }
+          ]
+        }
+      },
+      "tier": "B",
+      "playstyle": "Fast 9",
+      "difficulty": "Khó",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Shyvana19",
+          "row": 0,
+          "col": 3,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_Redemption",
+            "TFT_Item_Crownguard"
+          ]
+        },
+        {
+          "champId": "DA_Nunu19",
+          "row": 1,
+          "col": 1,
+          "stars": 2,
+          "items": [
+            "TFT_Item_BlueBuff",
+            "TFT_Item_AdaptiveHelm",
+            "TFT_Item_Bloodthirster"
+          ]
+        },
+        {
+          "champId": "DA_Galio19",
+          "row": 1,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Elise19",
+          "row": 1,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Sett19",
+          "row": 1,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Illaoi19",
+          "row": 1,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Jinx19",
+          "row": 3,
+          "col": 0,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GuinsoosRageblade",
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_LastWhisper"
+          ]
+        },
+        {
+          "champId": "DA_Lucian19",
+          "row": 3,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Yuumi19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_Yunara19",
+        "DA_Elise19",
+        "DA_Sett19",
+        "DA_Illaoi19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_RecurveBow",
+        "TFT_Item_NeedlesslyLargeRod",
+        "TFT_Item_BFSword"
+      ],
+      "whenToPlay": [
+        "Mở đầu có Yunara cùng vài tướng Hát Chính: Elise, Sett, Illaoi",
+        "Có Lõi cho vàng để lên cấp 9 kịp, hoặc mở đầu có rương Ánh Sáng"
+      ],
+      "guide": [
+        "Lên cấp: Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-2",
+        "Nunu lăn cầu suốt trận, cán trúng ai người đó mất máu. Mỗi lần tung chiêu: chạy nhanh hơn, cầu to và đau hơn 30%. Đủ 5 lần: cả đội thêm 125% Tốc Độ Đánh",
+        "Nunu cần tung chiêu liên tục nên lấy 2 món hồi năng lượng (Bùa Xanh, Mũ Thích Nghi) và 1 món hút máu (Huyết Kiếm hoặc Bàn Tay Công Lý)",
+        "Cấp 7: Yunara cầm đủ 3 món là mở khóa Jinx, xong chuyển hết đồ qua Jinx",
+        "Cấp 8: Shyvana với Lucian vào là đủ 6 Hát Chính, 3 Ionic Spark, 2 Jazz, 2 Hitmaker",
+        "Cấp 9: cần cả Nunu lẫn Yuumi. Yuumi đi với Illaoi là đủ 2 Illbeats, kéo hết Bàn Phối Nhạc qua Máu cho Nunu lăn được lâu",
+        "Yếu nhất là lúc ở cấp 8: dừng ở đó, 10 ván chỉ khoảng 2 ván vào top 4, lên được cấp 9 thì hơn 5 ván. Vì vậy nên lấy 2 Lõi cho vàng và 1 Lõi cho đồ",
+        "Xếp chỗ: Shyvana đứng một mình trên cùng cho địch đánh, Nunu lùi xuống hàng hai để không bị dồn chết sớm. Jinx góc trái, Yuumi góc phải",
+        "Gặp trận khó, như Baron 2 sao: gỡ đồ của Jinx đưa Nunu, để Nunu lăn thẳng ra hàng sau",
+        "Đồ hiếm: Nunu hợp Bùa Xanh Ánh Sáng, Mũ Thích Nghi Ánh Sáng. Jinx hợp Chùy Đoản Côn Ánh Sáng, Pháo Xương Cá. Mở đầu có rương Ánh Sáng thì mở cho một tướng phép",
+        "Cấp 10: thêm Miss Fortune"
+      ],
+      "tags": [
+        "Bài dị",
+        "Hát Chính",
+        "Fast 9"
+      ]
+    },
+    {
       "id": "baidi-vladimir-smeech",
       "name": "Vladimir Cấp 9",
       "nameEn": "Level 9 Vladimir",
@@ -1971,6 +2206,11 @@
             "DA_Elise19"
           ],
           "carryOf": "DA_Xayah19",
+          "carousel": [
+            "TFT_Item_FryingPan",
+            "TFT_Item_TearOfTheGoddess",
+            "TFT_Item_NegatronCloak"
+          ],
           "boards": [
             {
               "level": 4,
@@ -2194,6 +2434,10 @@
             "DA_Illaoi19"
           ],
           "carryOf": "DA_Malzahar19",
+          "carousel": [
+            "TFT_Item_FryingPan",
+            "TFT_Item_TearOfTheGoddess"
+          ],
           "boards": [
             {
               "level": 4,
@@ -3154,6 +3398,12 @@
             "DA_Olaf19",
             "DA_Taric19"
           ],
+          "carousel": [
+            "TFT_Item_RecurveBow",
+            "TFT_Item_SparringGloves",
+            "TFT_Item_BFSword",
+            "TFT_Item_TearOfTheGoddess"
+          ],
           "boards": [
             {
               "level": 4,
@@ -3784,6 +4034,11 @@
             "DA_Illaoi19",
             "DA_Sett19"
           ],
+          "carousel": [
+            "TFT_Item_FryingPan",
+            "TFT_Item_Spatula",
+            "TFT_Item_TearOfTheGoddess"
+          ],
           "boards": [
             {
               "level": 4,
@@ -4167,6 +4422,30 @@
     }
   ],
   "coachingEn": {
+    "baidi-nunu-lan-cau": {
+      "tags": [
+        "Offbeat",
+        "Frontman",
+        "Fast 9"
+      ],
+      "whenToPlay": [
+        "You open with Yunara and a few Frontman units: Elise, Sett, Illaoi",
+        "You have econ augments to reach level 9 in time, or the game opens with a Radiant chest"
+      ],
+      "guide": [
+        "Leveling: Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, Lv 9 @ 5-2",
+        "Nunu rolls the ball all fight and hurts everyone it passes through. Each cast: faster, with a 30% bigger and harder-hitting ball. After 5 casts the whole team gains 125% Attack Speed",
+        "Nunu wants to cast nonstop: 2 mana items (Blue Buff, Adaptive Helm) plus 1 healing item (Bloodthirster or Hand of Justice)",
+        "Level 7: 3 items on Yunara unlock Jinx, then move them all to Jinx",
+        "Level 8: Shyvana and Lucian complete 6 Frontman, 3 Ionic Spark, 2 Jazz and 2 Hitmaker",
+        "Level 9: you need both Nunu and Yuumi. Yuumi and Illaoi make 2 Illbeats: put the whole mix into Health so Nunu keeps rolling",
+        "Level 8 is the weak spot: stop there and about 2 games in 10 reach the top 4, get to level 9 and it is more than 5. That is why you want 2 econ augments and 1 item augment",
+        "Positioning: Shyvana alone at the very front to soak damage, Nunu in the second row so the enemy cannot burst him early. Jinx in the left corner, Yuumi in the right",
+        "In a hard fight, such as a 2-star Baron: take Jinx's items, give them to Nunu and let the ball run straight into the back line",
+        "Rare items: Radiant Blue Buff or Radiant Adaptive Helm on Nunu. Radiant Striker's Flail or Fishbones on Jinx. If the game opens with a Radiant chest, open it on a magic damage champion",
+        "At level 10, add Miss Fortune"
+      ]
+    },
     "baidi-vladimir-smeech": {
       "tags": [
         "Offbeat",

@@ -318,6 +318,7 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
             earlyUnits={earlyBoardUnits}
             activeSynergies={activeSynergies}
             lv9CapUnits={lv9CapUnits}
+            capFromBoards={Boolean(comp.levelBoards?.length)}
           />
         )}
 

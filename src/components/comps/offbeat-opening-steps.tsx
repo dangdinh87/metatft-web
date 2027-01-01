@@ -10,7 +10,7 @@ import { StageStepList, UnitWord } from './comp-stage-steps';
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Champion names as the guide writes them, longest first ("Renata Glasc" is written "Renata") */
+/** Champion names as the guide writes them, longest first ("Renata Glasc" is written "Renata", "Nunu & Willump" "Nunu") */
 function champNames(lang: Language): Map<string, string> {
   const out = new Map<string, string>();
   for (const c of champById.values()) {
@@ -20,6 +20,7 @@ function champNames(lang: Language): Map<string, string> {
   }
   out.set('Renata', 'DA_RenataGlasc19');
   out.set('Akali', 'DA_Akali_TrueDamage19');
+  out.set('Nunu', 'DA_Nunu19');
   return out;
 }
 

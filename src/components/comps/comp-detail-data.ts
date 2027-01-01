@@ -61,13 +61,18 @@ export function suggestLv9CapUnits(
     return label;
   };
 
+  // Past a 9-unit lineup the next unit comes at level 10, not 9 (Nunu Lăn Cầu showed "Cấp 9 · Aphelios", 01/01/2027)
+  const nextLevel = Math.max(9, comp.units.length + 1);
+  const named = (comp.offbeat?.capUnits ?? []).map((id) => champById.get(id)).filter((c): c is Champion => Boolean(c));
+  if (named.length > 0) return named.map((champ) => ({ champ, level: nextLevel, sharedTrait: traitLabel(champ) }));
+
   if (comp.levelBoards?.length) {
     return capAdditionsFromLevelBoards(comp.units.map((u) => u.champId), comp.levelBoards)
       .map(({ champId, level }) => ({ champ: champById.get(champId), level }))
       .filter((x): x is { champ: Champion; level: number } => Boolean(x.champ && !x.champ.isSummon))
       .map(({ champ, level }) => ({ champ, level, sharedTrait: traitLabel(champ) }));
   }
-  if (comp.playstyle !== 'Fast 9') return [];
+  if (comp.playstyle !== 'Fast 9' || nextLevel > 10) return [];
 
   const placedIds = new Set(comp.units.map((u) => u.champId));
   const scored = FIVE_COST_CHAMPS.filter((c) => !placedIds.has(c.apiName)).map((c) => {
@@ -83,7 +88,7 @@ export function suggestLv9CapUnits(
     .filter((s) => s.score > 0)
     .sort((a, b) => b.score - a.score || a.champ.apiName.localeCompare(b.champ.apiName))
     .slice(0, 3)
-    .map(({ champ }) => ({ champ, level: 9, sharedTrait: traitLabel(champ) }));
+    .map(({ champ }) => ({ champ, level: nextLevel, sharedTrait: traitLabel(champ) }));
 }
 
 export interface EconomyTimingStep {

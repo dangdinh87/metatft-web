@@ -437,6 +437,8 @@ export interface MetaComp {
     fbUrl?: string;
     /** How to get there: hand-written, every bài dị has one (test-comp-stage-boards). */
     opening?: OffbeatOpening;
+    /** Units to add past the lineup, most wanted first */
+    capUnits?: string[];
   };
 }
 
@@ -450,6 +452,8 @@ export interface OffbeatOpening {
   tank: string[];
   /** Whose items `carry` holds when it is not the comp's first carry (Samira keeps Jhin's, not Vladimir's) */
   carryOf?: string;
+  /** Carousel order the stage steps ask for, when the early holder builds other items than the comp's carry (Jinx's, not Nunu's) */
+  carousel?: string[];
   boards: Array<{ level: number; units: string[] }>;
   steps: Array<{ stage: number; vi: string; en: string }>;
 }
