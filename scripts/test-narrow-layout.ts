@@ -21,9 +21,13 @@ test("an augment page's comp buttons wrap: in Japanese and English they pushed a
   assert.match(row ?? '', /\bflex-wrap\b/);
 });
 
-test('the boards per level stay inside a phone: the grid column may shrink under its content', () => {
-  const grid = read('src/components/details/comp-level-boards-section.tsx').match(/<ul className="([^"]*xl:grid-cols-2[^"]*)"/)?.[1];
-  assert.match(grid ?? '', /(^|\s)grid-cols-1(\s|$)/);
+test('the blocks of a comp page stay inside a phone: every one-column grid may shrink under its content', () => {
+  for (const name of ['comp-stage-section', 'comp-play-section', 'comp-units-section', 'comp-pivot-section']) {
+    const source = read(`src/components/details/${name}.tsx`);
+    const grids = [...source.matchAll(/className=(?:"|\{`)((?:grid )[^"`]*)/g)].map((m) => m[1]).filter((c) => /\b(md|lg|xl):grid-cols-/.test(c) || /\$\{/.test(c));
+    assert.ok(grids.length > 0, name);
+    for (const g of grids) assert.match(g, /(^|\s)grid-cols-1(\s|$)/, `${name}: ${g}`);
+  }
 });
 
 test("a profile's numbers wrap on a phone: Spanish labels made the page 2px too wide at 360px", () => {

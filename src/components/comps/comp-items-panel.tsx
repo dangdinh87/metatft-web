@@ -7,8 +7,7 @@
  *     3 items · avg place (change) · share of games (bar on ONE scale for the tab + %). Then "Thiếu thì thay bằng":
  *     items that stand in for a missing one (suggestions, not stats), never one already in the cell.
  *  2. Ấn hay ghép: emblems players add to the comp and who holds them (comp-emblem-use.tsx, Emblem Lab's helper).
- *  3. Đi chợ (optional): carousel components in order, each with the comp's items it goes into.
- *  4. Đồ giúp đội về hạng cao hơn / Đồ khiến đội về hạng thấp hơn: avg place with the item and how far that is from
+ *  3. Đồ giúp đội về hạng cao hơn / Đồ khiến đội về hạng thấp hơn: avg place with the item and how far that is from
  *     the comp's usual one, in words. One block since 27/12/2026 (owner: "mục ảnh 2 khó hiểu"): "Mạnh lên khi có" and
  *     "Món làm hạng thay đổi" told the same thing twice on 31 of 41 comps.
  * "Nên lên mấy sao" moved to the drawer's "Tướng" tab (comp-units-panel.tsx, 12/12/2026).
@@ -27,11 +26,10 @@ import { tx } from '../../lib/i18n/tx';
 import type { ItemComboStat, MetaComp } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
-import { ChevronIcon } from '../common/ui-icons';
 import { ITEM_LIST_FRAME, ItemLink } from './comp-item-link';
 import { DrawerSectionTitle } from './comp-list-ui';
 import { loadCompEmblemUse, loadedCompEmblemUse } from './comp-emblem-use-loader';
-import { holderRoleLabel, type CarouselPick, type CompItemHolder } from './comp-item-holders';
+import { holderRoleLabel, type CompItemHolder } from './comp-item-holders';
 import { splitItemDeltas } from './comp-item-signals';
 import { commonHolderItems, shareRange, showCommonItemsInstead, swapsNotShown } from '../../lib/holder-common-items';
 
@@ -46,8 +44,6 @@ interface CompItemsPanelProps {
   itemDeltaRows: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }>;
   /** Items the player can build from the components in their bag: a green ring marks them. */
   bagCraftable?: Set<string>;
-  /** Carousel order ("Đi chợ"); leave out to hide the row. */
-  carousel?: CarouselPick[];
   /** Live stats failed to load: say so instead of claiming the comp has too few games. */
   statsUnavailable?: boolean;
   className?: string;
@@ -77,7 +73,7 @@ function pickBuilds(combos: ItemComboStat[], share: (c: ItemComboStat) => number
 
 /** "Hạng TB 3.33 · 6% số trận": green when it places better than the comp overall, red when worse */
 const BuildFacts: React.FC<{ c: ItemComboStat; pct: number }> = ({ c, pct }) => (
-  <span className="text-[12px] text-[#9CA3AF] min-[361px]:whitespace-nowrap">
+  <span className="text-[12px] text-[#9CA3AF] min-[375px]:whitespace-nowrap">
     <span
       className="font-mono-num font-semibold"
       style={{ color: Math.abs(c.placeDelta) < 0.05 ? '#E5E7EB' : getDeltaTextColor(c.placeDelta) }}
@@ -111,10 +107,11 @@ const HolderCell: React.FC<{
   );
 
   return (
-    <div className={`${CELL} min-w-0 rounded-[10px] border border-white/[0.06] px-3 py-3`}>
-      <div className="flex items-center gap-2.5 min-w-0">
-        <ChampPortrait champId={holder.unit.champId} stars={holder.unit.stars} size="xs" />
-        <div className="min-w-0">
+    // Phones: the portrait stands left of its builds, name and role on one line (five holders took two screens)
+    <div className={`${CELL} min-w-0 rounded-[10px] border border-white/[0.06] px-3 py-3 max-sm:grid max-sm:grid-cols-[36px_minmax(0,1fr)] max-sm:gap-x-2.5 max-sm:px-0 max-sm:py-2`}>
+      <div className="contents sm:flex sm:min-w-0 sm:items-center sm:gap-2.5">
+        <ChampPortrait champId={holder.unit.champId} stars={holder.unit.stars} size="xs" className="max-sm:row-span-3 max-sm:self-start" />
+        <div className="min-w-0 max-sm:flex max-sm:items-baseline max-sm:gap-2">
           <EntityLink
             kind="unit"
             id={holder.unit.champId}
@@ -126,9 +123,9 @@ const HolderCell: React.FC<{
         </div>
       </div>
 
-      <div className="mt-2.5 space-y-1.5">
+      <div className="mt-2.5 space-y-1.5 max-sm:mt-1.5">
         {spread && (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 max-sm:gap-2">
             <span className="flex shrink-0 items-center gap-1">
               {common.map((it) => (
                 <ItemLink key={it.itemId} itemId={resolveCanonicalItemId(it.itemId)} className={ring(it.itemId)} />
@@ -136,7 +133,7 @@ const HolderCell: React.FC<{
             </span>
             <span className="min-w-0 leading-snug">
               <span className="block text-[12px] font-semibold text-[#E5E7EB]">{tx('Most held items', 'Món hay cầm nhất')}</span>
-              <span className="block text-[12px] text-[#9CA3AF] min-[361px]:whitespace-nowrap">
+              <span className="block text-[12px] text-[#9CA3AF] min-[400px]:max-lg:whitespace-nowrap xl:whitespace-nowrap">
                 {tx('each on {pct}% of games', 'mỗi món có trong {pct}% số trận', { pct: shareRange(common) })}
               </span>
             </span>
@@ -144,7 +141,7 @@ const HolderCell: React.FC<{
         )}
         {holder.combos.length > 0 ? (
           shownBuilds.map(({ c, tag }) => (
-            <div key={c.items.join('+')} className="flex items-center gap-3">
+            <div key={c.items.join('+')} className="flex items-center gap-3 max-sm:gap-2">
               <span className="flex shrink-0 items-center gap-1">
                 {c.items.map((iid, k) => (
                   <ItemLink key={`${iid}-${k}`} itemId={iid} className={ring(iid)} />
@@ -174,7 +171,7 @@ const HolderCell: React.FC<{
       </div>
 
       {swaps.length > 0 && (
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 max-sm:mt-1.5">
           <span className="text-[12px] text-[#8B919C]">{tx('Can swap in', 'Thay bằng')}</span>
           <span className="flex items-center gap-1">
             {swaps.map((it) => (
@@ -192,7 +189,6 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
   holders,
   itemDeltaRows,
   bagCraftable = EMPTY_SET as Set<string>,
-  carousel,
   statsUnavailable = false,
   className = '',
 }) => {
@@ -234,23 +230,21 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
     rows.length > 0 && (
       <section className="min-w-0 space-y-2.5">
         <DrawerSectionTitle note={swingNote}>{title}</DrawerSectionTitle>
-        <div className={`${ITEM_LIST_FRAME} ${oneSide ? 'sm:grid-cols-2 xl:grid-cols-3' : ''}`}>
+        <div className={`${ITEM_LIST_FRAME} max-sm:grid-cols-2 ${oneSide ? 'sm:grid-cols-2 xl:grid-cols-3' : ''}`}>
           {rows.map((row) => {
             const item = itemById.get(row.itemId)!;
             const n = Math.abs(row.placeDelta).toFixed(2);
             return (
-              <div key={row.itemId} className="flex items-center gap-2.5 border-b border-white/[0.04] px-3 py-1.5">
+              <div key={row.itemId} className="flex min-w-0 items-center gap-2.5 border-b border-white/[0.04] px-3 py-1.5">
                 <ItemLink itemId={item.apiName} size="sm" />
-                {/* "3.56 · hơn 0.50 hạng": the number and what it means, no arrow or sign to decode. Under the name on
-                    phones: side by side cut one of the two short at 330px */}
-                <span className="flex min-w-0 flex-1 max-sm:flex-col sm:items-center sm:gap-2.5">
-                <span className="min-w-0 truncate text-[13px] text-[#E5E7EB] sm:flex-1">{locName(item)}</span>
-                <span className="shrink-0 whitespace-nowrap text-[12px] text-[#9CA3AF] sm:text-right">
-                  <span className="font-mono-num text-[14px] font-bold" style={{ color: getDeltaTextColor(row.placeDelta) }}>
+                {/* "3.56 · hơn 0.50 hạng": the number and what it means, no arrow or sign to decode. Phones: two a line, the
+                    icon says which item (a tap opens it) */}
+                <span className="min-w-0 truncate text-[13px] text-[#E5E7EB] max-sm:sr-only sm:flex-1">{locName(item)}</span>
+                <span className="min-w-0 text-[12px] leading-tight text-[#9CA3AF] sm:shrink-0 sm:whitespace-nowrap sm:text-right">
+                  <span className="font-mono-num text-[14px] font-bold max-sm:block" style={{ color: getDeltaTextColor(row.placeDelta) }}>
                     {row.avgPlace.toFixed(2)}
                   </span>{' '}
                   {row.placeDelta < 0 ? tx('{n} places better', 'hơn {n} hạng', { n }) : tx('{n} places worse', 'kém {n} hạng', { n })}
-                </span>
                 </span>
               </div>
             );
@@ -298,30 +292,6 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
       )}
 
       {emblemUse}
-
-      {carousel && carousel.length > 0 && (
-        <section className="space-y-2.5">
-          <DrawerSectionTitle note={tx('components in order, and what they build here', 'theo thứ tự ưu tiên, kèm món ghép ra cho đội')}>
-            {tx('Carousel', 'Đi chợ nên lấy')}
-          </DrawerSectionTitle>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {carousel.map(({ itemId, buildsInto }, idx) => (
-              <span key={itemId} className="inline-flex items-center gap-1.5 rounded-[8px] bg-white/[0.04] py-1 pl-2 pr-1.5">
-                <span className="font-mono-num text-[11px] text-[#8B919C]">{idx + 1}</span>
-                <ItemLink itemId={itemId} size="sm" />
-                {buildsInto.length > 0 && (
-                  <>
-                    <ChevronIcon direction="right" className="h-3 w-3 text-[#848B98]" />
-                    {buildsInto.map((bid) => (
-                      <ItemLink key={bid} itemId={bid} size="xs" />
-                    ))}
-                  </>
-                )}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
 
       {swingsSection}
     </div>

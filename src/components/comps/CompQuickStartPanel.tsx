@@ -1,25 +1,22 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { sameCompVariants } from '../../lib/comp-guide-facts';
-import { compNamedUnits, placeVariant } from './comp-lineup';
 import { champById } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { useIsPhone } from '../../lib/ui/use-is-phone';
 import { tx } from '../../lib/i18n/tx';
-import type { BoardUnit, MetaComp } from '../../types/tft';
+import type { MetaComp } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { HexBoard } from '../common/HexBoard';
 import { CompCarouselPriority } from './comp-carousel-priority';
 import { CompContestNote, CompUnlockNeeds } from './comp-play-notes';
-import { sameUnits } from '../../lib/clustering/real-board';
-import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
 import type { BoardSpot } from './comp-search-board';
-import { buildLevelTabs } from './comp-stage-boards';
 import { CompQuickHolders } from './comp-quick-holders';
 import { CompLevelStrip } from './comp-stage-steps';
 import { OffbeatOpeningSteps } from './offbeat-opening-steps';
+import { StageCaption, StageTabBar } from './stage-tab-bar';
+import { useStageBoards } from './use-stage-boards';
 
 /**
  * "Bắt đầu nhanh" body of an open comp, laid out like MetaTFT's quick start (12/12/2026, Định: "metatft.com
@@ -50,17 +47,6 @@ export interface CompQuickStartPanelProps {
   openAt?: BoardSpot;
 }
 
-interface BoardRow {
-  key: string;
-  /** "Cấp 5" on early rows; "+ Ahri" on a level lineup that swaps a unit in */
-  label?: string;
-  /** A short label ("Cấp 5") stands left of the units from sm up, one line a level (owner 01/01/2027) */
-  inline?: boolean;
-  units: BoardUnit[];
-}
-/** Tab value of the early rows (the level tabs are numbers) */
-const EARLY_TAB = 'early';
-
 export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   comp,
   lang,
@@ -68,95 +54,8 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
 }) => {
   const { t, locName } = useLanguage();
   const isPhone = useIsPhone();
-  const en = lang === 'en';
-  // "Đầu game" = one row per level below the first level tab, then the reroll level and the levels players end on
-  // (comp-stage-boards.ts).
-  // No level tabs yet (thin comps, bài dị): one tab with the comp's own board
-  const { early, levels } = useMemo(() => buildLevelTabs(comp), [comp]);
-  const mainUnits = useMemo(() => defaultBoardUnits(comp), [comp]);
-  // Opens on the board of the comp's row: the level most games end on, level 7–8 for a reroll (comp-default-board.ts)
-  const [tab, setTab] = useState<string>(() => {
-    const asked = openAt?.tab === 'early' ? early.length > 0 && EARLY_TAB : levels.some((l) => l.level === openAt?.tab) && String(openAt?.tab);
-    return asked || String(defaultLevelOf(comp) ?? levels[levels.length - 1].level);
-  });
-  // Until a board is picked: the one the search drew on the row, else the tab's first
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
-
-  const tabs = useMemo(
-    () => [
-      ...(early.length > 0
-        ? [
-            {
-              value: EARLY_TAB,
-              label: tx('Early', 'Đầu game'),
-              sub:
-                early.length > 1
-                  ? tx('Lv {from}–{to}', 'Cấp {from}–{to}', { from: early[0].level, to: early[early.length - 1].level })
-                  : tx('Lv {lv}', 'Cấp {lv}', { lv: early[0].level }),
-              share: undefined as number | undefined,
-              reroll: false,
-            },
-          ]
-        : []),
-      ...levels.map((l) => ({
-        value: String(l.level),
-        label: tx('Lv {lv}', 'Cấp {lv}', { lv: l.level }),
-        sub: l.reroll
-          ? 'Reroll'
-          : l.suggested
-            ? tx('Suggestion', 'Gợi ý')
-            : l.share === undefined
-              ? ''
-              : tx('{pct}% games', '{pct}% trận', { pct: l.share < 1 ? '<1' : Math.round(l.share) }),
-        share: l.share,
-        reroll: !!l.reroll,
-      })),
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-    [early, levels, lang]
-  );
-
-  const rows = useMemo<BoardRow[]>(() => {
-    if (tab === EARLY_TAB) {
-      return early.map((b) => ({
-        key: `early-${b.level}`,
-        label: tx('Lv {lv}', 'Cấp {lv}', { lv: b.level }),
-        inline: true,
-        units: b.units,
-      }));
-    }
-    const level = Number(tab);
-    const suggested = levels.find((l) => l.level === level)?.suggested;
-    if (suggested) return [{ key: `lv-${level}`, units: suggested }];
-    const observed = comp.levelBoards?.find((l) => l.level === level);
-    if (observed && observed.variants.length > 0) {
-      // A lineup swapping in 4+ units is another comp that landed in this cluster: not shown as a variant
-      const shown = sameCompVariants(observed.variants, compNamedUnits(comp));
-      const first = new Set(shown[0]?.units ?? []);
-      return shown.map((v, i) => {
-        const swapNames = (i > 0 ? v.units.filter((id) => !first.has(id)) : [])
-          .map((id) => champById.get(id))
-          .map((c) => (c ? (en ? c.nameEn ?? c.name : c.name) : ''))
-          .filter(Boolean);
-        return {
-          key: `lv-${level}-${i}`,
-          ...(swapNames.length > 0 ? { label: `+ ${swapNames.join(', ')}` } : {}),
-          // No avg place (15/12/2026): a level's boards are the players who went out there, so a fast-8 comp's
-          // level-8 lineup read "5.58" next to the comp's 4.12 and looked like a bad board
-          units: placeVariant(comp, v),
-        };
-      });
-    }
-    // No real boards at this level: the comp's own board, never a guessed one
-    return [{ key: `lv-${level}`, units: mainUnits }];
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-  }, [tab, comp, en, lang, early, levels, mainUnits]);
-
-  const openLevel = levels.find((l) => String(l.level) === tab);
-  const active =
-    rows.find((r) => r.key === selectedKey) ??
-    (openAt?.lineup && String(openAt.tab) === tab ? rows.find((r) => sameUnits(r.units, openAt.lineup ?? [])) : undefined) ??
-    rows[0];
+  const stages = useStageBoards(comp, lang, openAt);
+  const { rows, active, tab } = stages;
 
   return (
     // Two columns on a computer, the right one as wide as the board. On a phone the columns dissolve (`contents`) and the
@@ -166,91 +65,8 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
       {/* LEFT: stage tabs + the boards of that stage, who holds items */}
       <div className="contents lg:block lg:min-w-0 lg:space-y-6">
         <div className="order-1 min-w-0 space-y-3">
-          <div
-            role="tablist"
-            aria-label={tx('Stage', 'Giai đoạn')}
-            className="no-scrollbar grid gap-1 overflow-x-auto rounded-[10px] bg-[#111318] p-1"
-            // Equal tabs, each at least as wide as its text (six tabs on a phone: "Đầu game" ran into its neighbour)
-            style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(max-content, 1fr))` }}
-          >
-            {tabs.map((tb) => {
-              const on = tb.value === tab;
-              return (
-                <button
-                  key={tb.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  onClick={() => {
-                    setTab(tb.value);
-                    setSelectedKey(null);
-                  }}
-                  title={
-                    tb.share !== undefined
-                      ? tx('{pct}% of this comp’s games end at this level', '{pct}% số trận của đội hình kết thúc ở cấp này', {
-                          pct: Math.round(tb.share),
-                        })
-                      : undefined
-                  }
-                  className={`relative min-w-0 h-11 rounded-[8px] flex flex-col items-center justify-center leading-none cursor-pointer transition-colors ${
-                    // Brighter idle tabs (owner 17/12/2026: "các menu mờ nhạt qá"); the active one keeps its fill
-                    on ? 'text-white' : 'text-[#C3C8D0] hover:text-white'
-                  }`}
-                >
-                  {on && (
-                    <motion.span
-                      layoutId={`qs-stage-${comp.id}`}
-                      transition={{ type: 'spring', stiffness: 420, damping: 38, mass: 0.8 }}
-                      className="absolute inset-0 rounded-[8px] bg-[#262A34]"
-                    />
-                  )}
-                  <span className="relative text-[12px] sm:text-[13px] font-semibold whitespace-nowrap">{tb.label}</span>
-                  {tb.sub && (
-                    <span
-                      className={`relative mt-1 font-mono-num text-[11px] whitespace-nowrap ${
-                        tb.reroll ? 'text-[#F5C451]' : on ? 'text-[#D1D5DB]' : 'text-[#9CA3AF]'
-                      }`}
-                    >
-                      {/* Six tabs on a phone: "35%" without "trận" */}
-                      {tb.share !== undefined && !tb.reroll && tabs.length > 5 ? (
-                        <>
-                          <span className="sm:hidden">{tb.sub.match(/<?\d+%/)?.[0] ?? tb.sub}</span>
-                          <span className="max-sm:hidden">{tb.sub}</span>
-                        </>
-                      ) : (
-                        tb.sub
-                      )}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {tab === EARLY_TAB && (
-            <p className="text-[12px] leading-snug text-[#8B919C]">
-              {tx('Sample openers, for reference.', 'Bàn mẫu để tham khảo.')}
-            </p>
-          )}
-          {openLevel?.reroll && (openLevel.suggested || openLevel.share !== undefined) && (
-            <p className="text-[12px] leading-snug text-[#8B919C]">
-              {openLevel.suggested
-                ? tx('Suggested board while you roll.', 'Bàn gợi ý lúc reroll.')
-                : tx('{share}% of games end at level {level}', '{share}% số trận dừng ở cấp {level}', {
-                    share: Math.round(openLevel.share ?? 0),
-                    level: openLevel.level,
-                  })}
-            </p>
-          )}
-          {/* Real boards below 7 on a comp that rolls lower: the players who went out there (owner 15/12/2026) */}
-          {openLevel && !openLevel.reroll && openLevel.level <= 6 && openLevel.share !== undefined && (
-            <p className="text-[12px] leading-snug text-[#8B919C]">
-              {tx(
-                'Real boards of games that ended at this level, not a board to aim for.',
-                'Bàn cờ thật của các trận dừng ở cấp này, không phải đội hình cần hướng tới.'
-              )}
-            </p>
-          )}
+          <StageTabBar id={comp.id} stages={stages} />
+          <StageCaption stages={stages} />
           <motion.div
             key={tab}
             className="space-y-1"
@@ -268,11 +84,11 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                   role="button"
                   tabIndex={0}
                   aria-pressed={on}
-                  onClick={() => setSelectedKey(r.key)}
+                  onClick={() => stages.setActive(r.key)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setSelectedKey(r.key);
+                      stages.setActive(r.key);
                     }
                   }}
                   className={`group relative flex items-center gap-3 rounded-[8px] px-2.5 py-2 cursor-pointer outline-none transition-colors focus-visible:bg-white/[0.06] ${

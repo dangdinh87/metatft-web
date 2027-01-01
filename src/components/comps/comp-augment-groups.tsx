@@ -73,9 +73,11 @@ const AugmentWord: React.FC<{ id: string; name: string }> = ({ id, name }) => {
   );
 };
 
-export const CompAugmentGroups: React.FC<{ comp: MetaComp; kinds?: 3 | 4; className?: string }> = ({
+export const CompAugmentGroups: React.FC<{ comp: MetaComp; kinds?: 3 | 4; titled?: boolean; className?: string }> = ({
   comp,
   kinds = 3,
+  // false: under a heading that says it already (the comp page)
+  titled = true,
   className = '',
 }) => {
   const { lang, locName } = useLanguage();
@@ -85,8 +87,8 @@ export const CompAugmentGroups: React.FC<{ comp: MetaComp; kinds?: 3 | 4; classN
   if (groups.length === 0) return null;
   return (
     <section className={`space-y-2.5 ${className}`}>
-      <DrawerSectionTitle>{tx('Augments to take', 'Lõi nên lấy')}</DrawerSectionTitle>
-      <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+      {titled && <DrawerSectionTitle>{tx('Augments to take', 'Lõi nên lấy')}</DrawerSectionTitle>}
+      <ul className="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-2">
         {groups.map((g) => {
           const { title, why } = augmentGroupText(g, locName, lang);
           return (

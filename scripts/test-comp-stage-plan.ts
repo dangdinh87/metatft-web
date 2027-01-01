@@ -40,6 +40,16 @@ test('a plan that stops at the roll level still reaches stage 5, in one column a
   assert.equal(plan[3].notes.length, 2);
 });
 
+test('a guide written for another playstyle never sends the plan back to a level already passed', () => {
+  // Encore Ahri on 01/01/2027: the bundled guide rolls at 6 and reaches 7 at 5-1, its ranked games now go fast 8
+  for (const playstyle of ['Slow Roll 5', 'Slow Roll 6', 'Slow Roll 7', 'Fast 8', 'Fast 9'] as MetaComp['playstyle'][]) {
+    for (const c of all) {
+      const levels = buildLevelPlan({ ...c, playstyle }, 'vi').flatMap((x) => x.levels);
+      assert.deepEqual(levels, [...new Set(levels)].sort((a, b) => a - b), `${c.id} as ${playstyle}`);
+    }
+  }
+});
+
 test('the units to have stand at the level the comp rolls at, the later ones after it', () => {
   for (const n of [5, 6, 7]) {
     const c = reroll(n);

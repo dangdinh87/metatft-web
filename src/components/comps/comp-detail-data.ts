@@ -1,6 +1,5 @@
 import { hasObservedSample } from '../../lib/observed-stats';
 import {
-  calculateSynergies,
   champById,
   itemById,
   resolveCanonicalItemId,
@@ -20,7 +19,6 @@ import type {
 import { parseLevelPlan, rerollPlanTo, rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { ITEM_DELTA_MIN_GAMES } from './comp-item-signals';
 import { compNamedUnits, unitsNamedInTitle } from './comp-lineup';
-import { orderTraits } from '../../lib/trait-order';
 import {
   capAdditionsFromLevelBoards,
   endLevelAdvice,
@@ -265,13 +263,4 @@ export function splitCoreFlexUnits(
   const core = sortedUnits.filter(isCore);
   const flex = sortedUnits.filter((u) => !isCore(u));
   return core.length === 0 ? { coreUnits: sortedUnits, flexUnits: [] } : { coreUnits: core, flexUnits: flex };
-}
-
-/** "5 K/DA · 2 Dũng Sĩ · 2 Vệ Sĩ" — the traits a lineup turns on, biggest first */
-export function traitLine(units: BoardUnit[], en: boolean, compName: string): string {
-  return orderTraits(calculateSynergies(units), compName)
-    .filter((s) => s.style > 0 && !(s.style === 4 && s.count <= 1))
-    .slice(0, 4)
-    .map((s) => `${s.count} ${en ? s.trait.nameEn || s.trait.name : s.trait.name}`)
-    .join(' · ');
 }

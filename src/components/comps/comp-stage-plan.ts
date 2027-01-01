@@ -63,12 +63,19 @@ export function buildLevelPlan(comp: MetaComp, lang: Language): PlanLevel[] {
   const stageOf = (round: string) => Number(round.split('-')[0]);
   if (!comp.offbeat) {
     // A comp's own plan can stop at its roll level (stage 3 for a reroll at 7): the stages after it come from the usual
-    // plan of the playstyle, never one that goes back to a lower level
+    // plan of the playstyle, never one that goes back to a lower level, nor one already past a level the comp reaches later
     const covered = new Set(steps.map((s) => stageOf(s.stage)));
-    const reachedBy = (n: number) => Math.max(0, ...steps.filter((s) => stageOf(s.stage) < n).flatMap((s) => s.levels));
-    steps.push(
-      ...levelStepTemplate(comp.playstyle).filter((s) => !covered.has(stageOf(s.stage)) && Math.max(...s.levels) >= reachedBy(stageOf(s.stage)))
-    );
+    const own = [...steps];
+    const reachedBy = (n: number) => Math.max(0, ...own.filter((s) => stageOf(s.stage) < n).flatMap((s) => s.levels));
+    const nextAfter = (n: number) => Math.min(Infinity, ...own.filter((s) => stageOf(s.stage) > n).flatMap((s) => s.levels));
+    for (const s of levelStepTemplate(comp.playstyle)) {
+      const stage = stageOf(s.stage);
+      const top = Math.max(...s.levels);
+      if (covered.has(stage) || top < reachedBy(stage) || top > nextAfter(stage)) continue;
+      // "Cấp 7–8" after a plan already at 7 is level 8
+      const ahead = s.levels.filter((l) => l > reachedBy(stage));
+      steps.push({ ...s, levels: ahead.length > 0 ? ahead : [top] });
+    }
     steps.sort((a, b) => a.stage.localeCompare(b.stage));
   }
 

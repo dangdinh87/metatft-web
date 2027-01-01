@@ -197,7 +197,7 @@ One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-s
 
 - ONE component (`comp-items-panel.tsx`) and ONE data source (`comp-item-holders.ts`) for the drawer tab and the comp page tab. Never build a second copy.
 - **Lên đồ**: one cell per holder in a hairline grid, two cells per row from `lg` (one column left half the drawer empty). Cell = portrait, name (links to the unit), role ("Chủ lực chính", "Đỡ đòn chính", "Chủ lực phụ", "Đỡ đòn phụ"); then up to 3 observed builds (≥ 10 games each, full builds first), one line each on fixed tracks: 3 items · `4.04 (−0.07)` · share bar on ONE scale for the tab + "9%"; then "Thiếu thì thay bằng" + stand-in items (suggestions, not stats), never one the cell already shows (`swapsNotShown`). No builds → just the lineup's items (no "Chưa đủ ván để thống kê" line; a list without enough games is left out). Item icons link to the item page.
-- **Đi chợ** (comp page): numbered components, each → the comp's items it builds.
+- **Đi chợ** is in "Cách chơi" of the comp page (`comp-play-section.tsx`): numbered components, each → the comp's items it builds.
 - **Đồ giúp đội về hạng cao hơn** / **Đồ khiến đội về hạng thấp hơn**: one block for item effects (it used to be two that said the same thing, "Mạnh lên khi có" and "Món làm hạng thay đổi"). A row reads "3.56 hơn 0.50 hạng": the comp's avg place with the item, then the gap in words, no arrow or sign. Only items on enough games (max of 20 and 3%).
 - **Nên lên mấy sao** lives in the drawer's **Tướng** tab (`comp-units-panel.tsx`): one fixed 56px column per star level present, each cell = avg place over the share of games (stacked, fits 390px), a level only with ≥ 15 boards, best cell tinted.
 - Every number on this tab carries a label (section note). Unlabeled numbers were the main complaint.
@@ -219,9 +219,14 @@ One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-s
 - No patch-change list in a comp (open row or comp page). "Bản 19.2 đổi gì" stood there from 28/12 to 31/12/2026; the owner removed it. What a patch changed lives in the news.
 - Not on this tab: component counts ×5…×1, a "Tướng chủ lực" block with stats ("Lên đồ" names the holders, stats are in Trang bị), S/A/B "Điều kiện thắng" grades (no data behind them).
 
-## Comp page (09/12/2026)
+## Comp page (01/01/2027)
 
-- Header card (board, traits, "Thêm khi lên cấp") and "Đội hình theo cấp" stay on top. Everything else sits in ONE tab bar: Trang bị · Cách chơi (lộ trình lên cấp, điểm mấu chốt, lõi) · Tướng & sao · Đối thủ (tranh bài, phân bố hạng, do thám). Ten stacked sections were ~3,900px and hard to follow (Định).
-- Inactive panels keep their content in the DOM (`hidden`) for crawlers and in-page search.
-- A fact is said once: "Thêm khi lên cấp" lives under the board only, end-of-game levels live in "Đội hình theo cấp" only. Sections inside a tab render `flat` (no card in a card).
+Order = the order a player asks: what does it look like → is it good → how do I play it → who holds what → which augments → how many stars → where do I go if it fails. `CompDetailPage.tsx` loads the data, `comp-detail-body.tsx` draws the page.
+
+- Hero: tier, name, playstyle and the four numbers (Hạng TB, Top 4, Top 1, Tỉ lệ chọn) on one line, then the level tabs with their lineups on the left and the picked board with its traits on the right. One tab bar and one set of boards with the open row: `useStageBoards` + `StageTabBar`. Nine units fit one line at 1280px and up.
+- Then five sections, all open, in one column: Cách chơi · Trang bị · Lõi nên lấy · Tướng & sao · Đội dễ đổi sang. `CompSectionNav` sticks under the header, marks the section on screen and carries "Chép mã game" once the top one is out of sight. The tabs of 09/12 ("Ten stacked sections were hard to follow") hid four fifths of the page: the nav keeps what they were for, a way straight to a section.
+- A fact is said once. The units that join later are in "Lên cấp", contest numbers in "Khi bị tranh bài", stars in "Nên lên mấy sao". A section with nothing to show is left out with its nav button, never an empty card.
+- "Đáng lên sao nhất" answers the star table in portraits (`starBreakpoints`): up to four units on the board whose next star moves the comp 0.8 places or more.
+- "Đội dễ đổi sang" (`pivot-comps.ts`): three comps of tier B or better that reuse the most finished items and units, drawn as "Giữ đồ" and "Giữ tướng".
+- Phones: only the picked lineup is drawn large, five portraits a line; the star table shows six units, then "Xem thêm".
 - The comp page URL is `/comps/<id>` with no `?comp=` (the list's drawer param was carried over, the id appeared twice).

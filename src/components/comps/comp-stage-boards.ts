@@ -432,17 +432,9 @@ export function buildLevelTabs(comp: MetaComp): { early: StageBoard[]; levels: L
   return { early, levels };
 }
 
-/** The level-5 board: what the comp page calls "Đầu game" */
+/** The level-5 board */
 export function buildOpenerBoard(comp: MetaComp): BoardUnit[] {
   return buildStageBoards(comp).find((b) => b.level === 5)?.units ?? [];
-}
-
-/** "Đầu game" (level 5) and "Giữa game" (level 7) of the comp page */
-export function buildThreeStageBoards(comp: MetaComp): { stage2: BoardUnit[]; stage3: BoardUnit[] } {
-  const boards = buildStageBoards(comp);
-  // A bài dị of seven units has no board of its own below the final one at 7: its highest one before that
-  const at = (level: number) => boards.filter((b) => b.level <= level).pop()?.units ?? [];
-  return { stage2: at(5), stage3: at(7) };
 }
 
 /** The level a reroll comp rolls at ("Slow Roll 6" → 6), or null for other playstyles. */
