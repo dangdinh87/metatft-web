@@ -124,6 +124,13 @@ test('no lone "?" placeholder, no doubled percentage, in any name or description
   }
 });
 
+test('no ability text prints a number twice in a row ("25" in a tag after "25" read "2525")', () => {
+  const twice = dataset.champions.flatMap((c) =>
+    [c.ability?.desc, c.ability?.descEn].flatMap((t) => (t?.match(/(?<![\d.,])(\d{2,3})\1(?!\d)/g) ?? []).filter((n) => !/^9+$/.test(n)).map((n) => `${c.name}: ${n}`))
+  );
+  assert.deepEqual(twice, []);
+});
+
 test('every champion has Health, except the reviewed gaps that still lack a Riot source', () => {
   const known = new Set<string>(placeholders.knownGaps.championHpZero.ids);
   for (const c of dataset.champions) {

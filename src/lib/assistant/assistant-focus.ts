@@ -503,7 +503,7 @@ export function buildAugmentFocusBlock(ids: string[], lang: Lang, stats?: Entity
         desc ? `  ${vi ? 'hiệu ứng / điều kiện kích hoạt' : 'effect / how it activates'}: ${desc}` : '',
         row
           ? `  ${vi ? 'số liệu' : 'stats'}: ${vi ? 'hạng trung bình' : 'avg placement'} ${row.avgPlace.toFixed(2)} · ${row.games} ${vi ? 'trận' : 'games'}`
-          : `  ${vi ? 'chưa đủ trận để có số liệu thứ hạng — nói rõ, đừng bịa số' : 'not enough games for placement stats — say so, never invent numbers'}`,
+          : `  ${vi ? 'không có số liệu thứ hạng của lõi này: đừng nêu số nào cho lõi, và chỉ nhắc là chưa có số liệu khi câu hỏi hỏi lõi mạnh hay yếu' : 'no placement stats for this augment: give no number for it, and mention that only when asked how strong it is'}`,
         handedItemsLine(id, comps, lang),
         heroOfAugment(id) ? heroCompsLine(id, comps, lang) : comps.length ? augmentCompsLine(id, comps, lang) : '',
         // One list per augment: the site's own when it has one

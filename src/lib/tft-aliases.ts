@@ -56,7 +56,7 @@ const ITEM_ALIASES: Record<string, string[]> = {
   'Frying Pan': ['chao'],
   'B.F. Sword': ['bf'],
   // "lu đần" is how players joke it
-  "Luden's Tempest": ['luden', 'lu dan'],
+  "Luden's Tempest": ['luden', 'lu dan', 'vong am'], // League's Vietnamese client calls it "Vọng Âm Luden"
   "Zhonya's Paradox": ['zhonya'],
   "Randuin's Omen": ['randuin'],
   "Zeke's Herald": ['zeke'],

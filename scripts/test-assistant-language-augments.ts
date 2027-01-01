@@ -58,7 +58,7 @@ test('augment focus line carries the effect, tier and stages', () => {
   assert.match(block, /2 or more active Bands/);
   assert.match(block, /Gold/);
   assert.match(block, /3-2, 4-2/);
-  assert.match(block, /not enough games/);
+  assert.match(block, /no placement stats for this augment: give no number/);
   assert.match(buildAugmentFocusBlock(['DA_BattleOfTheBands'], 'vi'), /Ban Nhạc Đại Chiến.*bậc Vàng/);
 });
 

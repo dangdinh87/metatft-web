@@ -222,6 +222,20 @@ function nativesOf(traitId: string): string[] {
   return t ? [...champById.values()].filter((c) => c.traits.some((n) => traitByName.get(n)?.apiName === traitId)).map((c) => c.apiName) : [];
 }
 
+/** The emblem asked about, in the comp the answer names: who wears it there; '' when its boards never do */
+export function emblemInCompLine(emblemId: string, comp: MetaComp, lang: Lang): string {
+  const trait = traitOfEmblem(emblemId);
+  const use = comp.emblemUse?.find((u) => resolveCanonicalItemId(u.itemId) === emblemId);
+  if (!trait || !use) return '';
+  const natives = new Set(nativesOf(trait.apiName));
+  const worn = use.holders.filter((h) => !natives.has(h.unitId)).sort((a, b) => b.copies - a.copies);
+  const names = worn.filter((h) => h.copies >= worn[0].copies * MIN_WEARER_SHARE).slice(0, 2).map((h) => champRef(h.unitId, lang));
+  if (!names.length) return '';
+  return lang === 'vi'
+    ? `- ${itemName(emblemId, lang)} trong ${compName(comp, lang)}: đưa cho ${names.join(', không có thì ')}. Nói rõ tên tướng đeo Ấn trong câu trả lời`
+    : `- ${itemName(emblemId, lang)} in ${compName(comp, lang)}: give it to ${names.join(', or else ')}. Name that champion in the answer`;
+}
+
 /**
  * Who wears the emblem on the listed comps' boards (asked champions first), and who must not. `askedOnly`: Emblem Lab's own
  * comps and holders are already given, so only the champions of the question are added to them
@@ -454,11 +468,15 @@ export const asksWhichComp = (text: string): boolean =>
 /** "thay X bằng Y được không", "nhét jinx vào": the comp on screen with something it does not have */
 const CHANGES_COMP = /\b(?:thay|them|vao|doi cho|bo|nhet|ghep|hop|replace|swap|add|instead|fit)\b/;
 
+/** "nhặt được món X, cho con nào": on a comp's page, one of its units */
+const WHO_HOLDS = /\bcho (?:ai|con nao|tuong nao|con gi)\b|\b(?:ai|con nao|tuong nao) (?:cam|deo|giu|xai|dung)\b|\bwho (?:holds|should|gets|wears)\b/;
+
 /** Whether a question asked on a comp's page is about that comp: "draven lắp gì" on a comp without him is not */
 function isAboutPageComp(comp: MetaComp, text: string, names: QuestionNames): boolean {
   if (saysThisComp(text)) return true;
   const keys = [...names.units.map((id) => `unit:${id}`), ...names.traits.map((id) => `trait:${id}`), ...names.items.flatMap((id) => [`item:${id}`, `emblem:${id}`, `component:${id}`])];
   if (keys.some((key) => hitsOf(comp).has(key))) return true;
+  if (names.items.length && !names.units.length && !names.traits.length && WHO_HOLDS.test(foldSearch(text)) && !asksWhichComp(text)) return true;
   return keys.length ? CHANGES_COMP.test(foldSearch(text)) : names.augments.length > 0 || !asksWhichComp(text);
 }
 

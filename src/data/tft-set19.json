@@ -1951,9 +1951,9 @@
       },
       "ability": {
         "name": "Đến Rồi Đây!",
-        "desc": "Nhận (SMPT) 600/700/850 Lá Chắn trong 4 giây. Lao tới và đẩy lùi mục tiêu, Làm Choáng chúng và những kẻ địch khác trúng chiêu trong 1,25 giây. Sau đó đập mạnh chúng, gây (SMCK) 150/225/360 sát thương vật lý. Sau khi lao tới, Khiêu Khích những kẻ địch ở gần.\n\nNâng Cấp Heartsteel: Nhận 2525 Giáp & Kháng Phép và gây (Giáp + Kháng Phép) 50/75/120 sát thương vật lý cộng thêm trên đòn đánh.",
+        "desc": "Nhận (SMPT) 600/700/850 Lá Chắn trong 4 giây. Lao tới và đẩy lùi mục tiêu, Làm Choáng chúng và những kẻ địch khác trúng chiêu trong 1,25 giây. Sau đó đập mạnh chúng, gây (SMCK) 150/225/360 sát thương vật lý. Sau khi lao tới, Khiêu Khích những kẻ địch ở gần.\n\nNâng Cấp Heartsteel: Nhận 25 Giáp & Kháng Phép và gây (Giáp + Kháng Phép) 50/75/120 sát thương vật lý cộng thêm trên đòn đánh.",
         "nameEn": "In Your House!",
-        "descEn": "Gain (AP) 600/700/850 Shield for 4 seconds. Charge and push the target, Stunning them and other enemies hit for 1.25 seconds. Then slam them, dealing (AD) 150/225/360 physical damage. After charging, Taunt nearby enemies.\n\nHeartsteel Upgrade: Gain 2525 Armor and Magic Resist and deal (Armor + MR) 50/75/120 bonus physical damage on attack.",
+        "descEn": "Gain (AP) 600/700/850 Shield for 4 seconds. Charge and push the target, Stunning them and other enemies hit for 1.25 seconds. Then slam them, dealing (AD) 150/225/360 physical damage. After charging, Taunt nearby enemies.\n\nHeartsteel Upgrade: Gain 25 Armor and Magic Resist and deal (Armor + MR) 50/75/120 bonus physical damage on attack.",
         "icon": "/art/set19-icons/abilities/ksante19-f275be1a.webp"
       },
       "avgPlace": 4.5,

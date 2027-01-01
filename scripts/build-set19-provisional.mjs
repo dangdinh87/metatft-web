@@ -84,6 +84,8 @@ function cleanTextRaw(s, lang) {
     .replace(/<br\s*\/?>/gi, '\n')
     // source sometimes glues a word to a highlighted number: "ít đi<bright>10%" -> "ít đi 10%"
     .replace(/([A-Za-zÀ-ỹ])(<(?!\/)[^>]+>)(?=\d)/g, '$1 $2')
+    // the same number again inside a tag (K'Sante's "25<rules>25</rules>" became "2525" on the site)
+    .replace(/(\d[\d.,/%]*)<([a-z]\w*)[^>]*>\1<\/\2>/gi, '$1')
     .replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/gi, ' ')
     .replace(/\(([^()]+)\) ([.,;)])/g, '($1)$2')

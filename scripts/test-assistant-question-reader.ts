@@ -548,5 +548,63 @@ test('an artifact asked for a comp: its unit with the role of those who hold it 
     comp('Bài Ahri', ['Ahri'], { artifactUse: [{ itemId: item("Luden's Tempest"), boards: 40, share: 0.1, lift: 3, holders: [{ champId: champ('Ahri'), games: 40 }] }] }),
     comp('s19-seraphine', [['Seraphine', ['Blue Buff', 'Void Staff']], ['Kobuko', ['Gargoyle Stoneplate']]], { name: 'Hyperpop Seraphine' }),
   ];
-  assert.match(focus(ask('bài này có luden cho ai'), comps, { path: '/comps/s19-seraphine' }), /- Bão Tố Luden trong Hyperpop Seraphine: đưa cho Seraphine \(/);
+  for (const q of ['bài này có luden cho ai', 'vừa nhặt luden, cho con nào cầm']) assert.match(focus(ask(q), comps, { path: '/comps/s19-seraphine' }), /- Bão Tố Luden trong Hyperpop Seraphine: đưa cho Seraphine \(/, q);
+  // Which comp to play with it is another question
+  assert.doesNotMatch(focus(ask('có luden thì chơi bài nào'), comps, { path: '/comps/s19-seraphine' }), /trong Hyperpop Seraphine: đưa cho/);
+});
+
+/* ---------------- Heartsteel (01/01/2027) ---------------- */
+
+test('"bias" is the Heartsteel mechanic: what the member gains, and that the other champion is not one', () => {
+  const text = focus(ask('yone làm bias hay jax khỏe hơn'), []);
+  assert.match(text, /Bias là cơ chế của tộc Heartsteel/);
+  assert.match(lineWith(text, 'Yone làm Bias:'), /chém thêm 2 lần/);
+  assert.match(text, /Jax không phải Heartsteel/);
+  assert.match(lineWith(focus(ask("k'sante làm bias được gì"), []), 'làm Bias:'), /Nhận 25 Giáp & Kháng Phép/);
+  // Nobody named: what each of the seven gets
+  assert.equal(focus(ask('heartsteel chọn bias ai'), []).match(/ làm Bias: \S/g)?.length, 7);
+  assert.match(focus(ask('is yone a good bias'), [], { lang: 'en' }), /Yone as the Bias: The ability strikes|Yone as the Bias: \S/);
+  for (const q of ['yone hay jax khỏe hơn', 'heartsteel mạnh không']) assert.doesNotMatch(focus(ask(q), []), /cơ chế của tộc Heartsteel/, q);
+});
+
+test('Heartsteel: the stat each member gives, for the members the set really has', () => {
+  const line = lineWith(focus(ask('tộc heartsteel cho gì'), []), 'cho CẢ ĐỘI');
+  const members = playableChampions.filter((c) => c.traitsEn?.includes('Heartsteel')).map((c) => c.name);
+  assert.equal(members.length, 7);
+  for (const name of members) assert.ok(line.includes(`${name} `), name);
+  assert.doesNotMatch(focus(ask('tộc jazz cho gì'), []), /cho CẢ ĐỘI/);
+});
+
+test('an emblem for a second trait: who wears it in the comp named, and that one holder starts the trait', () => {
+  const emblem = item('Heartsteel Emblem');
+  const jazz = comp('Bài Jazz', ['Lucian', 'Galio', 'Bard', 'Smeech', 'Braum'], {
+    emblemUse: [
+      { itemId: item('Slayer Emblem'), boards: 90, copies: 90, countedBy: 'copy', share: 0.09, holders: [{ unitId: champ('Lucian'), copies: 60 }] },
+      { itemId: emblem, boards: 40, copies: 40, countedBy: 'copy', share: 0.04, holders: [{ unitId: champ('Braum'), copies: 12 }, { unitId: champ('Smeech'), copies: 20 }, { unitId: champ('Bard'), copies: 1 }] },
+    ] as unknown as MetaComp['emblemUse'],
+  });
+  const text = focus(ask('dùng ấn heartsteel cho bài jazz kiểu gì'), [jazz, comp('Khác', ['Jax'])]);
+  assert.match(lineWith(text, 'Ấn Heartsteel trong Bài Jazz'), /đưa cho Smeech.*không có thì Braum/);
+  assert.doesNotMatch(lineWith(text, 'Ấn Heartsteel trong Bài Jazz'), /Bard/);
+  assert.match(text, /mốc đầu là 1: đội chưa có tướng Heartsteel nào/);
+  assert.doesNotMatch(focus(ask('ấn đồ tể cho ai'), [jazz]), /mốc đầu là 1/);
+});
+
+test('League’s name for an artifact is known; an augment’s missing stats are not volunteered', () => {
+  assert.deepEqual(readQuestion(ask('vọng âm cho tướng nào cầm')).items, [item("Luden's Tempest")]);
+  const text = focus(ask('lõi mũ tử thần đi bài gì'), []);
+  assert.match(text, /chỉ nhắc là chưa có số liệu khi câu hỏi hỏi lõi mạnh hay yếu/);
+});
+
+test('"A hay B": the same kind of number for each, at the star level named', () => {
+  const insight = (avgPlace: number, two: number) => ({ avgPlace, items: [], builds: [], stars: [{ key: 2, share: 70, avgPlace: two }, { key: 3, share: 0.1, avgPlace: 1 }] }) as unknown as UnitItemInsight;
+  const insights = new Map([[champ('Jax'), insight(4.6, 4.4)], [champ('Yone'), insight(4.3, 3.9)]]);
+  const line = (q: string, lang: 'vi' | 'en' = 'vi') => lineWith(focus(ask(q), [], { insights, lang }), lang === 'vi' ? '- so sánh:' : '- comparison:');
+  assert.match(line('jax 2 sao hay yone 2 sao khỏe hơn'), /khi 2 sao: Yone \(\d vàng\) 3\.90, Jax \(\d vàng\) 4\.40 → Yone tốt hơn/);
+  assert.match(line('jax hay yone'), /chung: Yone \(\d vàng\) 4\.30, Jax/);
+  // Hardly any 3-star boards: the overall average instead
+  assert.match(line('jax 3 sao hay yone 3 sao'), /chung: Yone/);
+  assert.match(line('is jax or yone better', 'en'), /Yone is better/);
+  assert.equal(line('jax với yone đi chung được không'), '');
+  assert.equal(line('jax khỏe hơn không'), '');
 });

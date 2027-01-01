@@ -285,6 +285,10 @@ export function buildAnyItemFocusBlock(ids: string[], comps: MetaComp[], lang: L
         if (t) {
           const tp = pathFor('trait', t.apiName, 'traits');
           lines.push(`  ${vi ? 'cho tộc/hệ' : 'grants trait'}: ${traitName(t, lang)}${tp ? ` ${tp}` : ''} (${vi ? 'mốc' : 'breakpoints'} ${breakpoints(t).join('/')})`);
+          if (breakpoints(t)[0] === 1)
+            lines.push(
+              `  ${vi ? `mốc đầu là 1: đội chưa có tướng ${traitName(t, lang)} nào, chỉ cần một tướng đeo Ấn là kích thêm được 1 tộc/hệ (hợp Jazz và bài cần nhiều tộc/hệ)` : `it starts at 1: on a board without ${traitName(t, lang)}, one holder alone activates one more trait (good for Jazz and for trait-count boards)`}`
+            );
           const rows = emblemRows([id], comps).slice(0, MAX_TRAIT_COMPS);
           lines.push(...emblemWearerLines(id, comps, lang, askedUnits, rows.length > 0));
           if (rows.length) {

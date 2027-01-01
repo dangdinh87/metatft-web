@@ -34,6 +34,7 @@ import {
   compLines,
   compsInFocus,
   countsTraits,
+  emblemInCompLine,
   mostTraitsLine,
   prismaticTraitsLine,
   bestTogether,
@@ -42,6 +43,8 @@ import {
   togetherLine,
   uncontestedLine,
 } from './assistant-comp-focus';
+import { compareLine } from './assistant-champion-compare';
+import { biasLines, heartsteelBonusLine } from './assistant-heartsteel-focus';
 import { asksLevel11, asksOffbeat, asksOpening, augmentTierLine, costLine, costsAsked, exodiaChampionLines, level11Line, offbeatInFocus, offbeatLines, offbeatWithLine, unknownAugmentLine, unknownItemLine, unlistedRewardsLine } from './assistant-topic-focus';
 import { emblemOfTrait, readQuestion, type QuestionNames } from './assistant-question-reader';
 import { champById, tftData, traitByName } from '../../data/gameData';
@@ -470,6 +473,9 @@ export function buildFocusText(
     read.unknownItem ? unknownItemLine(lang) : '',
     onlyEmblems ? '' : togetherLine(together, lang),
     best ? compLines(best, lang, false).join('\n') : '',
+    ...[best ?? compsAsked[0]].flatMap((m) => (m ? emblemIds.slice(0, 2).map((id) => emblemInCompLine(id, m, lang)) : [])),
+    compareLine(latest, focusIds, focusInsights, lang),
+    biasLines(latest, focusIds, lang),
     buildFocusBlock(focusIds, comps, focusInsights, lang, [...new Set(askedItems)], { withOpening: asksOpening(latest), withArtifacts: asksArtifact(latest) }),
     buildItemFocusBlock(craftableIds, comps, lang),
     buildAnyItemFocusBlock(otherItemIds, comps, lang, focusIds),
@@ -479,6 +485,7 @@ export function buildFocusText(
     buildCheatSheetFocus(windowed, lang),
     asksOffbeat(latest) ? focusIds.map((id) => offbeatWithLine(id, lang)).join('\n') : '',
     asksLevel11(latest) ? level11Line(lang) : '',
+    heartsteelBonusLine([...traitIds, ...emblemTraits].filter((id): id is string => Boolean(id)), lang),
     unlistedRewardsLine(latest, traitIds, lang),
     costLine(latest, comps, lang),
     augmentIds.length ? '' : augmentTierLine(latest, lang),
