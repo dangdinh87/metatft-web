@@ -3,11 +3,17 @@ import { ACTIVE_SET } from '../../data/set-registry';
 import { tftData } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { homeMetaGuide } from '../../lib/seo/home-meta-guide';
+import type { TopComp } from '../../lib/seo/home-top-comps';
+import { useBelowSm } from '../../lib/ui/use-below-sm';
 import type { MetaComp } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
+import { TraitBadge } from '../common/TraitBadge';
+import { DifficultyBadge, ExodiaBadge, PlaystyleBadge } from '../comps/comp-badges';
+import { TierStrip } from '../comps/comp-list-ui';
 import { compCoreRoles } from '../comps/ItemBagOptimizer';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
+import { GuideDisclosure, GuideDisclosureList } from './guide-disclosures';
 
 /**
  * Under the tier list, Vietnamese only: the same text the server renders (home-meta-guide.ts), over the comps on screen.
@@ -32,16 +38,101 @@ const CompChip: React.FC<{ comp: MetaComp }> = ({ comp }) => {
     >
       {carry && <ChampPortrait champId={carry} size="xxs" shape="circle" link={false} />}
       <span className="min-w-0 truncate">{comp.name}</span>
-      <MetallicTierBadge tier={comp.tier} size="sm" tone="soft" className="shrink-0" />
+      <MetallicTierBadge tier={comp.tier} size="sm" className="shrink-0" />
     </EntityLink>
   );
 };
 
-const ChevronDown: React.FC = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[#8B919C] transition-transform duration-200 group-open:rotate-180">
-    <path d="m6 9 6 6 6-6" />
-  </svg>
-);
+const NAME_LINK = 'cursor-pointer font-medium text-[#E5E7EB] hover:text-white';
+
+/**
+ * A top comp in words, closed until tapped: twelve open ones would be another page under the tier list. Built from the
+ * pieces of a tier list row (strip, badges, crests, portraits): the first version had tiles and colours of its own and
+ * read as another site's (owner 01/01/2027: "sao ko cùng style").
+ */
+const TopCompCard: React.FC<{ top: TopComp }> = ({ top }) => {
+  const { comp, units, crests, traits, holders, plan } = top;
+  const isPhone = useBelowSm();
+  const carry = carryOf(comp);
+  const crestRow = crests.map((c) => <TraitBadge key={c.trait.apiName} activeTrait={c} crest className="shrink-0" />);
+  const rows: Array<[string, React.ReactNode]> = [
+    [
+      'Tướng',
+      units.map(({ unit, champ }, i) => (
+        <React.Fragment key={champ.apiName}>
+          {i > 0 && ', '}
+          <EntityLink kind="unit" id={champ.apiName} className={NAME_LINK}>
+            {champ.name}
+          </EntityLink>
+          {unit.stars >= 3 && ' 3\u00a0sao'}
+        </React.Fragment>
+      )),
+    ],
+    ['Tộc/Hệ', traits],
+    [
+      'Lên đồ',
+      <ul key="items" className="space-y-1">
+        {holders.map((h) => (
+          <li key={h.champ.apiName}>
+            <span className="font-medium text-[#E5E7EB]">{h.champ.name}</span> cầm{' '}
+            {h.items.map((i) => `${i.count > 1 ? `${i.count} ` : ''}${i.item.name}`).join(', ')}
+          </li>
+        ))}
+      </ul>,
+    ],
+    ['Cách chơi', plan],
+  ];
+  return (
+    <GuideDisclosure
+      title={comp.name}
+      strip={<TierStrip tier={comp.tier} />}
+      lead={carry && <ChampPortrait champId={carry} size="xs" shape="circle" link={false} />}
+      under={
+        <div className="mt-1 flex items-center gap-1.5">
+          <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
+          <ExodiaBadge comp={comp} />
+          <DifficultyBadge difficulty={comp.difficulty} />
+        </div>
+      }
+      meta={!isPhone && <div className="flex shrink-0 items-center">{crestRow}</div>}
+      pictures={
+        <>
+          {isPhone && <div className="mb-1 flex items-center">{crestRow}</div>}
+          {/* The line-up as the row draws it: 30px portraits in equal columns on phones */}
+          <div className={`mb-2.5 items-end ${isPhone ? 'grid grid-flow-col gap-[2px] [grid-auto-columns:minmax(0,1fr)]' : 'flex gap-1'}`}>
+            {units.map(({ unit }) => (
+              <ChampPortrait
+                key={`${unit.champId}-${unit.row}-${unit.col}`}
+                champId={unit.champId}
+                stars={unit.stars}
+                items={unit.items}
+                luxElement={unit.luxElement}
+                size={isPhone ? 'xxs' : 'sm'}
+                shape="circle"
+                starsFrom={3}
+                className={isPhone ? 'min-w-0 justify-self-stretch' : 'shrink-0'}
+              />
+            ))}
+          </div>
+        </>
+      }
+    >
+      <dl className="space-y-2 text-[13px] leading-relaxed text-[#9CA3AF]">
+        {rows.map(([label, value]) => (
+          <div key={label} className="grid grid-cols-[60px_minmax(0,1fr)] gap-2.5">
+            <dt className="whitespace-nowrap text-[#8B919C]">{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-1 text-[13px]">
+        <EntityLink kind="comp" id={comp.id} className="inline-flex min-h-9 cursor-pointer items-center font-medium text-[#F5C451] hover:underline">
+          Xem đội hình {comp.name}
+        </EntityLink>
+      </p>
+    </GuideDisclosure>
+  );
+};
 
 const HomeMetaGuideComponent: React.FC<{ comps: MetaComp[]; patch: string | null }> = ({ comps, patch }) => {
   const { locale } = useLanguage();
@@ -77,6 +168,19 @@ const HomeMetaGuideComponent: React.FC<{ comps: MetaComp[]; patch: string | null
           })}
         </ul>
       </div>
+
+      {/* The top comps in words: who is in them, who holds what, when to level */}
+      {guide.tops.length > 0 && (
+        <div data-home-top-comps>
+          <h2 className={H2}>{guide.topHeading}</h2>
+          <p className="mt-1.5 max-w-[760px] text-[14px] leading-relaxed text-[#9CA3AF]">{guide.topLead}</p>
+          <GuideDisclosureList>
+            {guide.tops.map((t) => (
+              <TopCompCard key={t.comp.id} top={t} />
+            ))}
+          </GuideDisclosureList>
+        </div>
+      )}
 
       {/* Which comp for which play style: one row each, comps as chips */}
       <div>
@@ -115,17 +219,13 @@ const HomeMetaGuideComponent: React.FC<{ comps: MetaComp[]; patch: string | null
       {/* Questions as an accordion: the answers are in the DOM (crawlers read them), opened one by one */}
       <div>
         <h2 className={H2}>{guide.faqHeading}</h2>
-        <div className="mt-3 grid gap-2 lg:grid-cols-2">
+        <GuideDisclosureList>
           {guide.faq.map((f) => (
-            <details key={f.question} className={`${PANEL} group self-start`}>
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-3 text-[14px] font-semibold text-[#E4E7EC] [&::-webkit-details-marker]:hidden">
-                <span>{f.question}</span>
-                <ChevronDown />
-              </summary>
-              <p className="px-3.5 pb-3.5 text-[14px] leading-relaxed text-[#9CA3AF]">{f.answer}</p>
-            </details>
+            <GuideDisclosure key={f.question} title={f.question}>
+              <p className="text-[14px] leading-relaxed text-[#9CA3AF]">{f.answer}</p>
+            </GuideDisclosure>
           ))}
-        </div>
+        </GuideDisclosureList>
       </div>
     </section>
   );

@@ -380,6 +380,38 @@ test('home (vi) leads with "Meta TFT <patch>" and carries the meta guide the pag
   assert.doesNotMatch(buildPageSeo({ pathname: '/', origin, comps: META_COMPS.map((c) => ({ ...c, gamesSampled: 0, lowSample: true })) }).bodyHtml, /Tóm tắt Meta TFT/);
 });
 
+test('home (vi) spells out the top comps: units, traits, full builds and a plan for each, and names the units of every listed comp', async () => {
+  const { homeTopComps, HOME_TOP_COMPS } = await import('../src/lib/seo/home-top-comps');
+  const { defaultBoardUnits } = await import('../src/components/comps/comp-default-board');
+  const { isFullBuild } = await import('../src/lib/three-slot-items');
+  const comps = META_COMPS.map((c, i) => ({ ...c, tier: i < 4 ? ('S' as const) : i < 9 ? ('A' as const) : ('B' as const), gamesSampled: 5000, lowSample: false, avgPlace: 3.9 + i * 0.03, top4Rate: 60 - i / 2, winRate: 20 - i / 4, pickRate: 1 + (i % 7) }));
+  const seo = buildPageSeo({ pathname: '/', origin, comps });
+  const text = textOf(seo.bodyHtml);
+  assert.match(text, /Đội hình ĐTCL Mùa \d+ mạnh nhất: tướng, đồ và cách chơi/);
+  const tops = homeTopComps(comps);
+  assert.ok(tops.length > 0 && tops.length <= HOME_TOP_COMPS);
+  for (const t of tops) {
+    assert.ok(t.units.length >= 6, `${t.comp.name}: ${t.units.length} units`);
+    assert.ok(t.traits, `${t.comp.name}: no traits`);
+    assert.doesNotMatch(t.traits, /\d /, `${t.comp.name}: a count can wrap away from its trait`);
+    // The board of its row in the tier list, and everyone on it who holds a full build (a 3★ tank was left out by a cap of four)
+    const board = defaultBoardUnits(t.comp);
+    assert.deepEqual(t.units.map((u) => u.unit.champId).sort(), board.map((u) => u.champId).sort(), t.comp.name);
+    assert.equal(t.holders.length, board.filter((u) => isFullBuild(u.items)).length, t.comp.name);
+    assert.ok(t.plan.length > 40, `${t.comp.name}: no plan`);
+    assert.doesNotMatch(t.plan, /độ khó (khó|dễ)|undefined/);
+    // A plan with dated levels reaches the level the comp is named after (Fast 9 guides stop at 8)
+    const fast = /^Fast (\d+)$/.exec(t.comp.playstyle)?.[1];
+    if (fast && t.plan.includes('Mốc lên cấp')) assert.match(t.plan.split('Mốc lên cấp')[1], new RegExp(`cấp ${fast}`), t.plan);
+    // Three items or none at all, never a build caught half-way
+    for (const h of t.holders) assert.ok(h.items.reduce((n, i) => n + i.count, 0) === 3 || h.items.length === 1, `${t.comp.name} ${h.champ.name}`);
+  }
+  // Every listed comp carries its lineup, not only its name and numbers
+  const rows = seo.bodyHtml.match(/<ol[^>]*>.*?<\/ol>/s)![0].split('<li>').slice(1);
+  assert.equal(rows.length, comps.length);
+  for (const row of rows) assert.ok(row.split('<br>')[1].split(',').length >= 6, row.slice(0, 200));
+});
+
 test('home carries the "Vì sao nên xem đội hình" points the page shows, in every language (owner: "SEO tốt hơn")', async () => {
   const { homeWhy } = await import('../src/lib/seo/home-why');
   for (const [path, lang] of [['/', 'vi'], ['/en', 'en'], ['/ko', 'ko'], ['/es', 'es']] as const) {

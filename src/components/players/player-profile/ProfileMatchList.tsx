@@ -237,11 +237,14 @@ export const ProfileMatchList: React.FC<Props> = ({ games, region, ownerRiotId, 
 
             {hasLobby && (
               <div
-                className={`grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] ${
+                // The grid clips, not its item: half way, a 0.5fr row is half the content high but the item only a quarter,
+                // so clipping there hid the lobby early. Inert while closed: Tab must not land on hidden buttons.
+                inert={!open}
+                className={`grid overflow-hidden transition-[grid-template-rows] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] ${
                   open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
                 }`}
               >
-                <div className="overflow-hidden">
+                <div className="min-h-0">
                   {mounted.has(id) && (
                     <div className="bg-[#14161C] px-3 pb-3 pt-1.5 md:pl-[76px] md:pr-4">
                       <div className="flex items-center justify-between gap-2 py-1.5 text-[12px] text-[#848B98]">

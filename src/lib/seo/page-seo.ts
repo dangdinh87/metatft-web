@@ -43,6 +43,7 @@ import { articleEntityIcon } from '../articles/article-entity-icon';
 import { localizeArticleHref, localizeArticleSources } from '../articles/article-sources-locale';
 import { articlesInLang, midpatchUpdatedOn } from '../articles/midpatch-addendum-merge';
 import { homeMetaGuide } from './home-meta-guide';
+import { lineupNames, type TopComp } from './home-top-comps';
 import { homeWhy } from './home-why';
 import { recipeGroups, recipeGuideCopy } from './recipe-guide';
 import { traitCompStats } from '../../components/details/trait-page/trait-comp-stats';
@@ -815,6 +816,24 @@ function homeSummaryHtml(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | 
   );
 }
 
+/** One of the home page's top comps, in the words its card shows (HomeMetaGuide) */
+function topCompHtml(t: TopComp): string {
+  const champ = (c: { apiName: string; name: string }) => link(pathFor('vi', 'database', { kind: 'unit', id: c.apiName }), c.name);
+  const row = (label: string, html: string) => (html ? `<p class="mt-1 text-[13px] text-[#C9CDD4]">${label}: ${html}</p>` : '');
+  return (
+    `<h3 class="mt-4 text-[14px] font-semibold">${link(pathFor('vi', 'comps', { kind: 'comp', id: t.comp.id }), `Đội hình ${compName('vi', t.comp)}`)} <span class="text-[#848B98]">· Bậc ${escapeHtml(t.comp.tier)}${escapeHtml(compNumbersHtml('vi', t.comp))}</span></h3>` +
+    row('Tướng', t.units.map((u) => `${champ(u.champ)}${u.unit.stars >= 3 ? ' 3 sao' : ''}`).join(', ')) +
+    row('Tộc/Hệ', escapeHtml(t.traits)) +
+    row(
+      'Lên đồ',
+      t.holders
+        .map((h) => `${escapeHtml(h.champ.name)} cầm ${h.items.map((i) => `${i.count > 1 ? `${i.count} ` : ''}${escapeHtml(i.item.name)}`).join(', ')}`)
+        .join('; ')
+    ) +
+    row('Cách chơi', escapeHtml(t.plan))
+  );
+}
+
 /** "Meta TFT hôm nay" under the tier list: the text HomeMetaGuide shows; '' without enough ranked comps */
 function homeMetaGuideHtml(comps: MetaComp[]): string {
   const g = homeMetaGuide(comps, PATCH, SET_NUMBER);
@@ -822,6 +841,7 @@ function homeMetaGuideHtml(comps: MetaComp[]): string {
   const item = (c: MetaComp) => ({ href: pathFor('vi', 'comps', { kind: 'comp', id: c.id }), text: compName('vi', c) });
   return (
     section(g.summaryHeading, para(g.summary) + linkList(g.picks.map((p) => ({ ...item(p.comp), note: `${p.label}: ${p.value}${p.note ? ` (${p.note})` : ''}` })))) +
+    (g.tops.length ? section(g.topHeading, para(g.topLead) + g.tops.map(topCompHtml).join('')) : '') +
     section(
       g.playHeading,
       `<ul class="mt-2 list-disc pl-5 text-[13px] text-[#C9CDD4] space-y-1">${g.plays
@@ -924,7 +944,8 @@ function buildTabPage(
   if (tab === 'builder' || tab === 'tools') base.extraJsonLd = [webApplicationJsonLd(lang, origin, tab, title, desc)];
 
   if (tab === 'comps') {
-    const ranked = sortComps(comps).slice(0, 40);
+    // Every comp the page lists, each with its champions, as the rows name them
+    const ranked = sortComps(comps);
     base.h1 = copy.compsH1(COPY_CTX);
     base.body += homeSummaryHtml(lang, comps, sync);
     base.body += section(
@@ -932,7 +953,7 @@ function buildTabPage(
       `<ol class="mt-2 grid gap-1 text-[13px] list-decimal pl-5">${ranked
         .map(
           (c) =>
-            `<li>${link(pathFor(lang, 'comps', { kind: 'comp', id: c.id }), compName(lang, c))} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)}${escapeHtml(compNumbersHtml(lang, c))}</span></li>`
+            `<li>${link(pathFor(lang, 'comps', { kind: 'comp', id: c.id }), compName(lang, c))} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)}${escapeHtml(compNumbersHtml(lang, c))}</span><br>${escapeHtml(lineupNames(c, (champ) => loc(lang, champ)))}</li>`
         )
         .join('')}</ol>`
     );

@@ -2,7 +2,8 @@ import type { MetaComp } from '../../types/tft';
 import { isHeroCompId } from '../hero-comp-id';
 import { isRareComp, isThinComp, RARE_TIER_RULES } from '../consensus/rare-comp';
 import { hasObservedSample } from '../observed-stats';
-import { trustedComps } from './home-faq';
+import { rankComps, trustedComps } from './home-faq';
+import { homeTopComps, type TopComp } from './home-top-comps';
 
 /**
  * The "Meta TFT hôm nay" part of the Vietnamese home page: today's leaders, what to play, how to read the table,
@@ -26,6 +27,9 @@ export interface HomeMetaGuide {
   summaryHeading: string;
   summary: string;
   picks: MetaPick[];
+  topHeading: string;
+  topLead: string;
+  tops: TopComp[];
   playHeading: string;
   plays: Array<{ situation: string; comps: MetaComp[] }>;
   readHeading: string;
@@ -65,6 +69,8 @@ export function homeMetaGuide(all: MetaComp[], patch: string, set: number): Home
     { situation: 'Muốn đội ít người tranh', comps: pick((c) => c.contested === 'Thấp') },
   ].filter((p) => p.comps.length > 0);
 
+  const topComps = homeTopComps(rankComps(quotable.length ? quotable : comps));
+
   // Owner 23/12/2026 on the first version: "gớm quá, rối, wording ko chuẩn". The site's own words (TB, Top 4, Top 1,
   // TL chọn, reroll, Fast 8), one idea per line, no hype words
   return {
@@ -83,6 +89,9 @@ export function homeMetaGuide(all: MetaComp[], patch: string, set: number): Home
         note: `Bậc ${popular.tier} · TB ${popular.avgPlace.toFixed(2)}`,
       },
     ],
+    topHeading: `Đội hình ĐTCL Mùa ${set} mạnh nhất: tướng, đồ và cách chơi`,
+    topLead: `${topComps.length} đội đứng đầu tier list TFT bản ${patch}. Mỗi đội có đủ tướng, tộc/hệ, ai cầm đồ gì và lên cấp lúc nào.`,
+    tops: topComps,
     playHeading: `Nên chơi đội nào ở bản ${patch}`,
     plays,
     readHeading: 'Cách đọc bảng xếp hạng Meta TFT',
