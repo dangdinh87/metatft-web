@@ -116,6 +116,41 @@ function linkBarePaths(text: string): string {
     .join('');
 }
 
+/** Where the "(" opened just before `from` closes on its line, links' own brackets skipped; -1 when the model never closed it */
+function closingBracket(text: string, from: number): number {
+  for (let i = from, depth = 1; i < text.length && text[i] !== '\n'; i++) {
+    if (text[i] === '(') depth++;
+    else if (text[i] === ')' && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/**
+ * "Smeech ([Smeech](/champions/smeech), hạng B)" → "[Smeech](/champions/smeech) (hạng B)": the prompt asks for the link on
+ * the name, and now and then the model writes the name, then the link in brackets, which it may leave open (01/01/2027).
+ */
+function dropDoubledNames(text: string): string {
+  let out = text;
+  for (const m of [...text.matchAll(/[ \t]*\(\s*(\[([^\]\n]+)\]\([^)\n]*\))/g)].reverse()) {
+    const [opened, link, label] = m;
+    const before = out.slice(0, m.index);
+    const name = label.replace(/\*/g, '').trim();
+    const linked = before.match(/\[([^\]\n]+)\]\([^)\n]*\)\*{0,2}$/)?.[1];
+    const stars = before.match(/\*{0,2}$/)![0];
+    const plain = before.slice(0, before.length - stars.length);
+    const lead = plain.slice(0, -name.length);
+    const isSaid = linked !== undefined ? fold(linked) === fold(name) : fold(plain.slice(-name.length)) === fold(name) && !/[\p{L}\p{N}]$/u.test(lead);
+    if (!isSaid) continue;
+    const head = linked !== undefined ? before : `${lead}${link}${stars}`;
+    const end = m.index + opened.length;
+    const close = closingBracket(out, end);
+    const inside = close < 0 ? '' : out.slice(end, close).replace(/^[\s,;:–-]+/, '').trim();
+    const rest = close < 0 ? out.slice(end) : `${inside ? ` (${inside})` : ''}${out.slice(close + 1)}`;
+    out = head + rest;
+  }
+  return out;
+}
+
 const bareId = (id: string): string => id.replace(/[^a-z]/gi, '').toLowerCase();
 
 /** A comp page exists only for the comps of the list: an id that is none of them loses its link */
@@ -154,7 +189,7 @@ export interface AnswerLinkOptions {
 }
 
 export function repairAnswerLinks(text: string, { comps, live }: AnswerLinkOptions): string {
-  const tidy = normalizeAssistantLinks(linkBarePaths(dropUnfinishedLink(closeLinks(text))));
+  const tidy = normalizeAssistantLinks(dropDoubledNames(linkBarePaths(dropUnfinishedLink(closeLinks(text)))));
   const named = repairCompLinks(tidy, comps);
   return unlinkUnknown(live ? dropDeadCompLinks(named, comps) : named);
 }

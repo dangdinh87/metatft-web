@@ -60,6 +60,20 @@ test('a path written after a name becomes the link on the name; a path after any
   assert.equal(fix('AP/AD đều ổn (4/5 vàng)'), 'AP/AD đều ổn (4/5 vàng)');
 });
 
+test('a name written twice, plain then linked in brackets, is one link', () => {
+  const ahri = '[Ahri](/champions/ahri)';
+  const jinx = '[Jinx](/champions/jinx)';
+  assert.equal(fix(`Đưa cho Ahri (${ahri}) nhé`), `Đưa cho ${ahri} nhé`);
+  assert.equal(fix(`Đưa cho **Ahri** (${ahri}) nhé`), `Đưa cho **${ahri}** nhé`);
+  assert.equal(fix(`Đưa cho ${ahri} (${ahri}) nhé`), `Đưa cho ${ahri} nhé`);
+  // What else the brackets hold stays in them
+  assert.equal(fix(`Đưa cho Ahri (${ahri}, hạng B) hoặc Jinx (${jinx} ở hàng cuối).`), `Đưa cho ${ahri} (hạng B) hoặc ${jinx} (ở hàng cuối).`);
+  // Brackets the model never closed
+  assert.equal(fix(`Đưa cho Ahri (${ahri}, hạng B, trong ${jinx}. Không có thì Jinx (${jinx} nhé!\nHết (thật)`), `Đưa cho ${ahri}, hạng B, trong ${jinx}. Không có thì ${jinx} nhé!\nHết (thật)`);
+  // Another name in the brackets is no repeat
+  for (const same of [`Chủ lực (${ahri}) đứng cuối`, `Jinx (${ahri} thay được)`, `${jinx} (cùng ${ahri})`, `(${ahri})`]) assert.equal(fix(same), same);
+});
+
 test('a comp id on no list: the one it misspells, else no link', () => {
   assert.equal(fix('[Xem đội hình →](/comps/s19-illbeats-demonvision-draven)'), '[Xem đội hình →](/comps/s19-illbeats19-demonvision19-draven19)');
   assert.equal(fix('Chơi [Đồng Quê Garen](/comps/s19-dongque19-garen19) đi'), 'Chơi Đồng Quê Garen đi');
