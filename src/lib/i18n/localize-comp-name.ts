@@ -6,7 +6,8 @@
  */
 import type { TftSetDataset } from '../../types/tft';
 
-export type NameSwaps = ReadonlyArray<readonly [RegExp, string]>;
+/** English name → the locale's name, longest first. `re` is built the first time a text holds `en`. */
+export type NameSwaps = Array<{ en: string; loc: string; re?: RegExp }>;
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -21,15 +22,21 @@ export function buildNameSwaps(dataset: TftSetDataset, localized: (apiName: stri
     const loc = localized(e.apiName);
     if (en && loc && loc !== en && !pairs.has(en)) pairs.set(en, loc);
   }
-  return [...pairs.entries()]
-    .sort((a, b) => b[0].length - a[0].length)
-    // The character before is matched and put back (swapNames), not looked behind: Safari before 16.4 cannot read `(?<!`
-    .map(([en, loc]) => [new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(en)}(?![\\p{L}\\p{N}])`, 'gu'), loc] as const);
+  return [...pairs.entries()].sort((a, b) => b[0].length - a[0].length).map(([en, loc]) => ({ en, loc }));
 }
 
+/**
+ * A comp name holds 2–3 of the ~140 names: only those run a pattern (each text used to run all of them, 0.3 s of
+ * every cold Korean or Japanese page). `includes` and the pattern are both case-sensitive, so skipping changes nothing.
+ */
 export function swapNames(text: string, swaps: NameSwaps): string {
   if (!text || !swaps.length) return text;
   let out = text;
-  for (const [re, loc] of swaps) out = out.replace(re, (_match, before: string) => before + loc);
+  for (const swap of swaps) {
+    if (!out.includes(swap.en)) continue;
+    // The character before is matched and put back, not looked behind: Safari before 16.4 cannot read `(?<!`
+    swap.re ??= new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(swap.en)}(?![\\p{L}\\p{N}])`, 'gu');
+    out = out.replace(swap.re, (_match, before: string) => before + swap.loc);
+  }
   return out;
 }
