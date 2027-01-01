@@ -124,7 +124,8 @@ import { namesAbsentUnit } from './stale-seed-identity';
 import { readBalanceMidpatchDays } from '../stats/balance-midpatch-days';
 import { capTierBySample, capTiersBySample } from './tier-sample-floor';
 import { rankedTftEntry } from '../riot/ranked-tft-entry';
-import { applyTierMoves } from '../stats/tier-history';
+import { applyFreshTierMoves, applyTierMoves } from '../stats/tier-history';
+import { openServed, readServedInputs, servedStamp, writeServed, type ServedOption } from './served-comps';
 import { itemHolders } from './item-holders';
 import { artifactUseByComp } from './artifact-use';
 import { emblemUseFromBoards } from './emblem-use';
@@ -1775,21 +1776,107 @@ export async function computeMetaSyncStatus(
  * Tier list of a server/rank. Today's S+ picks (daily job: our numbers + public tier-list consensus,
  * src/lib/consensus) are laid over the stored tiers here, at read time, so a new pick shows without a rebuild.
  * Same for variant merging and the rare-comp S/A floor (src/lib/consensus/archetype-merge.ts).
+ *
+ * With `served` (the Worker's requests) the finished list comes from its stored row while nothing behind it changed,
+ * see served-comps.ts; without it (cron, scripts, dev server) it is computed on every call.
  */
 export async function getClusteredMetaComps(
   db: DbAdapter,
-  options?: { region?: StatsRegion; tier?: string; lang?: 'vi' | 'en'; ranks?: string | null }
+  options?: CompsQuery
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
+  const query = resolveCompsQuery(options);
+  const served = await loadServedComps(db, query, options?.served);
+  if (served) return { comps: served.comps ?? (JSON.parse(served.compsJson) as MetaComp[]), sync: served.sync };
+  return computeClusteredMetaComps(db, query);
+}
+
+/** The same list as JSON text, for a response that only passes it on: a stored list is neither parsed nor rebuilt. */
+export async function getServedCompsJson(db: DbAdapter, options?: CompsQuery): Promise<{ compsJson: string; sync: MetaSyncStatus }> {
+  const query = resolveCompsQuery(options);
+  const served = await loadServedComps(db, query, options?.served);
+  if (served) return { compsJson: served.compsJson, sync: served.sync };
+  const { comps, sync } = await computeClusteredMetaComps(db, query);
+  return { compsJson: JSON.stringify(comps), sync };
+}
+
+interface CompsQuery {
+  region?: StatsRegion;
+  tier?: string;
+  lang?: 'vi' | 'en';
+  ranks?: string | null;
+  served?: ServedOption;
+}
+interface ResolvedCompsQuery {
+  region: StatsRegion;
+  bracket: RankBracket;
+  /** A free rank pick that is no bracket */
+  customLevels: number[] | null;
+}
+
+function resolveCompsQuery(options?: CompsQuery): ResolvedCompsQuery {
   // A free rank pick (`ranks=4,7`): the bracket of its lowest tier, then its own headline numbers and tiers
   const rankSet = parseRankSet(options?.ranks);
-  const opts = rankSet ? { ...options, tier: bracketForFloor(rankSet[0]) } : options;
-  const customLevels = rankSet && !isBracketSet(rankSet) ? rankSet : null;
-  const [loaded, overlay] = await Promise.all([loadClusteredMetaComps(db, opts), readSplusOverlay(db)]);
-  const res = customLevels ? await applyRankSetHeadline(db, opts?.region || 'VN2', loaded, customLevels) : loaded;
+  return {
+    region: options?.region || 'VN2',
+    bracket: parseRankBracket(rankSet ? bracketForFloor(rankSet[0]) : options?.tier),
+    customLevels: rankSet && !isBracketSet(rankSet) ? rankSet : null,
+  };
+}
+
+/**
+ * The finished list from its stored row, or computed and stored when the row's stamp is not today's. Null when it has
+ * to be computed as usual: a free rank pick, a list borrowed from GLOBAL or the seeds, or stamps that did not read.
+ * `comps` only when it was computed here.
+ */
+async function loadServedComps(
+  db: DbAdapter,
+  query: ResolvedCompsQuery,
+  served: ServedOption | undefined
+): Promise<{ compsJson: string; comps?: MetaComp[]; sync: MetaSyncStatus } | null> {
+  if (!served || query.customLevels) return null;
+  const { region, bracket } = query;
+  // Before any of the data. The sync status also settles the patch label, which the stamp holds
+  const [inputs, sync] = await Promise.all([
+    readServedInputs(db, region, bracket).catch(() => null),
+    getMetaSyncStatus(db, region, bracket),
+  ]);
+  if (!inputs?.built || sync.matchesSampled <= 0) return null;
+  const stamp = servedStamp(inputs, served.codeVersion, tftData.patchLabel, Date.now());
+  const stored = openServed(inputs.body, stamp);
+  if (stored !== null) return { compsJson: stored, sync };
+
+  let storable = true;
+  const { comps, sync: computedSync } = await computeClusteredMetaComps(db, query, { sync, onFallback: () => (storable = false) });
+  const compsJson = JSON.stringify(comps);
+  if (storable) served.waitUntil(writeServed(db, region, bracket, compsJson, stamp));
+  return { compsJson, comps, sync: computedSync };
+}
+
+/**
+ * @param fresh for a list that will be stored: the sync status already read, every input straight from D1 rather than
+ *   from this isolate's memory, and `onFallback` called when one did not read and its usual fallback was used
+ */
+async function computeClusteredMetaComps(
+  db: DbAdapter,
+  { region, bracket, customLevels }: ResolvedCompsQuery,
+  fresh?: { sync: MetaSyncStatus; onFallback(): void }
+): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
+  const orFallback = <T,>(read: Promise<T>, fallback: () => Promise<T>) =>
+    read.catch(() => {
+      fresh?.onFallback();
+      return fallback();
+    });
+  const [loaded, overlay] = await Promise.all([
+    loadClusteredMetaComps(db, { region, tier: bracket }, fresh?.sync),
+    fresh ? orFallback(readSplusOverlay(db, { fresh: true }), () => readSplusOverlay(db)) : readSplusOverlay(db),
+  ]);
+  const res = customLevels ? await applyRankSetHeadline(db, region, loaded, customLevels) : loaded;
   let comps = finishTierListReadPass(res.comps, overlay);
   // Up / down arrows vs yesterday: snapshots exist for each server's default bracket only
-  if (!customLevels && parseRankBracket(opts?.tier) === DEFAULT_RANK_BRACKET) {
-    comps = await applyTierMoves(db, options?.region || 'VN2', comps);
+  if (!customLevels && bracket === DEFAULT_RANK_BRACKET) {
+    const finished = comps;
+    const usual = () => applyTierMoves(db, region, finished);
+    comps = await (fresh ? orFallback(applyFreshTierMoves(db, region, finished), usual) : usual());
   }
   // Hand-kept augment picks, laid over at read time: a new pick shows without a rebuild (src/lib/augment-comps.ts)
   return { ...res, comps: comps.map((c) => ({ ...c, bestAugments: withAugmentPicks(c) })) };
@@ -1929,13 +2016,15 @@ function tierPlacement(c: MetaComp): number {
 
 async function loadClusteredMetaComps(
   db: DbAdapter,
-  options?: { region?: StatsRegion; tier?: string; lang?: 'vi' | 'en' }
+  options?: { region?: StatsRegion; tier?: string; lang?: 'vi' | 'en' },
+  /** Already read by the caller */
+  knownSync?: MetaSyncStatus
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
   const region = options?.region || 'VN2';
   const bracket = parseRankBracket(options?.tier);
   const [storedRows, sync] = await Promise.all([
     getRegionMetaClusters(db, region, bracket),
-    getMetaSyncStatus(db, region, bracket),
+    knownSync ?? getMetaSyncStatus(db, region, bracket),
   ]);
 
   if (storedRows.length > 0 && sync.matchesSampled > 0) {

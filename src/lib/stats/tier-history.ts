@@ -10,7 +10,7 @@
  * consecutive snapshots, with the average placement and names saved alongside (older rows have only tiers).
  */
 import type { DbAdapter } from '../db/adapter';
-import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
+import { readApiSnapshot, readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import type { MetaComp, TierRank } from '../../types/tft';
 
 const HISTORY_DAYS = 30;
@@ -25,7 +25,7 @@ export interface TierHistory {
   names?: Record<string, { vi: string; en: string }>;
 }
 
-const historyKey = (region: string) => `tier-history:${region}`;
+export const tierHistoryKey = (region: string) => `tier-history:${region}`;
 const cache = new Map<string, { at: number; history: TierHistory }>();
 
 /** Vietnam calendar day of a timestamp */
@@ -34,7 +34,7 @@ export function vnDay(ms: number): string {
 }
 
 export async function captureTierSnapshot(db: DbAdapter, region: string, comps: MetaComp[], nowMs = Date.now()): Promise<void> {
-  const prev = (await readApiSnapshot<TierHistory>(db, historyKey(region)))?.body ?? { days: {} };
+  const prev = (await readApiSnapshot<TierHistory>(db, tierHistoryKey(region)))?.body ?? { days: {} };
   const today = vnDay(nowMs);
   // Only comps the tier list shows (thin samples stay hidden there, so they don't log moves either)
   comps = comps.filter((c) => (!c.lowSample || c.curated) && !c.offbeat);
@@ -50,7 +50,7 @@ export async function captureTierSnapshot(db: DbAdapter, region: string, comps: 
     avg: Object.fromEntries(kept.filter((d) => avg[d]).map((d) => [d, avg[d]])),
     names: Object.fromEntries(Object.entries(names).filter(([id]) => live.has(id))),
   };
-  await writeApiSnapshot(db, historyKey(region), history);
+  await writeApiSnapshot(db, tierHistoryKey(region), history);
   cache.set(region, { at: nowMs, history });
 }
 
@@ -75,7 +75,7 @@ export function sinceMethodEpoch(history: TierHistory | null): TierHistory | nul
 async function readTierHistory(db: DbAdapter, region: string, nowMs: number): Promise<TierHistory | null> {
   const hit = cache.get(region);
   if (hit && nowMs - hit.at < READ_CACHE_MS) return sinceMethodEpoch(hit.history);
-  const history = (await readApiSnapshot<TierHistory>(db, historyKey(region)))?.body ?? null;
+  const history = (await readApiSnapshot<TierHistory>(db, tierHistoryKey(region)))?.body ?? null;
   if (history) cache.set(region, { at: nowMs, history });
   return sinceMethodEpoch(history);
 }
@@ -114,6 +114,12 @@ export function tierMovesFromHistory(history: TierHistory | null, comps: MetaCom
     const delta = (ARROW_ORDER[was] ?? 3) - (ARROW_ORDER[now] ?? 3);
     return delta === 0 ? c : { ...c, tierMove: delta > 0 ? ('up' as const) : ('down' as const) };
   });
+}
+
+/** applyTierMoves straight from D1, for a list about to be stored (served-comps.ts): a failed read throws instead of leaving the arrows out. */
+export async function applyFreshTierMoves(db: DbAdapter, region: string, comps: MetaComp[]): Promise<MetaComp[]> {
+  const history = (await readApiSnapshotStrict<TierHistory>(db, tierHistoryKey(region)))?.body ?? null;
+  return tierMovesFromHistory(sinceMethodEpoch(history), comps);
 }
 
 export async function applyTierMoves(db: DbAdapter, region: string, comps: MetaComp[], nowMs = Date.now()): Promise<MetaComp[]> {

@@ -609,7 +609,7 @@ export async function pruneCrawlQueue(db: DbAdapter, region: string, nowMs: numb
  * each rebuild (after deleting the old ones) was ~1.7M rows written a day. One row is ~4.
  * Readers fall back to the legacy one-row-per-item layout until the first rebuild rewrites it.
  */
-const PACKED_ID = '~all';
+export const PACKED_ID = '~all';
 
 export async function replaceRegionMetaClusters(
   db: DbAdapter,

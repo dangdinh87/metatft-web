@@ -32,6 +32,7 @@ import {
   computeEntityStats,
   fetchRegionChallengerLeaderboard,
   getClusteredMetaComps,
+  getServedCompsJson,
   primeLeaderboardCaches,
   type RegionLeaderboard,
   getMetaSyncStatus,
@@ -40,6 +41,7 @@ import {
   rebuildAllBrackets,
   rebuildRegionAnalytics,
 } from '../src/lib/clustering/meta-engine';
+import type { ServedOption } from '../src/lib/clustering/served-comps';
 import { foldNewMatchesIntoDayStats } from '../src/lib/stats/comp-day-aggregates';
 import { foldNewMatchesIntoDetails } from '../src/lib/stats/comp-day-details';
 import { captureTierSnapshot, readTierChangeLog } from '../src/lib/stats/tier-history';
@@ -220,8 +222,19 @@ function resolveSiteOrigin(env: WorkerEnv, requestUrl: string): string {
   );
 }
 
-async function loadSeoComps(env: WorkerEnv): Promise<MetaComp[]> {
-  return (await loadSeoContext(env)).comps;
+type WaitUntilContext = { waitUntil(promise: Promise<unknown>): void };
+
+/**
+ * Lets a request read the finished tier list from its stored row (src/lib/clustering/served-comps.ts). Undefined
+ * without a version id (dev, tests) or a context to finish the write in: the list is then computed.
+ */
+function servedOption(env: WorkerEnv, ctx: WaitUntilContext | undefined): ServedOption | undefined {
+  const codeVersion = env.CF_VERSION_METADATA?.id;
+  return codeVersion && ctx ? { codeVersion, waitUntil: (work) => ctx.waitUntil(work) } : undefined;
+}
+
+async function loadSeoComps(env: WorkerEnv, ctx: WaitUntilContext | undefined): Promise<MetaComp[]> {
+  return (await loadSeoContext(env, ctx)).comps;
 }
 
 /** Runs `fn`, retrying once after a short pause: D1 sheds load under crawler bursts. */
@@ -269,6 +282,7 @@ const SSR_STATS_REGION: StatsRegion = 'VN2';
  */
 async function loadSeoContext(
   env: WorkerEnv,
+  ctx: WaitUntilContext | undefined,
   options: { entityStats?: readonly EntityStatKind[] } = {}
 ): Promise<SeoContext> {
   let base: SeoContext;
@@ -276,7 +290,7 @@ async function loadSeoContext(
     base = seoContextMemo.value;
   } else {
     try {
-      base = await withRetry(() => loadSeoContextUncached(env));
+      base = await withRetry(() => loadSeoContextUncached(env, ctx));
       seoContextMemo = { at: Date.now(), value: base };
     } catch {
       // Not memoized: the next request tries D1 again
@@ -310,8 +324,11 @@ async function loadEntityStatRows(
   }
 }
 
-async function loadSeoContextUncached(env: WorkerEnv): Promise<SeoContext> {
-  const { comps, sync } = await getClusteredMetaComps(createD1Adapter(env.DB), { region: SSR_STATS_REGION });
+async function loadSeoContextUncached(env: WorkerEnv, ctx: WaitUntilContext | undefined): Promise<SeoContext> {
+  const { comps, sync } = await getClusteredMetaComps(createD1Adapter(env.DB), {
+    region: SSR_STATS_REGION,
+    served: servedOption(env, ctx),
+  });
   return {
     comps,
     sync: sync
@@ -921,16 +938,21 @@ app.get('/api/tft/comps', async (c) => {
   const tier = (c.req.query('tier') || 'AUTO').toUpperCase();
   const lang = c.req.query('lang') === 'en' ? 'en' : 'vi';
   const db = createD1Adapter(c.env.DB);
-  const [{ comps, sync }, bracketBuiltAt] = await Promise.all([
-    // `ranks`: a free rank pick ("4,7"), see src/lib/rank-set.ts
-    getClusteredMetaComps(db, { region, tier, lang, ranks: c.req.query('ranks') ?? null }),
+  // `ranks`: a free rank pick ("4,7"), see src/lib/rank-set.ts
+  const query = { region, tier, lang, ranks: c.req.query('ranks') ?? null, served: servedOption(c.env, c.executionCtx) } as const;
+  const [{ compsJson, sync }, bracketBuiltAt] = await Promise.all([
+    // Vietnamese is the list as stored: passed on as text. English rewrites a few fields of each comp
+    lang === 'vi'
+      ? getServedCompsJson(db, query)
+      : getClusteredMetaComps(db, query).then((r) => ({ compsJson: JSON.stringify(formatCompsForLang(r.comps, lang)), sync: r.sync })),
     // Per-bracket build times for the rank picker's "old data" marks (P1-6); a failed read just leaves them out
     readBracketBuiltAt(db, region).catch(() => null),
   ]);
-  return c.json({
-    comps: formatCompsForLang(comps, lang),
-    sync: { ...publicSync(sync), ...(bracketBuiltAt && Object.keys(bracketBuiltAt).length ? { bracketBuiltAt } : {}) },
+  const syncJson = JSON.stringify({
+    ...publicSync(sync),
+    ...(bracketBuiltAt && Object.keys(bracketBuiltAt).length ? { bracketBuiltAt } : {}),
   });
+  return c.body(`{"comps":${compsJson},"sync":${syncJson}}`, 200, { 'Content-Type': 'application/json' });
 });
 
 app.get('/api/tft/stats', async (c) => {
@@ -1195,7 +1217,9 @@ app.get(LADDER_COMPS_PATH, async (c) => {
     const snap = await readApiSnapshotStrict<LadderSnapshotBody>(db, ladderSnapshotKey(region));
     // No saved ladder yet: the leaderboard request beside this one is building it
     if (!snap?.body.entries?.length) c.header(NO_EDGE_CACHE_HEADER, '1');
-    const names = await loadCompNames(db, region, () => getClusteredMetaComps(db, { region }));
+    const names = await loadCompNames(db, region, () =>
+      getClusteredMetaComps(db, { region, served: servedOption(c.env, c.executionCtx) })
+    );
     return c.json(await loadLadderComps(db, region, (snap?.body.entries ?? []).map((e) => e.riotId), Date.now(), names));
   } catch (err) {
     console.error('[ladder-comps]', region, err instanceof Error ? err.message : err);
@@ -1324,7 +1348,7 @@ function articleLlm(env: WorkerEnv): ArticleLlmConfig {
   };
 }
 
-function assistantEnv(env: WorkerEnv, ctx?: { waitUntil(promise: Promise<unknown>): void }): AssistantHandlerEnv {
+function assistantEnv(env: WorkerEnv, ctx?: WaitUntilContext): AssistantHandlerEnv {
   return {
     workersAi: {
       accountId: env.CF_AIG_ACCOUNT_ID,
@@ -1339,7 +1363,9 @@ function assistantEnv(env: WorkerEnv, ctx?: { waitUntil(promise: Promise<unknown
     telegram: { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
     // The SSR server reuses the memoized SEO context; any other region reads its own tier list
     loadComps: async (region) =>
-      region === SSR_STATS_REGION ? loadSeoComps(env) : (await getClusteredMetaComps(createD1Adapter(env.DB), { region })).comps,
+      region === SSR_STATS_REGION
+        ? loadSeoComps(env, ctx)
+        : (await getClusteredMetaComps(createD1Adapter(env.DB), { region, served: servedOption(env, ctx) })).comps,
     fallbackComps: META_COMPS,
     edgeLimiter: env.ASSISTANT_RATE_LIMITER,
     // All servers, as before the SSR pages moved to VN2 (its unit items below are GLOBAL too); same
@@ -1452,7 +1478,10 @@ app.get('/api/og', async (c) => {
     return c.json({ error: 'Bạn tạo ảnh quá nhanh, thử lại sau ít phút.' }, 429, { 'Retry-After': '60', 'Cache-Control': 'no-store' });
   }
 
-  const { comps } = await getClusteredMetaComps(createD1Adapter(c.env.DB), { region: statsRegion });
+  const { comps } = await getClusteredMetaComps(createD1Adapter(c.env.DB), {
+    region: statsRegion,
+    served: servedOption(c.env, c.executionCtx),
+  });
   const res = await shareCardResponse(c.env, c.req.url, params, statsRegion, comps);
   if (cache) c.executionCtx.waitUntil(cache.put(cacheKey, res.clone()));
   return res;
@@ -1480,7 +1509,8 @@ app.get(`${SHARE_CARD_PREFIX}*`, async (c) => {
   if (hit) return hit;
   try {
     const region = card.kind === 'comp' ? card.region : SSR_STATS_REGION;
-    const comps = card.kind === 'comp' ? (await getClusteredMetaComps(createD1Adapter(c.env.DB), { region })).comps : [];
+    const served = servedOption(c.env, c.executionCtx);
+    const comps = card.kind === 'comp' ? (await getClusteredMetaComps(createD1Adapter(c.env.DB), { region, served })).comps : [];
     if (card.kind === 'comp' && !findShareComp(card.compId, comps)) return siteImage();
     if (await overLimit(c.env.RIOT_RATE_LIMITER, `og:${clientIpKey(workerClientIp(c.req.raw))}`)) return siteImage();
     const res = await shareCardResponse(c.env, c.req.url, { ...share, lang: card.lang }, region, comps);
@@ -1500,7 +1530,7 @@ app.get('/robots.txt', (c) => {
 app.get('/llms.txt', (c) =>
   serveDerivedWithEdgeSwr(c.req.raw, c.env, c.executionCtx, 'text/markdown; charset=utf-8', async () => {
     const origin = resolveSiteOrigin(c.env, c.req.url);
-    const { comps, sync, failed } = await loadSeoContext(c.env);
+    const { comps, sync, failed } = await loadSeoContext(c.env, c.executionCtx);
     // Without live comps the file would list the hand-written seeds as "top comps right now"
     if (failed) return null;
     // Nor a short article list (audit P2-30): serve the previous copy or a 503
@@ -1531,7 +1561,7 @@ app.get('/sitemaps/:file', (c) => {
     } catch {
       return null;
     }
-    const { comps, sync, failed } = await loadSeoContext(c.env);
+    const { comps, sync, failed } = await loadSeoContext(c.env, c.executionCtx);
     if (failed) return null;
     // Same for the articles: a D1 error used to publish (and cache) the sitemap without them, P2-30
     const { articles: autoArticles, failed: newsFailed } = await listAutoArticlesResult(createD1Adapter(c.env.DB));
@@ -1626,7 +1656,7 @@ async function renderSeoPage(
   env: WorkerEnv,
   request: Request,
   reqUrl: URL,
-  ctx: { waitUntil(promise: Promise<unknown>): void }
+  ctx: WaitUntilContext
 ): Promise<Response> {
   // /pbe is an indexed URL: with no set on the PBE it goes to the tier list, not a 404
   // (checked before the trailing-slash rule so /pbe/ is one hop)
@@ -1673,7 +1703,7 @@ async function renderSeoPage(
         seoRefreshing.add(cacheKey.url);
         // Fresh shell response: this one's body is unread but belongs to the visitor's request
         const refresh = env.ASSETS.fetch(new Request(new URL('/', reqUrl).toString(), { method: 'GET' }))
-          .then((shell) => renderSeoMiss(env, cacheKey, new URL(pageUrl), shell, cache))
+          .then((shell) => renderSeoMiss(env, ctx, cacheKey, new URL(pageUrl), shell, cache))
           .catch((err) => console.error('[ssr] background render', err instanceof Error ? err.message : err))
           .finally(() => seoRefreshing.delete(cacheKey.url));
         ctx.waitUntil(refresh);
@@ -1683,7 +1713,7 @@ async function renderSeoPage(
     }
   }
 
-  const response = await renderSeoMiss(env, request, pageUrl, shellRes, request.method === 'GET' ? cache : null, cacheKey);
+  const response = await renderSeoMiss(env, ctx, request, pageUrl, shellRes, request.method === 'GET' ? cache : null, cacheKey);
   // Redirects and 503s keep their own headers, as before
   return (response.headers.get('content-type') || '').startsWith('text/html') ? withBrowserHtmlCaching(response, request) : response;
 }
@@ -1694,6 +1724,7 @@ async function renderSeoPage(
  */
 async function renderSeoMiss(
   env: WorkerEnv,
+  ctx: WaitUntilContext,
   request: Request,
   reqUrl: URL,
   shellRes: Response,
@@ -1707,7 +1738,7 @@ async function renderSeoMiss(
     sync,
     failed: seoContextFailed,
     degraded: seoContextDegraded,
-  } = await loadSeoContext(env, {
+  } = await loadSeoContext(env, ctx, {
     entityStats: entityStatsForPath(reqUrl.pathname),
   });
   // No live comps: the page would fall back to the hand-written seeds. Crawlers get a 503 (retry
@@ -1782,7 +1813,9 @@ async function renderSeoMiss(
     // the other server's name)
     const shared = regionFromUrlParam(reqUrl.searchParams.get('region')) ?? SSR_STATS_REGION;
     const pool =
-      shared === SSR_STATS_REGION ? comps : (await getClusteredMetaComps(createD1Adapter(env.DB), { region: shared })).comps;
+      shared === SSR_STATS_REGION
+        ? comps
+        : (await getClusteredMetaComps(createD1Adapter(env.DB), { region: shared, served: servedOption(env, ctx) })).comps;
     html = injectDynamicOgMeta(html, reqUrl.toString(), pool);
   }
 

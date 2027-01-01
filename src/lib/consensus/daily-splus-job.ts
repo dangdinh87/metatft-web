@@ -11,7 +11,7 @@ import { escapeTelegramHtml } from '../assistant/telegram-notify';
 
 export const SPLUS_SNAPSHOT_KEY = 'splus:daily';
 /** A pick older than this is dropped (the job stopped running): S+ must never go stale silently */
-const MAX_PICK_AGE_MS = 3 * 86_400_000;
+export const SPLUS_MAX_AGE_MS = 3 * 86_400_000;
 const READ_CACHE_MS = 5 * 60_000;
 
 export interface SplusOverlay {
@@ -55,19 +55,20 @@ export async function readSplusResult(db: DbAdapter): Promise<SplusDailyResult |
  * A failed D1 read is NOT "no overlay": that turned the tier list into the raw tiers (S=5 instead of
  * S=1 on 08/12/2026) and the edge cached it. On a failed read the last good overlay is kept, even if
  * past READ_CACHE_MS; with none in this isolate the error propagates so the page is not cached.
+ * `fresh`: straight from D1, and a failed read always throws (the list is about to be stored: served-comps.ts).
  */
-export async function readSplusOverlay(db: DbAdapter): Promise<SplusOverlay> {
+export async function readSplusOverlay(db: DbAdapter, { fresh = false }: { fresh?: boolean } = {}): Promise<SplusOverlay> {
   const now = Date.now();
-  if (cache && now - cache.at < READ_CACHE_MS) return cache.overlay;
+  if (!fresh && cache && now - cache.at < READ_CACHE_MS) return cache.overlay;
   let snap: Awaited<ReturnType<typeof readApiSnapshotStrict<SplusDailyResult>>> = null;
   try {
     snap = await readApiSnapshotStrict<SplusDailyResult>(db, SPLUS_SNAPSHOT_KEY);
   } catch (err) {
-    if (cache) return cache.overlay;
+    if (cache && !fresh) return cache.overlay;
     throw err;
   }
   const overlay =
-    snap && now - snap.body.computedAt < MAX_PICK_AGE_MS
+    snap && now - snap.updatedAt < SPLUS_MAX_AGE_MS
       ? overlayOf(snap.body)
       : EMPTY_OVERLAY;
   cache = { at: now, overlay };
