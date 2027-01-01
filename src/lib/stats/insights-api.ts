@@ -3,6 +3,7 @@
  * dev server so both answer identically.
  *
  *   kind=unit-items     &unit=<champion id>            item and 3-item build stats of one champion
+ *   kind=top-items                                     the most-held items of every champion (tooltips)
  *   kind=augment-stages [&augment=<id>]                avg place by pick stage (2-1 / 3-2 / 4-2)
  *   kind=patch-impact   [&patch=18.7]                  biggest champion / comp movers vs the previous patch
  *   kind=patch-trend    &unit=<champion id>            a champion's average place over recent patches
@@ -13,9 +14,9 @@
 import { parseStatsRegion } from '../riot/client';
 import { parseRankBracket } from '../rank-brackets';
 import type { DbAdapter } from '../db/adapter';
-import { readAugmentStages, readItemHolders, readPatchImpact, readRoleItems, readUnitItems, readUnitPatchTrend } from './insights-store';
+import { readAugmentStages, readItemHolders, readPatchImpact, readRoleItems, readTopItems, readUnitItems, readUnitPatchTrend } from './insights-store';
 
-export type InsightKind = 'unit-items' | 'role-items' | 'item-holders' | 'augment-stages' | 'patch-impact' | 'patch-trend';
+export type InsightKind = 'unit-items' | 'top-items' | 'role-items' | 'item-holders' | 'augment-stages' | 'patch-impact' | 'patch-trend';
 
 const ID_RE = /^[A-Za-z0-9_.-]{1,80}$/;
 const PATCH_RE = /^\d{1,2}\.\d{1,2}$/;
@@ -40,6 +41,8 @@ export async function handleInsightsRequest(
     case 'unit-items':
       if (!ID_RE.test(unit)) return { status: 400, body: { error: 'Thiếu mã tướng.' } };
       return { status: 200, body: { data: await readUnitItems(db, region, bracket, unit) } };
+    case 'top-items':
+      return { status: 200, body: { data: await readTopItems(db, region, bracket) } };
     case 'patch-trend':
       if (!ID_RE.test(unit)) return { status: 400, body: { error: 'Thiếu mã tướng.' } };
       return { status: 200, body: { data: await readUnitPatchTrend(db, region, bracket, unit) } };

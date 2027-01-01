@@ -1223,7 +1223,7 @@ export function metatftApiPlugin(): Plugin {
           return;
         }
 
-        // GET /api/tft/insights?kind=unit-items|augment-stages|patch-impact|patch-trend&region=&tier=
+        // GET /api/tft/insights?kind=unit-items|top-items|augment-stages|patch-impact|patch-trend&region=&tier=
         if (req.method === 'GET' && urlObj.pathname === '/tft/insights') {
           const { status, body } = await handleInsightsRequest(db, urlObj.searchParams);
           sendJson(res, status, body);

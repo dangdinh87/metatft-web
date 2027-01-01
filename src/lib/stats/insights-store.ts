@@ -4,6 +4,7 @@
  * costs one or two primary-key reads and the existing schema needs no migration.
  */
 import { META_COMPS } from '../../data/metaComps';
+import { topPlayedItems } from '../game-item-suggestions';
 import {
   getRecentRegionEntityStats,
   getRegionEntityStat,
@@ -140,6 +141,17 @@ export function readRoleItems(db: DbAdapter, region: string, bracket: string, un
   return withGlobalFallback(region, async (r) =>
     aggregateRoleItems((await readUnitItemSources(db, r, bracket)).filter((s) => wanted.has(s.insight.unit)))
   );
+}
+
+/**
+ * The most-held items of every champion (topPlayedItems of its stored row, by champion id), for the champion tooltips:
+ * one request a visit instead of one per champion hovered (20,106 a day, 01/01/2027).
+ */
+export function readTopItems(db: DbAdapter, region: string, bracket: string): Promise<Record<string, string[]> | null> {
+  return withGlobalFallback(region, async (r) => {
+    const sources = await readUnitItemSources(db, r, bracket);
+    return sources.length > 0 ? Object.fromEntries(sources.map((s) => [s.insight.unit, topPlayedItems(s.insight)])) : null;
+  });
 }
 
 /** Champions that do best holding one item, from the same stored rows (one query). */

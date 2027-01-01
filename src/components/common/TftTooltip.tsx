@@ -34,8 +34,8 @@ import { EntityLink } from './EntityLink';
 import { HexCrestLogo, TftGoldStackIcon, TftStatIcon } from './TftIcons';
 import { UnlockConditionCallout } from './unlock-condition-callout';
 import { cleanTraitDescLines, readableStatText } from '../../lib/trait-desc-lines';
-import { gameItemSuggestions, topPlayedItems } from '../../lib/game-item-suggestions';
-import { fetchUnitItems } from '../../lib/stats/insights-client';
+import { gameItemSuggestions } from '../../lib/game-item-suggestions';
+import { fetchTopItems } from '../../lib/stats/insights-client';
 import { TOOLTIP_SURFACE_STYLE } from '../primitives/tooltip-surface';
 import { restingAfterPress, TOOLTIP_OPEN_DELAY_MS, tooltipCardsOff } from '../primitives/tooltip-timing';
 import { HintTooltip as HintBubble } from '../primitives/HintTooltip';
@@ -1262,8 +1262,8 @@ function loadChampionTopItems(champ: Champion): Promise<string[]> {
   if (ready) return Promise.resolve(ready);
   let p = topItemsLoading.get(champ.apiName);
   if (!p) {
-    p = fetchUnitItems(champ.apiName).then(async (data) => {
-      const played = topPlayedItems(data, TOP_ITEMS_SHOWN);
+    p = fetchTopItems().then(async (data) => {
+      const played = data?.[champ.apiName] ?? [];
       // Always a full row of 6 (Owner 15/12/2026 "sao ko đủ"): a thin sample (Lucian, 2-cost, items on <3% of his
       // boards) shows the game's role list; a short one (3–5 habits) is topped up from it, played items first.
       const game = gameItemSuggestions(champ, 8);

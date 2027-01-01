@@ -18,7 +18,7 @@ import type {
 const TTL_MS = 3 * 60_000;
 const cache = new Map<string, { at: number; value: Promise<unknown> }>();
 
-function request<T>(params: Record<string, string>, region?: StatsRegion, tier?: string): Promise<T | null> {
+function request<T>(params: Record<string, string>, region?: StatsRegion, tier?: string, ttlMs = TTL_MS): Promise<T | null> {
   // The server only holds the live set's matches; another set (PBE) never mixes in live numbers
   if (ACTIVE_SET_NUMBER !== LIVE_SET_NUMBER) return Promise.resolve(null);
 
@@ -31,7 +31,7 @@ function request<T>(params: Record<string, string>, region?: StatsRegion, tier?:
   const key = qs.toString();
 
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < TTL_MS) return hit.value as Promise<T | null>;
+  if (hit && Date.now() - hit.at < ttlMs) return hit.value as Promise<T | null>;
 
   // With a deadline: a hung request sat in the cache below, and every remount within the TTL waited on it
   const value = fetchReadWithRetry(`/api/tft/insights?${key}`)
@@ -52,6 +52,10 @@ function request<T>(params: Record<string, string>, region?: StatsRegion, tier?:
 
 export const fetchUnitItems = (unit: string, region?: StatsRegion, tier?: string) =>
   request<UnitItemInsight>({ kind: 'unit-items', unit }, region, tier);
+
+/** Every champion's most-held items by champion id, for the tooltips: asked once, kept for the whole visit. */
+export const fetchTopItems = (region?: StatsRegion, tier?: string) =>
+  request<Record<string, string[]>>({ kind: 'top-items' }, region, tier, Infinity);
 
 /** Champions that place best holding `item` (their own stats with vs without it). */
 export const fetchItemHolders = (item: string, region?: StatsRegion, tier?: string) =>

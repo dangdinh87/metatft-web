@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeUnitItemInsights } from '../src/lib/stats/insights-compute';
+import { handleInsightsRequest } from '../src/lib/stats/insights-api';
+import { fetchTopItems } from '../src/lib/stats/insights-client';
+import { readUnitItems, rebuildInsights } from '../src/lib/stats/insights-store';
+import { topPlayedItems } from '../src/lib/game-item-suggestions';
+import { NodeSqliteAdapter } from '../src/lib/db/nodeSqlite';
+import type { DbAdapter } from '../src/lib/db/adapter';
 
 const u = (champId: string, items: string[], stars: 1 | 2 | 3 = 2) => ({ champId, stars, cost: 5, items, row: 0, col: 0 });
 const board = (placement: number, units: ReturnType<typeof u>[]) => ({ placement, clusterId: 'x', augments: [], units });
@@ -115,4 +121,70 @@ test("Thief's Gloves count alone and as three slots: their random items are not 
   assert.equal(locke.items.find((i) => i.id === TG)!.placeDelta, -1);
   assert.deepEqual(locke.itemCounts?.map((c) => c.key), [3]);
   assert.deepEqual(locke.builds.map((b) => b.items.includes(TG)), [false]);
+});
+
+/* ---------------- kind=top-items: the champion tooltips' items in one request (01/01/2027) ---------------- */
+
+const topItems = async (db: DbAdapter, query: string) =>
+  handleInsightsRequest(db, new URLSearchParams(`kind=top-items&${query}`)) as Promise<{ status: number; body: { data: Record<string, string[]> | null } }>;
+
+const storedBoards = () => [
+  ...Array.from({ length: 40 }, () => board(2, [u('DA_Jinx19', [IE, GS, DB]), u('DA_Nasus19', [BT]), u('DA_Zoe19', [])])),
+  ...Array.from({ length: 25 }, () => board(4, [u('DA_Jinx19', [IE, GS, BT]), u('DA_Nasus19', [BT, GS, 'TFT_Item_TacticiansRing'])])),
+];
+
+test('top-items: every champion gets the six items its own request gave, from one read', async () => {
+  const db = new NodeSqliteAdapter(':memory:');
+  await rebuildInsights(db, 'GLOBAL', 'ALL', storedBoards() as never, 20, 1);
+  const reads: string[] = [];
+  const counted = new Proxy(db, {
+    get(target, key) {
+      const value = Reflect.get(target, key) as unknown;
+      if (typeof value !== 'function') return value;
+      return (...args: unknown[]) => {
+        if (key === 'queryFirst' || key === 'queryAll') reads.push(String(args[0]));
+        return (value as (...a: unknown[]) => unknown).apply(target, args);
+      };
+    },
+  }) as unknown as DbAdapter;
+  const { status, body } = await topItems(counted, 'region=GLOBAL');
+  assert.equal(status, 200);
+  assert.equal(reads.length, 1);
+  const data = body.data!;
+  assert.deepEqual(Object.keys(data).sort(), ['DA_Jinx19', 'DA_Nasus19', 'DA_Zoe19']);
+  for (const id of Object.keys(data)) assert.deepEqual(data[id], topPlayedItems(await readUnitItems(db, 'GLOBAL', 'ALL', id), 6), id);
+  assert.deepEqual(new Set(data.DA_Jinx19), new Set([IE, GS, DB, BT]));
+  assert.deepEqual(new Set(data.DA_Nasus19), new Set([BT, GS]), "Tactician's items are left out");
+  assert.deepEqual(data.DA_Zoe19, []);
+});
+
+test('top-items: a server with no stored items answers with GLOBAL, and null when there are none at all', async () => {
+  const db = new NodeSqliteAdapter(':memory:');
+  assert.equal((await topItems(db, 'region=KR')).body.data, null);
+  await rebuildInsights(db, 'GLOBAL', 'ALL', storedBoards() as never, 20, 1);
+  assert.deepEqual((await topItems(db, 'region=KR')).body.data, (await topItems(db, 'region=GLOBAL')).body.data);
+});
+
+test('fetchTopItems: a failed request is asked again, an answer lasts the whole visit', async () => {
+  const realFetch = globalThis.fetch;
+  const realNow = Date.now;
+  const urls: string[] = [];
+  let status = 404;
+  globalThis.fetch = (async (url: string) => {
+    urls.push(String(url));
+    return new Response(JSON.stringify({ data: { DA_Jinx19: [IE] } }), { status });
+  }) as typeof fetch;
+  try {
+    assert.equal(await fetchTopItems(), null);
+    status = 200;
+    const [a, b] = await Promise.all([fetchTopItems(), fetchTopItems()]);
+    assert.deepEqual(a, { DA_Jinx19: [IE] });
+    assert.equal(a, b);
+    Date.now = () => realNow() + 3_600_000;
+    assert.deepEqual(await fetchTopItems(), { DA_Jinx19: [IE] });
+    assert.deepEqual(urls, Array(2).fill('/api/tft/insights?kind=top-items&region=GLOBAL'));
+  } finally {
+    globalThis.fetch = realFetch;
+    Date.now = realNow;
+  }
 });
