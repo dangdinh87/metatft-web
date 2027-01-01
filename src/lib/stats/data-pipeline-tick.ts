@@ -62,7 +62,7 @@ export async function recordCrawledMatches(db: DbAdapter, nowMs: number, added: 
 const REBUILD_STATE_KEY = 'rebuild-state';
 const DEFAULT_REBUILD_EVERY_MS = 55 * 60_000;
 /**
- * Rank brackets (Gold+, Master+…) rebuild once they are this old. 24 h (until 14/12/2026) left the rank picker
+ * Vietnam's rank brackets (Gold+, Master+…) rebuild once they are this old. 24 h (until 14/12/2026) left the rank picker
  * showing "Cập nhật 11 giờ trước" while matches kept coming in every 10 min (owner: "phải update sớm cho
  * user"). A rebuild reads ~1 M D1 rows in ~0.2 s of D1 time. Reads are NOT free at this pace (~560 rebuilds a
  * day): the day this went to 3 h, each rebuild also re-summed GLOBAL comp_day_details by a full-table scan
@@ -71,20 +71,23 @@ const DEFAULT_REBUILD_EVERY_MS = 55 * 60_000;
  */
 const OTHER_REBUILD_EVERY_MS = 3 * 3_600_000;
 /**
- * Servers whose rank brackets keep the 3 h pace: Vietnam is 90% of page views (RUM, 25/12/2026) and GLOBAL is what thin
- * servers borrow from. The other five servers' brackets were about half of all rebuilds for almost no reader, so they
- * rebuild daily (owner: "các phần ko quan trọng, ít người vào thì ko cần làm quá tốt"). Every server's default list
- * still rebuilds about hourly.
+ * Only Vietnam's rank brackets keep the 3 h pace: it is 90% of page views (RUM, 25/12/2026). The other five servers'
+ * brackets were about half of all rebuilds for almost no reader, so they rebuild daily (owner: "các phần ko quan trọng,
+ * ít người vào thì ko cần làm quá tốt"). GLOBAL's rebuild every 12 h (owner's pick, 01/01/2027: they were 72 rebuilds a
+ * day for 65 views of all GLOBAL lists together); thin servers borrow details from them for up to GLOBAL_POOL_MAX_AGE_MS
+ * (48 h). Every server's default list still rebuilds about hourly.
  */
-const BUSY_REGIONS: ReadonlySet<StatsRegion> = new Set<StatsRegion>(['VN2', GLOBAL_REGION]);
+const GLOBAL_BRACKET_REBUILD_EVERY_MS = 12 * 3_600_000;
 const QUIET_REGION_REBUILD_EVERY_MS = 24 * 3_600_000;
-const bracketRebuildEveryMs = (region: StatsRegion) =>
-  BUSY_REGIONS.has(region) ? OTHER_REBUILD_EVERY_MS : QUIET_REGION_REBUILD_EVERY_MS;
+const bracketRebuildEveryMs = (region: StatsRegion) => {
+  if (region === 'VN2') return OTHER_REBUILD_EVERY_MS;
+  return region === GLOBAL_REGION ? GLOBAL_BRACKET_REBUILD_EVERY_MS : QUIET_REGION_REBUILD_EVERY_MS;
+};
 const DEFAULT_REBUILDS_PER_TICK = 2;
 /**
  * Rebuilds per tick in all: the default lists go first, rank brackets take the slots left (2–4). The
  * defaults need ~1.3 a tick on average (7 lists / 55 min), so there is room for ~390 bracket rebuilds a day;
- * the schedule asks for ~190 (18 brackets every 3 h + 45 daily). Was 2 defaults + 1 bracket.
+ * the schedule asks for ~135 (9 brackets every 3 h, 9 every 12 h, 45 daily). Was 2 defaults + 1 bracket.
  */
 export const MAX_REBUILDS_PER_TICK = 4;
 /**

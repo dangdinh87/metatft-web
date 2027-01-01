@@ -313,7 +313,7 @@ test('a key already marked cut off heals once its tier list turns out written', 
   assert.ok(!r.stale.some((s) => s.startsWith('KR|ALL')));
 });
 
-test('only VN2 and GLOBAL rank brackets keep the 3 h pace; the other servers rebuild theirs daily (25/12)', async () => {
+test('rank brackets rebuild every 3 h on VN2, 12 h on GLOBAL, daily on the other servers (25/12, 01/01)', async () => {
   const now = 2000 * HOUR;
   const run = async (hours: Record<string, number>) => {
     const state: Record<string, number> = {};
@@ -324,10 +324,13 @@ test('only VN2 and GLOBAL rank brackets keep the 3 h pace; the other servers reb
     return calls;
   };
   // KR's bracket waits for its day; its default list does not
-  assert.deepEqual((await run({ 'VN2|MASTER': 4, 'GLOBAL|MASTER': 4, 'KR|MASTER': 20, 'KR|ALL': 1 })).sort(), ['GLOBAL|MASTER', 'KR|ALL', 'VN2|MASTER']);
+  assert.deepEqual((await run({ 'VN2|MASTER': 4, 'GLOBAL|MASTER': 13, 'KR|MASTER': 20, 'KR|ALL': 1 })).sort(), ['GLOBAL|MASTER', 'KR|ALL', 'VN2|MASTER']);
+  // GLOBAL's too, but not its default list (01/01/2027: 72 rebuilds a day for 65 views of all its lists)
+  assert.deepEqual((await run({ 'GLOBAL|MASTER': 4, 'GLOBAL|ALL': 1 })).sort(), ['GLOBAL|ALL']);
+  assert.deepEqual(await run({ 'GLOBAL|MASTER': 11 }), []);
   assert.deepEqual(await run({ 'KR|MASTER': 25 }), ['KR|MASTER']);
   // Day-old quiet brackets coming due together do not push the busy ones back
-  const busy = await run({ 'KR|IRON': 26, 'KR|BRONZE': 26, 'KR|SILVER': 26, 'KR|DIAMOND': 26, 'KR|MASTER': 26, 'VN2|MASTER': 5, 'GLOBAL|MASTER': 5 });
+  const busy = await run({ 'KR|IRON': 26, 'KR|BRONZE': 26, 'KR|SILVER': 26, 'KR|DIAMOND': 26, 'KR|MASTER': 26, 'VN2|MASTER': 5, 'GLOBAL|MASTER': 20 });
   assert.deepEqual(busy.slice(0, 2).sort(), ['GLOBAL|MASTER', 'VN2|MASTER']);
   assert.equal(busy.length, 4);
 });
