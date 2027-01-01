@@ -27,11 +27,11 @@ export const SmeechLine: React.FC<{ units: BoardUnit[]; titleClass: string }> = 
   return (
     <div className="p-3">
       <div className="flex items-baseline justify-between gap-x-2">
-        <h3 className={titleClass}>
+        <h2 className={titleClass}>
           <EntityLink kind="unit" id={SMEECH_ID} className="hover:underline focus-ring-brand">
             {tx('Unlock Smeech', 'Mở khóa Smeech')}
           </EntityLink>
-        </h3>
+        </h2>
         <span className="font-mono-num text-[12px] text-[#E5E7EB]">
           {state.have}/{rule.traits}
         </span>

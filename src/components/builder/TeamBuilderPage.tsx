@@ -818,7 +818,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         {showSavedDrawer && (
           <motion.div {...dropIn} className="px-3 py-3">
             <div className="flex items-center justify-between mb-2">
-              <h3 className={smallTitle}>{tx('Saved comps', 'Đội hình đã lưu')}</h3>
+              <h2 className={smallTitle}>{tx('Saved comps', 'Đội hình đã lưu')}</h2>
               <button
                 type="button"
                 onClick={() => setShowSavedDrawer(false)}
@@ -911,7 +911,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
           {/* LEFT: active traits + board check */}
           <div className="flex flex-col order-last lg:order-none lg:row-span-2">
             <div className="p-3 flex-1 flex flex-col">
-              <h3 className={`${smallTitle} mb-2`}>{tx('Traits', 'Tộc/hệ')}</h3>
+              <h2 className={`${smallTitle} mb-2`}>{tx('Traits', 'Tộc/hệ')}</h2>
 
               {hasEclipseActive && (
                 <p className="mb-2 text-[11px] text-[#D1D5DB]">
@@ -954,7 +954,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
             {units.length > 0 && (
             <div className="p-3">
               <div className="flex flex-wrap items-baseline justify-between gap-x-2 mb-1.5">
-                <h3 className={`${smallTitle} whitespace-nowrap`}>{tx('Board check', 'Kiểm tra đội hình')}</h3>
+                <h2 className={`${smallTitle} whitespace-nowrap`}>{tx('Board check', 'Kiểm tra đội hình')}</h2>
                 <span
                   className="text-[11px] text-[#9CA3AF] whitespace-nowrap"
                   title={tx(

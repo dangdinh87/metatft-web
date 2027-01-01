@@ -2,6 +2,7 @@ import { supportsEmblemLab } from './data/set19-verified-rules';
 import { filterForRankSet, parseRankSet, rankSetOfFilter, rankSetParam } from './lib/rank-set';
 import { Suspense, lazy, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CommandPalette } from './components/CommandPalette';
+import { openCommandPalette } from './components/command-palette-events';
 import { AssistantDock } from './components/assistant/AssistantDock';
 import {
   Navbar,
@@ -469,7 +470,6 @@ export function App() {
     () => parseSitePath(window.location.pathname)?.player ?? null
   );
   const [playerSearchQuery, setPlayerSearchQuery] = useState<string>(() => activePlayer?.riotId ?? '');
-  const [cmdOpen, setCmdOpen] = useState(false);
   // The server answered this URL with 404 (see renderSeoHead): show the 404 view and keep the
   // URL as typed until the visitor navigates somewhere real
   const notFoundPathRef = useRef<string | null>(
@@ -741,19 +741,6 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCmdOpen((prev) => !prev);
-      } else if (e.key === 'Escape') {
-        setCmdOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
   const handleTabChange = useCallback(
     (nextTab: PageTab) => {
       pushAppUrl({ tab: nextTab, detail: null, hub: null, leaderboard: false, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false });
@@ -949,7 +936,6 @@ export function App() {
         onPreloadTab={preloadPageChunk}
         region={region}
         onQuickPlayerSearch={handleQuickPlayerSearch}
-        onOpenCommandPalette={() => setCmdOpen(true)}
       />
 
       <main id="main-content" tabIndex={-1} className="flex-1 max-w-[1200px] w-full mx-auto px-3 sm:px-5 py-4 outline-none">
@@ -970,7 +956,7 @@ export function App() {
             <NotFoundPage
               hrefFor={(tab) => buildSitePath({ lang, tab, detail: null }).pathname}
               onNavigate={(tab) => handleNavigate(tab)}
-              onSearch={() => setCmdOpen(true)}
+              onSearch={openCommandPalette}
             />
           ) : legalOpen && !detailRoute ? (
             <LegalPage />
@@ -1075,10 +1061,8 @@ export function App() {
       </main>
 
       <CommandPalette
-        open={cmdOpen}
         region={region}
         rankFilter={rankFilter}
-        onClose={() => setCmdOpen(false)}
         onNavigateTab={handleTabChange}
         onOpenInBuilder={handleOpenInBuilder}
         onQuickPlayerSearch={handleQuickPlayerSearch}

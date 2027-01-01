@@ -10,6 +10,7 @@ import { toServerRegion, type StatsRegion } from '../types/tft';
 import { triggerMetaSync } from '../utils/apiClient';
 import { SearchGlyph, TftRerollIcon } from './common/TftIcons';
 import { Keycap } from './primitives/TftSearchInput';
+import { openCommandPalette } from './command-palette-events';
 import { IS_APPLE_PLATFORM, MOD_KEY_LABEL } from '../lib/ui/modifier-key-label';
 import { TftSelect } from './primitives/TftSelect';
 import { ACTIVE_SET } from '../data/set-registry';
@@ -209,7 +210,6 @@ export interface NavbarProps {
   region: StatsRegion;
   /** Kept for API stability; the navbar no longer has its own player search box. */
   onQuickPlayerSearch?: (riotId: string) => void;
-  onOpenCommandPalette: () => void;
   /** /news is open: the "Bài viết" item is highlighted (it is not a tab). */
   newsActive?: boolean;
   onOpenNews?: () => void;
@@ -236,7 +236,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onTabChange,
   onPreloadTab,
   region,
-  onOpenCommandPalette,
   newsActive = false,
   onOpenNews,
   onPreloadNews,
@@ -799,7 +798,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Below 768px: icon-only search */}
           <button
             type="button"
-            onClick={onOpenCommandPalette}
+            onClick={openCommandPalette}
             aria-label={tx('Search', 'Tìm kiếm')}
             className="touch-hit md:hidden grid place-items-center size-8 shrink-0 rounded-[8px] bg-[#181B22] text-[#C9CDD4] hover:bg-[#1D2028] hover:text-white cursor-pointer transition-colors"
           >
@@ -808,7 +807,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Search first in the right group, shaped like an input so people see it at a glance */}
           <button
             type="button"
-            onClick={onOpenCommandPalette}
+            onClick={openCommandPalette}
             title={`${t('nav.quickSearch')} (${IS_APPLE_PLATFORM ? 'Cmd' : 'Ctrl'}+K)`}
             // Same look as TftSearchInput size="sm" (fill, padding, glyph, text colors) so both searches match
             className={`hidden md:inline-flex items-center shrink-0 gap-2.5 h-8 w-[168px] lg:w-[240px] ${showShop ? 'xl:w-[118px]' : 'xl:w-[200px]'} pl-3 pr-2 rounded-[8px] bg-[#181B22] hover:bg-[#1F222B] text-[12px] text-[#848B98] cursor-pointer transition-colors focus-ring-brand`}

@@ -56,7 +56,7 @@ export const NearestCompsPanel: React.FC<NearestCompsPanelProps> = ({ units, reg
 
   return (
     <div className={`p-3 ${className}`}>
-      <h3 className={titleClass}>{tx('Closest comps', 'Gần với đội nào')}</h3>
+      <h2 className={titleClass}>{tx('Closest comps', 'Gần với đội nào')}</h2>
       {!comps ? (
         <p role="status" className="mt-1.5 text-[12px] leading-snug text-[#9CA3AF]">
           {tx('Looking for comps…', 'Đang tìm đội…')}

@@ -27,6 +27,7 @@ import { openSitePath } from '../lib/ui/follow-site-link';
 import { track } from '../lib/track';
 import { isOutsidePage, isPageName } from './palette-pages';
 import { searchPalette } from './palette-search';
+import { OPEN_COMMAND_PALETTE_EVENT } from './command-palette-events';
 import { openPage, useSitePages } from './use-site-pages';
 
 /** What a result is, for the counter: never which one, nor what was typed */
@@ -36,20 +37,16 @@ type PickKind = 'page' | 'emblem' | 'comp' | 'unit' | 'item' | 'trait' | 'augmen
 const SETTLED_MS = 1500;
 
 export interface CommandPaletteProps {
-  open: boolean;
   region?: StatsRegion;
   rankFilter?: RankFilter;
-  onClose: () => void;
   onNavigateTab: (tab: PageTab) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
   onQuickPlayerSearch?: (riotId: string) => void;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
-  open,
   region = 'GLOBAL',
   rankFilter = 'AUTO',
-  onClose,
   onNavigateTab,
   onOpenInBuilder,
   onQuickPlayerSearch,
@@ -57,6 +54,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const { lang, locale, locName, locDesc, locRole, t } = useLanguage();
   const setNumber = useActiveSetNumber();
   const pages = useSitePages();
+  // Its own state, not App's: opening draws this box and nothing behind it (command-palette-events.ts)
+  const [open, setOpen] = useState(false);
+  const onClose = () => setOpen(false);
   const [query, setQuery] = useState('');
   const [liveComps, setLiveComps] = useState<MetaComp[]>(META_COMPS);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -64,6 +64,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [active, setActive] = useState(-1);
   const listboxId = useId();
   const optionId = (i: number) => `${listboxId}-opt-${i}`;
+
+  useEffect(() => {
+    const show = () => setOpen(true);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, show);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, show);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
 
   // The page behind is inert while the palette is open (it is portaled to <body>); on close, focus goes
   // back to whatever opened it (audit 10/12/2026 P2-24: Tab walked into the footer under the overlay)
