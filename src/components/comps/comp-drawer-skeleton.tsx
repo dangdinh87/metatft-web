@@ -1,6 +1,6 @@
 /**
- * Skeleton of a comp row's "Quick start" body, shown for the first frames after a row opens while the
- * real panel (board, timeline, items) renders. Laid out like CompQuickStartPanel (two columns from lg,
+ * Skeleton of a comp's "Quick start" body, shown for the first frames of the full-screen view while the
+ * real panel (board, timeline, items) renders (a row in the list builds its body first, then opens: row-drawer.tsx). Laid out like CompQuickStartPanel (two columns from lg,
  * stacked below) and floated over a wrapper that reserves the real body's height, so nothing jumps
  * when the content cross-fades in.
  */

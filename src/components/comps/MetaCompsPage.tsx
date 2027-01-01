@@ -45,6 +45,7 @@ import { fetchMetaComps, peekMetaComps } from '../../utils/apiClient';
 import { FILTER_ACTIVE_TRIGGER } from '../primitives/filter-trigger-style';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { CompDetailTabs } from './comp-detail-tabs';
+import { RowDrawer, RowList } from './row-drawer';
 import { CompRowFace } from './comp-row-face';
 import { CompRowStats } from './comp-row-stats';
 import { byTop4Rate, byWinRate, headlinePool } from './comp-headline-picks';
@@ -1087,7 +1088,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             {tx('No offbeat comps for this patch yet.', 'Bản này chưa có bài dị nào.')}
           </p>
         ) : (
-          <div data-has-open={sortedOffbeat.some((c) => c.id === expandedId)} className="comp-rows group/list flex flex-col gap-1">
+          <RowList hasOpen={sortedOffbeat.some((c) => c.id === expandedId)} className="comp-rows group/list flex flex-col gap-1">
             <CompSearchNote needs={offbeatSearch.needs} partial={offbeatSearch.answer.partial} leftOut={offbeatSearch.parsed.unknown.length > 0} counter={offbeatSearch.parsed.counter} />
             <ProgressiveRows
               items={sortedOffbeat}
@@ -1112,7 +1113,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               />
               )}
             />
-          </div>
+          </RowList>
         )}
         {overlayPortal}
         {shareDialog}
@@ -1615,12 +1616,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
       {/* Comp table: one container, row dividers, one sortable header. Dims while a deferred search re-filters. */}
       <div className={`transition-opacity duration-150 ${isFiltering ? 'opacity-50' : 'opacity-100'}`}>
-        <div
+        <RowList
           ref={listRef}
           // New data → fresh nodes, so the rows ease in again (each row via RevealRow). Sort, filter and
           // search keep the nodes: rows only move (runListTransition), rows that appear ease in.
           key={listVersion}
-          data-has-open={listHasOpen}
+          hasOpen={listHasOpen}
           className="comp-rows group/list relative flex flex-col gap-1"
         >
           <FrameProgressBar active={liveLoading} label={tx('Loading live stats', 'Đang tải số liệu mới')} />
@@ -1712,7 +1713,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               )}
             />
           )}
-        </div>
+        </RowList>
       </div>
 
       {/* Bài dị live on their own page (/bai-di): one line here points there */}
@@ -1858,10 +1859,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   const found = useMemo(() => (searchMatch ? searchRow(comp, searchMatch) : undefined), [comp, searchMatch]);
   const rowUnits = found?.board?.units ?? mainUnits;
   const headerUnits = lineup ?? rowUnits;
-  // `isOpen` flips on the click and drives everything cheap (ring, chevron, drawer shell + skeleton).
-  // `expanded` trails it by one low-priority render: the drawer's data and panel are built from it, so
-  // the click paints first and the heavy body mounts in time slices instead of one long task.
+  // `isOpen` flips on the click and drives everything cheap (ring, surface, chevron).
+  // `expanded` trails it by one low-priority render: the drawer is built from it, so the click paints first,
+  // the heavy body mounts in time slices, and the height only moves once it is there (row-drawer.tsx).
   const expanded = useDeferredValue(isOpen);
+  const rowRef = useRef<HTMLElement>(null);
 
   const localized = useMemo(() => getCompText(comp, lang), [comp, lang]);
 
@@ -1887,6 +1889,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
   return (
     <article
+      ref={rowRef}
       data-copy-lineup
       id={`comp-row-${comp.id}`}
       data-open={isOpen}
@@ -1899,8 +1902,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
       // sort/filter changes cheap with ~50 rows (~12k nodes) on the page. Phones were left out until 09/12:
       // a sort click laid out every row (forced reflow in the list FLIP) → mobile INP p75 432 ms on "/";
       // with it, click → next frame 267–347 → 57–91 ms (4× CPU throttle, 390px).
-      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] [content-visibility:auto] [contain-intrinsic-size:auto_198px] sm:[contain-intrinsic-size:auto_274px] lg:[contain-intrinsic-size:auto_176px] xl:[contain-intrinsic-size:auto_129px] ${
-        isOpen ? 'bg-[#20242D] rounded-[10px]' : 'bg-[#181B22] hover:bg-[#1D2028] rounded-[8px]'
+      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 [content-visibility:auto] [contain-intrinsic-size:auto_198px] sm:[contain-intrinsic-size:auto_274px] lg:[contain-intrinsic-size:auto_176px] xl:[contain-intrinsic-size:auto_129px] ${
+        // The open surface comes at once: a background fade repaints the page every frame, while the drawer is being built
+        isOpen
+          ? 'bg-[#20242D] rounded-[10px]'
+          : 'bg-[#181B22] hover:bg-[#1D2028] rounded-[8px] transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)]'
       }`}
     >
       {/* Focus ring drawn as a top overlay so the drawer's own surfaces can't paint over its lower edge */}
@@ -2056,37 +2062,21 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         )}
       </div>
 
-      {/* Multi-Tab Expanded Tactical Drawer (Smooth 60fps Framer Motion) */}
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            // Height eases open (the row clips it), the content fades in a beat behind; collapse is a bit quicker
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0, transition: { duration: 0.18, ease: [0.4, 0, 0.2, 1] } }}
-            transition={{
-              height: { duration: 0.26, ease: [0.22, 1, 0.36, 1] },
-              opacity: { duration: 0.2, delay: 0.04, ease: 'easeOut' },
-            }}
-            id={`comp-body-${comp.id}`}
-            className="relative overflow-hidden"
-          >
-            <CompDetailTabs
-              comp={comp}
-              lang={lang}
-              localized={localized}
-              ready={expanded}
-              isShareCopied={isShareCopied}
-              onShareLink={onShareLink}
-              isPinned={isPinned}
-              onTogglePin={offbeat ? undefined : onTogglePin}
-              onOpenInBuilder={onOpenInBuilder}
-              copyUnits={headerUnits}
-              openAt={found?.openAt}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <RowDrawer id={`comp-body-${comp.id}`} row={rowRef} open={isOpen} ready={expanded}>
+        <CompDetailTabs
+          comp={comp}
+          lang={lang}
+          localized={localized}
+          ready
+          isShareCopied={isShareCopied}
+          onShareLink={onShareLink}
+          isPinned={isPinned}
+          onTogglePin={offbeat ? undefined : onTogglePin}
+          onOpenInBuilder={onOpenInBuilder}
+          copyUnits={headerUnits}
+          openAt={found?.openAt}
+        />
+      </RowDrawer>
     </article>
   );
 };

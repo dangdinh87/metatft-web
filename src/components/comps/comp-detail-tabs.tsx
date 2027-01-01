@@ -60,7 +60,7 @@ export interface CompDetailTabsProps {
   /** Localized comp text (name for the builder title, when-to-play, coaching notes). */
   localized: { name: string; whenToPlay: string[]; guide: string[] };
   bagFit?: CompBagFit;
-  /** False on the first paint: the tab body shows a skeleton until the heavy data is built. */
+  /** False on the full-screen view's first paint: a skeleton until the heavy data is built. A row's drawer mounts ready. */
   ready: boolean;
   isShareCopied: boolean;
   onShareLink: (comp: MetaComp) => void;
@@ -95,6 +95,8 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
   const { t } = useLanguage();
   const idp = variant === 'fullscreen' ? 'fs-' : '';
   const [activeTab, setActiveTab] = useState<DrawerTab>('quickstart');
+  // A drawer that opens with its body ready fades in as a whole (row-drawer.tsx): only a later tab eases in by itself
+  const [tabEases, setTabEases] = useState(!expanded);
   // The Trang bị tab's "Ấn hay ghép" chunk loads while the first tab is read, so that tab opens whole
   useEffect(() => {
     void loadCompEmblemUse().catch(() => undefined);
@@ -205,7 +207,10 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
               aria-selected={activeTab === tabKey}
               aria-controls={`${idp}comp-panel-${comp.id}`}
               tabIndex={activeTab === tabKey ? 0 : -1}
-              onClick={() => setActiveTab(tabKey)}
+              onClick={() => {
+                setTabEases(true);
+                setActiveTab(tabKey);
+              }}
               className={`relative h-8 px-3 rounded-t-[8px] text-[12px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === tabKey ? 'text-white' : 'text-[#C3C8D0] hover:text-white'
               }`}
@@ -275,8 +280,7 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
       </div>
 
       {/* Drawer tab body */}
-      {/* The row opens at once with a skeleton that reserves the body's height; the real body mounts a
-          render later (deferred, see `expanded` above) and cross-fades in over it. */}
+      {/* Full screen: a skeleton reserves the body's height until the real body, a render later, fades in over it */}
       <div aria-busy={!expanded} className={`relative bg-[#171A20] ${expanded ? '' : DRAWER_BODY_MIN_H}`}>
         <AnimatePresence initial={false}>{!expanded && <CompDrawerSkeleton key="skeleton" />}</AnimatePresence>
         {expanded && (
@@ -287,7 +291,7 @@ const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
         role="tabpanel"
         id={`${idp}comp-panel-${comp.id}`}
         aria-labelledby={`${idp}comp-tab-${comp.id}-${activeTab}`}
-        initial={{ opacity: 0, y: 6 }}
+        initial={tabEases ? { opacity: 0, y: 6 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       >
