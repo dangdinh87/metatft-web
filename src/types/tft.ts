@@ -452,6 +452,8 @@ export interface OffbeatOpening {
   tank: string[];
   /** Whose items `carry` holds when it is not the comp's first carry (Samira keeps Jhin's, not Vladimir's) */
   carryOf?: string;
+  /** An item `from` holds until `to` joins the board, then passes on (Malzahar's Blue Buff goes to Baron) */
+  handOver?: { item: string; from: string; to: string };
   /** Carousel order the stage steps ask for, when the early holder builds other items than the comp's carry (Jinx's, not Nunu's) */
   carousel?: string[];
   boards: Array<{ level: number; units: string[] }>;

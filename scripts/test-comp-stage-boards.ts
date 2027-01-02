@@ -322,6 +322,8 @@ test('rerollLevelOf reads only Slow Roll playstyles', () => {
 });
 
 const OFFBEAT_COMPS = offbeat.comps as unknown as MetaComp[];
+/** Team slots a board takes: Baron Nashor counts for two */
+const slotsOf = (ids: readonly string[]) => [...new Set(ids)].reduce((n, id) => n + (champById.get(id)?.slots ?? 1), 0);
 /** Names the stage texts shorten */
 const SHORT_ITEM_NAMES: Record<string, string[]> = { TFT_Item_GuinsoosRageblade: ['Cuồng Đao'], TFT_Item_TearOfTheGoddess: ['Nước Mắt'] };
 
@@ -331,10 +333,10 @@ test('every bài dị tells how to play the early game (owner 31/12/2026: "user 
     const opening = comp.offbeat?.opening;
     assert.ok(opening, `${comp.id}: no opening`);
     const levels = opening.boards.map((b) => b.level);
-    const upTo = Math.min(8, comp.units.length - 1);
+    const upTo = Math.min(8, slotsOf(comp.units.map((u) => u.champId)) - 1);
     assert.deepEqual(levels, Array.from({ length: upTo - 3 }, (_, i) => i + 4), `${comp.id}: boards at ${levels}`);
     for (const b of opening.boards) {
-      assert.equal(new Set(b.units).size, b.level, `${comp.id}: ${b.units.length} units at level ${b.level}`);
+      assert.equal(slotsOf(b.units), b.level, `${comp.id}: ${b.units.length} units at level ${b.level}`);
       const threes = b.units.filter((id) => champById.get(id)?.cost === 3).length;
       assert.ok(b.level > 4 || threes <= 2, `${comp.id}: ${threes} 3-costs at level 4`);
       for (const id of b.units) {
@@ -348,7 +350,7 @@ test('every bài dị tells how to play the early game (owner 31/12/2026: "user 
         assert.ok(b.level > 6 || c.cost < 4 || ['DA_Thresh19', 'DA_Yone19', 'DA_Xayah19'].includes(id), `${comp.id}: ${id} at ${b.level}`);
       }
       const units = buildStageBoards(comp).find((x) => x.level === b.level)!.units;
-      assert.equal(new Set(units.map((u) => `${u.row}-${u.col}`)).size, b.level, `${comp.id}: two units on one hex at ${b.level}`);
+      assert.equal(new Set(units.map((u) => `${u.row}-${u.col}`)).size, b.units.length, `${comp.id}: two units on one hex at ${b.level}`);
       assert.ok(units.some((u) => u.items.length > 0), `${comp.id}: nobody holds an item at ${b.level}`);
     }
     for (const id of [...opening.carry, ...opening.tank]) {
@@ -363,6 +365,21 @@ test('every bài dị tells how to play the early game (owner 31/12/2026: "user 
     // Its own levels, not the general template ("Cấp 7 @ 4-1" beside "3-5 lên cấp 7")
     assert.ok(parseLevelPlan(comp.guide).length >= 4, `${comp.id}: no level plan`);
     assert.ok(buildLevelTabs(comp).early.length > 0, `${comp.id}: no "Đầu game" tab`);
+  }
+});
+
+test('an item that changes hands is on its first holder until the other one joins (Syndra: Blue Buff, Malzahar then Baron)', () => {
+  const syndra = OFFBEAT_COMPS.find((c) => c.id === 'baidi-syndra-baron')!;
+  // Baron takes two slots: her 8 units are a level-9 board, and 7 of them fill level 8
+  assert.deepEqual(buildLevelTabs(syndra).levels.map((l) => l.level), [7, 8, 9]);
+  for (const comp of OFFBEAT_COMPS) {
+    const pass = comp.offbeat!.opening!.handOver;
+    if (!pass) continue;
+    assert.ok(comp.units.find((u) => u.champId === pass.to)?.items.includes(pass.item), `${comp.id}: ${pass.to} ends without ${pass.item}`);
+    for (const { level, units } of buildStageBoards(comp)) {
+      const holders = units.filter((u) => u.items.includes(pass.item)).map((u) => u.champId);
+      assert.deepEqual(holders, [units.some((u) => u.champId === pass.to) ? pass.to : pass.from], `${comp.id} at level ${level}`);
+    }
   }
 });
 

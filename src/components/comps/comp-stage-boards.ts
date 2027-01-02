@@ -1,6 +1,6 @@
 import openers from '../../data/openers-set19.json';
 import { englishName, englishUnlock } from '../../data/english-text';
-import { calculateSynergies, champById, itemById, resolveCanonicalItemId, traitByName } from '../../data/gameData';
+import { calculateSynergies, champById, itemById, resolveCanonicalItemId, traitByName, countBoardSlots } from '../../data/gameData';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
@@ -311,7 +311,8 @@ function placeBoard(comp: MetaComp, ids: readonly string[], level: number): Boar
   }
 
   const itemsOf = (id: string): string[] => {
-    const items = compItems(comp, id);
+    const kept = named?.handOver;
+    const items = [...(kept?.from === id && !ids.includes(kept.to) ? [kept.item] : []), ...compItems(comp, id)];
     // Full builds once the comp is on its roll level or at 7; before that, the first item only
     const full = level >= (rollLevel ?? 7);
     if (items.length > 0) return full ? items : items.slice(0, 1);
@@ -405,7 +406,7 @@ export function buildLevelTabs(comp: MetaComp): { early: StageBoard[]; levels: L
 
   const levels: LevelTab[] = observed.filter((l) => l.level >= firstTab).map((l) => ({ level: l.level, share: l.share }));
   if (!levels.some((l) => l.level >= FIRST_LEVEL_TAB)) {
-    const own = Math.min(10, Math.max(4, defaultBoardUnits(comp).length));
+    const own = Math.min(10, Math.max(4, countBoardSlots(defaultBoardUnits(comp))));
     if (!levels.some((l) => l.level === own)) levels.push({ level: own });
   }
   if (!hasRows) return { early: [], levels };

@@ -1,6 +1,234 @@
 {
   "comps": [
     {
+      "id": "baidi-syndra-baron",
+      "name": "Syndra 3 Sao + Baron",
+      "nameEn": "3-Star Syndra + Baron",
+      "subtitle": "Chủ lực: Syndra 3 sao · Braum đỡ đòn · Baron vào ở cấp 8",
+      "subtitleEn": "Carry: 3-star Syndra · Braum tanks · Baron joins at level 8",
+      "offbeat": {
+        "hook": "Còn 16 máu vẫn về nhất: bóng của Syndra tự tìm con ít đồ nhất phía sau",
+        "hookEn": "Down to 16 HP and still first: Syndra's ball hunts the back-line unit with the fewest items",
+        "addedPatch": "19.2",
+        "addedAt": "2027-01-02T13:39",
+        "signature": {
+          "unit": "DA_Syndra19",
+          "item": "TFT_Item_JeweledGauntlet"
+        },
+        "fbUrl": "https://www.facebook.com/reel/4824347867793062",
+        "opening": {
+          "carry": [
+            "DA_Malzahar19",
+            "DA_Syndra19"
+          ],
+          "tank": [
+            "DA_Taric19",
+            "DA_Renekton19"
+          ],
+          "handOver": {
+            "item": "TFT_Item_BlueBuff",
+            "from": "DA_Malzahar19",
+            "to": "DA_BaronNashor19"
+          },
+          "boards": [
+            {
+              "level": 4,
+              "units": [
+                "DA_Malzahar19",
+                "DA_Syndra19",
+                "DA_Taric19",
+                "DA_Renekton19"
+              ]
+            },
+            {
+              "level": 5,
+              "units": [
+                "DA_Malzahar19",
+                "DA_Syndra19",
+                "DA_Taric19",
+                "DA_Ekko19",
+                "DA_Renekton19"
+              ]
+            },
+            {
+              "level": 6,
+              "units": [
+                "DA_Malzahar19",
+                "DA_Syndra19",
+                "DA_Taric19",
+                "DA_Ekko19",
+                "DA_Renekton19",
+                "DA_Braum19"
+              ]
+            },
+            {
+              "level": 7,
+              "units": [
+                "DA_Syndra19",
+                "DA_Malzahar19",
+                "DA_Braum19",
+                "DA_Ekko19",
+                "DA_Zac19",
+                "DA_Taric19",
+                "DA_Garen19"
+              ]
+            },
+            {
+              "level": 8,
+              "units": [
+                "DA_Syndra19",
+                "DA_Malzahar19",
+                "DA_Braum19",
+                "DA_Ekko19",
+                "DA_Zac19",
+                "DA_Taric19",
+                "DA_BaronNashor19"
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "stage": 2,
+              "vi": "Gặp Malzahar sớm thì chơi. Đồ phép đưa Malzahar cầm trước để mở Baron cho nhanh, Syndra đứng cạnh, Taric, Ekko, Renekton đỡ phía trên. Hết giai đoạn 2 chưa có Malzahar vẫn chơi tiếp được: lên cấp 7 tướng 3 vàng ra tới 40%, roll là kiếm được.",
+              "en": "Play it if you find Malzahar early. Give him the AP items first so Baron unlocks sooner, keep Syndra beside him, with Taric, Ekko and Renekton in front. No Malzahar by the end of stage 2 is still fine: at level 7 the shop shows 3-cost units 40% of the time, so you will find him when you roll."
+            },
+            {
+              "stage": 3,
+              "vi": "Cấp 6 thêm Braum. Bài yếu lúc này nên lo giữ máu, rồi lên cấp 7 gom tướng 3 vàng.",
+              "en": "Add Braum at level 6. The comp is weak here, so protect your HP, then go level 7 for the 3-costs."
+            },
+            {
+              "stage": 4,
+              "vi": "Ở cấp 7, giữ 50 vàng, chỉ roll phần dư, tìm Syndra, Malzahar, Braum 3 sao. Braum không ra thì lấy Ekko.",
+              "en": "Sit on 50 gold at level 7 and roll only the extra for 3-star Syndra, Malzahar and Braum. Ekko works if Braum does not show."
+            },
+            {
+              "stage": 5,
+              "vi": "Mở khóa Baron rồi lên cấp 8: rút Garen, đặt Baron ngay trước Syndra và Malzahar, gỡ Bùa Xanh của Malzahar đưa cho Baron. Hai món kia Malzahar cầm tiếp.",
+              "en": "Unlock Baron and go level 8: drop Garen, put Baron right in front of Syndra and Malzahar, and move only Malzahar's Blue Buff onto Baron. He keeps the other two items."
+            }
+          ],
+          "carousel": [
+            "TFT_Item_TearOfTheGoddess",
+            "TFT_Item_NeedlesslyLargeRod",
+            "TFT_Item_SparringGloves"
+          ]
+        }
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 7",
+      "difficulty": "Khó",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Braum19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_Crownguard",
+            "TFT_Item_WarmogsArmor"
+          ]
+        },
+        {
+          "champId": "DA_Ekko19",
+          "row": 1,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Zac19",
+          "row": 1,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Taric19",
+          "row": 1,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Garen19",
+          "row": 2,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_BaronNashor19",
+          "row": 2,
+          "col": 2,
+          "stars": 1,
+          "items": [
+            "TFT_Item_BlueBuff",
+            "TFT_Item_UnstableConcoction",
+            "TFT_Item_InfinityEdge"
+          ]
+        },
+        {
+          "champId": "DA_Syndra19",
+          "row": 3,
+          "col": 0,
+          "stars": 3,
+          "items": [
+            "TFT_Item_JeweledGauntlet",
+            "TFT_Item_Leviathan",
+            "TFT_Item_RabadonsDeathcap"
+          ]
+        },
+        {
+          "champId": "DA_Malzahar19",
+          "row": 3,
+          "col": 1,
+          "stars": 3,
+          "items": [
+            "TFT_Item_Morellonomicon",
+            "TFT_Item_JeweledGauntlet"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Malzahar19",
+        "DA_Syndra19",
+        "DA_Taric19",
+        "DA_Ekko19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_TearOfTheGoddess",
+        "TFT_Item_NeedlesslyLargeRod"
+      ],
+      "whenToPlay": [
+        "Giai đoạn 2 gặp Malzahar sớm, có đồ phép",
+        "Nhiều người dừng ở cấp 6: tướng 3 vàng gần như không ai giành"
+      ],
+      "guide": [
+        "Lên cấp: Cấp 5 @ 2-6, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 5-2, Cấp 9 @ 6-3",
+        "Lên cấp 7 rồi giữ 50 vàng, chỉ roll phần dư",
+        "Cần 3 sao: Syndra, Malzahar, Braum (không ra Braum thì lấy Ekko). Malzahar 2 sao vẫn chơi được nhưng yếu hơn hẳn cho tới khi có Baron",
+        "Mở khóa Baron: mua đủ 5 nhạc cụ trong cửa hàng và Malzahar gây đủ 60.000 sát thương, cộng dồn cả ván",
+        "Cấp 8: Baron chiếm 2 chỗ nên rút Garen, đặt Baron ngay trước Syndra và Malzahar, gỡ Bùa Xanh của Malzahar đưa cho Baron",
+        "Đồ Baron: Bùa Xanh, Bàn Tay Công Lý, Vô Cực Kiếm. Baron đánh chủ yếu bằng sát thương vật lý nên để Găng Bảo Thạch cho Syndra và Malzahar",
+        "Cấp 9: đưa Garen quay lại",
+        "Đồ hiếm: Syndra hợp Bão Tố Luden hoặc Găng Bảo Thạch Ánh Sáng, Baron hợp Kính Nhắm Ma Pháp",
+        "Braum đứng một mình phía trên, Syndra và Malzahar ở góc trái"
+      ],
+      "tags": [
+        "Bài dị",
+        "Dũng Sĩ",
+        "Mở khóa"
+      ]
+    },
+    {
       "id": "baidi-mordekaiser-dai-bac",
       "name": "Mordekaiser Đại Bác",
       "nameEn": "Rapid Firecannon Mordekaiser",
@@ -10,7 +238,7 @@
         "hook": "Tạo tác bị chê quá phế, vào tay Mordekaiser thì đứng yên một chỗ mà đập",
         "hookEn": "Everyone calls this artifact useless. Mordekaiser stands still with it and keeps swinging",
         "addedPatch": "19.2",
-        "addedAt": "2027-01-02T02:30",
+        "addedAt": "2027-01-02T12:00",
         "capUnits": [
           "DA_Kayle19"
         ],
@@ -113,7 +341,9 @@
               "en": "Move every item to Mordekaiser. Reach level 9 around 5-2, take Kayle out, add Nidalee and Rell, then roll for a 2-star Mordekaiser. The front line has to be 2-star too."
             }
           ]
-        }
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7725926103210118406",
+        "fbUrl": "https://www.facebook.com/reel/1484124820036699"
       },
       "tier": "A",
       "playstyle": "Fast 9",
@@ -4661,6 +4891,28 @@
     }
   ],
   "coachingEn": {
+    "baidi-syndra-baron": {
+      "tags": [
+        "Offbeat",
+        "Juggernaut",
+        "Unlock"
+      ],
+      "whenToPlay": [
+        "You find Malzahar early in stage 2 and have AP items",
+        "Many players stop at level 6, so almost nobody contests the 3-costs"
+      ],
+      "guide": [
+        "Leveling: Lv 5 @ 2-6, Lv 6 @ 3-2, Lv 7 @ 3-6, Lv 8 @ 5-2, Lv 9 @ 6-3",
+        "Go level 7, keep 50 gold and roll only the extra",
+        "You need three 3-star units: Syndra, Malzahar and Braum (Ekko if Braum does not show). 2-star Malzahar still works, but he is much weaker until Baron joins",
+        "Unlock Baron: buy all 5 instruments from the shop and have Malzahar deal 60,000 damage in total over the game",
+        "Level 8: Baron takes 2 slots, so drop Garen, put Baron right in front of Syndra and Malzahar, and move Malzahar's Blue Buff onto Baron",
+        "Baron's items: Blue Buff, Hand of Justice, Infinity Edge. Most of his damage is physical, so leave Jeweled Gauntlet to Syndra and Malzahar",
+        "Level 9: bring Garen back",
+        "Rare items: Luden's Tempest or Radiant Jeweled Gauntlet on Syndra, Horizon Focus on Baron",
+        "Braum stands alone at the front, Syndra and Malzahar in the left corner"
+      ]
+    },
     "baidi-mordekaiser-dai-bac": {
       "tags": [
         "Offbeat",
